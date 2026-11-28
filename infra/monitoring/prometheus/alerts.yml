@@ -19,6 +19,15 @@ groups:
         annotations:
           summary: "api.cvnebakalim.com dışarıdan erişilemiyor, api içeride ayakta"
           description: "Cloudflare Tunnel (cloudflared) veya internet bağlantısı sorunlu. make prod-logs ile cloudflared loguna bakın."
+      - alert: WebErisimYok
+        # api dışarıdan erişilebilirken web açılmıyorsa sorun web servisinde veya tüneldeki app eşlemesinde.
+        expr: probe_success{probe="web"} == 0 and on() probe_success{probe="dis"} == 1
+        for: 5m
+        labels:
+          severity: kritik
+        annotations:
+          summary: "app.cvnebakalim.com açılmıyor, api dışarıdan erişilebilir"
+          description: "web konteyneri kapalı olabilir veya tünelde app → web:8080 eşlemesi eksik. make prod-ps ile bakın."
       - alert: ApiYavas
         # Sadece başarılı yoklamalar: hata zaman aşımları ApiHazirDegil'e düşer, yavaşlık sayılmaz.
         expr: avg_over_time((probe_duration_seconds{probe="ic"} and on(instance) probe_success{probe="ic"} == 1)[10m:30s]) > 1
