@@ -4,7 +4,7 @@ Cv'ne Bakalım! masaüstü uygulaması, web sitesiyle aynı hesabı ve aynı ekr
 
 > **Neden uyarı çıkıyor?** Uygulama ücretli bir kod imzalama sertifikasıyla imzalanmadı (bitirme projesi bütçesinde yok). Windows ve macOS, imzasız uygulamaları ilk açılışta "tanınmayan uygulama" diye uyarır. Uyarı, uygulamada virüs bulunduğu anlamına gelmez. Yine de dosyayı **sadece aşağıdaki resmi indirme adresinden** indirin ve isterseniz §3'teki gibi doğrulayın.
 
-Resmi indirme adresi: _(sürüm yayın yeri kesinleşince eklenecek, karar #36)_
+Resmi indirme adresi: <https://github.com/AtaberkCakir2/cvnebakalim-surumler/releases/latest> (karar #36: sadece kurulum dosyalarının bulunduğu ayrı, açık sürüm reposu).
 
 ## 1. Windows 10 / 11
 
