@@ -171,13 +171,14 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-028 · TÜBİTAK 2209-A başvuru dosyası
 
-- **Durum:** Engellendi
+- **Durum:** Tamamlandı
 - **Tarih:** 27.10.2026 – 11.11.2026 · **Öncelik:** P0 · **Efor:** 16 saat · **Alan:** Kongre / TÜBİTAK
 - **Bağımlılık:** T-000 (Anıl)
 - **Destek:** Burak, Anıl
 - **Çıktı:** Başvuru dosyası
 - **Kabul kriteri:** Özgün değer, yöntem, iş-zaman planı, risk yönetimi, bütçe ve yaygın etki bölümleri; danışman onayı ve sisteme yükleme. Son tarihi güncel çağrı takviminden doğrulayın.
 - **Not:** 2026 çağrısı (TÜBİTAK duyurusu, 27.10.2026'da doğrulandı): başvuru 07.10–**11.11.2026 17:30**, TÜBİTAK Yönetim Bilgi Sistemi üzerinden; danışman onayı başvuru aşamasında tamamlanmalı (danışmanın güncel YÖK kaydı gerekli); kuruluş yetkilisi e-imzası 16–23.11.2026. Planın 15.11 bitişi son tarihi kaçırıyordu, bitiş 11.11'e çekildi. 05.11.2026: **askıya alındı.** Başvuru dosyası hazır, danışman hocanın dönüşü bekleniyor (hocalarla görüşüldü). Ataberk danışmanla ilgili bilgiyi verince devam edilecek; o zamana kadar bu görevde iş yapılmaz. Son tarih (11.11 17:30) değişmedi.
+- **Not (27.11.2026):** Ataberk: görev tamamen kapandı; bu görevde yapılacak iş kalmadı.
 - **Devir:** 27.10.2026'da Burak'tan devredildi (karar #18).
 
 ---
@@ -229,60 +230,65 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-063 · Yönetim paneli (admin)
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 30.11.2026 – 06.12.2026 · **Öncelik:** P1 · **Efor:** 6 saat · **Alan:** Backend API
 - **Bağımlılık:** T-037 (Anıl), T-046
 - **Destek:** Anıl
 - **Çıktı:** /admin paneli
 - **Kabul kriteri:** SQLAdmin ile: kaynak ekle/düzenle, ilan kaynakları aç/kapa, scrape çalışmalarını izle, istatistikler. Sadece admin rolü.
+- **Not:** `backend/app/admin/` (karar #33, kullanım `backend/app/admin/README.md`). Kaynak ekle/düzenle (sadece https, silme yok), ilan kaynağı aç/kapa ve istek aralığı (şartları incelenmemiş kaynak açılamaz), toplama çalışmaları (salt okunur), istatistikler; arayüz Türkçe. Sadece admin rolü, rol her istekte DB'den okunur; giriş denemesi sınırlı; girişler ve değişiklikler `audit_logs`'ta. Admin verme: `make prod-admin EMAIL=…`. 13 test (`backend/tests/auth/test_admin_panel.py`); geliştirme veritabanındaki gerçek veriyle (7.207 ilan, 1.571 kaynak) tarayıcıda denendi. Production'da yapılacak elle adım: Cloudflare Access uygulaması (README'deki adımlar), sonra gizli pencereden kontrol.
 
 ### T-066 · İzleme ve uyarı sistemi
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 30.11.2026 – 06.12.2026 · **Öncelik:** P0 · **Efor:** 10 saat · **Alan:** Operasyon / İzleme
 - **Bağımlılık:** T-035
 - **Destek:** —
-- **Çıktı:** İzleme paneli + status sayfası
+- **Çıktı:** İzleme paneli (Grafana, PC'de)
 - **Kabul kriteri:** PC dışından uptime izleme (UptimeRobot / Better Stack ücretsiz; api.cvnebakalim.com/health/ready her 1-5 dk), Sentry (backend + web + mobil, ücretsiz katman), Prometheus + Grafana PC'de (CPU/RAM/disk/kuyruk; sadece 127.0.0.1). Uyarılar Telegram/e-posta ile ekibe.
-- **Not:** 06.11.2026: karar #30 ile Uptime Kuma yerine dış izleyici (PC kapanınca içindeki izleyici de kapanır).
+- **Not:** Kapsam karar #32 ile daraltıldı (15.11.2026): PC dışı uptime izleyici, status sayfası, Sentry ve bildirimler yapılmadı; ekip ihtiyaç duymuyor. Yapılan: `infra/monitoring/` (`monitoring` profili): Prometheus + Grafana (sadece 127.0.0.1:3000), node/redis/postgres/blackbox exporter'ları, 12 uyarı kuralı panonun en üstünde; alan adından erişim tünel üzerinden dış probla ölçülüyor (`DisErisimYok`). Salt okunur `careerai_monitor` rolünü `deploy.sh` oluşturur. 12.11.2026'da geçici bir compose projesinde denendi (tüm hedefler up, pano sorguları çalışıyor, rol kullanıcı tablosunu okuyamıyor). Production'da açmak: `.env.prod`'a `GRAFANA_ADMIN_PASSWORD`, `MONITOR_DB_PASSWORD` ve `COMPOSE_PROFILES`'a `monitoring`, sonra deploy (`infra/monitoring/README.md`).
 
 ### T-064 · Güvenlik incelemesi (OWASP Top 10)
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 07.12.2026 – 13.12.2026 · **Öncelik:** P0 · **Efor:** 10 saat · **Alan:** Güvenlik & KVKK
 - **Bağımlılık:** T-036
 - **Destek:** Anıl
 - **Çıktı:** Güvenlik bulguları raporu
 - **Kabul kriteri:** pip-audit, npm audit, Dependabot; Trivy ile image taraması; gitleaks ile sır taraması; CORS sadece kendi alan adları; güvenlik başlıkları (HSTS, CSP, X-Content-Type-Options).
+- **Not:** 15.11.2026. Rapor `docs/guvenlik-raporu.md` (G-1…G-8). CI `.github/workflows/security.yml` (gitleaks, pip-audit, npm audit, Trivy; PR, main ve haftalık) + `.github/dependabot.yml`; GitHub'da Dependabot uyarıları ve güvenlik güncellemeleri açık (secret scanning private repoda ücretli, gitleaks yeterli). Yedek imajı restic 0.19.1 (kritik açıklar kapandı); kalan restic açıkları `infra/backup/.trivyignore`, süre 15.01.2027'de doluyor, go-live öncesi tekrar bakılacak. Cloudflare başlık kuralları kuruldu, securityheaders.com A+. CORS canlıda doğrulandı. Açık kalan bulgular sahiplerinde: G-3 react-router ve G-6 `/docs` Anıl, G-8 mobil lock dosyası Burak; G-4 zlib sonraki deploy'da kapanır.
 
 ### T-067 · Merkezi log ve log maskeleme
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 07.12.2026 – 13.12.2026 · **Öncelik:** P1 · **Efor:** 6 saat · **Alan:** Operasyon / İzleme
 - **Bağımlılık:** T-066
 - **Destek:** —
 - **Çıktı:** Log yapılandırması
 - **Kabul kriteri:** JSON log + request_id; PII maskeleme filtresi (e-posta, telefon); 14 gün saklama; logrotate.
+- **Not:** 15.11.2026. JSON log + `request_id` ve `mask_pii` API'de ve analiz işçisinde zaten vardı; veri işçisi de Celery'nin düz metin logu yerine aynı JSON biçimlendiriciye geçti (`scraper/collector/tasks.py`, test `scraper/tests/test_logging.py`). Merkezi log: izleme profiline Loki (14 gün saklama, compactor) + Alloy (Docker loglarını okur, e-posta/telefon/TCKN'yi ikinci kez maskeler); Grafana'da **Loglar** veri kaynağı, SLO sorguları `infra/monitoring/README.md` "Loglar". Postgres hata satırına değer yazmıyor (`log_error_verbosity=terse`, `log_min_error_statement=panic`). Rotasyon: Docker json-file 3 × 10 MB. Production'da sahte veriyle denendi. Production'da sürekli açık olması izleme profilinin açılmasına bağlı (`.env.prod` → `COMPOSE_PROFILES=…,monitoring`, Grafana şifreleri). #88'in (T-066) üstüne kurulu.
 
 ### T-068 · Yedekleme
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 07.12.2026 – 13.12.2026 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Operasyon / İzleme
 - **Bağımlılık:** T-035
 - **Destek:** —
 - **Çıktı:** Yedekleme scriptleri + zamanlayıcı
 - **Kabul kriteri:** pg_dump her gün 02:00 (PC o saatte kapalıysa açılışta); 7 günlük + 4 haftalık saklama; restic ile şifreli olarak PC dışına (Backblaze B2 ücretsiz katman vb.). Zamanlayıcı Windows'ta çalışır (compose içinde yedek konteyneri veya Görev Zamanlayıcı; PR #57'deki systemd birimleri PC'de kullanılmaz). Geri yükleme testi yapıldı.
-- **Devam notu (06.11.2026):** Yapılan: karar #30 ile PC'ye uyarlandı. systemd birimleri kaldırıldı; yedek `infra/pc/compose.yml`'de `backup` konteyneri (restic 0.18 + pg16 istemcisi, `infra/backup/Dockerfile`), zamanlayıcı içinde (`scheduler.sh`: 02:00, PC kapalıysa açılışta, başarısızsa 30 dk sonra tekrar). Prova ortamında dev verisiyle denendi: 6,5 MB yedek ~3 sn, kaçan yedek yeniden başlatınca alındı, güncel yedek varken tekrar alınmadı, yanlış parolada hata verdi; `restore-test.sh staging` 11 sn, 11 tablo eşleşti; shellcheck temiz. Backblaze B2 hesabı açıldı (EU Central, sınırlar $0, bucket `cvnebakalim-yedek`, anahtar `careerai-pc`; anahtarlar parola yöneticisinde). Sıradaki adım: production açılınca (T-075) anahtarları ve RESTIC_PASSWORD'ü `.env.prod`'a yaz, `make backup-init`, ilk gerçek yedek ve `restore-test.sh production`. Açık sorular / engeller: gerçek B2 deposu henüz denenmedi (sadece yerel restic deposu). PR #57, #50'nin üstüne kurulu (`infra/pc`). Branch: ataberk/t068-yedekleme
+- **Not:** 15.11.2026'da gerçek B2 ile denendi. B2'nin kendi indirme sunucusu (`f003.backblazeb2.com`) bu ağda TLS'te kesildiği için restic B2'nin S3 uyumlu adresine bağlanıyor (`s3:https://s3.eu-central-003.backblazeb2.com/cvnebakalim-yedek/careerai`, aynı uygulama anahtarı; `infra/pc/compose.yml`, `.env.example`, `infra/backup/README.md`). Depo oluşturuldu, ilk production yedeği alındı (zamanlayıcı "Yedek tamam: production", `restic check` hatasız). Dev verisiyle B2 üzerinden gidiş-dönüş: 6,57 MiB yedek 17 sn, geri yükleme 7 sn, tablo sayıları birebir (job_postings 7207, resources 1571, skills 374, roles 12, job_sources 8, scrape_runs 13); test snapshot'ı sonra silindi. `restore-test.sh production` yedeği 10 sn'de yükledi ama production veritabanı henüz boş olduğu için tablo kontrolünde başarısız sayıldı; production'a veri gelince (T-075) bir kez daha çalıştırılmalı. RESTIC_PASSWORD ve B2 anahtarı parola yöneticisinde.
 
 ### T-070 · Tanıtım (landing) sayfası
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 07.12.2026 – 13.12.2026 · **Öncelik:** P2 · **Efor:** 6 saat · **Alan:** Web / Masaüstü
 - **Bağımlılık:** T-022 (Anıl)
 - **Destek:** Anıl
 - **Çıktı:** Landing sayfası
 - **Kabul kriteri:** Ürün tanıtımı, ekran görüntüleri, indirme linkleri (Windows/macOS/Android), gizlilik politikası ve KVKK linkleri, iletişim.
 - **Not:** 13.11.2026: T-010'dan devralındı: sayfa Cloudflare Pages'te yayınlanır ve kök alan adı `cvnebakalim.com` Pages projesine bağlanır (Anıl'ın yasal sayfaları #71 ile aynı Pages projesi olabilir).
+- **Not (21.11.2026):** Sayfa `infra/landing/` (saf HTML/CSS, uygulamanın tasarım değerleri, açık/koyu tema, 375 px'te taşma yok): tanıtım, nasıl çalışır, gizlilik güvenceleri, ekran görüntüleri (sahte CV, E2E ortamından `ekran-goruntuleri.mjs`), indirme (web, Windows/macOS → karar #36 sürüm reposu, Android "yakında"), SSS, yasal bağlantılar, iletişim, ESCO atfı. Yasal sitenin (#71) Pages projesine kök sayfa olarak eklenir (`build.sh`). Kalan: #71 birleşince Cloudflare Pages projesini kurmak ve kök alan adını bağlamak (`infra/landing/README.md`), canlı adreste kontrol.
+- **Devam notu (21.11.2026):** Yapılan: sayfa, ekran görüntüleri ve `build.sh` PR #152'de (inceleme bekliyor). · Sıradaki adım: #152 ve Anıl'ın #71'i birleşince Cloudflare → Workers & Pages → Create → Pages → Connect to Git; ayarlar `infra/landing/README.md` tablosunda (build komutu, çıktı `web/yasal-site/dist`, `NODE_VERSION=22`, `APP_URL`); Custom domains: `cvnebakalim.com` + `www`. Sonra canlıda kontrol: kök sayfa, `/gizlilik/`, `/hesap-silme/`, `_headers` (CSP), telefonda görünüm. · Açık sorular / engeller: #71 (Anıl) birleşmedi; web arayüzünün adresi (`app.cvnebakalim.com` Pages mi tünel mi) Anıl'la kesinleşmedi; Android bağlantısı T-095'te eklenecek. · Branch: `ataberk/tanitim-sayfasi`
 
 ---
 
@@ -290,39 +296,44 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-071 · E2E testleri (Playwright)
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 14.12.2026 – 20.12.2026 · **Öncelik:** P0 · **Efor:** 10 saat · **Alan:** Test & QA
 - **Bağımlılık:** T-053 (Anıl)
 - **Destek:** Anıl
 - **Çıktı:** tests/e2e
 - **Kabul kriteri:** Kritik akışlar: kayıt → CV yükle → sonuç → kaynak aç → hesap sil. CI'da docker compose ile ayağa kaldırılan geçici ortama karşı gece çalışır (karar #30: ayrı staging sunucusu yok).
+- **Not:** 15.11.2026. `tests/e2e/` (Playwright 1.64.1): `kritik-akis.spec.ts` kayıt → giriş → CV yükle (çalışma anında üretilen sahte PDF) → sonuç → kaynak aç (yeni sekme, dış istek yok) → hesap sil → silinen hesapla giriş reddi. Ortam `tests/e2e/ortam.sh` (docker compose, `careerai-e2e`, boş kurulup silinir; migration + seed-taxonomy + resources-seed); CI `.github/workflows/e2e.yml` her gece 03:30, PR'da sadece E2E dosyaları değişince. Yerelde 3 kez üst üste geçti (~12 sn). **Geçici:** `ExampleAnalyzer` eksik yetkinlik/kaynak yazmadığı için test o adımda sözleşme örneği biçiminde bir öneri ekler; T-057 veya ExampleAnalyzer'ın `missing_skills` yazması (Anıl) gelince kaldırılacak.
 
 ### T-072 · Yük testi (k6 / Locust)
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 14.12.2026 – 20.12.2026 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Test & QA
 - **Bağımlılık:** T-057 (Burak), T-035
 - **Destek:** Burak
 - **Çıktı:** Yük testi raporu
 - **Kabul kriteri:** 20 eşzamanlı kullanıcı, 30 dk. Hedef: API p95 < 300 ms (analiz hariç), hata oranı < %1, RAM < %85. Kuyruk birikme süresi ölçüldü; worker sayısı buna göre ayarlandı.
+- **Not:** 18.11.2026: k6 betiği ve çalıştırıcı hazır (`tests/yuk/`). API kısmı ölçüldü (E2E ortamı, örnek analiz): 20 kullanıcı 30 dk, p95 49,5 ms, hata %0, RAM en yüksek %14,7 (`tests/yuk/README.md`). Kalan: T-057 (Burak) gelince gerçek analizle kuyruk bekleme süresini ölçüp worker/kuyruk sınırlarını ayarlamak.
 
 ### T-075 · Production ortamı kurulumu
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 14.12.2026 – 20.12.2026 · **Öncelik:** P0 · **Efor:** 10 saat · **Alan:** DevOps / Altyapı
 - **Bağımlılık:** T-036, T-064
 - **Destek:** —
 - **Çıktı:** Production ortamı
 - **Kabul kriteri:** PC'de ayrı compose projesi (`careerai-prod`, kendi volume'ları); en az yetkili DB kullanıcıları; sırlar `.env` (sadece bu PC'de, Windows kullanıcı izinleriyle korunur, repoda yok); hiçbir servis host'a port açmaz, dış erişim sadece `cloudflared`; kaynak limitleri (mem_limit), `restart: unless-stopped`. PC kapalıyken kaçan gece toplaması açılışta telafi edilir (R-18).
+- **Not:** 15.11.2026. Ayrı `careerai-prod` projesi, kendi volume'ları, `mem_limit` + `restart: unless-stopped` (15 servisin hepsi), host'a port yok (tek istisna Grafana 127.0.0.1) zaten vardı; denetlendi. Yeni: en az yetkili `careerai_app` rolü (`infra/pc/app-role.sql`, deploy.sh `setup_app_role`; migration sahip rolle `migrate`), view yenileme migration 0004 `refresh_role_skill_stats()` (SECURITY DEFINER), `audit_logs` sadece ekleme; test `backend/tests/db/test_app_role.py`. Kaçan gece toplaması açılışta telafi (`scraper/collector/tasks.py` `missed_nightly`, test `test_catch_up.py`). `.env.prod` izinleri sadece Ataberk/SYSTEM/Administrators (icacls, `infra/pc/deploy.md` §2). Production'da denendi: api ve worker-data `careerai_app` ile bağlı, DDL ve doğrudan REFRESH reddediliyor, kaçan toplama açılışta başladı. #89 ve #94'ün (o da #88'in) üstüne kurulu.
+- **Not (22.11.2026, çift toplama):** PC 21.11 21:17'de yeniden başladı, Docker Desktop otomatik başlamadığı için 03:00 kaçtı. 03:23'te açılınca beat kaçan 03:00'ü kendisi de tetikledi, telafi de kuyruğa koydu: iki görev arka arkaya çalıştı (03:23–03:37 ve 03:37–), kilit tek eşzamanlı işçide ikincisini durdurmuyordu. `nightly()` artık son 03:00'ten sonra toplama başladıysa atlıyor (`nightly_slot`, `ran_since`; elle `force=True`), test `test_catch_up.py`. Kalan (elle): Docker Desktop → Settings → General → "Start Docker Desktop when you sign in".
 
 ### T-079 · Mimari doküman ve ADR'ler
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 21.12.2026 – 27.12.2026 · **Öncelik:** P1 · **Efor:** 6 saat · **Alan:** Dokümantasyon
 - **Bağımlılık:** T-075
 - **Destek:** Burak
 - **Çıktı:** docs/architecture
 - **Kabul kriteri:** Mimari kararlar (neden Ollama, neden pgvector, neden Celery) ADR olarak; deployment diyagramı.
+- **Not:** 18.11.2026: `docs/architecture/`: dört ADR (Ollama, pgvector, Celery + Redis, PC + Cloudflare Tunnel) ve production deployment diyagramı (`deployment.md`: servisler, ağ sınırları, deploy ve yedek akışı, bellek bütçesi). `docs/diagrams/component-deployment.md`'deki eski VPS diyagramı oraya yönlendirildi.
 
 ---
 
@@ -339,30 +350,36 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-087 · Felaket kurtarma tatbikatı
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 28.12.2026 – 03.01.2027 · **Öncelik:** P0 · **Efor:** 6 saat · **Alan:** Operasyon / İzleme
 - **Bağımlılık:** T-068, T-075
 - **Destek:** —
 - **Çıktı:** DR tatbikat raporu
 - **Kabul kriteri:** Başka bir bilgisayara (ör. Burak'ın veya Anıl'ın) yedekten sıfırdan kurulum ve tünelin oraya taşınması. Hedef: RTO < 4 saat, RPO < 24 saat. Süre ölçülüp runbook'a yazıldı.
+- **Not:** 20.11.2026: Başka bilgisayarda tatbikat **iptal edildi (karar #37)**; görev prosedür ve production PC'sindeki geri yükleme testiyle kapatıldı. Kabul kriterindeki RTO ölçülmedi. 18.11.2026: Prosedür ve tatbikat kaydı hazır (`docs/runbook/felaket-kurtarma.md`); production PC'sinde gerçek veriyle geri yükleme testi geçti (1,97 MB, 12 sn, 11 tablo eşleşti). Kalan: Burak'ın veya Anıl'ın bilgisayarında tatbikat (geçici `dr-test` tüneliyle), süreleri tabloya yazmak; önce parola yöneticisindeki `.env.prod` kaydının eksiksiz olduğu kontrol edilmeli (prosedür 0. adım).
 
 ### T-088 · Operasyon runbook'u
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 04.01.2027 – 10.01.2027 · **Öncelik:** P0 · **Efor:** 6 saat · **Alan:** Operasyon / İzleme
 - **Bağımlılık:** T-087
 - **Destek:** Burak, Anıl
 - **Çıktı:** docs/runbook
 - **Kabul kriteri:** Deploy, rollback, Ollama yeniden başlatma, disk dolu, kuyruk birikmesi, veri ihlali şüphesi senaryoları için adım adım prosedür ("Operasyon & SLO" sayfası).
+- **Not:** 18.11.2026: `docs/runbook/operasyon.md`: altı senaryo, her biri uyarı adı, sorumlu, hedef süre ve production PC'sinde Git Bash'te çalışan komutlarla. Rollback'teki migration geri alma `make backup-migration-test` ile gerçek veride denendi. Veri ihlali bölümü sır yenileme tablosu ve 72 saat KVK Kurulu bildirimini içerir (go-live #39). Ollama (Burak) ve analiz kuyruğu (Anıl) bölümleri PR incelemesinde sahiplerince kontrol edilmeli; ekibin okuması go-live #44. T-087 tatbikatı bitince felaket-kurtarma.md'deki süreler buraya da yansıtılır.
 
 ### T-091 · Go-live provası
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 04.01.2027 – 10.01.2027 · **Öncelik:** P0 · **Efor:** 4 saat · **Alan:** Go-Live
 - **Bağımlılık:** T-075, T-088
 - **Destek:** Burak, Anıl
 - **Çıktı:** Prova notu
 - **Kabul kriteri:** PC'de prova projesinde (`careerai-staging`) production'ın birebir kopyasıyla deploy + rollback provası; checklist üzerinden kuru çalıştırma; sunum B planı (127.0.0.1'de yerel demo, telefondan internet paylaşımı) denendi.
+- **Not:** 21.11.2026: deploy + rollback provasının ilk turu yapıldı (go-live #49): production dökümüyle 146 sn, geri yükleme prosedüründeki yetki hatası düzeltildi (`docs/runbook/operasyon.md` 2. bölüm). `infra/pc/.env.staging` bu PC'de oluşturuldu. Ocak'ta v1.0.0 adayıyla tekrarlanacak; kalan: checklist kuru çalıştırma.
+- **Not (24.11.2026, kuru çalıştırma):** Listenin tamamı production'a karşı yürütüldü (`docs/go-live.md` "Kuru çalıştırma"): 50 maddeden Uygun 16, Kısmen 20, Değil 8, ölçülemedi/zamanı değil 6 (#34 karar #39 ile yeniden yazıldı). Kritik açıklar: #25 ve #30 (analiz işçisi production'da yok, T-057), #36 (yasal sayfalar, #71), #41 (Play testi 21.12'de). Ocak'ta v1.0.0 adayıyla bu tablo yeniden doldurulur.
+- **Not (21.11.2026, B planı):** `make prod-local` + yeni `make prod-local-web` / `prod-local-down` ile yerel demo ~1 dk'da hazır, production verisiyle tarayıcıda denendi (`infra/pc/deploy.md` §6). Düzeltilen: B planında CORS kapalıydı, yerel web derleme komutu yoktu. Kalan: telefondan internet paylaşımıyla tünel denemesi (Ataberk, elle), analiz akışı T-057'den sonra.
+- **Not (28.11.2026):** Kuru çalıştırma güncellendi (`docs/go-live.md`): #3 SSL Labs A+, #21 tünel durdurma testi, #18 yavaş sorgu (prova ortamında tek oturum, karar #40) Uygun; #48 iptal (karar #41). Özet: 49 madde, Uygun 19 · Kısmen 18 · Değil 7 · Ölçülemedi 5. Kalan (Ataberk): #2 başka cihazdan port taraması, #51 telefon paylaşımıyla tünel, #44 ekip onayı, #1 BitLocker (canlıdan hemen önce); Ocak'ta v1.0.0 adayıyla deploy + rollback ve kuru çalıştırma tekrarı.
 
 ---
 
@@ -375,7 +392,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Bağımlılık:** T-093 (Anıl)
 - **Destek:** Burak, Anıl
 - **Çıktı:** Canlı sistem
-- **Kabul kriteri:** v1.0.0 etiketi; PC'de `make deploy TAG=v1.0.0`; migration; smoke test alan adı üzerinden; DNS/tünel/SSL kontrolü; başarısızlıkta 15 dk içinde rollback.
+- **Kabul kriteri:** v1.0.0 etiketi; PC'de `bash infra/pc/deploy.sh v1.0.0` (`infra/pc/deploy.md` §4; migration betiğin içinde); smoke test alan adı üzerinden; DNS/tünel/SSL kontrolü; başarısızlıkta 15 dk içinde rollback.
 
 ### T-097 · Hypercare (2 hafta yakın izleme)
 
@@ -384,4 +401,4 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Bağımlılık:** T-094
 - **Destek:** Burak, Anıl
 - **Çıktı:** Hypercare raporu
-- **Kabul kriteri:** Günlük: hata oranı, analiz süresi, kuyruk, disk, yedek kontrolü; PC açık saatleri (09:00–23:00) duyuruldu; nöbet çizelgesi (her gün 1 kişi); kritik hatalara 4 saat içinde müdahale.
+- **Kabul kriteri:** Günlük: hata oranı, analiz süresi, kuyruk, disk, yedek kontrolü; PC açık saatleri (09:00–23:00) duyuruldu; günlük kontrolü Ataberk yapar, bakamayacağı gün Burak'a veya Anıl'a önceden haber verir (nöbet çizelgesi yok, karar #41); kritik hatalara 4 saat içinde müdahale.

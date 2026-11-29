@@ -140,12 +140,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-027 · Kongre sunumu ve canlı demo
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 09.11.2026 – 15.11.2026 · **Öncelik:** P0 · **Efor:** 6 saat · **Alan:** Kongre / TÜBİTAK
 - **Bağımlılık:** T-026
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Demo videosu + sunum
 - **Kabul kriteri:** Posterin yerleştirilmesi; 3 dakikalık anlatım provası (herkes sunabilmeli); yedek olarak 2 dk demo videosu.
+- **Devam notu (13.11.2026):** Yapılan: anlatım metni, demo planı, soru-cevap ve prova listesi `docs/kongre/sunum-ve-demo.md` (07.11'de güncel gerçeklere göre düzeltildi). Videoda gösterilecek ekranlar (#62/#63/#65/#72) ve `backend/scripts/seed_demo.py` main'de. · Sıradaki adım: (1) Docker'ı aç: Anıl'ın PC'sinde "yeterli sistem kaynağı yok" hatası (WSL bellek ayıramıyor; 16 GB RAM'in ~3 GB'ı boş). Çözüm önerisi `%USERPROFILE%\.wslconfig` → `[wsl2] memory=6GB swap=4GB` (Anıl'ın onayı bekleniyor), ağır uygulamaları kapatıp Docker Desktop'ı yeniden başlat; "Reset to factory defaults" kullanma. (2) `make up` (sadece postgres + redis yeter), `backend/`'de `seed_test_user.py` ve `seed_demo.py`, backend + web'i 127.0.0.1'de başlat. (3) Akışı tarayıcıda yürütüp ekran görüntüleri al, ffmpeg ile plandaki zamanlamaya göre alt yazılı MP4 yap, örnek veri ekranlarına "Örnek veri" etiketi. (4) Ekipçe prova. · Açık sorular / engeller: Docker (yukarıda); kongre günü ve stant saati (görev bitişi 15.11); T-026 poster teslimi. · Branch: anil/kongre-sunumu
 
 ### T-039 · Asenkron analiz işi (Celery + Redis)
 
@@ -155,7 +156,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Burak
 - **Çıktı:** Kuyruk altyapısı
 - **Kabul kriteri:** POST /analyses → 202 + analysis_id; durum: queued/processing/done/failed; ilerleme SSE veya polling ile; görev zaman aşımı 180 sn; otomatik 1 tekrar deneme.
-- **Not:** 05.11.2026: Celery `analysis` kuyruğu (`app/worker/`), CV baytları kalıcılığı kapalı ayrı Redis'te (`CV_REDIS_URL`, 1 saat), mesajda sadece kimlik. Soft 180 sn, geçici hatada 1 tekrar. `POST /analyses` artık giriş ve saatlik sınır istiyor, kayıt PostgreSQL'de; ilerleme `GET /analyses/{id}` ile yoklama (SSE yok). Askıda kalan analiz 65 dk sonra ilk yoklamada `failed` olur. Gerçek akış T-057'de `app/services/analyzer.py`'ye bağlanır; local/test dışında o zamana kadar analiz `failed` olur. Yetkinlik listeleri T-048'de. Docker'da gerçek API, Linux işçisi, PostgreSQL ve iki Redis ile denendi. Ataberk: compose ve staging'e CV Redis'i (`--save "" --appendonly no`, `maxmemory`, `noeviction`), `.env.example`'a `CV_REDIS_URL`, analiz işçisi servisi.
+- **Not:** 05.11.2026: Celery `analysis` kuyruğu (`app/worker/`), CV baytları kalıcılığı kapalı ayrı Redis'te (`CV_REDIS_URL`, 1 saat), mesajda sadece kimlik. Soft 180 sn, geçici hatada 1 tekrar. `POST /analyses` artık giriş ve saatlik sınır istiyor, kayıt PostgreSQL'de; ilerleme `GET /analyses/{id}` ile yoklama (SSE yok). Askıda kalan analiz 65 dk sonra ilk yoklamada `failed` olur. Gerçek akış `app/services/analyzer.py`'deki `AiAnalyzer` ile `ai/pipeline.analyze_cv`'ye bağlı (28.11.2026, T-057 backend kısmı): `pipeline` paketi kuruluysa (analiz işçisi imajı, #163) o kullanılır, veritabanına salt okunur bağlanır, `AnalysisError.code` aynı kodla `failed` olur; paket yoksa local/test'te sözleşme örneği, başka ortamda `failed`. Yetkinlik listeleri T-048'de. Docker'da gerçek API, Linux işçisi, PostgreSQL ve iki Redis ile denendi. Ataberk: compose ve staging'e CV Redis'i (`--save "" --appendonly no`, `maxmemory`, `noeviction`), `.env.example`'a `CV_REDIS_URL`, analiz işçisi servisi.
 
 ### T-040 · Web arayüzü altyapısı (Electron ile ortak)
 
@@ -243,16 +244,17 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** —
 - **Çıktı:** Kurulum dosyaları
 - **Kabul kriteri:** Web arayüzünü sarmalar; contextIsolation açık, nodeIntegration kapalı; electron-builder ile Windows (NSIS) ve macOS (dmg); electron-updater + GitHub Releases ile otomatik güncelleme.
-- **Devam notu (13.11.2026):** Yapılan: `web/desktop/` (Electron 44, app://careerai protokolü, güvenli webPreferences, CSP, dış bağlantılar sistem tarayıcısında, izinler kapalı, electron-updater); Windows NSIS kurulum dosyası üretildi ve paketli uygulama `--smoke` ile denendi. Simge (`web/desktop/resources/icon.png`) ve backend varsayılan `CORS_ORIGINS`'e `app://careerai` eklendi (testli). · Sıradaki adım: macOS dmg'yi bir Mac'te üretmek; güncellemenin çalışması için repo/yayın yeri kararı (özel repo token'sız indirilemez); production `.env.prod`'da `CORS_ORIGINS`'e `app://careerai` (Ataberk). · Açık sorular / engeller: Mac erişimi; kod imzalama yok (uyarılar README'de). · Branch: anil/electron-cors-simge
+- **Devam notu (17.11.2026):** Yapılan: `web/desktop/` (Electron 44, app://careerai protokolü, güvenli webPreferences, CSP, dış bağlantılar sistem tarayıcısında, izinler kapalı, electron-updater); Windows NSIS kurulum dosyası üretildi ve paketli uygulama `--smoke` ile denendi. Simge (`web/desktop/resources/icon.png`) ve backend varsayılan `CORS_ORIGINS`'e `app://careerai` eklendi (testli, #84). Görünen ad Cv'ne Bakalım! (#99): kurulum dosyası `CvneBakalim-Setup-<sürüm>.exe`, `userData` eski adla (`%APPDATA%\CareerAI`) sabit. · Sıradaki adım: macOS dmg'yi bir Mac'te üretmek; güncellemenin çalışması için repo/yayın yeri kararı (özel repo token'sız indirilemez); production `.env.prod`'da `CORS_ORIGINS`'e `app://careerai` (Ataberk). · Açık sorular / engeller: Mac erişimi; kod imzalama yok (uyarılar README'de). · Branch: (yeni iş için açılacak)
 
 ### T-065 · KVKK aydınlatma metni, açık rıza, gizlilik politikası, kullanım koşulları
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 30.11.2026 – 06.12.2026 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Güvenlik & KVKK
 - **Bağımlılık:** T-030 (Burak)
 - **Destek:** Burak
 - **Çıktı:** Yasal metinler (web sayfası)
 - **Kabul kriteri:** Danışman/hukuk birimi kontrolü; uygulama içi onay; consents tablosuna sürüm kaydı; gizlilik politikası URL'si (mağazalar için zorunlu); VERBİS yükümlülüğü değerlendirildi.
+- **Devam notu (07.11.2026):** Yapılan: dört metnin taslağı + hesap silme sayfası `docs/yasal/`; metinler karar #30'a göre güncellendi (barındırma Türkiye'deki ekip bilgisayarı, Cloudflare = yurt dışı aktarım, yedek en fazla 35 gün); Cloudflare Pages için statik site üreticisi `web/yasal-site/build.mjs` (`npm run build:yasal`); kayıt ekranı onay sürümü `2026-12-taslak`. · Sıradaki adım: README'deki açık noktaları danışmana götürmek (veri sorumlusu, hukuki sebep, yurt dışı aktarım dayanağı, VERBİS); Profil ekranında verileri indirme ve hesap silme düğmeleri; Pages projesini Ataberk'le kurmak. · Açık sorular / engeller: audit_logs ve refresh_tokens temizlik işi yok; disk şifrelemesi teyidi; e-posta servisi seçilmedi. · Branch: anil/kvkk-metinleri
 
 ### T-069 · API entegrasyon testleri
 
@@ -279,12 +281,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-078 · Beta / UAT planı ve beta kullanıcı toplama
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 21.12.2026 – 27.12.2026 · **Öncelik:** P0 · **Efor:** 6 saat · **Alan:** Test & QA
 - **Bağımlılık:** T-053
 - **Destek:** Ataberk, Burak
 - **Çıktı:** UAT planı
 - **Kabul kriteri:** 20-30 öğrenci beta kullanıcısı; test senaryoları; geri bildirim formu + SUS anketi; hata bildirme kanalı.
+- **Devam notu (18.11.2026):** Yapılan: UAT planı `docs/uat/beta-uat-plani.md` (takvim, katılımcı toplama ve duyuru metni, onam, 6 görev senaryosu ve başarı ölçütleri, P0–P3 triyaj, ölçümler, SUS ve ek sorular); web'de her sayfada "Hata bildir" bağlantısı (`web/src/support.ts`, `iletisim@cvnebakalim.com`, go-live #47). · Sıradaki adım: 15.12'ye kadar kayıt ve anket formu, duyuru; 21.12'de Play kapalı testçileri bu listeden. · Açık sorular / engeller: etik kurul onayı/muafiyet (Burak), form aracı ve gelen kutusunu kimin okuyacağı (ekip), `iletisim@` adresinin gerçekten posta alıp almadığı (Ataberk, Cloudflare Email Routing). · Branch: anil/beta-uat-plani
 
 ### T-080 · API dokümantasyonu ve README'ler
 
@@ -320,12 +323,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-089 · Masaüstü dağıtım
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 04.01.2027 – 10.01.2027 · **Öncelik:** P1 · **Efor:** 4 saat · **Alan:** Web / Masaüstü
 - **Bağımlılık:** T-059
 - **Destek:** —
 - **Çıktı:** Release v1.0.0-rc
 - **Kabul kriteri:** Windows kurulum dosyası ve macOS dmg; imzasız kurulum uyarıları (SmartScreen/Gatekeeper) için kullanıcı rehberi; indirme sayfası.
+- **Devam notu (18.11.2026):** Yapılan: imzasız kurulum rehberi `docs/kurulum/masaustu-kurulum.md` (SmartScreen, Gatekeeper, macOS elle güncelleme, SHA-256 doğrulama, kaldırma, sorun giderme); yayın yeri önerisi karar #36 (ayrı, açık sürüm reposu). · Sıradaki adım: #36 onaylanınca Ataberk repoyu açar, `build.publish.repo` değişir; rehber #71 birleşince yasal sitede indirme sayfası olur; v1.0.0-rc yayınında dosya adları ve SHA-256 özetleri sayfaya eklenir. · Açık sorular / engeller: karar #36 onayı; macOS dmg için Mac erişimi (T-059). · Branch: anil/masaustu-kurulum-rehberi
 
 ### T-090 · Mağaza kayıtları
 

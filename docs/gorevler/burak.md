@@ -91,13 +91,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-044 · Prompt versiyonlama
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 09.11.2026 – 15.11.2026 · **Öncelik:** P1 · **Efor:** 4 saat · **Alan:** AI / NLP
 - **Bağımlılık:** T-031
 - **Destek:** —
 - **Çıktı:** Prompt kütüphanesi
 - **Kabul kriteri:** Prompt'lar /ai/prompts altında versiyonlu; her analizde model_name ve prompt_version kaydedilir (tekrarlanabilirlik).
-- **Devam notu (07.11.2026):** Yapılan: `ai/prompts/` (`get_prompt`, `model_info`, `skill_extraction/v1.txt`); v1, T-018 benchmark prompt'unun birebir aynısı ve `benchmark_llm.py` onu kütüphaneden okuyor. · Sıradaki adım: analiz akışı henüz yok; T-032'de LLM çağrısı `get_prompt("skill_extraction")` kullanacak, T-057'de işçi `model_info` değerlerini sonuca ve `analyses` tablosuna yazacak. Kriterin "her analizde kaydedilir" kısmı bu yüzden açık. · Açık sorular / engeller: T-043 ikinci prompt'u getirince sözleşmedeki tek `prompt_version` alanının nasıl kullanılacağı karar ister. · Branch: burak/prompt-versiyonlama
+- **Not (29.11.2026):** Prompt'lar `ai/prompts/` altında sürümlü (`CURRENT`: skill_extraction v2, recommendation v1); `ai/pipeline` her sonuçta `model: {name, prompt_version}` döndürüyor ve analiz işçisi (#173, `backend/app/services/analysis_runner.py`) bunları `analyses.model_name` / `analyses.prompt_version`'a yazıyor. İki prompt'un tek alanda yazılma biçimi karar #38'de; karar hâlâ Anıl ve Ataberk'in onayını bekliyor.
 
 ---
 
@@ -115,30 +115,33 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-041 · Embedding servisi
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 16.11.2026 – 22.11.2026 · **Öncelik:** P0 · **Efor:** 10 saat · **Alan:** AI / NLP
 - **Bağımlılık:** T-013 (Ataberk), T-033 (Ataberk)
 - **Destek:** Ataberk
 - **Çıktı:** ai/embedding modülü
 - **Kabul kriteri:** Çok dilli model (paraphrase-multilingual-MiniLM-L12-v2 veya multilingual-e5-small, 384 boyut). Yetkinlik ve ilan vektörleri toplu üretilip pgvector'e yazılır.
+- **Not:** Model MiniLM yerine multilingual-e5-small (leave-one-out doğruluk %53 → %65; ölçüm `ai/README.md`), `docs/kararlar.md`'ye ekip kararı olarak yazılmalı. T-042 eşiği bu modelde ~0,90 (0,80 her şeyi eşler). Ataberk için: gece toplamasına `python -m embedding` adımı, işçi imajına modelin önceden indirilmesi, `catalog.py`'deki model yorumu ve T-013 ölçümünün gerçek vektörlerle tekrarı.
 
 ### T-042 · Eşleştirme algoritması
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 16.11.2026 – 29.11.2026 · **Öncelik:** P0 · **Efor:** 16 saat · **Alan:** AI / NLP
 - **Bağımlılık:** T-041, T-032, T-045 (Ataberk)
 - **Destek:** —
 - **Çıktı:** ai/matching modülü
 - **Kabul kriteri:** Pozisyon için talep ağırlığı = ilan frekansı × TF-IDF; kosinüs benzerliği ile anlamsal eşleşme (eşik 0,80, ayarlanabilir); 0-100 uyum skoru; eksik yetkinlikler talep oranına göre sıralanır.
+- **Not:** `ai/matching` (`match`, `load_role_demand`). Anlamsal eşik varsayılanı 0,90: kriterdeki 0,80 MiniLM içindi, T-041'de seçilen e5-small'da her şeyi eşliyor; eşik parametre olarak ayarlanabilir. Anlamsal eşleşme sadece taksonomide olmayan adlara uygulanır (farklı taksonomi yetkinlikleri vektörle eşlenmez). Sözleşmede `low_data` alanı yok; karar #23'teki uyarı için API'ye ayrı alan gerekirse sözleşme önerisi yapılmalı (Anıl). 10 sentetik CV'de hedef pozisyon 9'unda 1. sırada (README). #79 (T-041) birleşince PR açılır.
 
 ### T-043 · Kaynak öneri üretimi (RAG)
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 23.11.2026 – 29.11.2026 · **Öncelik:** P0 · **Efor:** 12 saat · **Alan:** AI / NLP
 - **Bağımlılık:** T-042, T-046 (Ataberk)
 - **Destek:** Ataberk
 - **Çıktı:** ai/recommendation modülü
 - **Kabul kriteri:** Eksik yetkinlik için aday kaynaklar DB'den çekilir; LLM SADECE bu listeden seçer ve Türkçe gerekçe yazar → uydurma link imkânsız. Örn: "İncelenen 150 ilanın %75'i Docker istiyor".
+- **Not:** 17.11.2026. `ai/recommendation` (`load_candidates`, `recommend`): adaylar `resources`'tan (sadece `is_alive`); LLM sadece aday numarası seçer, numara o yetkinliğin adaylarında yoksa atılır, link/başlık her zaman DB kaydından gelir. İlan istatistiği cümlesi koddan üretilir (LLM sayı yazmaz); bozuk gerekçe veya LLM hatasında kurallı seçim ve gerekçe. Prompt `prompts/recommendation/v1.txt`. Deneme: `resources.csv` adayları + Llama 3.1 8B, 9/9 geçerli seçim, 9/9 LLM gerekçesi, 7,8 sn (ilk çağrı 85 sn). SQL geçici tablolarla test edildi; gerçek `resources` tablosuyla deneme T-057'de. Açık soru: analizde artık iki prompt var (`skill_extraction` v1, `recommendation` v1), sözleşmede tek `prompt_version` alanı; T-057'de nasıl yazılacağı kararlaştırılmalı (bkz. T-044).
 
 ---
 
@@ -146,12 +149,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-054 · AI modülü birim testleri
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 30.11.2026 – 06.12.2026 · **Öncelik:** P1 · **Efor:** 8 saat · **Alan:** Test & QA
 - **Bağımlılık:** T-042
 - **Destek:** —
 - **Çıktı:** tests/ai
 - **Kabul kriteri:** pytest; parsing, PII, çıkarım, eşleştirme için birim testler; kapsama ≥ %70; CI'da zorunlu.
+- **Not:** 21.11.2026. Kapsama %96,6 (parsing, pii, extraction, matching, recommendation, embedding, prompts; 376 test). `ai/pyproject.toml`: pytest-cov ve `fail_under = 70`; eşik sadece `pytest --cov` ile devreye girer (tek dosya çalıştırma kırmızı olmasın, #157 incelemesi). Ataberk'e: CI'daki AI işinde komut `pytest -rs --cov` olmalı; AI işini zorunlu kontrollere eklemek (branch koruması); mypy kapsamı #159'da.
 
 ### T-055 · Model değerlendirme raporu
 
@@ -164,30 +168,33 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-057 · AI worker'ının kuyruğa entegrasyonu
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 30.11.2026 – 06.12.2026 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** AI / NLP
 - **Bağımlılık:** T-039 (Anıl), T-043
 - **Destek:** Anıl
 - **Çıktı:** worker servisi
 - **Kabul kriteri:** Celery worker eşzamanlılık = 1 (RAM koruması), görev zaman aşımı, başarısız işler için hata kaydı ve kullanıcıya anlamlı mesaj; LLM düşerse v1 sözlük sonucuyla devam.
+- **Devam notu (21.11.2026):** Yapılan: AI tarafı `ai/pipeline` (`analyze_cv(pdf, role_id=, conn=)`): PDF → maskeleme → çıkarım v2 → eşleştirme → öneri; sözleşme hata kodları (`AnalysisError`), 165 sn bütçe, LLM düşerse v1 + kurallı öneri; karar önerisi #38 (`prompt_version` biçimi). Eşzamanlılık 1, 180 sn sınır ve hata kaydı Anıl'ın işçisinde (T-039, #123) hazır. · Sıradaki adım: Anıl `backend/app/services/analyzer.py`'de `AiAnalyzer` ile `analyze_cv` sonucunu `output_from_result`'a bağlar (`AnalysisError.code` → `AnalysisFailed`); analiz işçisinin imajına `ai` paketi ve modeller (Ataberk/Anıl); sonra gerçek veritabanı ve Ollama ile uçtan uca deneme, görev Tamamlandı. · Açık sorular / engeller: karar #38 onayı; production kaynak havuzu küçük (yetkinlik başına 2, Ataberk büyütüyor). · Branch: burak/ai-pipeline
 
 ### T-060 · React Native (Expo) proje kurulumu
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 30.11.2026 – 06.12.2026 · **Öncelik:** P0 · **Efor:** 6 saat · **Alan:** Mobil
 - **Bağımlılık:** T-040 (Anıl)
 - **Destek:** Anıl
 - **Çıktı:** mobile/ iskeleti
 - **Kabul kriteri:** Expo + TypeScript; web ile ortak API istemcisi ve tipler; expo-secure-store ile token saklama; EAS Build yapılandırması.
+- **Not:** 21.11.2026. `mobile/`: Expo SDK 58 + TypeScript (5.9, web ile aynı ana sürüm; openapi-typescript TS 6'yı desteklemiyor). Tipler web'in `openapi.json`'ından `npm run gen:api` ile üretilir, istemci web'deki gibi `openapi-fetch` + aynı yenileme kuralları (`src/auth/session.ts`). Refresh token `expo-secure-store`'da (bu cihaza özel), access token bellekte. `eas.json`: `preview` (APK) ve `production` (AAB), API `https://api.cvnebakalim.com`; ilk EAS derlemesi için Expo hesabı ve `eas init` gerekir. `npm run typecheck` temiz, `expo export --platform android` paketliyor. `package-lock.json` eklendi (güvenlik raporu G-8); `npm audit`: 3 orta seviye, Expo'nun derleme aracındaki minimatch (uygulamaya girmiyor, düzeltme Expo güncellemesiyle). Ekran şimdilik backend sağlığı; giriş ve CV yükleme T-061.
 
 ### T-061 · Mobil ekranlar — giriş, KVKK onayı, CV yükleme
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 07.12.2026 – 13.12.2026 · **Öncelik:** P0 · **Efor:** 12 saat · **Alan:** Mobil
 - **Bağımlılık:** T-060, T-039 (Anıl)
 - **Destek:** Anıl
 - **Çıktı:** Mobil akış (1/2)
 - **Kabul kriteri:** Giriş/kayıt, KVKK onayı, CV seçme (expo-document-picker), analiz bekleme ekranı. Android cihazda test.
+- **Devam notu (22.11.2026):** Yapılan: `mobile/src/screens/` (Login, Register + üç KVKK onayı ve metin bağlantıları, Upload: pozisyon seçimi + `expo-document-picker` + yükleme, Analysis: 3 sn yoklama, arka planda durur, hata kodu ipuçları, bitince özet), `App.tsx` React Navigation (oturuma göre ekranlar, çıkış), `src/ui/` ortak bileşenler ve açık/koyu tema. Kurallar ve metinler web ile aynı. typecheck, lint ve `expo export --platform android` temiz. 22.11: main (T-060, #156) birleştirildi; #156 incelemesindeki not düzeltildi: yeni refresh token güvenli depoya yazılamazsa eski token silinir (`src/auth/tokenStore.ts`), oturum o açılışta bellekte sürer, sonraki açılışta yeniden giriş istenir. PR #161 incelemesi: seçilen PDF'in önbellek kopyası yükleme bitince, başka dosya seçilince ve ekrandan çıkınca silinir (`discardCvCopy`, `src/analysis/cvFile.ts`; `expo-file-system` eklendi). · Sıradaki adım: Android cihazda (Expo Go veya `eas build --profile preview` APK) yerel backend'e karşı uçtan uca deneme: kayıt → giriş → PDF seç → yükle → bekleme → sonuç/hata; önbellek kopyasının yüklemeden sonra silindiğini ve hatalı yüklemeden sonra dosyanın yeniden seçilebildiğini, özellikle dosya yüklemesinin (FormData `{uri,name,type}` + openapi-fetch + 401 yenileme kopyası) cihazda çalıştığını doğrula. Sorun yoksa durum Tamamlandı. · Açık sorular / engeller: yasal metin adresleri (`cvnebakalim.com/aydinlatma/` …) site yayına girince açılır. · Branch: burak/mobil-ekranlar-1
 
 ---
 
@@ -204,30 +211,33 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-062 · Mobil ekranlar — sonuç panosu, kaynaklar, profil
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 14.12.2026 – 20.12.2026 · **Öncelik:** P0 · **Efor:** 12 saat · **Alan:** Mobil
 - **Bağımlılık:** T-061, T-048 (Anıl)
 - **Destek:** Anıl
 - **Çıktı:** Android AAB
 - **Kabul kriteri:** Sonuç panosu, kaynak detayı, geçmiş analizler, profil ve hesap silme; Android AAB üretimi (EAS Build).
+- **Devam notu (27.11.2026):** Yapılan: `mobile/src/analysis/ResultView.tsx` (uyum puanı, bulunanlar, talep oranlı eksikler, kaynaklar, geri bildirim, ilan/YouTube atfı), `screens/ResourceScreen.tsx` (kaynak detayı, tarayıcıda açma), `HistoryScreen.tsx` (20'şer sayfalama, aşağı çekip yenileme, onaylı silme), `ProfileScreen.tsx` (ad ve hedef pozisyon, onaylar + açık rızayı geri alma/verme, şifreyle hesap silme → giriş ekranına bilgiyle dönüş). Metinler ve kurallar web ile aynı; typecheck, lint, `expo-doctor` (20/20) ve `expo export --platform android` temiz. 27.11: main (T-061 #161, T-048) birleştirildi; API tipleri güncel (`gen:api` fark yok), typecheck/lint/export yine temiz. İlan kaynağı atfı (go-live #40) `ResultView`'da. · Sıradaki adım: (1) T-061 ile birlikte Android cihazda uçtan uca deneme; (2) AAB: Expo hesabıyla `npx eas-cli login`, `eas init` (proje kimliği `app.json`'a yazılır, commit'lenir), `npx eas-cli build -p android --profile production` → AAB indirilir; sonra durum Tamamlandı. · Açık sorular / engeller: Expo hesabı ekipçe açılmalı (kimin hesabı, Play Console ile aynı mı); verileri indirme mobilde yok, web'e yönlendiriliyor (gerekirse expo-sharing ile eklenir). · Branch: burak/mobil-ekranlar-2
 
 ### T-074 · Prompt injection koruması ve çıktı doğrulama
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 14.12.2026 – 20.12.2026 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** AI / NLP
 - **Bağımlılık:** T-032
 - **Destek:** —
 - **Çıktı:** ai/guard modülü
 - **Kabul kriteri:** CV metni veri olarak işaretlenir (talimatlar yok sayılır); çıktı Pydantic ile doğrulanır; 2 başarısız denemede sözlük tabanlı sonuca düşülür.
+- **Not:** Ayrı `ai/guard` yerine koruma LLM çağrısının yanında, `ai/extraction/llm.py` içinde (tek LLM çağrı noktası). Prompt `skill_extraction:v2`: CV `<cv>…</cv>` arasında veri, içindeki talimatlar yok sayılır; metindeki `<cv>`/`</cv>` taklitleri ve `<|...|>` sohbet belirteçleri gönderilmeden silinir. Yanıt Pydantic (`LlmResponse`, öğe bazında tolerans) ile doğrulanır; görünmez karakterler (U+200B vb.) de silinir; bozuk yanıtta 1 kez daha, farklı seed ile sorulur (çıkarımın 90 sn sınırı içinde kalırsa, #158 incelemesi), 2. başarısızlıkta v1 sözlük sonucu (`llm_error=INTERNAL`); zaman aşımında tekrar yok. Gerçek Ollama (llama3.1:8b) denemesi: model enjeksiyona kısmen uydu ve 7 uydurma yetkinlik önerdi, hepsi birleştirme kuralıyla atıldı (metinde/v1'de yok). Kalan risk: LLM, v1'de seviyesi bilinmeyen yetkinliklerin seviyesini doldurduğu için enjeksiyon seviyeyi şişirebilir; bu sadece CV sahibinin kendi analizini etkiler (CV'ye "ileri düzey" yazmakla aynı). `prompt_version` artık `skill_extraction:v2`.
 
 ### T-058 · Uçtan uca pipeline testleri (golden test)
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 21.12.2026 – 27.12.2026 · **Öncelik:** P1 · **Efor:** 6 saat · **Alan:** Test & QA
 - **Bağımlılık:** T-057
 - **Destek:** —
 - **Çıktı:** tests/e2e_pipeline
 - **Kabul kriteri:** 10 örnek CV: PDF → sonuç JSON; beklenen yetkinlikler sabit; şema doğrulaması. Prompt/model değişikliğinde regresyon yakalar.
+- **Not:** `ai/tests/e2e_pipeline/` (21.11.2026): `eval/dataset/synthetic` içindeki 10 sentetik PDF (8 metin, 2 taranmış) `analyze_cv` ile çalıştırılır; sonuçlar `golden/<cv_id>.json` ile birebir karşılaştırılır (prompt sürümü hariç), `jsonschema` ile sözleşmeye göre doğrulanır, CV başlığındaki uydurma kişisel bilgilerin sonuçta olmadığı denetlenir. CI'da LLM yok sayılır (belirleyici); `CAREERAI_OLLAMA_TEST=1` ile gerçek modelde golden yetkinliklerin kaybolmadığı denetlenir (llama3.1:8b, 8 CV, 92 sn, geçti). Pozisyon talebi `roles.json`'da sabit sahte veri. Taranmış CV'ler OCR (T-029) gelince golden yenilenmeli. PR, T-057 (#155) birleştikten sonra açılır (onun dalına kurulu).
 
 ### T-073 · Temel sızma testi
 

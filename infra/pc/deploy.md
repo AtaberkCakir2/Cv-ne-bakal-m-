@@ -34,6 +34,25 @@ cp infra/pc/.env.example infra/pc/.env.staging
 
 Postgres şifresi ilk açılışta veri tabanına yazılır; sonradan dosyada değiştirmek yetmez.
 
+**Dosya izinleri:** iki dosyayı da sadece kendi Windows kullanıcınız okusun (varsayılan izinde PC'deki her kullanıcı okuyabilir). PowerShell'de, repo kökünde:
+
+```powershell
+icacls infra\pc\.env.prod /inheritance:r /grant:r "$($env:USERNAME):F" "SYSTEM:F" "Administrators:F"
+icacls infra\pc\.env.staging /inheritance:r /grant:r "$($env:USERNAME):F" "SYSTEM:F" "Administrators:F"
+```
+
+Kontrol: `icacls infra\pc\.env.prod` çıktısında `BUILTIN\Users` satırı olmamalı.
+
+### Veri tabanı rolleri (T-075)
+
+| Rol | Kim kullanır | Yetki |
+|---|---|---|
+| `POSTGRES_USER` (`careerai`) | Migration (deploy.sh), yedek, elle bakım | Sahip (süper kullanıcı) |
+| `careerai_app` | api, worker-data (`APP_DB_PASSWORD`) | Tablolarda okuma/yazma; tablo oluşturamaz, silemez, `TRUNCATE` yok; `audit_logs`'ta sadece ekleme/okuma; istatistik yenileme sadece `refresh_role_skill_stats()` ile |
+| `careerai_monitor` | Grafana, postgres-exporter (`MONITOR_DB_PASSWORD`) | Salt okunur, sadece izleme sütunları |
+
+Rolleri deploy.sh her deploy'da migration'dan sonra kurar ve yetkileri yeniler (`infra/pc/app-role.sql`, `setup_monitor_role`); yeni tablolar da otomatik yetki alır. Şifreyi değiştirmek için dosyadaki değeri değiştirip yeniden deploy etmek yeter.
+
 ## 3. Cloudflare Tunnel (T-010, bir kez)
 
 Alan adı Cloudflare'e eklendikten (ad sunucuları Cloudflare'de) sonra:
@@ -43,7 +62,8 @@ Alan adı Cloudflare'e eklendikten (ad sunucuları Cloudflare'de) sonra:
 3. **Public Hostname** → **Add a public hostname**: Subdomain `api`, Domain `cvnebakalim.com`, Type `HTTP`, URL `api:8000`. Kaydedin.
 4. Cloudflare paneli → alan adı → **SSL/TLS** → **Edge Certificates**: **Always Use HTTPS** açık, **Minimum TLS Version** 1.2, **HSTS** açık.
 
-Admin paneli, Grafana ve veri tabanı için public hostname **eklenmez**.
+Grafana ve veri tabanı için public hostname **eklenmez**. Yönetim paneli api'nin içinde (`/admin`) olduğu için
+tünelden erişilir; o yol ayrıca Cloudflare Access ile korunur (`backend/app/admin/README.md`, "Cloudflare Access").
 
 ## 4. Deploy
 
@@ -54,11 +74,17 @@ git fetch --tags origin
 bash infra/pc/deploy.sh v1.0.0
 ```
 
-Betik sırayla: imajları çeker → postgres/redis/ollama'yı başlatır → veri tabanı dökümü alır (`~/careerai-yedek`, son 5) → `alembic upgrade head` → servisleri yeniler → `/health/ready` ile kontrol eder. Bir adım başarısız olursa önceki imajlara döner ve hata koduyla çıkar. Migration geri alınmaz; gerekirse döküm `pg_restore` ile yüklenir.
+Betik sırayla: imajları çeker → postgres/redis/ollama'yı başlatır → veri tabanı dökümü alır (`~/careerai-yedek`, son 5) → `alembic upgrade head` (sahip rolle) → uygulama ve izleme rollerini kurar → servisleri yeniler → `/health/ready` ile kontrol eder. Bir adım başarısız olursa önceki imajlara döner ve hata koduyla çıkar. Migration geri alınmaz; gerekirse döküm `pg_restore` ile yüklenir.
 
 İlk kurulumda modeli bir kez indirin: `make prod-model` (~5 GB). Yedek deposunu bir kez oluşturun: `make backup-init` (`infra/backup/README.md`).
 
 Durum ve loglar: `make prod-ps`, `make prod-logs`.
+
+Yönetim paneline admin vermek (kişi önce uygulamadan kayıt olur): `make prod-admin EMAIL=ad@ornek.com`.
+
+Yavaş sorgu raporu (go-live #18): `make prod-slow-queries`. Uygulama rolünün (`careerai_app`) en az 5 kez çalışmış sorgularını ortalama, yaklaşık p95 (ortalama + 1,645 × standart sapma) ve en yüksek süreyle listeler; hedef 50 ms üstü sorgu 0. Kaynak `pg_stat_statements`: `compose.yml`'de postgres'e yüklenir, eklentiyi `deploy.sh` (`setup_stats`) kurar. Sorgu metinleri normalleştirilmiştir (değerler `$1`), kişisel veri görünmez. Yeni ölçüm dönemi başlatmak (sayaçları sıfırlar): Git Bash'te `docker compose -p careerai-prod --env-file infra/pc/.env.prod -f infra/pc/compose.yml exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT pg_stat_statements_reset()"'`.
+
+**Kaçan gece toplaması (R-18):** PC 03:00'te kapalıysa veri işçisi açılışta son toplamanın zamanına bakar, kaçmışsa hemen başlatır (`scraper/collector/tasks.py`, `missed_nightly`). Logda `Gece toplaması kaçmış (…), şimdi başlatılıyor` görünür; elle bir şey yapmak gerekmez.
 
 ## 5. Prova ortamı
 
@@ -72,11 +98,44 @@ Go-live provası (T-091) ve aylık yedekten geri yükleme testi burada yapılır
 
 ## 6. Sunum B planı
 
-Alan adı açılmazsa api'yi sadece bu PC'ye açın: `make prod-local` → `http://127.0.0.1:8100`. Ağdaki başka cihazlar erişemez. Olay adımları: `docs/go-live.md`.
+Alan adı açılmazsa sunum aynı PC'de, aynı veriyle yerelden sürer. Ağdaki başka cihazlar erişemez (her şey 127.0.0.1). Git Bash'te, repo kökünde:
+
+```bash
+make prod-local          # api ayrıca 127.0.0.1:8100'de; yerel web'in kökenine CORS izni (tünel çalışmaya devam eder)
+make prod-local-web      # web arayüzü bu api'ye bağlı derlenir: http://127.0.0.1:5173 (Ctrl+C ile durur)
+# sunum bittikten sonra:
+make prod-local-down     # api normal ayarlarına döner, 8100 kapanır
+```
+
+Tarayıcıda `http://127.0.0.1:5173` → Durum sayfasında db/redis/ollama ✓ olmalı. Olay adımları: `docs/go-live.md` "Sunum sırasında dış erişim yok"; telefondan internet paylaşımıyla tünel de geri gelebilir (PC'yi telefonun ağına bağlayın, `cloudflared` kendiliğinden yeniden bağlanır).
+
+**Prova (21.11.2026, T-091 / go-live #51):** `make prod-local` 11 sn, `make prod-local-web` 35 sn (ilk `npm ci` dahil) → yaklaşık 1 dk'da yerel arayüz hazır. Gerçek tarayıcıda yerel arayüz production verisini okudu (12 pozisyon, kaynaklar, Durum sayfası), konsol hatası yok; tünel bu sırada da 200 verdi. `make prod-local-down` 9 sn; sonra 8100 kapalı, CORS eski hâlinde. Eskiden `compose.local.yml` sadece portu açıyordu: production'da `CORS_ORIGINS=[]` olduğu için tarayıcıdaki arayüz api'yi çağıramazdı; yerel web için derleme komutu da yoktu. Telefondan internet paylaşımı ve analiz akışı (analiz işçisi production'da yok, T-057) bu provada denenmedi.
+
+## 7. Vektörler (T-057 gelene kadar elle)
+
+Eşleştirme `skills.embedding` ve `job_postings.embedding` sütunlarını kullanır (pgvector, karar #35). AI işçisi production'a girene kadar bunları üreten servis yok; gece toplamasının eklediği yeni ilanların vektörü boş kalır. Gece toplamasından sonra (veya Grafana'da yeni ilan görünce) Git Bash'te, repo kökünde:
+
+```bash
+make prod-embed            # önce yedek alır, sadece vektörü boş satırlar
+make prod-embed HEPSI=1    # model değiştiyse hepsi baştan
+```
+
+Betik `infra/pc/embed.sh`: yedek (`backup.sh`) → geçici imajı derler (`infra/pc/embedding/Dockerfile`, ~3,3 GB, model içinde; ilk seferde ~5 dk, sonra önbellekten) → `python -m embedding` → kalan boş vektör sayısını yazar (pasif ilanlar vektör almaz, sayılmaz). İmaj PC'de kalır; kaldırmak: `docker rmi careerai/embedding-gecici:local`. Her parti ayrı kaydedilir (yarıda kesilirse kaldığı yerden sürer). Uygulama rolüyle (`careerai_app`) bağlanır; parola komut satırında görünmez. İlk çalışma 20.11.2026: 374 yetkinlik 3 sn, 2.213 ilan 4 dk (CPU). T-057 (Burak) analiz işçisini production'a alınca bu adım ve imaj kaldırılır.
+
+## 8. Ollama GPU (GTX 1650)
+
+`compose.yml`'de `ollama` servisi `gpus: all` ile açılır. Şartlar: Windows'ta NVIDIA sürücüsü **550 veya üstü** (Ollama 0.40 CUDA 13 ister) ve Docker Desktop WSL2 altyapısı. Sürücü güncellendikten sonra PC yeniden başlatılmadıysa WSL eski sürücü dosyalarını tutar ve GPU'lu konteyner açılırken çöker (`nvidia-container-runtime-hook … SIGSEGV`): Docker Desktop'ı kapatıp PowerShell'de `wsl --shutdown`, sonra Docker Desktop'ı açın.
+
+Kontrol: `docker compose -p careerai-prod --env-file infra/pc/.env.prod -f infra/pc/compose.yml exec ollama ollama ps` → `PROCESSOR` sütununda GPU payı görünmeli. Loglarda `msg="inference compute" … library=CUDA` olmalı; `NVIDIA driver too old` görünüyorsa sürücü eski, Ollama CPU'da çalışıyordur.
+
+Ölçüm (24.11.2026, `llama3.1:8b`, ~750 token prompt, sürücü 621.24): model 4 GB'a sığmadığı için katmanların bir kısmı GPU'da (13/33).
+
+| | Sadece CPU | GPU ile |
+|---|---|---|
+| Prompt işleme | 14,8 token/sn (~50 sn) | 82 token/sn (~9 sn) |
+| Üretim | 3,1 token/sn | 4,8 token/sn |
 
 ## Henüz eksik
 
 - `worker-ai` / analiz işçisi ve CV Redis'i: `ai/Dockerfile` (Burak) ve #58/#60 main'e girince eklenecek; o zamana kadar analizler çalışmaz.
 - Web arayüzü (`app.cvnebakalim.com`): Cloudflare Pages'te mi tünelde mi yayınlanacağı Anıl'la kararlaştırılacak.
-- Güvenlik başlıkları (nosniff, X-Frame-Options): eskiden Caddy veriyordu; şimdi api'de (Anıl) veya Cloudflare **Rules → Transform Rules** ile eklenmeli (go-live #12).
-- Dış uptime izleme ve yedek uyarısı (T-066).
