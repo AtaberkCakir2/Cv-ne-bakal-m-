@@ -51,4 +51,4 @@ Her sürümün indirme sayfasında dosyaların SHA-256 özeti yazar. Bilgisayar�
 
 ---
 
-_Ekip için:_ Teknik ayrıntılar (derleme, yayın, güvenlik) [`web/desktop/README.md`](../../web/desktop/README.md) dosyasındadır. Her sürüm yayımlanırken indirme sayfasına dosya adları ve SHA-256 özetleri eklenir (T-089). Bu metin yasal site üretildikten sonra (`web/yasal-site`, #71) indirme sayfası olarak da yayımlanabilir.
+_Ekip için:_ Teknik ayrıntılar (derleme, yayın, güvenlik) [`web/desktop/README.md`](../../web/desktop/README.md) dosyasındadır. Her sürüm yayımlanırken indirme sayfasına dosya adları ve SHA-256 özetleri eklenir (T-089). Bu metin yasal sitede `/kurulum/` sayfası olarak yayımlanır (`web/yasal-site/build.mjs`); bu "_Ekip için:_" paragrafı sitede çıkmaz.
