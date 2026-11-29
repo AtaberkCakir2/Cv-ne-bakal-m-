@@ -16,6 +16,11 @@ RUN npm run build
 
 # 2) Sunum: root olmayan nginx (8080), sadece statik dosyalar. CV bu konteynere hiç gelmez (tarayıcı doğrudan api'ye yükler).
 FROM nginxinc/nginx-unprivileged:1.29-alpine
+# Taban imajdaki Alpine paketlerinin güvenlik yamaları (backend/ ve scraper/Dockerfile'daki apt-get upgrade gibi, G-4).
+# İmaj USER 101 (nginx) ile gelir; güncelleme root ister, sonra aynı kullanıcıya dönülür.
+USER root
+RUN apk upgrade --no-cache
+USER nginx
 COPY <<'EOF' /etc/nginx/conf.d/default.conf
 server {
     listen 8080;
