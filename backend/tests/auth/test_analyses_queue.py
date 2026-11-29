@@ -218,6 +218,25 @@ def test_success_writes_result_and_deletes_the_cv(
     assert body["error"] is None
 
 
+def test_too_long_prompt_version_is_truncated_not_failed(
+    client: TestClient,
+    queue: Queue,
+    role: int,
+    db_sessionmaker: sessionmaker[Session],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    analysis_id = queued(client, queue, role)
+    long_version = ",".join(f"prompt_{i}:v1" for i in range(10))  # > 60 karakter
+    work, store = runner(db_sessionmaker, Analyzer(AnalysisOutput(Decimal("50"), 10, "llama3.1:8b", long_version)))
+    store.put(analysis_id, b"%PDF")
+    with caplog.at_level(logging.WARNING):
+        work.run(analysis_id, last_attempt=False)
+    saved = row(db_sessionmaker, analysis_id)
+    assert saved.status is AnalysisStatus.DONE
+    assert saved.prompt_version == long_version[:59] + "…"
+    assert "analysis_value_truncated: prompt_version" in caplog.text
+
+
 def test_success_writes_skills_and_only_resources_of_that_skill(
     client: TestClient, queue: Queue, role: int, db_sessionmaker: sessionmaker[Session]
 ) -> None:

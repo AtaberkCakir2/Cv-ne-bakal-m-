@@ -90,13 +90,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-044 · Prompt versiyonlama
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 09.11.2026 – 15.11.2026 · **Öncelik:** P1 · **Efor:** 4 saat · **Alan:** AI / NLP
 - **Bağımlılık:** T-031
 - **Destek:** —
 - **Çıktı:** Prompt kütüphanesi
 - **Kabul kriteri:** Prompt'lar /ai/prompts altında versiyonlu; her analizde model_name ve prompt_version kaydedilir (tekrarlanabilirlik).
-- **Devam notu (21.11.2026):** Yapılan: `ai/prompts/` (#68), LLM çağrısı `get_prompt` kullanıyor (#78); analiz zinciri (#155) her sonuçta `model: {name, prompt_version}` döndürüyor, golden test (T-058) bunu doğruluyor. · Sıradaki adım: Anıl'ın işçisi (`AiAnalyzer`) `result.model` değerini `analyses` tablosuna yazınca görev Tamamlandı yapılır. · Açık sorular / engeller: T-043 ikinci prompt'u getirince sözleşmedeki tek `prompt_version` alanının nasıl kullanılacağı karar ister. · Branch: yok (AI tarafı main'de)
+- **Not (29.11.2026):** Prompt'lar `ai/prompts/` altında sürümlü (`CURRENT`: skill_extraction v2, recommendation v1); `ai/pipeline` her sonuçta `model: {name, prompt_version}` döndürüyor ve analiz işçisi (#173, `backend/app/services/analysis_runner.py`) bunları `analyses.model_name` / `analyses.prompt_version`'a yazıyor. İki prompt'un tek alanda yazılma biçimi karar #38'de; karar hâlâ Anıl ve Ataberk'in onayını bekliyor.
 
 ---
 
