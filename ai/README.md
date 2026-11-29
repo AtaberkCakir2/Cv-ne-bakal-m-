@@ -24,7 +24,7 @@ Testler gerçek CV kullanmaz; PDF'ler test sırasında bellekte üretilir. `pyte
 | Modül | Görev | Durum |
 |---|---|---|
 | `parsing/` | PDF → metin (T-020) | ✅ |
-| `ocr/` | Taranmış CV için OCR (T-029) | Kod hazır, doğruluk ölçümü bekliyor |
+| `ocr/` | Taranmış CV için OCR (T-029) | Hazır; analiz akışına bağlı, 5 CV'de karakter doğruluğu %97,6–98,7 |
 | `pii/` | Kişisel veri maskeleme (T-030) | ✅ |
 | `extraction/` | Yetkinlik çıkarımı (T-031 v1 sözlük + kural; T-032 LLM) | v1 ✅, v2 devam ediyor |
 | `prompts/` | Versiyonlu LLM prompt'ları (T-044) | Devam ediyor |
@@ -49,7 +49,7 @@ out.stats  # loglanabilir: sayfa, dil, maskelenen alan sayıları, adım sürele
 - **Sıra:** PDF → metin (`parsing`) → dil tahmini → maskeleme (`pii`, NER kuruluysa BERTurk) → çıkarım v2 (`extraction.llm`) → eşleştirme (`matching`, `role_skill_stats`) → öneri (`recommendation`, `resources`). Backend'in `output_from_result` fonksiyonu `out.result`'ı doğrudan okur.
 - **Gizlilik:** PDF ve ham metin sadece fonksiyonun içinde bellekte; yazılmaz, loglanmaz, sonuçta yok. LLM'e maskelenmiş metin, öneri adımına sadece yetkinlik adları gider. Hata mesajları sadece kod taşır.
 - **Süre:** analiz işçisinin sınırı 180 sn; zincir 165 sn bütçeyle çalışır. Çıkarım en fazla 90 sn bekler (yavaş makinede öneriye de süre kalsın; #155 incelemesinde production PC'de çıkarım 145 sn sürüp zaman aşımına düşüyordu), LLM çağrılarının zaman aşımı kalan süreye göre kısalır; 20 sn'den az kaldıysa LLM atlanır. LLM düşerse çıkarım v1 sözlük sonucuyla, öneri kurallı sıralamayla devam eder; analiz yine tamamlanır (`stats` hata kodunu taşır).
-- **Taranmış PDF:** metin 200 karakterden azsa `NO_TEXT_FOUND`; OCR yedek akışı (T-029) gelince değişecek.
+- **Taranmış PDF:** metin 200 karakterden azsa Tesseract OCR devreye girer (`extract_with_ocr`, T-029; `stats.ocr`, `stats.ocr_s`). OCR'dan sonra da metin yoksa `NO_TEXT_FOUND`, Tesseract çalışamazsa `INTERNAL`.
 - **`model.prompt_version`:** iki prompt tek alanda, `"skill_extraction:v1,recommendation:v1"` (karar önerisi #38).
 - **Deneme (21.11.2026):** 3 TR sentetik CV (`eval/dataset/cv_specs`, syn-005…007), gerçek Ollama (Llama 3.1 8B, bu bilgisayar), sahte veritabanı: CV başına 10–28 sn (çıkarım 7–16 sn, öneri 0–2,4 sn), LLM hatası yok; ad, e-posta, telefon maskelendi.
 
@@ -59,7 +59,7 @@ out.stats  # loglanabilir: sayfa, dil, maskelenen alan sayıları, adım sürele
 `golden/<cv_id>.json` ile birebir karşılaştırılır ve `contracts/analysis_result.schema.json` ile doğrulanır; CV
 başlığındaki uydurma ad/e-posta/telefon sonuçta geçmemeli. Pozisyon talebi ve kaynaklar sabit sahte veri
 (`roles.json`), veritabanı gerekmez. CI'da LLM yok sayılır (v1 + kurallı öneri, belirleyici); ad tespiti sadece
-kurallarla. Taranmış iki CV (syn-009, syn-012) OCR (T-029) gelene kadar `NO_TEXT_FOUND` bekler.
+kurallarla. Taranmış iki CV (syn-009, syn-012) `NO_TEXT_FOUND` bekler: OCR çıktısı Tesseract sürümüne göre değiştiği için golden testinde OCR kapalıdır (OCR'ın kendisi `tests/ocr` ve `ocr_accuracy.py` ile ölçülür).
 
 ```bash
 CAREERAI_OLLAMA_TEST=1 pytest tests/e2e_pipeline     # gerçek model: golden yetkinlikler kaybolmamalı (~1,5 dk)
@@ -108,8 +108,8 @@ else:
 
 - **Akış:** `extract_text` metni 200 karakterden kısa bulursa sayfalar 300 DPI gri görüntüye çevrilip Tesseract'a (`tur+eng`) verilir; uzun olan metin alınır.
 - **KVKK:** görüntü stdin'den gider, metin stdout'tan gelir; geçici dosya yoktur. `pdf2image` ve `pytesseract` bu yüzden kullanılmaz: ikisi de CV'yi geçici dosyaya yazar. OCR metni ve Tesseract'ın stderr'i loglanmaz.
-- **Kurulum:** Tesseract 5 ve Türkçe dil paketi gerekir. Debian/Ubuntu: `apt install tesseract-ocr tesseract-ocr-tur`. Windows: kurulumda Turkish paketini seçin; PATH'te değilse `TESSERACT_CMD` ile yolunu verin. Kurulu değilse gerçek okuma testi atlanır, diğer testler sahte süreçle çalışır.
-- **Ölçüm:** `python eval/scripts/ocr_accuracy.py` (eşik %95, kabul kriteri).
+- **Kurulum:** Tesseract 5 ve Türkçe dil paketi gerekir. Debian/Ubuntu: `apt install tesseract-ocr tesseract-ocr-tur`. Windows: `winget install UB-Mannheim.TesseractOCR` sadece `eng` getirir; `tur.traineddata`'yı ([tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast), Debian paketiyle aynı kaynak) `eng`/`osd` ile birlikte bir klasöre koyup `TESSDATA_PREFIX` ile gösterin. PATH'te değilse `TESSERACT_CMD` ile yolunu verin. Kurulu değilse gerçek okuma testi atlanır, diğer testler sahte süreçle çalışır.
+- **Ölçüm:** `python eval/scripts/ocr_accuracy.py` (eşik %95, kabul kriteri). 29.11.2026, Tesseract 5.4 (Windows), tessdata_fast: syn-004 %98,1 · syn-006 %98,3 · syn-007 %98,6 · syn-009 %97,6 · syn-010 %98,7. Uçtan uca (LLM'siz) taranmış syn-009: OCR 2,6 sn; gold'daki 24 yetkinliğin 22'si bulundu (eksik: Infrastructure as Code ve taksonomi dışı Trivy; fazla: GitLab).
 
 ### `pii` — kişisel veri maskeleme (T-030)
 
