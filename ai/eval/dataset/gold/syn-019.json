@@ -1,6 +1,6 @@
 {
   "cv_id": "syn-019",
-  "adjudicator": "claude",
+  "adjudicator": "burak",
   "skills": [
     {
       "skill": "React",
@@ -108,5 +108,5 @@
       "years": null
     }
   ],
-  "notes": "tek etiketleyici"
+  "notes": "kontrol: +0 −0 seviye 0"
 }

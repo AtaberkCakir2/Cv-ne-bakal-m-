@@ -1,6 +1,6 @@
 {
   "cv_id": "syn-004",
-  "adjudicator": "claude",
+  "adjudicator": "burak",
   "skills": [
     {
       "skill": "Python",
@@ -14,7 +14,7 @@
     },
     {
       "skill": "SQL",
-      "level": "unknown",
+      "level": "beginner",
       "years": null
     },
     {
@@ -103,5 +103,5 @@
       "years": null
     }
   ],
-  "notes": "tek etiketleyici"
+  "notes": "kontrol: +0 −0 seviye 1"
 }
