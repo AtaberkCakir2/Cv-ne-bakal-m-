@@ -118,8 +118,8 @@ class AnalysisRunner:
                     if output is not None:
                         analysis.match_score = output.match_score
                         analysis.postings_analyzed = output.postings_analyzed
-                        analysis.model_name = output.model_name
-                        analysis.prompt_version = output.prompt_version
+                        analysis.model_name = _fit(output.model_name, "model_name")
+                        analysis.prompt_version = _fit(output.prompt_version, "prompt_version")
                         _write_details(session, analysis_id, output)
                     session.commit()
         finally:
@@ -136,6 +136,15 @@ class AnalysisRunner:
 _NAME_MAX = 100
 _REASON_MAX = 1000
 _SMALLINT_MAX = 32767
+_VERSION_MAX = 60  # model_name, prompt_version (karar #38: prompt sürümleri tek alanda)
+
+
+def _fit(value: str, field: str) -> str:
+    """Sütuna sığmayan değer kaydı düşürmesin: kısalt ve uyar (sınır büyütülmeli)."""
+    if len(value) > _VERSION_MAX:
+        logger.warning("analysis_value_truncated: %s (%d)", field, len(value))
+        return value[: _VERSION_MAX - 1] + "…"  # kesildiği görünsün, geçerli bir sürüm gibi durmasın
+    return value
 
 
 def _write_details(session: Session, analysis_id: uuid.UUID, output: AnalysisOutput) -> None:
