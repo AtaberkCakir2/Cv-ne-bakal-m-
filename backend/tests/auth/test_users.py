@@ -9,9 +9,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.db.enums import AnalysisStatus, SkillCategory, SkillKind
-from app.db.models import Analysis, AnalysisSkill, AuditLog, Consent, RefreshToken, Role, Skill, User
-from app.services.users import anonymized_email, purge_deleted_users
+from app.db.enums import AnalysisStatus, SkillCategory, SkillKind, TokenPurpose
+from app.db.models import Analysis, AnalysisSkill, AuditLog, Consent, RefreshToken, Role, Skill, User, UserToken
+from app.services.users import anonymized_email, purge_deleted_users, purge_expired_records
 from tests.auth.test_auth_flow import API, CONSENTS, EMAIL, PASSWORD, bearer, login, register
 
 
@@ -230,6 +230,51 @@ def test_purge_removes_only_accounts_deleted_over_30_days_ago(
         assert s.scalars(select(Consent).where(Consent.user_id == old_id)).all() == []  # CASCADE
         log = s.scalar(select(AuditLog).where(AuditLog.action == "login"))
         assert log is not None and log.user_id is None  # kayıt kalır, kişi bağı kopar
+
+
+def test_purge_expired_records_removes_only_expired_tokens_and_old_audit_logs(
+    client: TestClient, db_sessionmaker: sessionmaker[Session]
+) -> None:
+    signed_in(client)  # geçerli bir oturum token'ı
+    now = datetime.now(UTC)
+    with db_sessionmaker() as s:
+        user = s.scalars(select(User)).one()
+        s.add(RefreshToken(user_id=user.id, token_hash="eski", expires_at=now - timedelta(minutes=1)))
+        # İptal edilmiş ama süresi dolmamış: tekrar kullanım tespiti için kalmalı.
+        s.add(RefreshToken(user_id=user.id, token_hash="iptal", expires_at=now + timedelta(days=1), revoked_at=now))
+        s.add(
+            UserToken(
+                user_id=user.id,
+                purpose=TokenPurpose.RESET_PASSWORD,
+                token_hash="eski",
+                expires_at=now - timedelta(hours=1),
+            )
+        )
+        s.add(
+            UserToken(
+                user_id=user.id,
+                purpose=TokenPurpose.RESET_PASSWORD,
+                token_hash="yeni",
+                expires_at=now + timedelta(hours=1),
+                used_at=now,  # kullanılmış ama süresi dolmamış: tek kullanım için kalmalı
+            )
+        )
+        s.add(AuditLog(user_id=user.id, action="eski", created_at=now - timedelta(days=181)))
+        s.add(AuditLog(user_id=user.id, action="yeni", created_at=now - timedelta(days=179)))
+        s.commit()
+        tokens_before = len(s.scalars(select(RefreshToken)).all()) + len(s.scalars(select(UserToken)).all())
+
+    with db_sessionmaker() as s:
+        assert purge_expired_records(s, now) == (2, 1)
+    with db_sessionmaker() as s:
+        assert len(s.scalars(select(RefreshToken)).all()) + len(s.scalars(select(UserToken)).all()) == tokens_before - 2
+        assert all(t.expires_at >= now for t in s.scalars(select(RefreshToken)))
+        refresh = {t.token_hash for t in s.scalars(select(RefreshToken))}
+        assert "eski" not in refresh and "iptal" in refresh
+        links = {t.token_hash for t in s.scalars(select(UserToken))}
+        assert "eski" not in links and "yeni" in links
+        actions = set(s.scalars(select(AuditLog.action)))
+        assert "eski" not in actions and "yeni" in actions and "retention.purge" in actions
 
 
 def add_analysis(db_sessionmaker: sessionmaker[Session], email: str, role: Role) -> None:
