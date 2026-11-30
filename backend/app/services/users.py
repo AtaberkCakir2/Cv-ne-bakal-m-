@@ -37,6 +37,7 @@ from app.schemas.users import (
 from app.services.auth import ConsentInput
 
 PURGE_AFTER = timedelta(days=30)
+AUDIT_RETENTION = timedelta(days=180)  # docs/veritabani.md, audit_logs; docs/yasal saklama süreleri
 
 
 class UserError(Exception):
@@ -262,3 +263,17 @@ def purge_deleted_users(session: Session, now: datetime | None = None) -> int:
         repo.add_audit(AuditLog(action="account.purge", entity="users"))
     session.commit()
     return count
+
+
+def purge_expired_records(session: Session, now: datetime | None = None) -> tuple[int, int]:
+    """Saklama süresi dolan kayıtları siler (günlük iş, purge_deleted_users ile birlikte; T-065):
+    süresi dolmuş oturum ve bağlantı token'ları, 180 günden eski işlem kayıtları (audit_logs).
+    (silinen token sayısı, silinen işlem kaydı sayısı) döner."""
+    now = now or datetime.now(UTC)
+    repo = UserRepository(session)
+    tokens = repo.purge_expired_tokens(now)
+    logs = repo.purge_audit_logs(now - AUDIT_RETENTION)
+    if tokens or logs:
+        repo.add_audit(AuditLog(action="retention.purge", entity="tokens,audit_logs"))
+    session.commit()
+    return tokens, logs
