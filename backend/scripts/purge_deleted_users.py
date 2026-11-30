@@ -1,5 +1,8 @@
 """Silineli 30 günü geçmiş hesapları kalıcı siler (T-049; docs/go-live.md, "Rutin operasyonlar", günlük).
 
+Ayrıca saklama süresi dolan kayıtları siler (T-065): süresi dolmuş oturum/bağlantı token'ları ve
+180 günden eski işlem kayıtları (audit_logs).
+
 Kullanım (backend/ klasöründe):
     python scripts/purge_deleted_users.py
 
@@ -13,13 +16,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backend/ (app paketi)
 
 from app.db.session import get_sessionmaker  # noqa: E402
-from app.services.users import purge_deleted_users  # noqa: E402
+from app.services.users import purge_deleted_users, purge_expired_records  # noqa: E402
 
 
 def main() -> int:
     with get_sessionmaker()() as session:
         count = purge_deleted_users(session)
-    print(f"Kalıcı silinen hesap: {count}")
+        tokens, logs = purge_expired_records(session)
+    print(f"Kalıcı silinen hesap: {count} · süresi dolan token: {tokens} · eski işlem kaydı: {logs}")
     return 0
 
 

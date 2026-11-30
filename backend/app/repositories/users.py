@@ -93,6 +93,19 @@ class UserRepository:
     def add_audit(self, entry: AuditLog) -> None:
         self.session.add(entry)
 
+    def purge_expired_tokens(self, now: datetime) -> int:
+        """Süresi dolmuş oturum (refresh) ve e-posta/şifre bağlantısı token'larını siler; işe yaramazlar
+        (süresi dolan token zaten reddedilir). Ödünleşim: süresi dolup silinen iptal edilmiş bir refresh
+        token tekrar gelirse tüm oturumlar kapanmaz, sadece 401 döner (7 gün içindeki tespit aynı kalır).
+        Silinen satır sayısını döner."""
+        sessions = self.session.execute(delete(RefreshToken).where(RefreshToken.expires_at < now))
+        links = self.session.execute(delete(UserToken).where(UserToken.expires_at < now))
+        return int(getattr(sessions, "rowcount", 0) or 0) + int(getattr(links, "rowcount", 0) or 0)
+
+    def purge_audit_logs(self, before: datetime) -> int:
+        result = self.session.execute(delete(AuditLog).where(AuditLog.created_at < before))
+        return int(getattr(result, "rowcount", 0) or 0)
+
     def purge_deleted_users(self, before: datetime) -> int:
         """deleted_at'i `before`'dan eski kullanıcıları kalıcı siler; bağlı kayıtlar CASCADE ile gider,
         audit_logs.user_id NULL olur. Silinen kullanıcı sayısını döner."""
