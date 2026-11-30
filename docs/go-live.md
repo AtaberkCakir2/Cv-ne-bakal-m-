@@ -220,7 +220,7 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 | Yedekten geri yükleme testi | Prova projesine (`careerai-staging`) son yedeği yükle | Aylık | Test raporu | Ataberk |
 | Eğitim kaynağı link kontrolü | HTTP HEAD ile tüm linkler | Haftalık | Ölü link oranı < %2 | Ataberk |
 | Bağımlılık ve imaj güvenlik taraması | Dependabot, Trivy | Haftalık | Kritik açık = 0 | Ataberk |
-| Silinmiş hesapların kalıcı silinmesi | deleted_at > 30 gün olan kayıtlar | Günlük | audit_logs kaydı | Anıl |
+| Silinmiş hesapların kalıcı silinmesi ve saklama temizliği | deleted_at > 30 gün olan kayıtlar; süresi dolmuş oturum/bağlantı token'ları; 180 günden eski audit_logs (`backend/scripts/purge_deleted_users.py`) | Günlük | audit_logs kaydı; betiğin çıktısındaki sayılar | Anıl |
 | Model kalite izleme | Düşük puanlı analizlerin incelenmesi, golden test | Haftalık | Ortalama puan ≥ 4,0 | Burak |
 | İşletim sistemi güvenlik güncellemeleri | Windows Update (etkin saatler dışında) + Docker Desktop güncellemesi, aylık planlı yeniden başlatma; sunum haftası ertelenir | Aylık | Kesinti penceresi duyurusu | Ataberk |
 | SSL sertifika ve tünel | Cloudflare edge sertifikası otomatik; tünel bağlantısı dış izleyiciyle | Otomatik | Cloudflare uyarı e-postası | Ataberk |
