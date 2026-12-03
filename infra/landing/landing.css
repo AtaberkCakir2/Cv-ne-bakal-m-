@@ -1,4 +1,24 @@
 /* Tanıtım sayfası (T-070). Renk, yazı ve boşluk değerleri uygulamayla aynı: tokens.css (web/src/ui, derlemede kopyalanır). */
+/* Vurgu rengi simgeyle (favicon.svg, #cd5830) uyumlu turuncu; tokens.css'teki maviyi sadece bu sayfada ezer.
+   Açık temada #cd5830 beyaz yazıyla 4.2:1 (AA altı), bu yüzden bir ton koyusu: #b3461f beyaz 5.5:1, zemin 5.0:1.
+   Koyu temada #f08a5d zemin üzerinde 7.2:1. */
+:root {
+  --accent: #b3461f;
+  --accent-hover: #9a3815;
+  --focus: #b3461f;
+  --text-on-accent: #ffffff;
+  --info-surface: #fbe9e1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --accent: #f08a5d;
+    --accent-hover: #f4a07a;
+    --focus: #f08a5d;
+    --text-on-accent: #2a1206;
+    --info-surface: #3a2219;
+  }
+}
+
 *,
 *::before,
 *::after {
