@@ -30,7 +30,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-001 · Kick-off toplantısı ve rol dağılımı
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 19.10.2026 – 19.10.2026 · **Öncelik:** P0 · **Efor:** 3 saat · **Alan:** Proje Yönetimi
 - **Bağımlılık:** —
 - **Destek:** Ataberk, Burak
@@ -39,7 +39,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-002 · Kanban panosu kurulumu (GitHub Projects)
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 19.10.2026 – 25.10.2026 · **Öncelik:** P1 · **Efor:** 3 saat · **Alan:** Proje Yönetimi
 - **Bağımlılık:** T-001
 - **Destek:** —
@@ -48,7 +48,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-003 · MVP kapsamının dondurulması (MoSCoW)
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 19.10.2026 – 25.10.2026 · **Öncelik:** P0 · **Efor:** 4 saat · **Alan:** Proje Yönetimi
 - **Bağımlılık:** T-001
 - **Destek:** Ataberk, Burak
@@ -57,13 +57,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-004 · Arayüz sözleşmelerinin yazılması (JSON şemaları)
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 19.10.2026 – 25.10.2026 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Proje Yönetimi
 - **Bağımlılık:** T-003
 - **Destek:** Ataberk, Burak
 - **Çıktı:** /contracts klasörü + OpenAPI v0
 - **Kabul kriteri:** Üç sözleşme: (1) ilan/yetkinlik veri formatı (Ataberk→Burak), (2) analiz sonucu JSON şeması (Burak→Anıl), (3) OpenAPI taslağı. Hepsi repoda /contracts altında; değişiklik PR ile.
-- **Not:** Taslaklar contracts/ altında. Üç kişinin birlikte okuyup onaylaması gerekiyor.
+- **Not:** Sözleşmeler `contracts/` altında; üç kişi onayladı ve modüller bunlarla geliştiriliyor (karar #5). Değişiklik yine 3 kişinin onayıyla.
 
 ### T-021 · Wireframe ve kullanıcı akışları (Figma)
 
@@ -131,7 +131,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-026 · Poster baskı kontrolü ve teslim alma
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 05.11.2026 – 05.11.2026 · **Öncelik:** P0 · **Efor:** 2 saat · **Alan:** Kongre / TÜBİTAK
 - **Bağımlılık:** T-025
 - **Destek:** —
@@ -140,13 +140,12 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-027 · Kongre sunumu ve canlı demo
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 09.11.2026 – 15.11.2026 · **Öncelik:** P0 · **Efor:** 6 saat · **Alan:** Kongre / TÜBİTAK
 - **Bağımlılık:** T-026
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Demo videosu + sunum
 - **Kabul kriteri:** Posterin yerleştirilmesi; 3 dakikalık anlatım provası (herkes sunabilmeli); yedek olarak 2 dk demo videosu.
-- **Devam notu (13.11.2026):** Yapılan: anlatım metni, demo planı, soru-cevap ve prova listesi `docs/kongre/sunum-ve-demo.md` (07.11'de güncel gerçeklere göre düzeltildi). Videoda gösterilecek ekranlar (#62/#63/#65/#72) ve `backend/scripts/seed_demo.py` main'de. · Sıradaki adım: (1) Docker'ı aç: Anıl'ın PC'sinde "yeterli sistem kaynağı yok" hatası (WSL bellek ayıramıyor; 16 GB RAM'in ~3 GB'ı boş). Çözüm önerisi `%USERPROFILE%\.wslconfig` → `[wsl2] memory=6GB swap=4GB` (Anıl'ın onayı bekleniyor), ağır uygulamaları kapatıp Docker Desktop'ı yeniden başlat; "Reset to factory defaults" kullanma. (2) `make up` (sadece postgres + redis yeter), `backend/`'de `seed_test_user.py` ve `seed_demo.py`, backend + web'i 127.0.0.1'de başlat. (3) Akışı tarayıcıda yürütüp ekran görüntüleri al, ffmpeg ile plandaki zamanlamaya göre alt yazılı MP4 yap, örnek veri ekranlarına "Örnek veri" etiketi. (4) Ekipçe prova. · Açık sorular / engeller: Docker (yukarıda); kongre günü ve stant saati (görev bitişi 15.11); T-026 poster teslimi. · Branch: anil/kongre-sunumu
 
 ### T-039 · Asenkron analiz işi (Celery + Redis)
 
@@ -396,7 +395,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-005 · Sprint törenleri (tüm dönem)
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 19.10.2026 – 31.01.2027 · **Öncelik:** P1 · **Efor:** 14 saat · **Alan:** Proje Yönetimi
 - **Bağımlılık:** T-001
 - **Destek:** Ataberk, Burak
