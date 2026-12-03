@@ -84,6 +84,8 @@ img { max-width: 100%; height: auto; display: block; }
 .btn--ghost { background: transparent; color: var(--accent); }
 .btn--ghost:hover { background: var(--info-surface); color: var(--accent-hover); }
 .btn--small { padding: var(--space-1) var(--space-3); border-width: 1px; }
+/* Uygulama yayına girene kadar (app.cvnebakalim.com, PR #177) tıklanmayan etiket; yayına girince yine <a class="btn"> olur. */
+.btn--soon, .btn--soon:hover { background: transparent; border-style: dashed; border-color: var(--border-strong); color: var(--text-muted); cursor: default; }
 
 /* İçerik */
 main {
