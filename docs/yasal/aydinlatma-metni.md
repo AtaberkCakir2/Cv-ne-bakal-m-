@@ -71,9 +71,9 @@ Cloudflare ABD merkezli olduğu için bu paylaşım KVKK md. 9 kapsamında yurt 
 | CV dosyası ve CV metni | Saklanmaz (sadece analiz sırasında bellekte) |
 | Hesap bilgileri, analiz sonuçları, onay kayıtları | Hesabınız açık olduğu sürece. Hesabınızı sildiğinizde 30 gün sonra kalıcı olarak silinir (onay kayıtları dahil). |
 | Tek bir analizi sildiğinizde | 30 gün sonra kalıcı olarak silinir |
-| Oturum kayıtları | 7 gün geçerli; süresi dolan kayıtlar en geç [X] gün içinde silinir |
-| E-posta doğrulama / şifre sıfırlama bağlantıları | 24 saat / 1 saat geçerli; kullanıldıktan sonra geçersiz |
-| İşlem kayıtları | [180 gün: temizlik işi yazılınca]. Hesabınız kalıcı silindiğinde kayıtların hesabınızla bağı koparılır; IP adresinin tuzlanmış özeti bu süre boyunca kayıtta kalabilir ve bu haliyle de kişisel veri sayılır. |
+| Oturum kayıtları | 7 gün geçerli; süresi dolan kayıtlar en geç 1 gün içinde silinir |
+| E-posta doğrulama / şifre sıfırlama bağlantıları | 24 saat / 1 saat geçerli; kullanıldıktan sonra geçersiz, süresi dolunca en geç 1 gün içinde silinir |
+| İşlem kayıtları | 180 gün. Hesabınız kalıcı silindiğinde kayıtların hesabınızla bağı koparılır; IP adresinin tuzlanmış özeti bu süre boyunca kayıtta kalabilir ve bu haliyle de kişisel veri sayılır. |
 | Şifreli yedekler | En fazla 35 gün (son 7 günün günlük ve son 4 haftanın haftalık yedeği tutulur); silinen veriler, hesabın veya analizin silindiği tarihten itibaren en geç 65 gün içinde yedeklerden de çıkar |
 
 ## 6. Haklarınız (KVKK md. 11)
