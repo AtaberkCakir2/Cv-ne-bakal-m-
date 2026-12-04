@@ -1,5 +1,6 @@
 /**
- * Tanıtım ve yasal sayfaları docs/yasal/*.md'den statik HTML olarak üretir (T-065, karar #30, go-live #52).
+ * Tanıtım ve yasal sayfaları docs/yasal/*.md'den, masaüstü kurulum rehberini docs/kurulum/'dan statik HTML olarak
+ * üretir (T-065, karar #30, go-live #52; rehber go-live #46, T-089).
  * Çıktı Cloudflare Pages'te yayımlanır; uygulamanın çalıştığı bilgisayar kapalıyken de açılır.
  *
  *   npm run build:yasal          → yasal-site/dist/
@@ -14,16 +15,18 @@ import { Marked } from "marked";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DOCS = join(HERE, "..", "..", "docs", "yasal");
+const KURULUM = join(HERE, "..", "..", "docs", "kurulum");
 const OUT = join(HERE, "dist");
 const APP_URL = process.env.APP_URL ?? "https://app.cvnebakalim.com";
 
-/** Sayfa adresi ← kaynak dosya. Sıra, alt bilgideki bağlantı sırasıdır. */
+/** Sayfa adresi ← kaynak dosya (varsayılan klasör docs/yasal). Sıra, alt bilgideki bağlantı sırasıdır. */
 const PAGES = [
   { slug: "aydinlatma", file: "aydinlatma-metni.md", nav: "Aydınlatma Metni" },
   { slug: "gizlilik", file: "gizlilik-politikasi.md", nav: "Gizlilik Politikası" },
   { slug: "kullanim-kosullari", file: "kullanim-kosullari.md", nav: "Kullanım Koşulları" },
   { slug: "hesap-silme", file: "hesap-silme.md", nav: "Hesap Silme" },
   ...(process.env.ACIK_RIZA === "1" ? [{ slug: "acik-riza", file: "acik-riza.md", nav: "Açık Rıza" }] : []),
+  { slug: "kurulum", file: "masaustu-kurulum.md", dir: KURULUM, nav: "Masaüstü Kurulumu", help: true },
 ];
 const BY_FILE = new Map(PAGES.map((p) => [p.file, p.slug]));
 // acik-riza.md uygulama içi yolları kullanıyor ("./aydinlatma"); onlar da site adresine çevrilir.
@@ -80,8 +83,11 @@ function render(markdown, from) {
  * Kaynak dosyayı yayına hazırlar: ekip için yazılmış "> TASLAK …" notu sayfada çıkmaz, yerine genel bir uyarı konur.
  * Henüz kararı verilmemiş "[…]" yerleri işaretlenir; yayımlanacak sürümde hiç kalmamalı.
  */
-function prepare(file) {
-  const raw = readFileSync(join(DOCS, file), "utf8").replace(/\r\n/g, "\n");
+function prepare(file, dir = DOCS) {
+  // "_Ekip için:_" ile başlayan paragraf (ve önündeki "---") sitede çıkmaz: repo içi bağlantılar orada yok.
+  const raw = readFileSync(join(dir, file), "utf8")
+    .replace(/\r\n/g, "\n")
+    .replace(/(\n---\n+)?\n_Ekip için:_[^\n]*(\n[^\n]+)*/g, "");
   const lines = raw.split("\n");
   const isNote = (l) => /^>\s*\**TASLAK/.test(l);
   const draft = lines.some(isNote);
@@ -119,7 +125,7 @@ function page({ title, bodyHtml, draft, depth }) {
     ${draft ? '<p class="draft" role="note"><strong>Taslak:</strong> Bu metin henüz hukuki incelemeden geçmedi ve yürürlükte değildir. Köşeli parantezli yerler kesinleşmedi.</p>\n    ' : ""}${bodyHtml}
   </main>
   <footer class="bottom">
-    <nav aria-label="Yasal sayfalar">
+    <nav aria-label="Site sayfaları">
         ${nav}
     </nav>
   </footer>
@@ -138,7 +144,11 @@ Cv'ne Bakalım!, öğrencinin CV'sini seçtiği hedef pozisyon için toplanan g�
 
 ## Yasal metinler
 
-${PAGES.map((p) => `- [${p.nav}](${p.file})`).join("\n")}
+${PAGES.filter((p) => !p.help).map((p) => `- [${p.nav}](${p.file})`).join("\n")}
+
+## Yardım
+
+${PAGES.filter((p) => p.help).map((p) => `- [${p.nav}](${p.file})`).join("\n")}
 `;
 
 rmSync(OUT, { recursive: true, force: true });
@@ -148,7 +158,7 @@ copyFileSync(join(HERE, "site.css"), join(OUT, "site.css"));
 
 let anyDraft = false;
 for (const p of PAGES) {
-  const { draft, title, body } = prepare(p.file);
+  const { draft, title, body } = prepare(p.file, p.dir);
   anyDraft ||= draft;
   const html = render(body.replace(/\[([^\][\n`]+)\](?![(:[])/g, '<mark class="todo">[$1]</mark>'), p.file);
   mkdirSync(join(OUT, p.slug), { recursive: true });
