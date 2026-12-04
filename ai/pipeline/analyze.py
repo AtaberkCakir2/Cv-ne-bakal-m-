@@ -8,6 +8,8 @@
     out.result  # contracts/analysis_result.schema.json alanları: target_role, postings_analyzed, match_score,
                 # present_skills, missing_skills, model (analysis_id, status, tarih alanları backend'de)
 
+Taranmış PDF'te metin Tesseract OCR ile çıkarılır (`ai/ocr`, T-029; işçide `tesseract-ocr` + `tur` paketi gerekir).
+
 Analiz işçisi (backend/app/worker, T-039) bunu çağırır; eşzamanlılık 1 ve görev zaman aşımı oradadır.
 
 Gizlilik (CLAUDE.md kural 5, karar #9):
@@ -34,7 +36,8 @@ from typing import Any, Literal, Protocol
 from extraction.llm import TIMEOUT_SECONDS, ExtractionResult, Transport, extract_skills_v2, ollama_transport
 from extraction.taxonomy import Lang
 from matching import CvSkill, MatchResult, load_role_demand, match
-from parsing import PdfError, extract_text
+from ocr import OcrError, extract_with_ocr
+from parsing import PdfError
 from pii import mask
 from prompts import ModelInfo
 from recommendation import Recommendation, load_candidates, recommend
@@ -97,14 +100,19 @@ def analyze_cv(
         return budget_s - (clock() - start)
 
     # 1. PDF → metin
+    # Metin 200 karakterden kısaysa (taranmış PDF) Tesseract OCR devreye girer (T-029); süresi bütçeden düşer.
+    t = clock()
     try:
-        parsed = extract_text(pdf)
+        parsed = extract_with_ocr(pdf)
     except PdfError as e:
         raise AnalysisError(e.code.value) from None
-    if parsed.needs_ocr:
-        # Taranmış PDF: OCR yedek akışı (T-029) gelene kadar metin yok sayılır.
-        raise AnalysisError("NO_TEXT_FOUND")
+    except OcrError:
+        # Tesseract kurulu değil veya çalışamadı: kullanıcının dosyasının suçu değil (mesajda CV içeriği yok).
+        log.warning("ocr_failed")
+        raise AnalysisError("INTERNAL") from None
     stats.update(pages=parsed.page_count, multi_column_pages=parsed.multi_column_pages)
+    if parsed.backend == "tesseract":
+        stats.update(ocr=True, ocr_s=round(clock() - t, 1))
 
     # 2. Maskeleme: bundan sonra ham metin kullanılmaz.
     lang = guess_lang(parsed.text)

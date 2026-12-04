@@ -5,6 +5,7 @@
 #   bash infra/landing/build.sh [çıktı klasörü]     (varsayılan web/yasal-site/dist)
 #
 # Cloudflare Pages derleme komutu (README.md): cd web && npm ci && npm run build:yasal && cd .. && bash infra/landing/build.sh
+# 404.html: Pages bilinmeyen adreslerde bunu 404 koduyla döndürür (yoksa ana sayfayı 200 ile gösterir).
 # Yasal site henüz yoksa (çıktı klasörü boş) sayfa tek başına üretilir; yasal bağlantılar o zaman 404 verir.
 set -euo pipefail
 
@@ -13,7 +14,7 @@ SRC="$ROOT/infra/landing"
 OUT="${1:-$ROOT/web/yasal-site/dist}"
 mkdir -p "$OUT/img"
 
-cp "$SRC/index.html" "$SRC/landing.css" "$SRC/favicon.svg" "$OUT/"
+cp "$SRC/index.html" "$SRC/404.html" "$SRC/landing.css" "$SRC/favicon.svg" "$OUT/"
 cp "$SRC"/img/*.png "$OUT/img/"
 # Renkler uygulamayla aynı dosyadan; yasal site zaten kopyaladıysa aynı içerik.
 cp "$ROOT/web/src/ui/tokens.css" "$OUT/tokens.css"
