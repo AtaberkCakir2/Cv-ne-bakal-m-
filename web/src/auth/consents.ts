@@ -1,4 +1,5 @@
 import type { components } from "../api/schema";
+import { LEGAL_URL } from "../config";
 
 export type ConsentType = components["schemas"]["ConsentType"];
 
@@ -8,11 +9,18 @@ export type ConsentType = components["schemas"]["ConsentType"];
  */
 export const CONSENT_VERSION = "2026-12-taslak";
 
-/** Kayıt ekranındaki onay kutuları. */
-export const CONSENTS: { type: ConsentType; label: string }[] = [
-  { type: "kvkk_aydinlatma", label: "KVKK aydınlatma metnini okudum." },
-  { type: "acik_riza", label: "CV'mdeki yetkinliklerin analiz için işlenmesine açık rıza veriyorum." },
-  { type: "kullanim_kosullari", label: "Kullanım koşullarını kabul ediyorum." },
+/**
+ * Kayıt ekranındaki onay kutuları ve okunacak metnin adresi. Açık rıza ayrı sayfada yayımlanmıyor (README madde 3
+ * kararı bekleniyor); aydınlatma metni CV analizini anlattığı için oraya gider. Mobil (mobile/src/auth/consents.ts) aynı.
+ */
+export const CONSENTS: { type: ConsentType; label: string; url: string }[] = [
+  { type: "kvkk_aydinlatma", label: "KVKK aydınlatma metnini okudum.", url: `${LEGAL_URL}/aydinlatma/` },
+  {
+    type: "acik_riza",
+    label: "CV'mdeki yetkinliklerin analiz için işlenmesine açık rıza veriyorum.",
+    url: `${LEGAL_URL}/aydinlatma/`,
+  },
+  { type: "kullanim_kosullari", label: "Kullanım koşullarını kabul ediyorum.", url: `${LEGAL_URL}/kullanim-kosullari/` },
 ];
 
 /** Profildeki onay listesinde metnin adı. */
