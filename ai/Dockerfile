@@ -3,8 +3,11 @@
 # (scraper/Dockerfile ile aynı düzen; .dockerignore ai/eval ve ai/tests'i dışarıda bırakır.)
 FROM python:3.12-slim
 
-# Taban imajdaki Debian paketlerinin güvenlik yamaları (backend/ ve scraper/Dockerfile ile aynı, G-4).
-RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+# Taban imajdaki Debian paketlerinin güvenlik yamaları (backend/ ve scraper/Dockerfile ile aynı, G-4) ve taranmış CV
+# için Tesseract OCR + Türkçe dil verisi (T-029, karar #44; ai/ocr Tesseract'ı stdin/stdout ile çağırır).
+RUN apt-get update && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-tur \
+    && rm -rf /var/lib/apt/lists/*
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -27,7 +30,7 @@ COPY backend/pyproject.toml backend/
 COPY ai/pyproject.toml ai/
 RUN mkdir -p backend/app \
     && touch backend/app/__init__.py \
-    && for p in parsing pii extraction prompts embedding matching recommendation pipeline; do \
+    && for p in parsing ocr pii extraction prompts embedding matching recommendation pipeline; do \
          mkdir -p "ai/$p" && touch "ai/$p/__init__.py"; \
        done \
     && pip install -e backend -e "ai[ner,embedding]"
@@ -42,6 +45,7 @@ SentenceTransformer('intfloat/multilingual-e5-small', device='cpu')"
 # 4) Kod
 COPY backend/app backend/app
 COPY ai/parsing ai/parsing
+COPY ai/ocr ai/ocr
 COPY ai/pii ai/pii
 COPY ai/extraction ai/extraction
 COPY ai/prompts ai/prompts
@@ -51,8 +55,9 @@ COPY ai/recommendation ai/recommendation
 COPY ai/pipeline ai/pipeline
 COPY scraper/taxonomy scraper/taxonomy
 
-# Model adları kodla imajdakiyle aynı mı, pipeline içe aktarılıyor mu (build'de yakalansın).
-RUN python -c "\
+# Model adları kodla imajdakiyle aynı mı, pipeline içe aktarılıyor mu, Tesseract Türkçe okuyabiliyor mu (build'de yakalansın).
+RUN tesseract --list-langs 2>&1 | grep -qx tur \
+    && python -c "\
 from pii.ner import MODEL_ID, MODEL_REVISION; \
 from embedding.model import DEFAULT_MODEL; \
 assert (MODEL_ID, MODEL_REVISION) == ('akdeniz27/bert-base-turkish-cased-ner', '99995f7d2be4b3a28c74f0d36ee97f8c04ee0571'), MODEL_ID; \
