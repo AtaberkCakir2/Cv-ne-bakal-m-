@@ -61,12 +61,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-029 · OCR yedek akışı (Tesseract)
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 02.11.2026 – 08.11.2026 · **Öncelik:** P1 · **Efor:** 8 saat · **Alan:** AI / NLP
 - **Bağımlılık:** T-020
 - **Destek:** —
 - **Çıktı:** ai/ocr modülü
 - **Kabul kriteri:** Çıkarılan metin 200 karakterden kısaysa OCR devreye girer: pdf2image 300 DPI + Tesseract (tur+eng). 5 taranmış CV'de karakter doğruluğu ≥ %95.
+- **Not (29.11.2026):** `ai/ocr` (`extract_with_ocr`) analiz akışına bağlandı (`ai/pipeline/analyze.py`; Tesseract yoksa `INTERNAL`, OCR'dan sonra da metin yoksa `NO_TEXT_FOUND`). 5 CV'de karakter doğruluğu %97,6–98,7 (Tesseract 5.4, `eval/scripts/ocr_accuracy.py`), gerçek Tesseract testi geçiyor; Tesseract stdin/stdout modunda CV için geçici dosya açmıyor (Temp klasörü izlenerek denendi). `pdf2image` yerine PyMuPDF: karar önerisi #44 (ekip onayı bekleniyor). Kalan entegrasyon: AI worker imajına `tesseract-ocr tesseract-ocr-tur` (Burak, #176) ve CI'ın AI işine aynı paketler (Ataberk, `.github/workflows/ci.yml`; yoksa gerçek Tesseract testi CI'da atlanır).
 
 ### T-030 · Kişisel veri anonimleştirme (PII maskeleme)
 
