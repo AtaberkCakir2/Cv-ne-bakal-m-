@@ -36,17 +36,18 @@ Anıl'ın ölçümündeki 68 sn'lik zaman aşımı bununla açıklanıyor.
 
 Öneri çağrısı gerçekçi veride: 65 sn (8 aday, 1 seçim) → **48 sn** (5 aday, 1 seçim); eski ayarla 18–128 sn.
 
-## Önerilen, yapılmayan: çıkarım prompt'undan `years`
+## Çıkarım prompt'undan `years` çıkarıldı (`skill_extraction:v3`)
 
-LLM'in döndürdüğü `years` (deneyim yılı) sonuca, sözleşmeye ve veritabanına girmiyor; değerlendirme betikleri de
+LLM'in döndürdüğü `years` (deneyim yılı) sonuca, sözleşmeye ve veritabanına girmiyordu; değerlendirme betikleri de
 puanlamıyor. Şemadan ve prompt'tan çıkarılınca (10 CV, GPU):
 
 - çıktı 277 → **203 token** ortalama (en çok 413 → 296; **%27 kısa**) → CPU'da analiz başına ~10 sn, en kötü ~16 sn az;
 - yetkinlik listesi aynı (208'in 206'sı ortak);
 - seviye doğruluğu T-019 taslak altın etiketlerine göre bozulmadı: %38,9 → %40,5 (tahmin edilen seviyelerde %54,9 → %60,5).
 
-Prompt sürümü değişir (`skill_extraction:v3`, T-044) ve T-055 raporu v2 ile ölçüldüğü için yeniden koşulmalı.
-Karar bekliyor.
+05.12.2026'da v3'e geçildi (Burak'ın kararı; v2 dosyası değişmedi, T-044). Gerçek modelle golden test
+(`CAREERAI_OLLAMA_TEST=1`) geçti. T-055 raporu v2 ile ölçüldüğü için v3 ile yeniden koşulmalı. Yıl artık sadece
+v1'in metinden okuduğu değerdir.
 
 ## Sonuç önbelleği (kabul kriteri: aynı CV hash + pozisyon)
 
@@ -64,6 +65,6 @@ koymadan sonuç kopyalanır. Notlar:
 ## Kalan
 
 - **Production PC'de ölçüm** (Ataberk/Burak): `python eval/scripts/llm_olcum.py --cpu --soguk` ve gerçek veritabanıyla
-  bir analiz; p95 < 120 sn sağlanmazsa: `years`'in çıkarılması, `LLM_SKILLS` 5 → 3, daha küçük model (karar #26).
+  bir analiz; p95 < 120 sn sağlanmazsa: `LLM_SKILLS` 5 → 3, daha küçük model (karar #26).
 - Sonuç önbelleği (Anıl, backend).
-- `years` kararı (Burak).
+- T-055 değerlendirmesi v3 prompt'uyla.

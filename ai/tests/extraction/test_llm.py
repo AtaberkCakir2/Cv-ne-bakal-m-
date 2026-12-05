@@ -61,7 +61,7 @@ def test_request_uses_schema_low_temperature_and_versioned_prompt() -> None:
     assert body["stream"] is False
     assert body["messages"][0] == {"role": "system", "content": get_prompt("skill_extraction").text}
     assert body["messages"][1]["content"] == f"<cv>\n{CV}\n</cv>"
-    assert result.model == {"name": "llama3.1:8b", "prompt_version": "v2"}
+    assert result.model == {"name": "llama3.1:8b", "prompt_version": "v3"}
 
 
 def test_request_keeps_model_loaded_and_limits_output(monkeypatch: pytest.MonkeyPatch) -> None:

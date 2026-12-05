@@ -63,6 +63,8 @@ NUM_PREDICT = 1024
 # `OLLAMA_KEEP_ALIVE` ile değiştirilir (ör. "-1" hep bellekte, "0" hemen boşalt).
 DEFAULT_KEEP_ALIVE = "30m"
 LEVELS: tuple[Level, ...] = ("beginner", "intermediate", "advanced", "unknown")
+# `years` istenmez (prompt skill_extraction:v3, T-056): sonuca girmiyordu ve CPU'da çıktının ~%27'siydi. Yıl, v1'in
+# metinden okuduğu değerdir; yanıtta yine de `years` gelirse (eski prompt) okunur.
 SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -73,9 +75,8 @@ SCHEMA: dict[str, Any] = {
                 "properties": {
                     "skill": {"type": "string"},
                     "level": {"type": "string", "enum": list(LEVELS)},
-                    "years": {"type": ["integer", "null"]},
                 },
-                "required": ["skill", "level", "years"],
+                "required": ["skill", "level"],
             },
         }
     },
