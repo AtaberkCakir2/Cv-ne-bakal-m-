@@ -142,7 +142,7 @@ Sorumlusu Anıl olan maddeler, Ataberk'in tablosuyla aynı amaçla. Kutular işa
 
 Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk olan maddeler ölçüldü; diğerlerinde repodaki ve production'daki kanıt kontrol edildi, sahibinin ön kontrolü varsa ona atıf yapıldı. Kutular **işaretlenmedi**. ★ = kritik.
 
-**Özet:** 49 madde (#20, #22 ve #48 iptal, listede yok). **Uygun 19 · Kısmen 18 · Değil 7 · Ölçülemedi / henüz zamanı değil 5** (27.11: #3 ve #21 Kısmen → Uygun; 28.11: #18 Ölçülemedi → Uygun, #48 iptal). Kritik maddelerden 4'ü **Değil**: #25, #30, #36 ve #41. #25 ve #30 analiz işçisinin production'da olmamasından kaynaklanıyor (T-057). #36 yasal sayfaların yayında olmamasından (#71). #41 için Play kapalı testi 21.12'de başlayacak.
+**Özet:** 49 madde (#20, #22 ve #48 iptal, listede yok). **Uygun 21 · Kısmen 18 · Değil 5 · Ölçülemedi / henüz zamanı değil 5** (27.11: #3 ve #21 Kısmen → Uygun; 28.11: #18 Ölçülemedi → Uygun, #44 Kısmen → Uygun, #48 iptal; 03.12: #36 Değil → Kısmen, #46 Değil → Uygun). Kritik maddelerden 3'ü **Değil**: #25, #30 ve #41. #25 ve #30 analiz işçisinin production'da olmamasından kaynaklanıyor (T-057). #41 için Play kapalı testi 21.12'de başlayacak.
 
 | Madde | Sorumlu | Durum | Kanıt / eksik (24.11.2026) |
 |---|---|---|---|
@@ -181,7 +181,7 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 | 33 Model ve prompt sürümü sabit | Burak | Değil | Model karar #26 ile seçildi (`llama3.1:8b`, `ai/extraction/llm.py` `DEFAULT_MODEL`); sürüm sabitlenmedi: production'daki etiket digest'le bağlı değil (şu an `46e0c10c039e`), v1.0.0 ile birlikte sabitlenecek |
 | 34 Gece toplaması hatasız (karar #39) | Ataberk | Uygun | 18–24.11 arası PC'nin açık olduğu 6 günde 42 çalışma, **0 hata**; 19.11'de PC kapalıydı. 22.11 ve 23.11'de kaçan geceler açılışta telafi edildi, ikinci kez toplanmadı (#162) |
 | 35 Ölü link < %2 | Ataberk | Uygun | 4 / 1.699 = **%0,24**, son kontrol 24.11 15:09 |
-| 36 ★ Yasal metinler yayında | Burak | **Değil** | Metinler #71'de (taslak); yayın yeri (Pages, kök alan adı) henüz açılmadı. Mobil ve web bu adreslere bağlantı veriyor |
+| 36 ★ Yasal metinler yayında | Burak | Kısmen | 03.12: `https://cvnebakalim.com/` altında yayında (Cloudflare Pages, T-070): /aydinlatma/, /gizlilik/, /kullanim-kosullari/, /hesap-silme/ 200. Metinler hâlâ TASLAK (sayfada uyarı + `noindex`); son hâlleri yayınlanınca Uygun |
 | 37 ★ CV saklanmıyor | Burak | Kısmen | Mobil önbellek kopyası silme #161'de eklendi; disk/yedek taraması production'da analiz başlayınca yapılmalı |
 | 38 ★ Hesap silme, dışa aktarma | Anıl | Kısmen | E2E testinde hesap silme var (#166 ile React Router 7 sonrası düzeltildi); production'da test hesabıyla deneme yok |
 | 39 Veri ihlali prosedürü | Burak | Uygun | `docs/runbook/operasyon.md` §6: ilk adımlar ≤ 1 saat, KVK Kurulu'na ≤ 72 saat |
@@ -189,14 +189,14 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 | 41 ★ Play kapalı testi | Anıl | **Değil** (zamanı gelmedi) | 21.12.2026'da başlayacak (T-076) |
 | 42 Play formları | Anıl | Henüz zamanı değil | Gizlilik URL'si #36'ya bağlı |
 | 43 Mağaza görselleri | Anıl | Henüz zamanı değil | — |
-| 44 Runbook güncel, herkes okudu | Ataberk | Kısmen | `docs/runbook/operasyon.md` ve `felaket-kurtarma.md` güncel; "herkes okudu" onayı alınmadı |
+| 44 Runbook güncel, herkes okudu | Ataberk | Uygun | `docs/runbook/operasyon.md` ve `felaket-kurtarma.md` güncel; Burak ve Anıl okuduklarını 28.11.2026'da ekip kanalında onayladı |
 | 45 README, API, mimari, model kartı | Anıl | Kısmen | README, `docs/mimari.md` ve ADR'ler (T-079) var; model kartı yok (Burak) |
-| 46 Kullanıcı rehberi / SSS | Anıl | Değil | Tanıtım sayfası yayında değil |
+| 46 Kullanıcı rehberi / SSS | Anıl | Uygun | 03.12: tanıtım sayfası `https://cvnebakalim.com/` yayında; SSS'de imzasız kurulum uyarısı maddesi ve `/kurulum/` rehberine bağlantı var |
 | 47 Destek e-postası | Anıl | Kısmen | Anıl'ın ön kontrolü: adresin posta alıp almadığı belirsiz |
 | 49 ★ Rollback 15 dk | Ataberk | Uygun | 21.11 provası 146 sn; v1.0.0 adayıyla Ocak'ta tekrarlanacak |
 | 50 Go/No-Go toplantısı | Anıl | Henüz zamanı değil | 15.01.2027 |
 
-**Ataberk'in kendi açıkları (canlıdan önce):** #2 nmap (başka cihazdan), #51 telefon paylaşımı denemesi, #44 ekip onayı, #1 BitLocker (canlıdan hemen önce), #25 için `worker-ai` servisi (T-057'den sonra).
+**Ataberk'in kendi açıkları (canlıdan önce):** #2 nmap (başka cihazdan), #51 telefon paylaşımı denemesi, #1 BitLocker (canlıdan hemen önce), #25 için `worker-ai` servisi (T-057'den sonra).
 
 ## Hizmet seviyesi hedefleri (SLO)
 
@@ -220,7 +220,7 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 | Yedekten geri yükleme testi | Prova projesine (`careerai-staging`) son yedeği yükle | Aylık | Test raporu | Ataberk |
 | Eğitim kaynağı link kontrolü | HTTP HEAD ile tüm linkler | Haftalık | Ölü link oranı < %2 | Ataberk |
 | Bağımlılık ve imaj güvenlik taraması | Dependabot, Trivy | Haftalık | Kritik açık = 0 | Ataberk |
-| Silinmiş hesapların kalıcı silinmesi | deleted_at > 30 gün olan kayıtlar | Günlük | audit_logs kaydı | Anıl |
+| Silinmiş hesapların kalıcı silinmesi ve saklama temizliği | deleted_at > 30 gün olan kayıtlar; süresi dolmuş oturum/bağlantı token'ları; 180 günden eski audit_logs (`backend/scripts/purge_deleted_users.py`) | Günlük | audit_logs kaydı; betiğin çıktısındaki sayılar | Anıl |
 | Model kalite izleme | Düşük puanlı analizlerin incelenmesi, golden test | Haftalık | Ortalama puan ≥ 4,0 | Burak |
 | İşletim sistemi güvenlik güncellemeleri | Windows Update (etkin saatler dışında) + Docker Desktop güncellemesi, aylık planlı yeniden başlatma; sunum haftası ertelenir | Aylık | Kesinti penceresi duyurusu | Ataberk |
 | SSL sertifika ve tünel | Cloudflare edge sertifikası otomatik; tünel bağlantısı dış izleyiciyle | Otomatik | Cloudflare uyarı e-postası | Ataberk |

@@ -1,4 +1,24 @@
 /* Tanıtım sayfası (T-070). Renk, yazı ve boşluk değerleri uygulamayla aynı: tokens.css (web/src/ui, derlemede kopyalanır). */
+/* Vurgu rengi simgeyle (favicon.svg, #cd5830) uyumlu turuncu; tokens.css'teki maviyi sadece bu sayfada ezer.
+   Açık temada #cd5830 beyaz yazıyla 4.2:1 (AA altı), bu yüzden bir ton koyusu: #b3461f beyaz 5.5:1, zemin 5.0:1.
+   Koyu temada #f08a5d zemin üzerinde 7.2:1. */
+:root {
+  --accent: #b3461f;
+  --accent-hover: #9a3815;
+  --focus: #b3461f;
+  --text-on-accent: #ffffff;
+  --info-surface: #fbe9e1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --accent: #f08a5d;
+    --accent-hover: #f4a07a;
+    --focus: #f08a5d;
+    --text-on-accent: #2a1206;
+    --info-surface: #3a2219;
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -64,6 +84,8 @@ img { max-width: 100%; height: auto; display: block; }
 .btn--ghost { background: transparent; color: var(--accent); }
 .btn--ghost:hover { background: var(--info-surface); color: var(--accent-hover); }
 .btn--small { padding: var(--space-1) var(--space-3); border-width: 1px; }
+/* Uygulama yayına girene kadar (app.cvnebakalim.com, PR #177) tıklanmayan etiket; yayına girince yine <a class="btn"> olur. */
+.btn--soon, .btn--soon:hover { background: transparent; border-style: dashed; border-color: var(--border-strong); color: var(--text-muted); cursor: default; }
 
 /* İçerik */
 main {
