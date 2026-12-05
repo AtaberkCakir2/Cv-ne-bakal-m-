@@ -142,9 +142,17 @@ def analyze(
 
     t0 = clock()
     parsed = extract_text(pdf)
+    scanned = parsed.needs_ocr
+    if scanned:
+        # production'daki gibi (pipeline.analyze): metni olmayan PDF Tesseract ile okunur
+        from ocr import OcrError, extract_with_ocr
+        from parsing import PdfError
+
+        try:
+            parsed = extract_with_ocr(pdf)
+        except (PdfError, OcrError) as e:
+            return {"status": "ocr_failed", "error": type(e).__name__, "parse_s": round(clock() - t0, 2), "skills": []}
     t1 = clock()
-    if parsed.needs_ocr:
-        return {"status": "needs_ocr", "parse_s": round(t1 - t0, 2), "skills": []}
     lang = guess_lang(parsed.text)
     masked = mask(parsed.text, lang, detector=detector)
     del parsed
@@ -156,6 +164,7 @@ def analyze(
     return {
         "status": "ok" if result.llm_error is None else "llm_fallback",
         "lang": lang,
+        "ocr": scanned,
         "llm_error": result.llm_error,
         "model": result.model,
         "parse_s": round(t1 - t0, 2),
@@ -217,7 +226,9 @@ def report(dataset: Path, tag: str, top: int = 15) -> str:
     ids = sorted(records.keys() & gold.keys())
     scores = {cv: score_cv(records[cv]["skills"], gold[cv]["skills"]) for cv in ids}
     tax = {cv: score_cv(records[cv]["skills"], gold[cv]["skills"], in_taxonomy=True) for cv in ids}
-    text_ids = [cv for cv in ids if records[cv]["status"] != "needs_ocr"]
+    skipped = [cv for cv in ids if records[cv]["status"] in ("needs_ocr", "ocr_failed")]
+    ocr_ids = [cv for cv in ids if records[cv].get("ocr") and cv not in skipped]
+    text_ids = [cv for cv in ids if cv not in skipped and cv not in ocr_ids]
 
     def total(group: Iterable[str], source: dict[str, CvScore] = scores) -> Counts:
         c = Counts()
@@ -231,8 +242,9 @@ def report(dataset: Path, tag: str, top: int = 15) -> str:
         "",
         "| Kapsam | CV | Kesinlik | Duyarlılık | F1 | Doğru | Fazla | Eksik |",
         "|---|---|---|---|---|---|---|---|",
-        _row("Tüm CV'ler (taranmış = boş)", len(ids), total(ids)),
+        _row("Tüm CV'ler" + (f" ({len(skipped)} okunamayan = boş)" if skipped else ""), len(ids), total(ids)),
         _row("Metinli PDF'ler", len(text_ids), total(text_ids)),
+        *([_row("Taranmış PDF'ler (OCR)", len(ocr_ids), total(ocr_ids))] if ocr_ids else []),
         _row("Metinli, sadece taksonomi içi", len(text_ids), total(text_ids, tax)),
         "",
         f"Hedef F1 ≥ {_fmt(F1_TARGET)} (kabul kriteri). Mikro ortalama: tüm yetkinlikler tek havuzda sayılır.",
@@ -282,6 +294,12 @@ def report(dataset: Path, tag: str, top: int = 15) -> str:
         lines.append(
             f"| {label} | {_fmt(percentile(vals, 50), 1)} | {_fmt(percentile(vals, 95), 1)} | "
             f"{_fmt(max(vals, default=math.nan), 1)} |"
+        )
+    if ocr_ids:
+        vals = [records[cv]["total_s"] for cv in ocr_ids]
+        lines.append(
+            f"| Toplam, taranmış (OCR dahil) | {_fmt(percentile(vals, 50), 1)} | {_fmt(percentile(vals, 95), 1)} | "
+            f"{_fmt(max(vals), 1)} |"
         )
     fallbacks = Counter(r.get("llm_error") for r in ok if r["status"] == "llm_fallback")
     if fallbacks:
