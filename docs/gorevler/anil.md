@@ -286,7 +286,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Ataberk, Burak
 - **Çıktı:** UAT planı
 - **Kabul kriteri:** 20-30 öğrenci beta kullanıcısı; test senaryoları; geri bildirim formu + SUS anketi; hata bildirme kanalı.
-- **Devam notu (18.11.2026):** Yapılan: UAT planı `docs/uat/beta-uat-plani.md` (takvim, katılımcı toplama ve duyuru metni, onam, 6 görev senaryosu ve başarı ölçütleri, P0–P3 triyaj, ölçümler, SUS ve ek sorular); web'de her sayfada "Hata bildir" bağlantısı (`web/src/support.ts`, `iletisim@cvnebakalim.com`, go-live #47). · Sıradaki adım: 15.12'ye kadar kayıt ve anket formu, duyuru; 21.12'de Play kapalı testçileri bu listeden. · Açık sorular / engeller: etik kurul onayı/muafiyet (Burak), form aracı ve gelen kutusunu kimin okuyacağı (ekip), `iletisim@` adresinin gerçekten posta alıp almadığı (Ataberk, Cloudflare Email Routing). · Branch: anil/beta-uat-plani
+- **Devam notu (06.12.2026):** Yapılan: UAT planı `docs/uat/beta-uat-plani.md`; web'de her sayfada "Hata bildir" bağlantısı (`web/src/support.ts`); forma kopyalanacak kayıt formu, gözlemci kaydı ve duyuru/davet/kapanış e-postaları `docs/uat/formlar.md` (onam ve anket TÜBİTAK Ek 1 ve Ek 2). · Sıradaki adım: ekip form aracını seçince formları açmak, 15.12'ye kadar duyuruyu yaymak; 21.12'de Play kapalı testçileri bu listeden. · Açık sorular / engeller: etik kurul onayı/muafiyet (Burak), form aracı ve `iletisim@` gelen kutusunu kimin okuyacağı (ekip). · Branch: anil/beta-formlar
 
 ### T-080 · API dokümantasyonu ve README'ler
 
