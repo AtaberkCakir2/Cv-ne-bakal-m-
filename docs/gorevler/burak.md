@@ -294,12 +294,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-098 · Bitirme projesi final raporu
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 11.01.2027 – 31.01.2027 · **Öncelik:** P0 · **Efor:** 16 saat · **Alan:** Dokümantasyon
 - **Bağımlılık:** T-055
 - **Destek:** Ataberk, Anıl
 - **Çıktı:** Final raporu
 - **Kabul kriteri:** Giriş, literatür, yöntem, mimari, uygulama, değerlendirme sonuçları, sonuç ve gelecek çalışmalar. Üniversite şablonuna uygun.
+- **Devam notu (05.12.2026):** Yapılan: `docs/final-rapor/final-rapor.md` iskeleti (ara raporla aynı yapı) ve yapay zekâ/mobil bölümleri tam metin (3.2 analiz hattı, 3.5 yöntem, 4.2, 4.5, 5.1, 5.3–5.5, 6.2–6.3); bölüm sahipleri `docs/final-rapor/README.md`'de. · Sıradaki adım: T-055 son ölçümüyle 5. bölüm tabloları, Ataberk ve Anıl bölümlerini yazınca özet/giriş/sonuç, kaynakça (APA 7), Word'e aktarım (`docs/ara-rapor/uret.py`). · Açık sorular / engeller: teslim tarihi ve şablon hocadan teyit edilecek. · Branch: burak/final-rapor
 
 ### T-096 · Canlı smoke test
 
