@@ -29,6 +29,7 @@ jobs:
       ai: ${{ steps.find.outputs.ai }}
       ai_docker: ${{ steps.find.outputs.ai_docker }}
       web: ${{ steps.find.outputs.web }}
+      web_docker: ${{ steps.find.outputs.web_docker }}
       mobile: ${{ steps.find.outputs.mobile }}
       docker: ${{ steps.find.outputs.docker }}
       pc: ${{ steps.find.outputs.pc }}
@@ -63,7 +64,8 @@ jobs:
             echo "ai_docker=$(var ai/Dockerfile)"
             echo "web=$(calis '^web/' web/package.json)"
             echo "mobile=$(calis '^mobile/' mobile/package.json)"
-            echo "docker=$(calis '^((backend|scraper|ai)/|docker-compose[^/]*\.ya?ml$|\.env\.example$)')"
+            echo "web_docker=$(calis '^(web/|infra/pc/web/)' web/package.json)"
+            echo "docker=$(calis '^((backend|scraper|ai|web)/|infra/pc/web/|docker-compose[^/]*\.ya?ml$|\.env\.example$)')"
             # Production compose'u ve başvurduğu yapılandırmalar (yedek, izleme).
             echo "pc=$(calis '^infra/(pc|backup|monitoring)/')"
           } | tee -a "$GITHUB_OUTPUT"
@@ -243,9 +245,24 @@ jobs:
           docker build -t careerai/worker-data:ci -f scraper/Dockerfile .
           # Celery uygulaması ve gece görevi yükleniyor mu (broker'a bağlanmadan)
           docker run --rm careerai/worker-data:ci python -c             "from collector.tasks import app; assert 'collector.nightly' in app.tasks; print(app.conf.beat_schedule)"
-      - name: AI worker imajı
+      # Bağlam repo kökü: işçi kodu backend'de, taksonomi scraper'da (ai/Dockerfile başındaki not).
+      - name: AI worker imajı (worker-ai)
         if: needs.detect.outputs.ai_docker == 'true'
-        run: docker build -t careerai/worker:ci ai
+        run: docker build -t careerai/worker-ai:ci -f ai/Dockerfile .
+      # Bağlam web/, Dockerfile altyapıda (karar #42). Uygulama yolları index.html'e düşmeli, assets önbelleklenmeli.
+      - name: Web imajı
+        if: needs.detect.outputs.web_docker == 'true'
+        run: |
+          docker build -t careerai/web:ci -f infra/pc/web/Dockerfile web
+          docker run -d --name web-smoke --read-only --tmpfs /tmp -p 127.0.0.1:8080:8080 careerai/web:ci
+          for _ in $(seq 1 15); do curl -fsS -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8080/ | grep -q '<div id="root">'
+          curl -fsS 'http://127.0.0.1:8080/sifre-sifirla?token=x' | grep -q '<div id="root">'
+          asset="$(curl -fsS http://127.0.0.1:8080/ | grep -oE '/assets/[^"]+\.js' | head -n 1)"
+          curl -fsSI "http://127.0.0.1:8080$asset" | grep -qi 'cache-control: public, max-age=31536000, immutable'
+          # Gömülü api adresi production'ınki olmalı (web/src/config.ts varsayılanı 127.0.0.1 değil).
+          docker exec web-smoke sh -c 'grep -rlq "https://api.cvnebakalim.com" /usr/share/nginx/html/assets'
+          docker rm -f web-smoke
 
   # Production'ın compose dosyası (infra/pc/compose.yml) ancak deploy'da açılıyordu; yazım hatası, eksik zorunlu
   # değişken veya profil hatası burada yakalanır. Örnek env'deki boş değerler (şifreler) sahte değerle doldurulur.
