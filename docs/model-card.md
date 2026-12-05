@@ -1,7 +1,8 @@
 # Model kartı: Cv'ne Bakalım! analiz akışı (T-081)
 
-> **Sürüm: 05.12.2026.** Değerlendirme sayıları T-055'in ön sonucudur (`ai/eval/report.md`, T-055 dalında). Gold
-> etiketlerinin ekip kontrolü (T-019, karar #43) ve production ölçümleri bitince sayılar güncellenir (bkz. Bakım).
+> **Sürüm: 06.12.2026.** Değerlendirme sayıları T-055'in 05.12.2026 ölçümüdür (prompt v3, OCR açık;
+> `ai/eval/report.md`, T-055 dalında). Gold etiketlerinin ekip kontrolü (T-019, karar #43) ve production ölçümleri
+> bitince sayılar güncellenir (bkz. Bakım).
 
 ## Ne yapar, ne yapmaz
 
@@ -20,7 +21,7 @@ karşılaştırır, 0–100 arası bir uyum puanı ve eksik yetkinlik listesi ve
 |---|---|---|---|
 | PDF → metin | pdfplumber, yedek PyMuPDF; çok sütun düzeni; taranmış PDF'te **Tesseract** OCR (tur + eng) | `ai/parsing`, `ai/ocr` | Bellek içi; dosya diske yazılmaz (karar #9). En çok 5 MB, 5 sayfa; kötü amaçlı PDF'e karşı içerik ve metin uzunluğu sınırı (T-073) |
 | Kişisel veri maskeleme | Kurallar + **BERTurk NER** `akdeniz27/bert-base-turkish-cased-ner` (MIT, revizyon sabit) | `ai/pii`, karar #24 | Ad-soyad, e-posta, telefon, T.C. kimlik no, IBAN, adres, doğum tarihi, kişisel bağlantılar. LLM maskelenmiş metni görür |
-| Yetkinlik çıkarımı | v1 taksonomi sözlüğü + **Llama 3.1 8B Instruct** (q4_K_M, Ollama, yerel), prompt `skill_extraction` v2, JSON şeması zorunlu, temperature 0.1 | `ai/extraction`, karar #26 | Dış yapay zekâ API'si yok. LLM düşerse sadece v1 sonucu kullanılır |
+| Yetkinlik çıkarımı | v1 taksonomi sözlüğü + **Llama 3.1 8B Instruct** (q4_K_M, Ollama, yerel), prompt `skill_extraction` v3 (T-056; `years` istenmez), JSON şeması zorunlu, temperature 0.1 | `ai/extraction`, karar #26 | Dış yapay zekâ API'si yok. LLM düşerse sadece v1 sonucu kullanılır |
 | Eşleştirme | Talep oranı × IDF ağırlıklı puan; taksonomi dışı adlar **multilingual-e5-small** (384 boyut) ile kosinüs ≥ 0,90 | `ai/matching`, `ai/embedding` | Puan kuraldır, LLM üretmez |
 | Kaynak önerisi | Veritabanındaki aday kaynaklardan Llama 3.1 8B seçer ve gerekçe yazar (prompt `recommendation` v1) | `ai/recommendation` | Link ve başlık her zaman veritabanı kaydından gelir (karar #10); ilan istatistiği cümlesini kod yazar |
 
@@ -37,17 +38,19 @@ Analizde kullanılan model ve prompt sürümleri her sonuçla birlikte kaydedili
 - **Model eğitimi yok:** hiçbir model bu projenin verisiyle eğitilmedi veya ince ayarlanmadı. Kullanıcı CV'leri
   hiçbir modele eğitim verisi olarak gitmez ve saklanmaz (sadece SHA-256 hash ve çıkarılan yetkinlikler, karar #9).
 
-## Değerlendirme (ön sonuç, T-055)
+## Değerlendirme (T-055, 05.12.2026)
 
 50 sentetik CV (karar #20: 25 Türkçe / 25 İngilizce, 21'i çok sütunlu, 6'sı taranmış), 822 gold yetkinlik.
 
 | Ölçüt | Sonuç | Hedef |
 |---|---|---|
-| Yetkinlik çıkarımı F1, 50 CV (taranmışlar boş sayıldı) | 0,83 | ≥ 0,80 |
-| Yetkinlik çıkarımı F1, metinli 44 PDF (kesinlik 0,87, duyarlılık 0,90) | 0,88 | ≥ 0,80 |
-| Aynısı, sadece taksonomi içi yetkinlikler | 0,93 | — |
-| Seviye doğruluğu (beginner/intermediate/advanced) | %35 | — |
-| Gecikme, çıkarıma kadar, p50 / p95 (geliştirme GPU'su) | 5,5 / 8,8 sn | analiz < 180 sn |
+| Yetkinlik çıkarımı F1, 50 CV (kesinlik 0,87, duyarlılık 0,90) | 0,88 | ≥ 0,80 |
+| Yetkinlik çıkarımı F1, metinli 44 PDF | 0,88 | ≥ 0,80 |
+| Yetkinlik çıkarımı F1, taranmış 6 PDF (OCR) | 0,87 | — |
+| Metinli PDF'ler, sadece taksonomi içi yetkinlikler | 0,93 | — |
+| Seviye doğruluğu (beginner/intermediate/advanced) | %36 | — |
+| Gecikme, çıkarım adımı, p50 / p95 (geliştirme GPU'su) | 3,7 / 5,6 sn | analiz < 180 sn |
+| Gecikme, PDF'ten çıkarıma kadar, p50 / p95 (geliştirme GPU'su, 27.11 temiz ölçüm) | 5,5 / 8,8 sn | analiz < 180 sn |
 | Öneri alakalılığı (3 değerlendirici, 1–5) | ölçülmedi | ≥ 4,0 |
 
 Gruplara göre F1 (metinli PDF'ler): Türkçe 0,89 · İngilizce 0,88 · tek sütun 0,90 · çok sütun 0,86 ·
@@ -55,10 +58,11 @@ yeni mezun 0,92 · stajyer 0,89 · deneyimli 0,85. Ayrıntı ve hata analizi: `a
 
 ## Bilinen sınırlılıklar
 
-1. **Taranmış (görüntü) PDF'ler OCR ile okunur ama daha az doğrudur.** Tesseract düşük çözünürlüklü veya eğik
-   taramada harf hatası yapar; yanlış okunan yetkinlik adı bulunamaz. Değerlendirmedeki 6 taranmış CV ön sonuçta
-   OCR'sız ölçüldü (aşağıdaki "taranmışlar boş sayıldı" satırı), OCR'lı ölçüm T-055 tekrarında yapılacak.
-2. **Seviye tahmini zayıf (%35).** Seviye arayüzde gösterilir, ama uyum puanını etkilemez. Kullanıcıya
+1. **Taranmış (görüntü) PDF'ler OCR ile okunur; gerçek taramalarda daha az doğru olabilir.** Değerlendirmedeki
+   6 taranmış CV'de F1 0,87 (metinli PDF'lerde 0,88), ama bu taramalar sentetik ve temiz. Tesseract düşük
+   çözünürlüklü, eğik veya gölgeli taramada harf hatası yapar; yanlış okunan yetkinlik adı bulunamaz. OCR sayfa
+   başına ~2–3 sn ekler.
+2. **Seviye tahmini zayıf (%36).** Seviye arayüzde gösterilir, ama uyum puanını etkilemez. Kullanıcıya
    "tahmini" olduğu söylenmeli.
 3. **Dolaylı anlatılan yetkinlikler kaçabilir:** liderlik, kod incelemesi, performans iyileştirme gibi
    cümle içinde anlatılan beceriler, ayrıca liste halinde yazılmadıkça sıkça bulunamıyor.
@@ -87,7 +91,7 @@ yeni mezun 0,92 · stajyer 0,89 · deneyimli 0,85. Ayrıntı ve hata analizi: `a
 - **Dil:** Türkçe ve İngilizce CV'lerde F1 yakın (0,89 / 0,88), ama İngilizce CV'lerde kesinlik daha düşük
   (0,83 / 0,90). Diğer diller desteklenmiyor.
 - **CV biçimi:** çok sütunlu ve görsel ağırlıklı tasarımlar daha düşük sonuç veriyor (0,86 / 0,90). Taranmış PDF
-  OCR'la okunuyor ama daha az doğru. Bu, tasarım şablonu kullanan veya CV'sini taratan öğrencileri dezavantajlı
+  OCR'la okunuyor (sentetik taramalarda 0,87); gerçek, kötü kalitedeki taramalarda daha düşük olabilir. Bu, tasarım şablonu kullanan veya CV'sini taratan öğrencileri dezavantajlı
   bırakabilir.
 - **Deneyim düzeyi:** deneyimli profillerde F1 daha düşük (0,85 / yeni mezun 0,92). Uzun CV'lerde yetkinlik daha
   çok cümle içinde anlatılıyor.
