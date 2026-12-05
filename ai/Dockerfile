@@ -36,11 +36,18 @@ RUN mkdir -p backend/app \
     && pip install -e backend -e "ai[ner,embedding]"
 
 # 3) Modeller (NER: pii/ner.py, revizyon sabit; embedding: embedding/model.py). Çalışırken HF_HUB_OFFLINE=1.
+#    NER deposunda aynı ağırlığın üç biçimi var (~420 MB'lık bin/h5/safetensors); transformers sadece safetensors'u
+#    yükler, diğerleri indirilmez (#176 incelemesi: ~850 MB). Model klasörü işçi kullanıcısına verilir: root'a ait
+#    önbellekte her ilk analizde "Permission denied" uyarısı basılıyordu. chown aynı katmanda: ayrı katmanda bütün
+#    model dosyaları kopyalanır ve imaj ~1 GB büyür.
 RUN python -c "\
 from huggingface_hub import snapshot_download; \
-snapshot_download('akdeniz27/bert-base-turkish-cased-ner', revision='99995f7d2be4b3a28c74f0d36ee97f8c04ee0571'); \
+snapshot_download('akdeniz27/bert-base-turkish-cased-ner', revision='99995f7d2be4b3a28c74f0d36ee97f8c04ee0571', \
+                  allow_patterns=['*.json', '*.txt', 'model.safetensors']); \
 from sentence_transformers import SentenceTransformer; \
-SentenceTransformer('intfloat/multilingual-e5-small', device='cpu')"
+SentenceTransformer('intfloat/multilingual-e5-small', device='cpu')" \
+    && useradd --create-home --uid 10001 careerai \
+    && chown -R careerai /opt/hf
 
 # 4) Kod
 COPY backend/app backend/app
@@ -68,8 +75,7 @@ from app.services.analyzer import pipeline_available; assert pipeline_available(
 ENV HF_HUB_OFFLINE=1 \
     TRANSFORMERS_OFFLINE=1
 
-# Root olmayan kullanıcı. CV dosyası diske yazılmaz (karar #9); yazılabilir klasör gerekmez.
-RUN useradd --create-home --uid 10001 careerai
+# Root olmayan kullanıcı (3. adımda açıldı). CV dosyası diske yazılmaz (karar #9); kod klasörü yazılabilir değil.
 USER careerai
 WORKDIR /srv/backend
 
