@@ -99,8 +99,18 @@ seviyeyi verdi (v2: %35).
 - **Denenen (27.11): kılavuzun seviye kurallarını prompt'a eklemek.** F1 değişmedi, seviye doğruluğu %36'ya çıktı
   ama model bu kez fazla yüksek seviye verdi (gold'da beginner olan 53 yetkinliğe advanced). Kullanıcıya seviyesini
   olduğundan yüksek göstermek daha kötü olduğu için bu deneme yayımlanmadı.
-- **Öneri (ayrı iş):** seviyeyi kurala bağlamak. LLM'den seviye yerine kanıtı istemek (yazılı ifade, iş/proje, süre),
-  seviyeyi kılavuzdaki tabloyla kodda hesaplamak ve v1'in tek başına bulduğu yetkinliklere de bu kanıtı uygulamak.
+- **Denenen (06.12, T-086): LLM'den seviye yerine kanıt istemek.** Prompt `skill_extraction:v4` (`burak/seviye-kanit`
+  dalı, birleştirilmedi) modele sekiz kanıttan birini seçtiriyor (yazılı ifade ×3, iş/staj süresi ×3, proje, sadece
+  liste); seviye kılavuz tablosuyla kodda hesaplanıyor. 50 CV'de
+  ([`results/2026-12-06-llama3.1-8b-v4-kanit.jsonl`](results/2026-12-06-llama3.1-8b-v4-kanit.jsonl)) F1 aynı (0,88),
+  seviye doğruluğu %36 → **%43**, ama fazla yüksek seviye çok arttı: gold'da beginner olan yetkinliğe advanced 16 → 51,
+  gold'da seviyesi olmayana advanced 15 → 63. Ham kanıtlara bakıldığında (15 CV) sebep süre hesabı: model 59
+  yetkinliğe "işte 3 yıldan fazla" dedi, bunların sadece 12'si gold'da advanced (15'i beginner, 12'si unknown);
+  "1–3 yıl" ve "proje" kanıtlarını hiç seçmedi. 8B model, yetkinliği doğru işe bağlayıp tarih aralığından süre
+  hesaplayamıyor. Kullanıcıya seviyesini olduğundan yüksek göstermek daha kötü olduğu için v4 yayımlanmadı.
+- **Öneri (ayrı iş):** süreyi LLM'e bırakmamak. Deneyim bölümündeki tarih aralıklarını kodla okuyup her işin süresini
+  hesaplamak, o işin metninde geçen yetkinliklere bu süreyi vermek; LLM'den sadece yazılı ifadeyi ve
+  "işte / projede / sadece listede" ayrımını istemek. v1'in tek başına bulduğu yetkinliklere de aynı kural uygulanır.
 
 ## Gecikme
 
