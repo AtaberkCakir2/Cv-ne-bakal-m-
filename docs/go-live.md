@@ -152,7 +152,7 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 | 4 DNS, app./api. | Ataberk | Kısmen | `api.cvnebakalim.com` çözülüyor. `app.`, `www.` ve kök alan adının kaydı yok: web adresi kararı (Anıl) ve #71 bekleniyor |
 | 5 Bellek limiti, restart | Ataberk | Uygun | 15 serviste `mem_limit`, `restart: unless-stopped` ve json-file log rotasyonu var |
 | 6 Disk ≥ 40 GB | Ataberk | Uygun | C: 56,2 GB boş (20.11: 67,5 GB; aradaki fark deploy imajları ve vektör imajı) |
-| 51 ★ Sunum düzeni, B planı | Ataberk | Kısmen | B planı 21.11'de denendi (yerel demo ~1 dk). Telefondan internet paylaşımıyla tünel denenmedi; sunum haftası Windows güncellemesi ertelemesi o hafta yapılacak |
+| 51 ★ Sunum düzeni, B planı | Ataberk | Kısmen | B planı 21.11'de denendi (yerel demo ~1 dk). 05.12: telefondan internet paylaşımıyla tünel denendi: kablo çıkarılıp hotspot'a geçilince kesinti olmadı (QUIC bağlantıları yeni ağa taşındı, API 1 dk boyunca 200), kabloya dönüşte 4 bağlantıdan 3'ü ~22 sn'de yeniden kuruldu, istekler aralıksız 200 (`infra/pc/deploy.md` §6). Kalan tek iş: sunum haftası Windows güncellemesi ertelemesi (o hafta) |
 | 52 Tanıtım/yasal sayfalar Pages'te | Anıl | Değil | Kök ve `www` için DNS kaydı yok; Pages projesi #71 birleşince açılacak (`infra/landing/README.md`) |
 | 7 ★ Repoda sır yok | Ataberk | Uygun | gitleaks tüm geçmiş temiz (23.11 haftalık tarama ve 24.11 `main` push'u); GitHub secret scanning açık uyarı 0 |
 | 8 ★ Kritik/yüksek açık yok | Ataberk | Uygun | 23.11 haftalık taramada pip-audit (backend, ai, scraper), npm audit (web, mobile) ve Trivy (api, worker-data, backup) yeşil. Dependabot'ta 2 orta seviye uyarı (`minimatch`: `mobile/`, `web/desktop/`), kritik/yüksek yok |
