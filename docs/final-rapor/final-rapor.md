@@ -231,23 +231,25 @@ olduğunu ve işe alınma olasılığını göstermediğini belirten bir sorumlu
 
 # 5. DEĞERLENDİRME SONUÇLARI
 
-<!-- Kaynak: ai/eval/report.md (T-055, ön sonuç 27.11.2026). T-055 son ölçümünde tüm tablo güncellenecek. -->
+<!-- Kaynak: ai/eval/report.md (T-055, 05.12.2026 ölçümü: llama3.1:8b, prompt v3, OCR açık). Gold ekip kontrolü (T-019) bitince report tekrar çalıştırılıp sayılar teyit edilecek. -->
 
 ## 5.1. Yetkinlik Çıkarımı
 
-Yetkinlik çıkarımının sonuçları Tablo X'te verilmiştir. Metinli 44 PDF'te F1 0,88 ile hedefin (0,80) üzerindedir.
-Hattın kullandığı taksonomi içi yetkinliklerde F1 0,93'e çıkmaktadır.
+Yetkinlik çıkarımının sonuçları Tablo X'te verilmiştir. 50 özgeçmişin tamamında F1 0,88 ile hedefin (0,80)
+üzerindedir. Hattın kullandığı taksonomi içi yetkinliklerde F1 0,93'e çıkmaktadır.
 
-**Tablo X. Yetkinlik çıkarımı sonuçları [DOLDUR: T-055 son ölçümüyle güncellenecek]**
+**Tablo X. Yetkinlik çıkarımı sonuçları (50 sentetik özgeçmiş, 822 gold yetkinlik)**
 
 | Kapsam | Özgeçmiş | Kesinlik | Duyarlılık | F1 |
 |---|---|---|---|---|
-| Tüm özgeçmişler (taranmışlar boş sayıldı) | 50 | 0,87 | 0,79 | 0,83 |
+| Tüm özgeçmişler | 50 | 0,87 | 0,90 | 0,88 |
 | Metinli PDF'ler | 44 | 0,87 | 0,90 | 0,88 |
+| Taranmış PDF'ler (OCR) | 6 | 0,86 | 0,88 | 0,87 |
 | Metinli, sadece taksonomi içi | 44 | 0,92 | 0,94 | 0,93 |
 
-Ön ölçümde OCR henüz hatta bağlı olmadığı için 6 taranmış özgeçmişten yetkinlik çıkmamış ve bunlar boş sayılmıştır;
-toplam 172 eksik yetkinliğin 101'i bu altı belgedendir. [DOLDUR: OCR'lı ölçüm.] Sözlük ve dil modelinin birleştirilmesi,
+OCR hatta bağlanmadan önceki ölçümde (27.11.2026) 6 taranmış özgeçmişten yetkinlik çıkmıyordu ve 50 özgeçmişte F1
+0,83'tü. OCR'la bu belgelerde F1 0,87'ye ulaşmış, metinli belgelerle aynı düzeye gelmiştir; ancak sentetik taramalar
+temizdir, gerçek ve düşük kaliteli taramalarda sonuç daha düşük olabilir. Sözlük ve dil modelinin birleştirilmesi,
 yalnızca dil modelinin kullanıldığı ön kıyasa göre duyarlılığı 0,70'ten 0,90'a çıkarmıştır (referanslar farklı olduğu için
 karşılaştırma yaklaşıktır).
 
@@ -256,10 +258,11 @@ Gruplara göre F1 değerleri Türkçe 0,89, İngilizce 0,88; tek sütunlu 0,90, 
 anlatılmasından ve düzen okuma hatalarından kaynaklanmaktadır. İngilizce özgeçmişlerde kesinlik (0,83) Türkçeye
 (0,90) göre düşüktür.
 
-Seviye doğruluğu %35 ile zayıftır. Seviye uyum puanını etkilememekte, sonuç ekranındaki sorumluluk reddinde
-seviyelerin hatalı olabileceği belirtilmektedir.
-Dil modelinden deneyim yılının istenmemesi (prompt v3) çıktıyı %27 kısaltmış, seviye doğruluğunu düşürmemiştir
-(%38,9 → %40,5, geçici referansla).
+Seviye doğruluğu %36 ile zayıftır; hataların çoğu modelin seviye yerine "bilinmiyor" demesidir. Seviye uyum puanını
+etkilememekte, sonuç ekranındaki sorumluluk reddinde seviyelerin hatalı olabileceği belirtilmektedir.
+Dil modelinden deneyim yılının istenmemesi (prompt v3) çıktıyı %27 kısaltmış ve çıkarım adımını hızlandırmıştır
+(p50 4,7 → 3,7 sn); metinli belgelerde doğru, fazla ve eksik yetkinlik sayıları v2 ile birebir aynı kalmış, seviye
+doğruluğu düşmemiştir (%35 → %36).
 
 ## 5.2. Kişisel Veri Maskeleme
 
@@ -287,7 +290,8 @@ işlemciye yüklenmeden) ve golden testin 10 özgeçmişiyle yapılmıştır.
 kısaltılmıştır: yetkinlik çıkarımında deneyim yılı istenmemiş (çıktı 277 → 203 token), kaynak önerisinde dil modeline
 yetkinlik başına bir seçim ve beş aday verilmiştir (gerçekçi veride öneri çağrısı 18–128 saniyeden 48 saniyeye
 inmiştir). İki çağrıda farklı bağlam penceresi kullanılmasının modeli her analizde yeniden yüklettiği ve analizi 17
-saniye uzattığı ölçülmüş, pencere ortak tutulmuştur. [DOLDUR: üretim bilgisayarında p50 / p95 (hedef p95 < 120 sn).]
+saniye uzattığı ölçülmüş, pencere ortak tutulmuştur. Değerlendirme setinin 50 özgeçmişinde (grafik işlemci) yetkinlik
+çıkarımı adımı p50 3,7, p95 5,6 saniye; taranmış belgelerde OCR sayfa başına 1,6–3,3 saniye eklemektedir. [DOLDUR: üretim bilgisayarında p50 / p95 (hedef p95 < 120 sn).]
 
 ## 5.5. Güvenlik
 
@@ -313,7 +317,8 @@ analiz yapılabildiği gösterilmiştir.]
 Sistemin bilinen sınırlılıkları ve yanlılık riskleri model kartında (`docs/model-card.md`) ayrıntılı olarak
 verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır; ilanlar
 uzaktan çalışma sitelerinden ve İngilizcedir, yerel iş piyasasını eksik temsil edebilir; seviye tahmini zayıftır;
-cümle içinde anlatılan dolaylı yetkinlikler kaçabilir; taranmış ve çok sütunlu belgelerde doğruluk düşüktür. Uyum puanı
+cümle içinde anlatılan dolaylı yetkinlikler kaçabilir; çok sütunlu belgelerde ve kötü kaliteli taramalarda doğruluk
+düşüktür. Uyum puanı
 bir pozisyonun ilanlarında en sık istenen yetkinliklere sahip olma derecesini göstermekte, işe uygunluğu veya işe
 alınma olasılığını ölçmemektedir; bu durum kullanıcıya sonuç ekranında açıkça belirtilmektedir.
 

@@ -11,5 +11,6 @@
 | 3.4 kişisel veriler, 4.3 arka uç, 4.4 web ve masaüstü | Anıl |
 | Özet, giriş, literatür, sonuç, kaynaklar | Ortak (en son) |
 
-- Sayılar kaynaklarından alındı: `ai/eval/report.md` (T-055, ön sonuç), `ai/eval/performans.md` (T-056),
-  `ai/eval/sizma-testi.md` (T-073), `docs/model-card.md` (T-081). T-055 son ölçümü bitince 5. bölüm güncellenir.
+- Sayılar kaynaklarından alındı: `ai/eval/report.md` (T-055), `ai/eval/performans.md` (T-056),
+  `ai/eval/sizma-testi.md` (T-073), `docs/model-card.md` (T-081). 5.1 T-055'in 05.12.2026 ölçümüyle (v3 + OCR)
+  güncellendi; gold kontrolü (T-019) ve öneri alakalılığı puanlaması bitince 5.1 ve 5.3 tekrar güncellenir.
