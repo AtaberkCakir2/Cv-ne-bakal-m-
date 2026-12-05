@@ -15,6 +15,7 @@ import logging
 import os
 import shutil
 import subprocess  # noqa: S404 — sabit argümanlarla, kabuk olmadan çalışır
+import time
 from collections.abc import Iterator
 
 import pymupdf
@@ -38,11 +39,12 @@ class OcrError(RuntimeError):
     """Tesseract çalıştırılamadı. Mesajda CV içeriği olmaz."""
 
 
-def extract_with_ocr(data: bytes) -> ParseResult:
-    """PDF'ten metin çıkarır; metin `MIN_TEXT_CHARS`'tan kısaysa OCR'a başvurur. Worker'ın giriş noktası."""
+def extract_with_ocr(data: bytes, *, budget_s: float | None = None) -> ParseResult:
+    """PDF'ten metin çıkarır; metin `MIN_TEXT_CHARS`'tan kısaysa OCR'a başvurur. Worker'ın giriş noktası.
+    `budget_s`: OCR'ın bütün sayfalar için en fazla süresi (analizin kalan bütçesinden); aşılırsa `OcrError`."""
     result = extract_text(data)  # boyut, sayfa sayısı ve şifre denetimleri burada
     if result.needs_ocr:
-        text = ocr_pdf(data)
+        text = ocr_pdf(data, budget_s=budget_s)
         if len(text) > len(result.text):
             result = ParseResult(text=text, page_count=result.page_count, backend="tesseract", multi_column_pages=0)
     if sum(c.isalpha() for c in result.text) < MIN_LETTERS:
@@ -50,10 +52,20 @@ def extract_with_ocr(data: bytes) -> ParseResult:
     return result
 
 
-def ocr_pdf(data: bytes) -> str:
-    """Tüm sayfaları sırayla OCR'dan geçirir."""
+def ocr_pdf(data: bytes, *, budget_s: float | None = None) -> str:
+    """Tüm sayfaları sırayla OCR'dan geçirir. Sayfa başına zaman aşımı `PAGE_TIMEOUT_SECONDS` ile bütçeden kalan sürenin
+    küçüğüdür; bütçe biterse `OcrError` (işçinin 180 sn sınırına OCR yüzünden takılmasın)."""
     command = _command()
-    return normalize("\n\n".join(_run(command, page) for page in _render_pages(data)))
+    deadline = None if budget_s is None else time.monotonic() + budget_s
+    texts = []
+    for page in _render_pages(data):
+        timeout = float(PAGE_TIMEOUT_SECONDS)
+        if deadline is not None:
+            timeout = min(timeout, deadline - time.monotonic())
+            if timeout <= 0:
+                raise OcrError("OCR için ayrılan süre doldu")
+        texts.append(_run(command, page, timeout))
+    return normalize("\n\n".join(texts))
 
 
 def _render_pages(data: bytes) -> Iterator[bytes]:
@@ -61,6 +73,8 @@ def _render_pages(data: bytes) -> Iterator[bytes]:
         with pymupdf.open(stream=data, filetype="pdf") as doc:
             for page in doc.pages():
                 longest = max(page.rect.width, page.rect.height)
+                if longest <= 0:  # bozuk (boyutsuz) sayfa: görüntüsü yok, atlanır
+                    continue
                 dpi = min(DPI, int(MAX_PAGE_SIDE_PX * 72 / longest))
                 yield page.get_pixmap(dpi=dpi, colorspace=pymupdf.csGRAY).tobytes("png")
     except pymupdf.FileDataError as exc:
@@ -74,16 +88,16 @@ def _command() -> list[str]:
     return [binary, "stdin", "stdout", "-l", LANGUAGES, "--dpi", str(DPI)]
 
 
-def _run(command: list[str], png: bytes) -> str:
+def _run(command: list[str], png: bytes, timeout: float = PAGE_TIMEOUT_SECONDS) -> str:
     try:
         done = subprocess.run(  # noqa: S603 — komut sabit, girdi sadece stdin'den
-            command, input=png, capture_output=True, timeout=PAGE_TIMEOUT_SECONDS, check=False
+            command, input=png, capture_output=True, timeout=timeout, check=False
         )
     except FileNotFoundError:
         raise OcrError("Tesseract bulunamadı (PATH veya TESSERACT_CMD)") from None
     except subprocess.TimeoutExpired:
         # `from None`: TimeoutExpired yarım OCR çıktısını taşır, hata zincirinde kalmasın.
-        raise OcrError(f"Tesseract {PAGE_TIMEOUT_SECONDS} saniyede bitmedi") from None
+        raise OcrError(f"Tesseract {timeout:.0f} saniyede bitmedi") from None
     if done.returncode != 0:
         logger.warning("Tesseract çıkış kodu: %s", done.returncode)
         raise OcrError(f"Tesseract hata verdi (çıkış kodu {done.returncode})")

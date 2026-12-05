@@ -60,6 +60,7 @@ Alan adı Cloudflare'e eklendikten (ad sunucuları Cloudflare'de) sonra:
 1. Cloudflare paneli → **Zero Trust** → **Networks** → **Tunnels** → **Create a tunnel** → **Cloudflared** → ad: `careerai-pc`.
 2. Kurulum ekranında **Docker** seçin; gösterilen komuttaki `--token` sonrasındaki uzun değeri `.env.prod` içindeki `TUNNEL_TOKEN=` satırına yazın. Komutu çalıştırmayın (cloudflared compose'da).
 3. **Public Hostname** → **Add a public hostname**: Subdomain `api`, Domain `cvnebakalim.com`, Type `HTTP`, URL `api:8000`. Kaydedin.
+   Aynı ekranda ikinci kayıt (web arayüzü, karar #42): Subdomain `app`, Domain `cvnebakalim.com`, Type `HTTP`, URL `web:8080`. Kaydedin. DNS kaydını Cloudflare kendisi ekler. `.env.prod`'da `CORS_ORIGINS` listesinde `https://app.cvnebakalim.com` ve `FRONTEND_URL=https://app.cvnebakalim.com` olmalı (`.env.example`).
 4. Cloudflare paneli → alan adı → **SSL/TLS** → **Edge Certificates**: **Always Use HTTPS** açık, **Minimum TLS Version** 1.2, **HSTS** açık.
 
 Grafana ve veri tabanı için public hostname **eklenmez**. Yönetim paneli api'nin içinde (`/admin`) olduğu için
@@ -138,4 +139,3 @@ Kontrol: `docker compose -p careerai-prod --env-file infra/pc/.env.prod -f infra
 ## Henüz eksik
 
 - `worker-ai` / analiz işçisi ve CV Redis'i: `ai/Dockerfile` (Burak) ve #58/#60 main'e girince eklenecek; o zamana kadar analizler çalışmaz.
-- Web arayüzü (`app.cvnebakalim.com`): Cloudflare Pages'te mi tünelde mi yayınlanacağı Anıl'la kararlaştırılacak.

@@ -15,7 +15,7 @@ import ocr.extract as ocr_extract
 from extraction.llm import LlmError
 from ocr import OcrError
 from pipeline import AnalysisError, analyze_cv, guess_lang, prompt_version
-from pipeline.analyze import BUDGET_SECONDS, EXTRACT_MAX_SECONDS, MIN_CALL_SECONDS
+from pipeline.analyze import BUDGET_SECONDS, EXTRACT_MAX_SECONDS, MIN_CALL_SECONDS, OCR_MAX_SECONDS
 from tests.parsing.conftest import make_pdf
 
 REPO = Path(__file__).resolve().parents[3]
@@ -253,7 +253,7 @@ def test_no_llm_when_budget_is_spent() -> None:
     ids=["pdf-degil", "cok-buyuk", "metin-az"],  # bayt dizisi test adına girmesin
 )
 def test_pdf_errors_map_to_contract_codes(pdf: bytes, code: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(ocr_extract, "ocr_pdf", lambda data: "")  # kısa metinde OCR da bir şey bulamadı
+    monkeypatch.setattr(ocr_extract, "ocr_pdf", lambda data, **_: "")  # kısa metinde OCR da bir şey bulamadı
     with pytest.raises(AnalysisError) as exc:
         run(pdf=pdf)
     assert exc.value.code == code and str(exc.value) == code  # mesajda CV parçası yok
@@ -265,7 +265,7 @@ def scanned_pdf() -> bytes:
 
 def test_scanned_pdf_is_read_with_ocr(monkeypatch: pytest.MonkeyPatch) -> None:
     # Gerçek Tesseract'a bağlı olmasın (CI'da kurulu değil): OCR'ın döndürdüğü metin taklit edilir.
-    monkeypatch.setattr(ocr_extract, "ocr_pdf", lambda data: "\n".join(CV_LINES))
+    monkeypatch.setattr(ocr_extract, "ocr_pdf", lambda data, **_: "\n".join(CV_LINES))
     out, ollama, _ = run(pdf=scanned_pdf())
     assert out.stats["ocr"] is True and out.stats["pages"] == 1
     assert {"Python", "Git"} <= {p["skill"] for p in out.result["present_skills"]}
@@ -273,15 +273,27 @@ def test_scanned_pdf_is_read_with_ocr(monkeypatch: pytest.MonkeyPatch) -> None:
     assert EMAIL not in sent and PHONE not in sent  # OCR metni de maskelendikten sonra LLM'e gider
 
 
+def test_ocr_gets_a_bounded_budget(monkeypatch: pytest.MonkeyPatch) -> None:
+    budgets: list[float | None] = []
+
+    def ocr(data: bytes, *, budget_s: float | None = None) -> str:
+        budgets.append(budget_s)
+        return "\n".join(CV_LINES)
+
+    monkeypatch.setattr(ocr_extract, "ocr_pdf", ocr)
+    run(pdf=scanned_pdf())
+    assert budgets and budgets[0] is not None and 0 < budgets[0] <= OCR_MAX_SECONDS
+
+
 def test_scanned_pdf_without_text_after_ocr_is_no_text_found(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(ocr_extract, "ocr_pdf", lambda data: "~ |")
+    monkeypatch.setattr(ocr_extract, "ocr_pdf", lambda data, **_: "~ |")
     with pytest.raises(AnalysisError) as exc:
         run(pdf=scanned_pdf())
     assert exc.value.code == "NO_TEXT_FOUND"
 
 
 def test_missing_tesseract_is_internal_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    def fail(data: bytes) -> str:
+    def fail(data: bytes, **_: object) -> str:
         raise OcrError("Tesseract bulunamadı (PATH veya TESSERACT_CMD)")
 
     monkeypatch.setattr(ocr_extract, "ocr_pdf", fail)
@@ -291,7 +303,7 @@ def test_missing_tesseract_is_internal_error(monkeypatch: pytest.MonkeyPatch) ->
 
 
 def test_digital_pdf_does_not_call_ocr(monkeypatch: pytest.MonkeyPatch) -> None:
-    def fail(data: bytes) -> str:
+    def fail(data: bytes, **_: object) -> str:
         raise AssertionError("metinli PDF'te OCR çağrılmamalı")
 
     monkeypatch.setattr(ocr_extract, "ocr_pdf", fail)

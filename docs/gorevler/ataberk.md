@@ -55,6 +55,8 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Not:** 06.11.2026: karar #30 ile Caddy/Let's Encrypt yerine Cloudflare Tunnel; staging-api. ve status. alt alan adları kaldırıldı.
 
 - **Not (13.11.2026):** Alan adı `cvnebakalim.com` Cloudflare'de (Registrar, 560 TL); `careerai-pc` tüneli production compose'da `cloudflared` konteyneri, token sadece PC'deki `infra/pc/.env.prod`'da. Uçtan uca denendi: `https://api.cvnebakalim.com/api/v1/health` ve `/health/ready` dışarıdan 200 (Cloudflare → tünel → `http://api:8000`; paneldeki servis türü HTTPS'ten HTTP'ye düzeltildi). `http://` → 301 `https://`, en düşük TLS 1.2 (TLS 1.1 reddediliyor), HSTS 6 ay + includeSubDomains (preload yok), `X-Content-Type-Options: nosniff` Cloudflare'den. Tanımsız alt alan adları açılmıyor. Kök alan adı → Cloudflare Pages T-070'e (tanıtım sayfası) devredildi; `app.` Pages'te mi tünelde mi Anıl'la karar verilecek. Cloudflare hesabında 2FA henüz yok (GitHub girişi 2FA'lı).
+- **Not (28.11.2026):** `app.` kararı: web arayüzü tünelden, PC'den sunulur (karar #42, #71'deki yorum). `infra/pc/web/Dockerfile` (nginx, statik), compose'da `web` servisi (`tunnel` profili), CI/deploy/Trivy'de `web` imajı, izlemede `WebErisimYok` (branch `ataberk/web-tunel`). Kalan: birleşip imaj CI'da üretilince Cloudflare panelinde public hostname `app` → `web:8080`, `.env.prod`'da `CORS_ORIGINS`/`FRONTEND_URL` (`infra/pc/deploy.md` 3. adım), deploy ve canlıda kontrol.
+
 ### T-011 · Veri tabanı şeması v1 (ERD)
 
 - **Durum:** Tamamlandı
@@ -280,15 +282,14 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-070 · Tanıtım (landing) sayfası
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 07.12.2026 – 13.12.2026 · **Öncelik:** P2 · **Efor:** 6 saat · **Alan:** Web / Masaüstü
 - **Bağımlılık:** T-022 (Anıl)
 - **Destek:** Anıl
 - **Çıktı:** Landing sayfası
 - **Kabul kriteri:** Ürün tanıtımı, ekran görüntüleri, indirme linkleri (Windows/macOS/Android), gizlilik politikası ve KVKK linkleri, iletişim.
-- **Not:** 13.11.2026: T-010'dan devralındı: sayfa Cloudflare Pages'te yayınlanır ve kök alan adı `cvnebakalim.com` Pages projesine bağlanır (Anıl'ın yasal sayfaları #71 ile aynı Pages projesi olabilir).
+- **Not:** 13.11.2026: T-010'dan devralındı: sayfa Cloudflare Pages'te yayınlanır ve kök alan adı `cvnebakalim.com` Pages projesine bağlanır (Anıl'ın yasal sayfaları #71 ile aynı Pages projesi olabilir). 03.12.2026: Pages projesi `cvnebakalim` (GitHub'a bağlı, main'e her birleşmede yayın) açıldı; `cvnebakalim.com` ve `www.cvnebakalim.com` özel alan adı olarak bağlandı. Tüm sayfalar, `_headers` (CSP, DENY, noindex) ve HSTS dışarıdan doğrulandı. Ana sayfaya `/kurulum/` bağlantıları ve 404 sayfası eklendi. `*.pages.dev` Türkiye'de erişim engelinde; sadece özel alan adı kullanılır. Kalan (görev dışı): `www` → kök 301 yönlendirme kuralı (Cloudflare Redirect Rules), `iletisim@` için Email Routing.
 - **Not (21.11.2026):** Sayfa `infra/landing/` (saf HTML/CSS, uygulamanın tasarım değerleri, açık/koyu tema, 375 px'te taşma yok): tanıtım, nasıl çalışır, gizlilik güvenceleri, ekran görüntüleri (sahte CV, E2E ortamından `ekran-goruntuleri.mjs`), indirme (web, Windows/macOS → karar #36 sürüm reposu, Android "yakında"), SSS, yasal bağlantılar, iletişim, ESCO atfı. Yasal sitenin (#71) Pages projesine kök sayfa olarak eklenir (`build.sh`). Kalan: #71 birleşince Cloudflare Pages projesini kurmak ve kök alan adını bağlamak (`infra/landing/README.md`), canlı adreste kontrol.
-- **Devam notu (21.11.2026):** Yapılan: sayfa, ekran görüntüleri ve `build.sh` PR #152'de (inceleme bekliyor). · Sıradaki adım: #152 ve Anıl'ın #71'i birleşince Cloudflare → Workers & Pages → Create → Pages → Connect to Git; ayarlar `infra/landing/README.md` tablosunda (build komutu, çıktı `web/yasal-site/dist`, `NODE_VERSION=22`, `APP_URL`); Custom domains: `cvnebakalim.com` + `www`. Sonra canlıda kontrol: kök sayfa, `/gizlilik/`, `/hesap-silme/`, `_headers` (CSP), telefonda görünüm. · Açık sorular / engeller: #71 (Anıl) birleşmedi; web arayüzünün adresi (`app.cvnebakalim.com` Pages mi tünel mi) Anıl'la kesinleşmedi; Android bağlantısı T-095'te eklenecek. · Branch: `ataberk/tanitim-sayfasi`
 
 ---
 

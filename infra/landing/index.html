@@ -17,7 +17,7 @@
     <nav aria-label="Sayfa içi">
       <a href="#nasil">Nasıl çalışır</a>
       <a href="#indir">İndir</a>
-      <a class="btn btn--small" href="https://app.cvnebakalim.com">Uygulamaya git</a>
+      <span class="btn btn--small btn--soon" aria-disabled="true">Uygulama yakında</span>
     </nav>
   </header>
 
@@ -28,8 +28,8 @@
         <h1>CV'n hedeflediğin işe ne kadar hazır?</h1>
         <p class="lead">CV'ni yükle, hedef pozisyonu seç. Güncel iş ilanlarıyla karşılaştırıp hangi yetkinliklerin eksik olduğunu, ilanların yüzde kaçının onları istediğini ve eksikleri kapatacak ücretsiz kaynakları gösterelim.</p>
         <div class="actions">
-          <a class="btn" href="https://app.cvnebakalim.com">Web'de dene</a>
-          <a class="btn btn--ghost" href="#indir">Bilgisayara / telefona indir</a>
+          <span class="btn btn--soon" aria-disabled="true">Web sürümü yakında</span>
+          <a class="btn btn--ghost" href="#indir">İndirme seçenekleri</a>
         </div>
         <p class="note">Ücretsiz · Kayıt e-postayla · CV dosyan saklanmaz</p>
       </div>
@@ -78,26 +78,26 @@
     <section id="indir" class="section download">
       <div>
         <h2>İndir</h2>
-        <p>Web sürümü tarayıcıda hemen çalışır. Masaüstü ve Android uygulamaları aynı hesabı kullanır.</p>
+        <p>Uygulama şu an son testlerden geçiyor; yayına girince bağlantılar burada olacak. Web sürümü tarayıcıda çalışır, masaüstü ve Android uygulamaları aynı hesabı kullanır.</p>
         <ul class="platforms">
           <li>
             <span class="platform">Web</span>
-            <a href="https://app.cvnebakalim.com">app.cvnebakalim.com</a>
+            <span class="muted">Yakında</span>
           </li>
           <li>
             <span class="platform">Windows</span>
-            <a href="https://github.com/AtaberkCakir2/cvnebakalim-surumler/releases/latest">Kurulum dosyası</a>
+            <span class="muted">Yakında</span>
           </li>
           <li>
             <span class="platform">macOS</span>
-            <a href="https://github.com/AtaberkCakir2/cvnebakalim-surumler/releases/latest">Kurulum dosyası</a>
+            <span class="muted">Yakında</span>
           </li>
           <li>
             <span class="platform">Android</span>
             <span class="muted">Google Play'de yakında</span>
           </li>
         </ul>
-        <p class="note">Masaüstü kurulum dosyaları GitHub'daki sürüm sayfasından dağıtılır. iOS sürümü sonraki sürümde.</p>
+        <p class="note">Masaüstü kurulum dosyaları yayına girince GitHub'daki sürüm sayfasından dağıtılacak. Kurulum adımları ve ilk açılışta çıkan güvenlik uyarısı için <a href="kurulum/">kurulum rehberine</a> bak. iOS sürümü sonraki sürümde.</p>
       </div>
       <figure class="phone">
         <img src="img/telefon.png" width="780" height="1688" loading="lazy" alt="Telefonda analiz sonucu: uyum puanı, CV'de bulunan yetkinlikler ve eksik yetkinliklerin talep oranları.">
@@ -119,6 +119,10 @@
         <p>Uygulama ekibin bilgisayarında çalışıyor; bilgisayar kapalıyken veya bakımdayken erişilemez. Bu sayfa ve yasal metinler her zaman açıktır.</p>
       </details>
       <details>
+        <summary>Masaüstü uygulamasını açarken neden uyarı çıkıyor?</summary>
+        <p>Uygulama ücretli bir kod imzalama sertifikasıyla imzalanmadığı için Windows ve macOS ilk açılışta "tanınmayan uygulama" uyarısı verir; bu virüs olduğu anlamına gelmez. Kurulum dosyası yayına girince onu sadece bu sayfadaki bağlantıdan indir ve <a href="kurulum/">kurulum rehberindeki</a> adımları izle.</p>
+      </details>
+      <details>
         <summary>Verilerimi nasıl silerim?</summary>
         <p>Uygulamada Profil → Hesabımı sil. Uygulamaya giremiyorsan <a href="hesap-silme/">hesap silme</a> sayfasındaki adımları izle.</p>
       </details>
@@ -136,6 +140,7 @@
       <a href="gizlilik/">Gizlilik Politikası</a>
       <a href="kullanim-kosullari/">Kullanım Koşulları</a>
       <a href="hesap-silme/">Hesap Silme</a>
+      <a href="kurulum/">Masaüstü Kurulumu</a>
     </nav>
   </footer>
 </body>
