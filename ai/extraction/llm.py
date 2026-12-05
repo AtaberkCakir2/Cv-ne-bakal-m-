@@ -52,7 +52,16 @@ TEMPERATURE = 0.1
 SEED = 42  # tekrarlanabilirlik; ikinci denemede SEED + 1
 # Analiz işçisi kapanırken 200 sn bekliyor (docker-compose worker-analysis); tek çağrı bunun altında kalmalı.
 TIMEOUT_SECONDS = 150
+# Bağlam penceresi (T-056 ölçümü): tek sayfalık CV + prompt ~800 token, ama 5 sayfalık yoğun CV ~6–7 bin token
+# olabilir; pencere aşılırsa Ollama girdinin başını (sistem prompt'unu) sessizce keser. Öneri çağrısı da aynı değeri
+# kullanır (recommendation.recommend): farklı num_ctx her çağrıda modeli yeniden yükletir.
 NUM_CTX = 8192
+# Çıktı sınırı: ölçülen en uzun çıkarım yanıtı 413 token. Model takılıp durmadan üretirse zaman aşımına kadar
+# beklenmez; yarım JSON şemaya uymaz ve v1 sonucuna düşülür.
+NUM_PREDICT = 1024
+# Model çağrılar arasında bellekte kalsın: CPU'da yeniden yükleme her analize eklenir (T-056). Ollama varsayılanı 5 dk.
+# `OLLAMA_KEEP_ALIVE` ile değiştirilir (ör. "-1" hep bellekte, "0" hemen boşalt).
+DEFAULT_KEEP_ALIVE = "30m"
 LEVELS: tuple[Level, ...] = ("beginner", "intermediate", "advanced", "unknown")
 SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -129,6 +138,12 @@ class ExtractionResult:
             {"skill": s.skill, "level": s.level, "confidence": round(s.confidence, 2), "verified": s.verified}
             for s in self.skills
         ]
+
+
+def keep_alive() -> str | int:
+    """Ollama `keep_alive`: "30m" gibi süre ya da saniye (-1: hep bellekte, 0: hemen boşalt)."""
+    value = os.environ.get("OLLAMA_KEEP_ALIVE", "").strip() or DEFAULT_KEEP_ALIVE
+    return int(value) if value.lstrip("-").isdigit() else value
 
 
 def ollama_transport(url: str | None = None, timeout: float = TIMEOUT_SECONDS) -> Transport:
@@ -210,7 +225,8 @@ def llm_skills(text: str, transport: Transport, *, model: str, prompt: Prompt) -
         "messages": [{"role": "system", "content": prompt.text}, {"role": "user", "content": as_data(text)}],
         "stream": False,
         "format": SCHEMA,
-        "options": {"temperature": TEMPERATURE, "seed": SEED, "num_ctx": NUM_CTX},
+        "keep_alive": keep_alive(),
+        "options": {"temperature": TEMPERATURE, "seed": SEED, "num_ctx": NUM_CTX, "num_predict": NUM_PREDICT},
     }
     for attempt in range(ATTEMPTS):
         response = transport({**body, "options": {**body["options"], "seed": SEED + attempt}})

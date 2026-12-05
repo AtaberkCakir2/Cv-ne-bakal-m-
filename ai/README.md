@@ -152,6 +152,7 @@ result.llm_error  # None, "LLM_TIMEOUT" veya "INTERNAL"; hata olursa sonuç v1'd
 ```
 
 - İstek: JSON şeması (`format`), `temperature` 0,1, prompt `prompts/skill_extraction` (T-044). Zaman aşımı 150 sn.
+- Ollama ayarları (T-056, `eval/performans.md`): `num_ctx` 8192 (5 sayfalık CV sığsın; öneri çağrısıyla aynı, yoksa model her çağrıda yeniden yüklenir), `num_predict` 1024, `keep_alive` 30 dk (`OLLAMA_KEEP_ALIVE` ile değişir; `-1` hep bellekte).
 - **v1 temeldir.** LLM'in taksonomiye eşlenen yetkinliği sadece v1'de de varsa kullanılır ve v1'in bilinmeyen seviye/yılını tamamlar. v1'de olmayan taksonomi yetkinliği alınmaz: ya v1 kuralı onu bilerek eledi (istek cümlesi, ders satırı) ya da metinde yok.
 - **Halüsinasyon filtresi:** taksonomide olmayan yetkinlik `verified: false` ile eklenir, ama sadece adı CV metninde geçiyorsa. Metinde olmayan ad atılır.
 - Model yanıtı ve CV metni loglanmaz; hata ayrıntısı da istisnaya taşınmaz.
@@ -207,10 +208,10 @@ rec.missing_skills()  # contracts: missing_skills, resources dolu
 rec.model  # {"name": ..., "prompt_version": ...} (prompts/recommendation)
 ```
 
-- **Aday:** eksik yetkinliğin `resources` kayıtları (`is_alive`). Kurallı sıra: Türkçe, başlangıç, ücretsiz, kısa süre önce; LLM'e yetkinlik başına en çok 8 aday gösterilir.
+- **Aday:** eksik yetkinliğin `resources` kayıtları (`is_alive`). Kurallı sıra: Türkçe, başlangıç, ücretsiz, kısa süre önce; LLM'e yetkinlik başına en çok 5 aday gösterilir (`CANDIDATES_PER_SKILL`, T-056).
 - **LLM sadece numara seçer** (Ollama, JSON şeması): seçilen `resource_id` o yetkinliğe gösterilen adaylardan değilse atılır. Başlık, link, sağlayıcı, seviye her zaman veritabanındaki kayıttan gelir; LLM'in yazdığı hiçbir şey link olamaz (karar #10). LLM'e link gösterilmez, CV metni gitmez (sadece pozisyon adı, eksik ve mevcut yetkinlik adları, kaynak bilgisi).
 - **Gerekçe** = koddan üretilen ilan istatistiği ("İncelenen 150 Backend Developer ilanının %62'si PostgreSQL istiyor.", ek ses uyumuna göre) + LLM'in tek cümlesi. LLM gerekçesi boşsa, link/adres veya yüzde içeriyorsa ya da 240 karakteri aşıyorsa kurallı gerekçe yazılır.
-- **LLM çalışmazsa** veya az seçerse boşluklar kurallı sırayla dolar (`llm_error` hata kodunu taşır); öneri her durumda çıkar. Yetkinlik başına 3 kaynak (`PER_SKILL`); LLM sadece ilk 5 eksik yetkinliğin gerekçesini yazar (`LLM_SKILLS`, CPU süresi için), kalanlar kurallı.
+- **LLM çalışmazsa** veya az seçerse boşluklar kurallı sırayla dolar (`llm_error` hata kodunu taşır); öneri her durumda çıkar. Yetkinlik başına 3 kaynak (`PER_SKILL`); LLM sadece ilk 5 eksik yetkinlik için ve her birinde 1 kaynak seçip gerekçe yazar (`LLM_SKILLS`, `LLM_PICKS_PER_SKILL`; CPU süresi için, T-056), kalanlar kurallı.
 - **Deneme (17.11.2026):** `scraper/taxonomy/resources.csv` adayları, 5 eksik yetkinlik (Docker, PostgreSQL, Kubernetes, Redis, Linux), Llama 3.1 8B (bu bilgisayar, CPU): 9/9 seçim geçerli, 9 gerekçenin 9'u LLM'den, uydurma/atılan seçim 0. Süre 7,8 sn (model bellekteyken; ilk çağrıda modelin yüklenmesiyle 85 sn).
 
 ### `embedding` — yetkinlik ve ilan vektörleri (T-041)
