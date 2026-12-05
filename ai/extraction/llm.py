@@ -53,6 +53,11 @@ SEED = 42  # tekrarlanabilirlik; ikinci denemede SEED + 1
 # Analiz işçisi kapanırken 200 sn bekliyor (docker-compose worker-analysis); tek çağrı bunun altında kalmalı.
 TIMEOUT_SECONDS = 150
 NUM_CTX = 8192
+# LLM'e giden CV metninin üst sınırı (T-073). Pencere aşılırsa Ollama baştan keser ve sistem prompt'u (enjeksiyon
+# koruması dahil) sessizce düşer. Ölçüldü (llama3.1:8b, sentetik Türkçe CV'ler): 16 bin karakter + sistem prompt'u
+# 5.664 token (~2,8 karakter/token); 1024 token çıktıyla 8192'ye sığar. Kesilen kısım LLM'e gitmez ama v1 (sözlük)
+# metnin tamamını okur.
+MAX_LLM_CHARS = 16_000
 LEVELS: tuple[Level, ...] = ("beginner", "intermediate", "advanced", "unknown")
 SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -195,8 +200,13 @@ class LlmResponse(BaseModel):
 
 
 def as_data(text: str) -> str:
-    """CV metnini veri bloğuna koyar; bloğu kapatabilecek etiket ve sohbet belirteçleri silinir (T-074)."""
-    return f"{_DATA_OPEN}\n{_BREAKOUT.sub(' ', _INVISIBLE.sub('', text))}\n{_DATA_CLOSE}"
+    """CV metnini veri bloğuna koyar; bloğu kapatabilecek etiket ve sohbet belirteçleri silinir (T-074).
+    `MAX_LLM_CHARS`'tan uzun metin kelime sınırından kesilir (T-073)."""
+    clean = _BREAKOUT.sub(" ", _INVISIBLE.sub("", text))
+    if len(clean) > MAX_LLM_CHARS:
+        cut = clean.rfind(" ", 0, MAX_LLM_CHARS)
+        clean = clean[: cut if cut > 0 else MAX_LLM_CHARS]
+    return f"{_DATA_OPEN}\n{clean}\n{_DATA_CLOSE}"
 
 
 def llm_skills(text: str, transport: Transport, *, model: str, prompt: Prompt) -> list[LlmSkill]:

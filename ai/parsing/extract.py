@@ -24,6 +24,10 @@ from parsing.layout import Page, normalize, page_text
 MAX_BYTES = 5 * 1024 * 1024
 MAX_PAGES = 5
 MIN_TEXT_CHARS = 200
+# T-073: kötü amaçlı PDF'e karşı (ai/eval/sizma-testi.md). Sentetik CV'lerde içerik ~7 KB ve ~1.300 karakter;
+# 5 sayfalık yoğun gerçek CV ~25 bin karakter. Sınırlar bunların çok üstünde.
+MAX_CONTENT_BYTES = 10 * 1024 * 1024
+MAX_TEXT_CHARS = 50_000
 
 Backend = Literal["pdfplumber", "pymupdf", "tesseract"]
 
@@ -65,6 +69,16 @@ def extract_text(data: bytes, *, max_bytes: int = MAX_BYTES, max_pages: int = MA
         raise PdfError(Reason.ENCRYPTED)
     if page_count > max_pages:
         raise PdfError(Reason.TOO_MANY_PAGES)
+    try:
+        content, chars = backends.content_size(data, max_bytes=MAX_CONTENT_BYTES, max_chars=MAX_TEXT_CHARS)
+    except Exception as exc:  # noqa: BLE001 — ölçülemeyen dosya (PyMuPDF'in bomba koruması dahil) "bozuk" sayılır
+        if _is_time_limit(exc):
+            raise
+        logger.info("PDF içeriği ölçülemedi: %s", type(exc).__name__)
+        raise PdfError(Reason.CORRUPT) from exc
+    if content > MAX_CONTENT_BYTES or chars > MAX_TEXT_CHARS:
+        logger.info("PDF içeriği sınırı aşıyor: %d bayt, %d karakter", content, chars)
+        raise PdfError(Reason.TOO_MUCH_CONTENT)
 
     readers: list[tuple[Backend, Callable[[bytes], list[Page]]]] = [
         ("pdfplumber", backends.pdfplumber_pages),
