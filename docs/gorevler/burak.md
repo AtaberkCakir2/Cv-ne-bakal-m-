@@ -61,12 +61,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-029 · OCR yedek akışı (Tesseract)
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 02.11.2026 – 08.11.2026 · **Öncelik:** P1 · **Efor:** 8 saat · **Alan:** AI / NLP
 - **Bağımlılık:** T-020
 - **Destek:** —
 - **Çıktı:** ai/ocr modülü
 - **Kabul kriteri:** Çıkarılan metin 200 karakterden kısaysa OCR devreye girer: pdf2image 300 DPI + Tesseract (tur+eng). 5 taranmış CV'de karakter doğruluğu ≥ %95.
+- **Not (29.11.2026):** `ai/ocr` (`extract_with_ocr`) analiz akışına bağlandı (`ai/pipeline/analyze.py`; Tesseract yoksa `INTERNAL`, OCR'dan sonra da metin yoksa `NO_TEXT_FOUND`). 5 CV'de karakter doğruluğu %97,6–98,7 (Tesseract 5.4, `eval/scripts/ocr_accuracy.py`), gerçek Tesseract testi geçiyor; Tesseract stdin/stdout modunda CV için geçici dosya açmıyor (Temp klasörü izlenerek denendi). `pdf2image` yerine PyMuPDF: karar önerisi #44 (ekip onayı bekleniyor). Kalan entegrasyon: AI worker imajına `tesseract-ocr tesseract-ocr-tur` (Burak, #176) ve CI'ın AI işine aynı paketler (Ataberk, `.github/workflows/ci.yml`; yoksa gerçek Tesseract testi CI'da atlanır).
 
 ### T-030 · Kişisel veri anonimleştirme (PII maskeleme)
 
@@ -90,13 +91,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-044 · Prompt versiyonlama
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 09.11.2026 – 15.11.2026 · **Öncelik:** P1 · **Efor:** 4 saat · **Alan:** AI / NLP
 - **Bağımlılık:** T-031
 - **Destek:** —
 - **Çıktı:** Prompt kütüphanesi
 - **Kabul kriteri:** Prompt'lar /ai/prompts altında versiyonlu; her analizde model_name ve prompt_version kaydedilir (tekrarlanabilirlik).
-- **Devam notu (21.11.2026):** Yapılan: `ai/prompts/` (#68), LLM çağrısı `get_prompt` kullanıyor (#78); analiz zinciri (#155) her sonuçta `model: {name, prompt_version}` döndürüyor, golden test (T-058) bunu doğruluyor. · Sıradaki adım: Anıl'ın işçisi (`AiAnalyzer`) `result.model` değerini `analyses` tablosuna yazınca görev Tamamlandı yapılır. · Açık sorular / engeller: T-043 ikinci prompt'u getirince sözleşmedeki tek `prompt_version` alanının nasıl kullanılacağı karar ister. · Branch: yok (AI tarafı main'de)
+- **Not (29.11.2026):** Prompt'lar `ai/prompts/` altında sürümlü (`CURRENT`: skill_extraction v2, recommendation v1); `ai/pipeline` her sonuçta `model: {name, prompt_version}` döndürüyor ve analiz işçisi (#173, `backend/app/services/analysis_runner.py`) bunları `analyses.model_name` / `analyses.prompt_version`'a yazıyor. İki prompt'un tek alanda yazılma biçimi karar #38'de; karar hâlâ Anıl ve Ataberk'in onayını bekliyor.
 
 ---
 

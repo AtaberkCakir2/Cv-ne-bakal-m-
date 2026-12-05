@@ -55,6 +55,8 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Not:** 06.11.2026: karar #30 ile Caddy/Let's Encrypt yerine Cloudflare Tunnel; staging-api. ve status. alt alan adları kaldırıldı.
 
 - **Not (13.11.2026):** Alan adı `cvnebakalim.com` Cloudflare'de (Registrar, 560 TL); `careerai-pc` tüneli production compose'da `cloudflared` konteyneri, token sadece PC'deki `infra/pc/.env.prod`'da. Uçtan uca denendi: `https://api.cvnebakalim.com/api/v1/health` ve `/health/ready` dışarıdan 200 (Cloudflare → tünel → `http://api:8000`; paneldeki servis türü HTTPS'ten HTTP'ye düzeltildi). `http://` → 301 `https://`, en düşük TLS 1.2 (TLS 1.1 reddediliyor), HSTS 6 ay + includeSubDomains (preload yok), `X-Content-Type-Options: nosniff` Cloudflare'den. Tanımsız alt alan adları açılmıyor. Kök alan adı → Cloudflare Pages T-070'e (tanıtım sayfası) devredildi; `app.` Pages'te mi tünelde mi Anıl'la karar verilecek. Cloudflare hesabında 2FA henüz yok (GitHub girişi 2FA'lı).
+- **Not (28.11.2026):** `app.` kararı: web arayüzü tünelden, PC'den sunulur (karar #42, #71'deki yorum). `infra/pc/web/Dockerfile` (nginx, statik), compose'da `web` servisi (`tunnel` profili), CI/deploy/Trivy'de `web` imajı, izlemede `WebErisimYok` (branch `ataberk/web-tunel`). Kalan: birleşip imaj CI'da üretilince Cloudflare panelinde public hostname `app` → `web:8080`, `.env.prod`'da `CORS_ORIGINS`/`FRONTEND_URL` (`infra/pc/deploy.md` 3. adım), deploy ve canlıda kontrol.
+
 ### T-011 · Veri tabanı şeması v1 (ERD)
 
 - **Durum:** Tamamlandı
@@ -171,13 +173,14 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-028 · TÜBİTAK 2209-A başvuru dosyası
 
-- **Durum:** Engellendi
+- **Durum:** Tamamlandı
 - **Tarih:** 27.10.2026 – 11.11.2026 · **Öncelik:** P0 · **Efor:** 16 saat · **Alan:** Kongre / TÜBİTAK
 - **Bağımlılık:** T-000 (Anıl)
 - **Destek:** Burak, Anıl
 - **Çıktı:** Başvuru dosyası
 - **Kabul kriteri:** Özgün değer, yöntem, iş-zaman planı, risk yönetimi, bütçe ve yaygın etki bölümleri; danışman onayı ve sisteme yükleme. Son tarihi güncel çağrı takviminden doğrulayın.
 - **Not:** 2026 çağrısı (TÜBİTAK duyurusu, 27.10.2026'da doğrulandı): başvuru 07.10–**11.11.2026 17:30**, TÜBİTAK Yönetim Bilgi Sistemi üzerinden; danışman onayı başvuru aşamasında tamamlanmalı (danışmanın güncel YÖK kaydı gerekli); kuruluş yetkilisi e-imzası 16–23.11.2026. Planın 15.11 bitişi son tarihi kaçırıyordu, bitiş 11.11'e çekildi. 05.11.2026: **askıya alındı.** Başvuru dosyası hazır, danışman hocanın dönüşü bekleniyor (hocalarla görüşüldü). Ataberk danışmanla ilgili bilgiyi verince devam edilecek; o zamana kadar bu görevde iş yapılmaz. Son tarih (11.11 17:30) değişmedi.
+- **Not (27.11.2026):** Ataberk: görev tamamen kapandı; bu görevde yapılacak iş kalmadı.
 - **Devir:** 27.10.2026'da Burak'tan devredildi (karar #18).
 
 ---
@@ -279,15 +282,14 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-070 · Tanıtım (landing) sayfası
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 07.12.2026 – 13.12.2026 · **Öncelik:** P2 · **Efor:** 6 saat · **Alan:** Web / Masaüstü
 - **Bağımlılık:** T-022 (Anıl)
 - **Destek:** Anıl
 - **Çıktı:** Landing sayfası
 - **Kabul kriteri:** Ürün tanıtımı, ekran görüntüleri, indirme linkleri (Windows/macOS/Android), gizlilik politikası ve KVKK linkleri, iletişim.
-- **Not:** 13.11.2026: T-010'dan devralındı: sayfa Cloudflare Pages'te yayınlanır ve kök alan adı `cvnebakalim.com` Pages projesine bağlanır (Anıl'ın yasal sayfaları #71 ile aynı Pages projesi olabilir).
+- **Not:** 13.11.2026: T-010'dan devralındı: sayfa Cloudflare Pages'te yayınlanır ve kök alan adı `cvnebakalim.com` Pages projesine bağlanır (Anıl'ın yasal sayfaları #71 ile aynı Pages projesi olabilir). 03.12.2026: Pages projesi `cvnebakalim` (GitHub'a bağlı, main'e her birleşmede yayın) açıldı; `cvnebakalim.com` ve `www.cvnebakalim.com` özel alan adı olarak bağlandı. Tüm sayfalar, `_headers` (CSP, DENY, noindex) ve HSTS dışarıdan doğrulandı. Ana sayfaya `/kurulum/` bağlantıları ve 404 sayfası eklendi. `*.pages.dev` Türkiye'de erişim engelinde; sadece özel alan adı kullanılır. Kalan (görev dışı): `www` → kök 301 yönlendirme kuralı (Cloudflare Redirect Rules), `iletisim@` için Email Routing.
 - **Not (21.11.2026):** Sayfa `infra/landing/` (saf HTML/CSS, uygulamanın tasarım değerleri, açık/koyu tema, 375 px'te taşma yok): tanıtım, nasıl çalışır, gizlilik güvenceleri, ekran görüntüleri (sahte CV, E2E ortamından `ekran-goruntuleri.mjs`), indirme (web, Windows/macOS → karar #36 sürüm reposu, Android "yakında"), SSS, yasal bağlantılar, iletişim, ESCO atfı. Yasal sitenin (#71) Pages projesine kök sayfa olarak eklenir (`build.sh`). Kalan: #71 birleşince Cloudflare Pages projesini kurmak ve kök alan adını bağlamak (`infra/landing/README.md`), canlı adreste kontrol.
-- **Devam notu (21.11.2026):** Yapılan: sayfa, ekran görüntüleri ve `build.sh` PR #152'de (inceleme bekliyor). · Sıradaki adım: #152 ve Anıl'ın #71'i birleşince Cloudflare → Workers & Pages → Create → Pages → Connect to Git; ayarlar `infra/landing/README.md` tablosunda (build komutu, çıktı `web/yasal-site/dist`, `NODE_VERSION=22`, `APP_URL`); Custom domains: `cvnebakalim.com` + `www`. Sonra canlıda kontrol: kök sayfa, `/gizlilik/`, `/hesap-silme/`, `_headers` (CSP), telefonda görünüm. · Açık sorular / engeller: #71 (Anıl) birleşmedi; web arayüzünün adresi (`app.cvnebakalim.com` Pages mi tünel mi) Anıl'la kesinleşmedi; Android bağlantısı T-095'te eklenecek. · Branch: `ataberk/tanitim-sayfasi`
 
 ---
 
@@ -369,7 +371,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-091 · Go-live provası
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 04.01.2027 – 10.01.2027 · **Öncelik:** P0 · **Efor:** 4 saat · **Alan:** Go-Live
 - **Bağımlılık:** T-075, T-088
 - **Destek:** Burak, Anıl
@@ -378,6 +380,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Not:** 21.11.2026: deploy + rollback provasının ilk turu yapıldı (go-live #49): production dökümüyle 146 sn, geri yükleme prosedüründeki yetki hatası düzeltildi (`docs/runbook/operasyon.md` 2. bölüm). `infra/pc/.env.staging` bu PC'de oluşturuldu. Ocak'ta v1.0.0 adayıyla tekrarlanacak; kalan: checklist kuru çalıştırma.
 - **Not (24.11.2026, kuru çalıştırma):** Listenin tamamı production'a karşı yürütüldü (`docs/go-live.md` "Kuru çalıştırma"): 50 maddeden Uygun 16, Kısmen 20, Değil 8, ölçülemedi/zamanı değil 6 (#34 karar #39 ile yeniden yazıldı). Kritik açıklar: #25 ve #30 (analiz işçisi production'da yok, T-057), #36 (yasal sayfalar, #71), #41 (Play testi 21.12'de). Ocak'ta v1.0.0 adayıyla bu tablo yeniden doldurulur.
 - **Not (21.11.2026, B planı):** `make prod-local` + yeni `make prod-local-web` / `prod-local-down` ile yerel demo ~1 dk'da hazır, production verisiyle tarayıcıda denendi (`infra/pc/deploy.md` §6). Düzeltilen: B planında CORS kapalıydı, yerel web derleme komutu yoktu. Kalan: telefondan internet paylaşımıyla tünel denemesi (Ataberk, elle), analiz akışı T-057'den sonra.
+- **Not (28.11.2026):** Kuru çalıştırma güncellendi (`docs/go-live.md`): #3 SSL Labs A+, #21 tünel durdurma testi, #18 yavaş sorgu (prova ortamında tek oturum, karar #40) Uygun; #48 iptal (karar #41). #44 runbook ekip onayı (Burak, Anıl) Uygun. Özet: 49 madde, Uygun 20 · Kısmen 17 · Değil 7 · Ölçülemedi 5. Kalan (Ataberk): #2 başka cihazdan port taraması, #51 telefon paylaşımıyla tünel, #1 BitLocker (canlıdan hemen önce); Ocak'ta v1.0.0 adayıyla deploy + rollback ve kuru çalıştırma tekrarı.
 
 ---
 
@@ -399,4 +402,4 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Bağımlılık:** T-094
 - **Destek:** Burak, Anıl
 - **Çıktı:** Hypercare raporu
-- **Kabul kriteri:** Günlük: hata oranı, analiz süresi, kuyruk, disk, yedek kontrolü; PC açık saatleri (09:00–23:00) duyuruldu; nöbet çizelgesi (her gün 1 kişi); kritik hatalara 4 saat içinde müdahale.
+- **Kabul kriteri:** Günlük: hata oranı, analiz süresi, kuyruk, disk, yedek kontrolü; PC açık saatleri (09:00–23:00) duyuruldu; günlük kontrolü Ataberk yapar, bakamayacağı gün Burak'a veya Anıl'a önceden haber verir (nöbet çizelgesi yok, karar #41); kritik hatalara 4 saat içinde müdahale.

@@ -55,7 +55,7 @@ Production PC'sinde (i7-9750H, CPU) bir analiz yaklaşık 1–2 dakika sürer; b
 | Veri toplama | İlan toplama | Playwright (Python) + httpx; resmi API'ler; Kaggle veri setleri | Dinamik sayfalar için headless tarayıcı; robots.txt ve kullanım koşullarına uyum; açık veri yedek planı. | Selenium | Ataberk |
 | Veri toplama | Eğitim kaynakları | YouTube Data API v3 + elle küratörlük | Günlük ücretsiz kota yeterli; link doğruluğu garanti (LLM link üretmez). | Udemy/Coursera katalogları | Ataberk |
 | AI | PDF ayrıştırma | pdfplumber + PyMuPDF | Metin tabanlı PDF'lerde yüksek doğruluk; düzen bilgisi. | pypdf | Burak |
-| AI | OCR | Tesseract 5 (tur + eng) + pdf2image | Taranmış CV'ler için yedek; açık kaynak, yerel. | EasyOCR | Burak |
+| AI | OCR | Tesseract 5 (tur + eng), sayfa görüntüsü PyMuPDF ile (karar önerisi #44) | Taranmış CV'ler için yedek; açık kaynak, yerel. `pdf2image` CV'yi geçici dosyaya yazdığı için kullanılmaz. | EasyOCR | Burak |
 | AI | LLM sunucusu | Ollama | Yerel çalışma → CV'ler dışarı gitmez (KVKK); API maliyeti 0. | llama.cpp server, vLLM (GPU) | Burak |
 | AI | LLM modeli | Llama 3.x 8B Instruct (q4_K_M) — benchmark ile kesinleşecek | 8B quantize model ~5-6 GB RAM; Türkçe yeterli; JSON çıktı desteği. | Gemma 9B, Qwen 7B | Burak |
 | AI | Embedding | sentence-transformers: intfloat/multilingual-e5-small (384 boyut; karar #35) | Türkçe destekli, CPU'da hızlı, küçük; taksonomi dışı adları doğru yetkinliğe bağlamada MiniLM'den iyi (T-041 ölçümü). | paraphrase-multilingual-MiniLM-L12-v2 | Burak |

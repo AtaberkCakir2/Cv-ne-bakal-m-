@@ -30,7 +30,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-001 · Kick-off toplantısı ve rol dağılımı
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 19.10.2026 – 19.10.2026 · **Öncelik:** P0 · **Efor:** 3 saat · **Alan:** Proje Yönetimi
 - **Bağımlılık:** —
 - **Destek:** Ataberk, Burak
@@ -39,7 +39,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-002 · Kanban panosu kurulumu (GitHub Projects)
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 19.10.2026 – 25.10.2026 · **Öncelik:** P1 · **Efor:** 3 saat · **Alan:** Proje Yönetimi
 - **Bağımlılık:** T-001
 - **Destek:** —
@@ -48,7 +48,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-003 · MVP kapsamının dondurulması (MoSCoW)
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 19.10.2026 – 25.10.2026 · **Öncelik:** P0 · **Efor:** 4 saat · **Alan:** Proje Yönetimi
 - **Bağımlılık:** T-001
 - **Destek:** Ataberk, Burak
@@ -57,13 +57,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-004 · Arayüz sözleşmelerinin yazılması (JSON şemaları)
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 19.10.2026 – 25.10.2026 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Proje Yönetimi
 - **Bağımlılık:** T-003
 - **Destek:** Ataberk, Burak
 - **Çıktı:** /contracts klasörü + OpenAPI v0
 - **Kabul kriteri:** Üç sözleşme: (1) ilan/yetkinlik veri formatı (Ataberk→Burak), (2) analiz sonucu JSON şeması (Burak→Anıl), (3) OpenAPI taslağı. Hepsi repoda /contracts altında; değişiklik PR ile.
-- **Not:** Taslaklar contracts/ altında. Üç kişinin birlikte okuyup onaylaması gerekiyor.
+- **Not:** Sözleşmeler `contracts/` altında; üç kişi onayladı ve modüller bunlarla geliştiriliyor (karar #5). Değişiklik yine 3 kişinin onayıyla.
 
 ### T-021 · Wireframe ve kullanıcı akışları (Figma)
 
@@ -131,7 +131,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-026 · Poster baskı kontrolü ve teslim alma
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 05.11.2026 – 05.11.2026 · **Öncelik:** P0 · **Efor:** 2 saat · **Alan:** Kongre / TÜBİTAK
 - **Bağımlılık:** T-025
 - **Destek:** —
@@ -140,7 +140,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-027 · Kongre sunumu ve canlı demo
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 09.11.2026 – 15.11.2026 · **Öncelik:** P0 · **Efor:** 6 saat · **Alan:** Kongre / TÜBİTAK
 - **Bağımlılık:** T-026
 - **Destek:** Ataberk, Burak
@@ -155,7 +155,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Burak
 - **Çıktı:** Kuyruk altyapısı
 - **Kabul kriteri:** POST /analyses → 202 + analysis_id; durum: queued/processing/done/failed; ilerleme SSE veya polling ile; görev zaman aşımı 180 sn; otomatik 1 tekrar deneme.
-- **Not:** 05.11.2026: Celery `analysis` kuyruğu (`app/worker/`), CV baytları kalıcılığı kapalı ayrı Redis'te (`CV_REDIS_URL`, 1 saat), mesajda sadece kimlik. Soft 180 sn, geçici hatada 1 tekrar. `POST /analyses` artık giriş ve saatlik sınır istiyor, kayıt PostgreSQL'de; ilerleme `GET /analyses/{id}` ile yoklama (SSE yok). Askıda kalan analiz 65 dk sonra ilk yoklamada `failed` olur. Gerçek akış T-057'de `app/services/analyzer.py`'ye bağlanır; local/test dışında o zamana kadar analiz `failed` olur. Yetkinlik listeleri T-048'de. Docker'da gerçek API, Linux işçisi, PostgreSQL ve iki Redis ile denendi. Ataberk: compose ve staging'e CV Redis'i (`--save "" --appendonly no`, `maxmemory`, `noeviction`), `.env.example`'a `CV_REDIS_URL`, analiz işçisi servisi.
+- **Not:** 05.11.2026: Celery `analysis` kuyruğu (`app/worker/`), CV baytları kalıcılığı kapalı ayrı Redis'te (`CV_REDIS_URL`, 1 saat), mesajda sadece kimlik. Soft 180 sn, geçici hatada 1 tekrar. `POST /analyses` artık giriş ve saatlik sınır istiyor, kayıt PostgreSQL'de; ilerleme `GET /analyses/{id}` ile yoklama (SSE yok). Askıda kalan analiz 65 dk sonra ilk yoklamada `failed` olur. Gerçek akış `app/services/analyzer.py`'deki `AiAnalyzer` ile `ai/pipeline.analyze_cv`'ye bağlı (28.11.2026, T-057 backend kısmı): `pipeline` paketi kuruluysa (analiz işçisi imajı, #163) o kullanılır, veritabanına salt okunur bağlanır, `AnalysisError.code` aynı kodla `failed` olur; paket yoksa local/test'te sözleşme örneği, başka ortamda `failed`. Yetkinlik listeleri T-048'de. Docker'da gerçek API, Linux işçisi, PostgreSQL ve iki Redis ile denendi. Ataberk: compose ve staging'e CV Redis'i (`--save "" --appendonly no`, `maxmemory`, `noeviction`), `.env.example`'a `CV_REDIS_URL`, analiz işçisi servisi.
 
 ### T-040 · Web arayüzü altyapısı (Electron ile ortak)
 
@@ -243,16 +243,17 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** —
 - **Çıktı:** Kurulum dosyaları
 - **Kabul kriteri:** Web arayüzünü sarmalar; contextIsolation açık, nodeIntegration kapalı; electron-builder ile Windows (NSIS) ve macOS (dmg); electron-updater + GitHub Releases ile otomatik güncelleme.
-- **Devam notu (17.11.2026):** Yapılan: `web/desktop/` (Electron 44, app://careerai protokolü, güvenli webPreferences, CSP, dış bağlantılar sistem tarayıcısında, izinler kapalı, electron-updater); Windows NSIS kurulum dosyası üretildi ve paketli uygulama `--smoke` ile denendi. Simge (`web/desktop/resources/icon.png`) ve backend varsayılan `CORS_ORIGINS`'e `app://careerai` eklendi (testli, #84). Görünen ad Cv'ne Bakalım! (#99): kurulum dosyası `CvneBakalim-Setup-<sürüm>.exe`, `userData` eski adla (`%APPDATA%\CareerAI`) sabit. · Sıradaki adım: macOS dmg'yi bir Mac'te üretmek; güncellemenin çalışması için repo/yayın yeri kararı (özel repo token'sız indirilemez); production `.env.prod`'da `CORS_ORIGINS`'e `app://careerai` (Ataberk). · Açık sorular / engeller: Mac erişimi; kod imzalama yok (uyarılar README'de). · Branch: (yeni iş için açılacak)
+- **Devam notu (17.11.2026):** Yapılan: `web/desktop/` (Electron 44, app://careerai protokolü, güvenli webPreferences, CSP, dış bağlantılar sistem tarayıcısında, izinler kapalı, electron-updater); Windows NSIS kurulum dosyası üretildi ve paketli uygulama `--smoke` ile denendi. Simge (`web/desktop/resources/icon.png`) ve backend varsayılan `CORS_ORIGINS`'e `app://careerai` eklendi (testli, #84). Görünen ad Cv'ne Bakalım! (#99): kurulum dosyası `CvneBakalim-Setup-<sürüm>.exe`, `userData` eski adla (`%APPDATA%\CareerAI`) sabit. · Sıradaki adım: macOS dmg'yi bir Mac'te üretmek; ilk sürümü `npm run release:win` ile `cvnebakalim-surumler`'e yayınlamak (karar #36; sadece o repoya `contents: write` yetkili süreli token, `GH_TOKEN` ortam değişkeninde); production `.env.prod`'da `CORS_ORIGINS`'e `app://careerai` (Ataberk). · Açık sorular / engeller: Mac erişimi; kod imzalama yok (uyarılar README'de). · Branch: (yeni iş için açılacak)
 
 ### T-065 · KVKK aydınlatma metni, açık rıza, gizlilik politikası, kullanım koşulları
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 30.11.2026 – 06.12.2026 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Güvenlik & KVKK
 - **Bağımlılık:** T-030 (Burak)
 - **Destek:** Burak
 - **Çıktı:** Yasal metinler (web sayfası)
 - **Kabul kriteri:** Danışman/hukuk birimi kontrolü; uygulama içi onay; consents tablosuna sürüm kaydı; gizlilik politikası URL'si (mağazalar için zorunlu); VERBİS yükümlülüğü değerlendirildi.
+- **Devam notu (07.11.2026):** Yapılan: dört metnin taslağı + hesap silme sayfası `docs/yasal/`; metinler karar #30'a göre güncellendi (barındırma Türkiye'deki ekip bilgisayarı, Cloudflare = yurt dışı aktarım, yedek en fazla 35 gün); saklama temizliği (süresi dolan token'lar, 180 günden eski audit_logs) günlük işe eklendi (29.11.2026); Cloudflare Pages için statik site üreticisi `web/yasal-site/build.mjs` (`npm run build:yasal`); kayıt ekranı onay sürümü `2026-12-taslak`; Profil ekranında verileri indirme, açık rızayı geri alma ve hesap silme (`web/src/pages/ProfilePage.tsx`). · Sıradaki adım: README'deki açık noktaları danışmana götürmek (veri sorumlusu, hukuki sebep, yurt dışı aktarım dayanağı, VERBİS); Pages projesini Ataberk'le kurmak. · Açık sorular / engeller: disk şifrelemesi teyidi; e-posta servisi seçilmedi. · Branch: anil/kvkk-metinleri
 
 ### T-069 · API entegrasyon testleri
 
@@ -327,7 +328,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** —
 - **Çıktı:** Release v1.0.0-rc
 - **Kabul kriteri:** Windows kurulum dosyası ve macOS dmg; imzasız kurulum uyarıları (SmartScreen/Gatekeeper) için kullanıcı rehberi; indirme sayfası.
-- **Devam notu (18.11.2026):** Yapılan: imzasız kurulum rehberi `docs/kurulum/masaustu-kurulum.md` (SmartScreen, Gatekeeper, macOS elle güncelleme, SHA-256 doğrulama, kaldırma, sorun giderme); yayın yeri önerisi karar #36 (ayrı, açık sürüm reposu). · Sıradaki adım: #36 onaylanınca Ataberk repoyu açar, `build.publish.repo` değişir; rehber #71 birleşince yasal sitede indirme sayfası olur; v1.0.0-rc yayınında dosya adları ve SHA-256 özetleri sayfaya eklenir. · Açık sorular / engeller: karar #36 onayı; macOS dmg için Mac erişimi (T-059). · Branch: anil/masaustu-kurulum-rehberi
+- **Devam notu (18.11.2026):** Yapılan: imzasız kurulum rehberi `docs/kurulum/masaustu-kurulum.md` (SmartScreen, Gatekeeper, macOS elle güncelleme, SHA-256 doğrulama, kaldırma, sorun giderme); yayın yeri karar #36: Ataberk `AtaberkCakir2/cvnebakalim-surumler` reposunu açtı, `build.publish.repo` ve rehberdeki indirme adresi bu repoya çevrildi (29.11.2026). · Sıradaki adım: rehber #71 birleşince yasal sitede indirme sayfası olur; v1.0.0-rc yayınında dosya adları ve SHA-256 özetleri sayfaya eklenir. · Açık sorular / engeller: karar #36 onayı; macOS dmg için Mac erişimi (T-059). · Branch: anil/masaustu-kurulum-rehberi
 
 ### T-090 · Mağaza kayıtları
 
@@ -394,7 +395,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-005 · Sprint törenleri (tüm dönem)
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 19.10.2026 – 31.01.2027 · **Öncelik:** P1 · **Efor:** 14 saat · **Alan:** Proje Yönetimi
 - **Bağımlılık:** T-001
 - **Destek:** Ataberk, Burak

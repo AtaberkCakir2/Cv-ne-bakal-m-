@@ -25,6 +25,7 @@ from typing import Any
 import jsonschema
 import pytest
 
+import ocr.extract as ocr_extract
 from extraction.llm import LlmError
 from extraction.taxonomy import DEFAULT_TAXONOMY
 from pipeline import AnalysisError, analyze_cv
@@ -132,6 +133,14 @@ def run(cv_id: str, slug: str, *, real_llm: bool) -> dict[str, Any]:
 @pytest.fixture(autouse=True)
 def rules_only_names(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(analyze_module, "_name_detector", lambda: None)
+
+
+@pytest.fixture(autouse=True)
+def no_ocr(monkeypatch: pytest.MonkeyPatch) -> None:
+    """OCR çıktısı Tesseract sürümüne ve kuruluma göre değişir; golden'a girmez. Taranmış CV'ler (syn-009, syn-012)
+    burada "OCR da metin bulamadı" olarak kalır. OCR'ın kendisi `tests/ocr` ve `eval/scripts/ocr_accuracy.py` ile,
+    akışa bağlanması `tests/pipeline` ile sınanır."""
+    monkeypatch.setattr(ocr_extract, "ocr_pdf", lambda data, **_: "")
 
 
 def contract(result: dict[str, Any]) -> dict[str, Any]:

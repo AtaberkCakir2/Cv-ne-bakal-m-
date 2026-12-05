@@ -8,6 +8,8 @@
     out.result  # contracts/analysis_result.schema.json alanları: target_role, postings_analyzed, match_score,
                 # present_skills, missing_skills, model (analysis_id, status, tarih alanları backend'de)
 
+Taranmış PDF'te metin Tesseract OCR ile çıkarılır (`ai/ocr`, T-029; işçide `tesseract-ocr` + `tur` paketi gerekir).
+
 Analiz işçisi (backend/app/worker, T-039) bunu çağırır; eşzamanlılık 1 ve görev zaman aşımı oradadır.
 
 Gizlilik (CLAUDE.md kural 5, karar #9):
@@ -34,7 +36,8 @@ from typing import Any, Literal, Protocol
 from extraction.llm import TIMEOUT_SECONDS, ExtractionResult, Transport, extract_skills_v2, ollama_transport
 from extraction.taxonomy import Lang
 from matching import CvSkill, MatchResult, load_role_demand, match
-from parsing import PdfError, extract_text
+from ocr import OcrError, extract_with_ocr
+from parsing import PdfError
 from pii import mask
 from prompts import ModelInfo
 from recommendation import Recommendation, load_candidates, recommend
@@ -46,6 +49,8 @@ Embed = Callable[[Sequence[str]], list[list[float]]]
 
 BUDGET_SECONDS = 165.0  # işçinin 180 sn sınırının altında; veritabanına yazma payı
 MIN_LLM_SECONDS = 20.0  # bundan az süre kaldıysa LLM çağrılmaz
+# Taranmış PDF'te OCR'ın en fazla süresi (ölçülen: sayfa başına 2–3 sn, en fazla 5 sayfa); kalanı çıkarım ve öneriye.
+OCR_MAX_SECONDS = 60.0
 # Çıkarımın en fazla bekleyeceği süre: yavaş makinede (production PC, Ollama CPU'da) çıkarım bütçeyi tek başına
 # yiyordu ve öneri LLM'i hiç çalışamıyordu (#155 incelemesi: çıkarım 145 sn bekleyip zaman aşımına düşüyordu).
 # Böylece öneriye en az ~70 sn kalır; çıkarım bu sürede bitmezse v1 sözlük sonucu kullanılır.
@@ -88,7 +93,7 @@ def analyze_cv(
     clock: Callable[[], float] = time.monotonic,
 ) -> AnalysisOutput:
     """`transport_factory(timeout)`: Ollama istemcisi (testte sahtesi). `embed`: taksonomide olmayan adları vektöre
-    çevirir (embedding.default_encoder().encode); None ise anlamsal eşleşme yapılmaz."""
+    çevirir (ör. `embedding.default_encoder()`, çağrılabilir nesne); None ise anlamsal eşleşme yapılmaz."""
     start = clock()
     factory = transport_factory or (lambda timeout: ollama_transport(timeout=timeout))
     stats: dict[str, Any] = {}
@@ -97,14 +102,19 @@ def analyze_cv(
         return budget_s - (clock() - start)
 
     # 1. PDF → metin
+    # Metin 200 karakterden kısaysa (taranmış PDF) Tesseract OCR devreye girer (T-029); süresi bütçeden düşer.
+    t = clock()
     try:
-        parsed = extract_text(pdf)
+        parsed = extract_with_ocr(pdf, budget_s=min(OCR_MAX_SECONDS, remaining()))
     except PdfError as e:
         raise AnalysisError(e.code.value) from None
-    if parsed.needs_ocr:
-        # Taranmış PDF: OCR yedek akışı (T-029) gelene kadar metin yok sayılır.
-        raise AnalysisError("NO_TEXT_FOUND")
+    except OcrError:
+        # Tesseract kurulu değil veya çalışamadı: kullanıcının dosyasının suçu değil (mesajda CV içeriği yok).
+        log.warning("ocr_failed")
+        raise AnalysisError("INTERNAL") from None
     stats.update(pages=parsed.page_count, multi_column_pages=parsed.multi_column_pages)
+    if parsed.backend == "tesseract":
+        stats.update(ocr=True, ocr_s=round(clock() - t, 1))
 
     # 2. Maskeleme: bundan sonra ham metin kullanılmaz.
     lang = guess_lang(parsed.text)
