@@ -82,6 +82,36 @@ SCHEMA: dict[str, Any] = {
     },
     "required": ["skills"],
 }
+# Kanıta dayalı seviye (skill_extraction:v4, T-086 denemesi): LLM seviye yerine CV'de gördüğü kanıtı seçer, seviye
+# etiketleme kılavuzunun tablosuyla burada hesaplanır (yazılı ifade > iş/staj süresi > proje > sadece liste).
+EVIDENCE_LEVEL: dict[str, Level] = {
+    "stated_advanced": "advanced",
+    "stated_intermediate": "intermediate",
+    "stated_beginner": "beginner",
+    "work_3y_plus": "advanced",
+    "work_1_3y": "intermediate",
+    "work_under_1y": "beginner",
+    "project": "beginner",
+    "list_only": "unknown",
+}
+EVIDENCE_PROMPTS = frozenset({"v4"})
+EVIDENCE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "skills": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "skill": {"type": "string"},
+                    "evidence": {"type": "string", "enum": list(EVIDENCE_LEVEL)},
+                },
+                "required": ["skill", "evidence"],
+            },
+        }
+    },
+    "required": ["skills"],
+}
 
 # Güven: v1 + LLM aynı yetkinliği bulduysa biraz artar; sadece LLM'in bulduğu doğrulanmamış ad düşüktür.
 _BOTH_BONUS = 0.05
@@ -191,6 +221,7 @@ class LlmItem(BaseModel):
     skill: Annotated[str, BeforeValidator(_name)]
     level: Annotated[Level, BeforeValidator(_level)] = "unknown"
     years: Annotated[int | None, BeforeValidator(_years)] = None
+    evidence: str | None = None
 
 
 class LlmResponse(BaseModel):
@@ -206,8 +237,14 @@ class LlmResponse(BaseModel):
             except ValidationError:
                 continue
             if item.skill and len(item.skill) <= _MAX_NAME_LEN:
-                out.append(LlmSkill(item.skill, item.level, item.years))
+                level = EVIDENCE_LEVEL.get(item.evidence, item.level) if item.evidence else item.level
+                out.append(LlmSkill(item.skill, level, item.years))
         return out
+
+
+def schema_for(prompt: Prompt) -> dict[str, Any]:
+    """Prompt sürümünün istediği yanıt şeması: v4 kanıt (`evidence`), öncekiler seviye (`level`) ister."""
+    return EVIDENCE_SCHEMA if prompt.name == "skill_extraction" and prompt.version in EVIDENCE_PROMPTS else SCHEMA
 
 
 def as_data(text: str) -> str:
@@ -225,7 +262,7 @@ def llm_skills(text: str, transport: Transport, *, model: str, prompt: Prompt) -
         "model": model,
         "messages": [{"role": "system", "content": prompt.text}, {"role": "user", "content": as_data(text)}],
         "stream": False,
-        "format": SCHEMA,
+        "format": schema_for(prompt),
         "keep_alive": keep_alive(),
         "options": {"temperature": TEMPERATURE, "seed": SEED, "num_ctx": NUM_CTX, "num_predict": NUM_PREDICT},
     }

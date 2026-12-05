@@ -11,6 +11,8 @@ from typing import Any
 import pytest
 
 from extraction.llm import (
+    EVIDENCE_LEVEL,
+    EVIDENCE_SCHEMA,
     NUM_CTX,
     NUM_PREDICT,
     SCHEMA,
@@ -240,3 +242,39 @@ def test_extraction_package_does_not_pull_in_llm_or_prompts() -> None:
     subprocess.run(  # noqa: S603 (sabit kod, sys.executable)
         [sys.executable, "-c", code], check=True, env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
     )
+
+
+def test_evidence_prompt_asks_for_evidence_and_level_is_computed_in_code() -> None:
+    """skill_extraction:v4 (T-086 denemesi): LLM kanıtı seçer, seviye kılavuz tablosuyla hesaplanır."""
+    calls: list[dict[str, Any]] = []
+    raw = [
+        {"skill": "Docker", "evidence": "work_3y_plus"},
+        {"skill": "Airbyte", "evidence": "project"},
+        {"skill": "Git", "evidence": "list_only"},
+    ]
+    result = extract_skills_v2(CV, transport=fake(raw, calls), prompt=get_prompt("skill_extraction", "v4"))
+    assert calls[0]["format"] == EVIDENCE_SCHEMA
+    skills = by_name(result)
+    assert skills["Docker"]["level"] == "advanced"
+    assert skills["Airbyte"]["level"] == "beginner"
+    assert skills["Git"]["level"] == "unknown"
+    assert skills["Python"]["level"] == "advanced"  # v1'in yazılı ipucu ("ileri düzey") önce gelir
+    assert result.model["prompt_version"] == "v4"
+
+
+def test_evidence_mapping_follows_labeling_guide() -> None:
+    assert set(EVIDENCE_SCHEMA["properties"]["skills"]["items"]["properties"]["evidence"]["enum"]) == set(
+        EVIDENCE_LEVEL
+    )
+    assert [EVIDENCE_LEVEL[e] for e in ("work_3y_plus", "work_1_3y", "work_under_1y", "project", "list_only")] == [
+        "advanced",
+        "intermediate",
+        "beginner",
+        "beginner",
+        "unknown",
+    ]
+
+
+def test_unknown_evidence_value_falls_back_to_unknown_level() -> None:
+    items = LlmResponse.model_validate({"skills": [{"skill": "Docker", "evidence": "uydurma"}]}).items()
+    assert items[0].level == "unknown"
