@@ -11,10 +11,12 @@ from prompts import CURRENT, get_prompt, model_info
 REPO = Path(__file__).resolve().parents[3]
 
 # Yayımlanmış sürümler değişmez. Bu test kırılıyorsa dosyayı geri al, yeni sürüm (v2.txt) aç.
+# skill_extraction v4: T-086 kanıta dayalı seviye denemesi, yayımlanmadı (CURRENT v3; ai/eval/report.md).
 PUBLISHED = {
     ("skill_extraction", "v1"): "7467f9223d34513bf97c3e408a23d1c57b12b2c6d28f0f693ecc99580d59d03b",
     ("skill_extraction", "v2"): "0cd55bfb3708cf3912fd10fc6b326285b84951637347f303796be965cb977a66",
     ("skill_extraction", "v3"): "7563bf8471a5335c07de936f6340cb7c30a0f995238e991068de1c506991e674",
+    ("skill_extraction", "v4"): "cb41fbc4c36020f9a258e1ffa57b8feab18208041e0d08d999d409077d3b77c4",
     ("recommendation", "v1"): "1ac6d77b97c8865f6460dd5a09f5ff52303af02a90109143635ad3ac33f9e3e8",
 }
 
