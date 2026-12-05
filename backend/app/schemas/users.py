@@ -54,7 +54,7 @@ class ConsentsIn(BaseModel):
     """Metnin yeni sürümü onaylanınca gönderilir. Aynı sürüm daha önce onaylandıysa tekrar kaydedilmez."""
 
     model_config = ConfigDict(
-        json_schema_extra={"examples": [{"consents": [{"consent_type": "acik_riza", "version": "2027-01"}]}]}
+        json_schema_extra={"examples": [{"consents": [{"consent_type": "kullanim_kosullari", "version": "2027-01"}]}]}
     )
 
     consents: list[ConsentIn] = Field(min_length=1)
