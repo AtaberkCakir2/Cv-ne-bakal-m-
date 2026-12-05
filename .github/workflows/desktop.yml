@@ -31,7 +31,7 @@ concurrency:
 jobs:
   build:
     name: Kurulum dosyası (${{ matrix.name }})
-    runs-on: ${{ matrix.name == 'windows' && 'windows-2022' || 'macos-14' }}
+    runs-on: ${{ matrix.name == 'windows' && 'windows-2022' || 'macos-15' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -64,7 +64,7 @@ jobs:
         run: |
           npm run check:api
           npm run web
-          # macos-14 Apple Silicon; mac.target → arch ile x64 dosyası da üretilir
+          # macos-15 Apple Silicon; mac.target → arch ile x64 dosyası da üretilir
           npx electron-builder ${{ matrix.name == 'windows' && '--win nsis' || '--mac' }} --publish never
       - name: Paketli uygulamayı aç (--smoke)
         working-directory: web/desktop
