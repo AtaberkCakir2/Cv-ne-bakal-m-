@@ -332,12 +332,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-090 · Mağaza kayıtları
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 04.01.2027 – 10.01.2027 · **Öncelik:** P1 · **Efor:** 5 saat · **Alan:** Mobil
 - **Bağımlılık:** T-076
 - **Destek:** Burak
 - **Çıktı:** Play Store kaydı
 - **Kabul kriteri:** Uygulama ikonu, ekran görüntüleri, kısa/uzun açıklama (TR+EN), kategori, iletişim e-postası, içerik derecelendirmesi.
+- **Devam notu (06.12.2026):** Yapılan: `docs/magaza/google-play.md` (mağaza listesi TR+EN kısa/uzun açıklama, kategori önerisi, görsel listesi; uygulama erişimi, içerik derecelendirmesi, hedef kitle 18+ ve veri güvenliği formu cevapları; kapalı test notları). · Sıradaki adım: köşeli parantezli yerler (iletişim adresi, Pages adresi, kategori ve veri türü kararları) ekiple netleşince Play Console'a girmek; ekran görüntüleri sahte hesapla. · Açık sorular / engeller: Play Console hesabı; Pages adresi (go-live #52). · Branch: anil/play-magaza-hazirlik
 
 ---
 
