@@ -49,6 +49,8 @@ Embed = Callable[[Sequence[str]], list[list[float]]]
 
 BUDGET_SECONDS = 165.0  # işçinin 180 sn sınırının altında; veritabanına yazma payı
 MIN_LLM_SECONDS = 20.0  # bundan az süre kaldıysa LLM çağrılmaz
+# Taranmış PDF'te OCR'ın en fazla süresi (ölçülen: sayfa başına 2–3 sn, en fazla 5 sayfa); kalanı çıkarım ve öneriye.
+OCR_MAX_SECONDS = 60.0
 # Çıkarımın en fazla bekleyeceği süre: yavaş makinede (production PC, Ollama CPU'da) çıkarım bütçeyi tek başına
 # yiyordu ve öneri LLM'i hiç çalışamıyordu (#155 incelemesi: çıkarım 145 sn bekleyip zaman aşımına düşüyordu).
 # Böylece öneriye en az ~70 sn kalır; çıkarım bu sürede bitmezse v1 sözlük sonucu kullanılır.
@@ -103,7 +105,7 @@ def analyze_cv(
     # Metin 200 karakterden kısaysa (taranmış PDF) Tesseract OCR devreye girer (T-029); süresi bütçeden düşer.
     t = clock()
     try:
-        parsed = extract_with_ocr(pdf)
+        parsed = extract_with_ocr(pdf, budget_s=min(OCR_MAX_SECONDS, remaining()))
     except PdfError as e:
         raise AnalysisError(e.code.value) from None
     except OcrError:
