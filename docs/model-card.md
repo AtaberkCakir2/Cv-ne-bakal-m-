@@ -1,0 +1,127 @@
+# Model kartı: Cv'ne Bakalım! analiz akışı (T-081)
+
+> **Sürüm: 06.12.2026.** Değerlendirme sayıları T-055'in 05.12.2026 ölçümüdür (prompt v3, OCR açık;
+> `ai/eval/report.md`, T-055 dalında). Gold etiketlerinin ekip kontrolü (T-019, karar #43) ve production ölçümleri
+> bitince sayılar güncellenir (bkz. Bakım).
+
+## Ne yapar, ne yapmaz
+
+Öğrencinin yüklediği CV'den (PDF) yetkinlikleri çıkarır. Bunları seçilen pozisyonun güncel ilan istatistikleriyle
+karşılaştırır, 0–100 arası bir uyum puanı ve eksik yetkinlik listesi verir, her eksik için eğitim kaynağı önerir.
+
+- **Amaç:** kariyer planlamasına yardımcı, **tahmini** bir geri bildirim.
+- **Amaç değil:** işe alım kararı, aday sıralama veya eleme, kişinin yetkinliğini sınama ya da belgeleme.
+  Sistem işverenlere veya üçüncü kişilere sonuç vermez.
+- **Hedef kullanıcı:** Türkçe veya İngilizce CV'si olan, bilişim alanındaki öğrenciler ve yeni mezunlar
+  (12 pozisyon, taksonomide 374 yetkinlik).
+
+## Akış ve modeller
+
+| Adım | Yöntem / model | Kaynak | Not |
+|---|---|---|---|
+| PDF → metin | pdfplumber, yedek PyMuPDF; çok sütun düzeni; taranmış PDF'te **Tesseract** OCR (tur + eng) | `ai/parsing`, `ai/ocr` | Bellek içi; dosya diske yazılmaz (karar #9). En çok 5 MB, 5 sayfa; kötü amaçlı PDF'e karşı içerik ve metin uzunluğu sınırı (T-073) |
+| Kişisel veri maskeleme | Kurallar + **BERTurk NER** `akdeniz27/bert-base-turkish-cased-ner` (MIT, revizyon sabit) | `ai/pii`, karar #24 | Ad-soyad, e-posta, telefon, T.C. kimlik no, IBAN, adres, doğum tarihi, kişisel bağlantılar. LLM maskelenmiş metni görür |
+| Yetkinlik çıkarımı | v1 taksonomi sözlüğü + **Llama 3.1 8B Instruct** (q4_K_M, Ollama, yerel), prompt `skill_extraction` v3 (T-056; `years` istenmez), JSON şeması zorunlu, temperature 0.1 | `ai/extraction`, karar #26 | Dış yapay zekâ API'si yok. LLM düşerse sadece v1 sonucu kullanılır |
+| Eşleştirme | Talep oranı × IDF ağırlıklı puan; taksonomi dışı adlar **multilingual-e5-small** (384 boyut) ile kosinüs ≥ 0,90 | `ai/matching`, `ai/embedding` | Puan kuraldır, LLM üretmez |
+| Kaynak önerisi | Veritabanındaki aday kaynaklardan Llama 3.1 8B seçer ve gerekçe yazar (prompt `recommendation` v1) | `ai/recommendation` | Link ve başlık her zaman veritabanı kaydından gelir (karar #10); ilan istatistiği cümlesini kod yazar |
+
+Analizde kullanılan model ve prompt sürümleri her sonuçla birlikte kaydedilir (`model.name`,
+`model.prompt_version`, karar #38).
+
+## Veri
+
+- **İlanlar:** gece toplanan uzaktan çalışma ilanları (Remotive, Himalayas, Remote OK, Hacker News, Arbeitnow,
+  Jobicy), yetkinlik adları taksonomiye eşlenir. Bir pozisyonda 50'den az ilan varsa sonuç "az veri" olarak
+  işaretlenir (karar #23).
+- **Eğitim kaynakları:** veritabanındaki kaynak havuzu (YouTube, kurs siteleri, resmî dokümanlar; `resources`),
+  sadece canlı linkler. Yetkinlik taksonomisi ESCO kavramlarına bağlanır.
+- **Model eğitimi yok:** hiçbir model bu projenin verisiyle eğitilmedi veya ince ayarlanmadı. Kullanıcı CV'leri
+  hiçbir modele eğitim verisi olarak gitmez ve saklanmaz (sadece SHA-256 hash ve çıkarılan yetkinlikler, karar #9).
+
+## Değerlendirme (T-055, 05.12.2026)
+
+50 sentetik CV (karar #20: 25 Türkçe / 25 İngilizce, 21'i çok sütunlu, 6'sı taranmış), 822 gold yetkinlik.
+
+| Ölçüt | Sonuç | Hedef |
+|---|---|---|
+| Yetkinlik çıkarımı F1, 50 CV (kesinlik 0,87, duyarlılık 0,90) | 0,88 | ≥ 0,80 |
+| Yetkinlik çıkarımı F1, metinli 44 PDF | 0,88 | ≥ 0,80 |
+| Yetkinlik çıkarımı F1, taranmış 6 PDF (OCR) | 0,87 | — |
+| Metinli PDF'ler, sadece taksonomi içi yetkinlikler | 0,93 | — |
+| Seviye doğruluğu (beginner/intermediate/advanced) | %36 | — |
+| Gecikme, çıkarım adımı, p50 / p95 (geliştirme GPU'su) | 3,7 / 5,6 sn | analiz < 180 sn |
+| Gecikme, PDF'ten çıkarıma kadar, p50 / p95 (geliştirme GPU'su, 27.11 temiz ölçüm) | 5,5 / 8,8 sn | analiz < 180 sn |
+| Öneri alakalılığı (3 değerlendirici, 1–5) | ölçülmedi | ≥ 4,0 |
+
+Gruplara göre F1 (metinli PDF'ler): Türkçe 0,89 · İngilizce 0,88 · tek sütun 0,90 · çok sütun 0,86 ·
+yeni mezun 0,92 · stajyer 0,89 · deneyimli 0,85. Ayrıntı ve hata analizi: `ai/eval/report.md`.
+
+## Bilinen sınırlılıklar
+
+1. **Taranmış (görüntü) PDF'ler OCR ile okunur; gerçek taramalarda daha az doğru olabilir.** Değerlendirmedeki
+   6 taranmış CV'de F1 0,87 (metinli PDF'lerde 0,88), ama bu taramalar sentetik ve temiz. Tesseract düşük
+   çözünürlüklü, eğik veya gölgeli taramada harf hatası yapar; yanlış okunan yetkinlik adı bulunamaz. OCR sayfa
+   başına ~2–3 sn ekler.
+2. **Seviye tahmini zayıf (%36).** Seviye arayüzde gösterilir, ama uyum puanını etkilemez. Kullanıcıya
+   "tahmini" olduğu söylenmeli.
+3. **Dolaylı anlatılan yetkinlikler kaçabilir:** liderlik, kod incelemesi, performans iyileştirme gibi
+   cümle içinde anlatılan beceriler, ayrıca liste halinde yazılmadıkça sıkça bulunamıyor.
+4. **Taksonomi dışı adlar** (sertifikalar, Türkçe açıklamalar) "tahmini" olarak işaretlenir. Bunlar
+   eşleştirmede sadece anlamsal benzerlikle ve kısmi puanla kullanılır.
+5. **Değerlendirme seti sentetik.** CV metinleri ve gold etiketleri yapay zekâyla üretildi (karar #20 ve #43);
+   sistemdeki model (Llama) farklı olsa da ölçüm gerçek CV'lere göre iyimser olabilir. Gerçek CV'lerle ölçüm yok.
+6. **Puan ilan istatistiğine bağlı.** Uyum puanı "bu pozisyonun ilanlarında en sık istenen yetkinliklere ne kadar
+   sahipsin" sorusunu yanıtlar. Kişinin işe uygunluğunu veya iş bulma olasılığını ölçmez.
+7. **LLM hatası.** Model CV'de olmayan bir yetkinlik yazabilir (ölçülen kesinlik 0,87) veya olanı atlayabilir.
+   Taksonomi doğrulaması ve JSON şeması bu riski azaltır, ama ortadan kaldırmaz.
+8. **Çok uzun CV'nin sonu LLM'e gitmez.** Bağlam penceresi taşmasın diye LLM'e en çok 16 bin karakter gider
+   (~5–6 sayfa yoğun metin; T-073). Kalan kısım sadece sözlükle (v1) taranır; orada anlatılan dolaylı yetkinlikler
+   kaçabilir. 50 bin karakteri veya 10 MB açılmış içeriği aşan PDF reddedilir.
+9. **Gizli yazı sonucu etkileyebilir.** Beyaz veya çok küçük puntolu metin de CV metni sayılır. Kullanıcı kendi
+   CV'sine görünmez bir yetkinlik adı yazarsa sistem onu bulur. Bu sadece kullanıcının kendi sonucunu etkiler;
+   CV'de geçmeyen yetkinlik ise LLM'e talimat verilse bile sonuca giremez (T-074, T-073 S-8).
+10. **Süre.** Analiz GPU'da ~8 sn, CPU'da ~60–150 sn sürer (T-056 ölçümleri); LLM zaman aşımına uğrarsa
+    sonuç sadece sözlükle (v1) ve kurallı öneriyle üretilir, kalite düşer.
+
+## Yanlılık riskleri
+
+- **İlan kaynağı yanlılığı:** ilanlar uzaktan çalışma sitelerinden ve çoğunlukla İngilizce. Türkiye'deki yerel
+  iş piyasasının talebi eksik temsil ediliyor olabilir (risk R-11). Bir yetkinliğin "eksik" görünmesi, yerel
+  piyasada da aranmadığı anlamına gelmeyebilir; tersi de olabilir.
+- **Dil:** Türkçe ve İngilizce CV'lerde F1 yakın (0,89 / 0,88), ama İngilizce CV'lerde kesinlik daha düşük
+  (0,83 / 0,90). Diğer diller desteklenmiyor.
+- **CV biçimi:** çok sütunlu ve görsel ağırlıklı tasarımlar daha düşük sonuç veriyor (0,86 / 0,90). Taranmış PDF
+  OCR'la okunuyor (sentetik taramalarda 0,87); gerçek, kötü kalitedeki taramalarda daha düşük olabilir. Bu, tasarım şablonu kullanan veya CV'sini taratan öğrencileri dezavantajlı
+  bırakabilir.
+- **Deneyim düzeyi:** deneyimli profillerde F1 daha düşük (0,85 / yeni mezun 0,92). Uzun CV'lerde yetkinlik daha
+  çok cümle içinde anlatılıyor.
+- **Ad tespiti:** NER modeli Türkçe adlarda ölçüldü (karar #24). Başka kökenden adlar daha zor yakalanabilir.
+  Kurallar e-posta, telefon gibi alanları dilden bağımsız maskeler; kaçan bir ad sadece yerel LLM'e gider, saklanmaz.
+- **Cinsiyet, yaş, köken:** akış bu bilgileri girdi olarak kullanmaz, doğum tarihi ve ad maskelenir. Ancak
+  maskelemeden kaçan dolaylı ipuçlarının (okul, dernek, hobi) LLM çıktısını etkilemediği ayrıca ölçülmedi.
+
+## Kullanıcıya gösterilecek sorumluluk reddi (öneri)
+
+Sonuç ekranında (web `ResultDashboard`, mobil `ResultView`) puanın yanında veya altında:
+
+> Bu sonuç yapay zekâ destekli, **tahmini** bir değerlendirmedir. Uyum puanı, seçtiğin pozisyonun güncel
+> ilanlarında en sık istenen yetkinliklere göre hesaplanır; bir işe uygunluğunu veya işe alınma olasılığını
+> göstermez. Yetkinlikler ve seviyeleri CV'nden otomatik çıkarıldı ve hatalı ya da eksik olabilir. Sonucu bir
+> kariyer danışmanı veya öğretim üyesiyle birlikte değerlendirmeni öneririz. CV'n saklanmaz; sadece çıkarılan
+> yetkinlikler kaydedilir.
+
+İngilizce:
+
+> This is an AI-assisted, **estimated** assessment. The match score reflects how many of the skills most often
+> requested in current job postings for the selected role you have; it does not indicate your suitability for a
+> job or your chances of being hired. Skills and levels were extracted automatically from your CV and may be
+> wrong or incomplete. Your CV is not stored; only the extracted skills are saved.
+
+Mobilde eklendi (`mobile/src/analysis/ResultView.tsx`, `DISCLAIMER`; danışman cümlesi kısalık için çıkarıldı).
+Web'de `web/src/analysis/ResultDashboard.tsx`'e aynı metni Anıl ekler. KVKK aydınlatma metniyle (#71) çelişmemeli.
+
+## Bakım
+
+- Model, prompt veya taksonomi değişince `ai/eval/scripts/evaluate.py` ile ölçüm tekrarlanır ve bu kart ile
+  `ai/eval/report.md` güncellenir. Production'daki model etiketi v1.0.0'da digest'le sabitlenecek (go-live #33).
+- Sorumlu: Burak (`ai/`).

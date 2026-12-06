@@ -1,0 +1,11 @@
+# infra/pc/web/Dockerfile'ın bağlamı (web/) için. BuildKit bu dosyayı kökteki .dockerignore yerine kullanır.
+**/node_modules
+dist
+dist-ssr
+.vite
+*.local
+.env
+.env.*
+desktop
+prototip
+yasal-site

@@ -15,7 +15,7 @@ PC dışı uptime izleyici, status sayfası ve Sentry **kullanılmaz** (karar #3
 | node-exporter | Docker'ın WSL2 makinesi: CPU, RAM (`.wslconfig` sınırı, 20 GB); Windows C: boş alanı | Hayır |
 | redis-exporter | Celery kuyruk uzunlukları (`analysis`, `data`), Redis belleği | Hayır |
 | postgres-exporter | Bağlantılar, analiz hata oranı ve süresi, son başarılı toplama (`postgres-exporter/queries.yaml`) | Hayır |
-| blackbox-exporter | `/api/v1/health/ready`: içeriden (`api:8000`) ve dışarıdan (`api.cvnebakalim.com`, tünel) | Hayır |
+| blackbox-exporter | `/api/v1/health/ready`: içeriden (`api:8000`) ve dışarıdan (`api.cvnebakalim.com`, tünel); web arayüzü `app.cvnebakalim.com` (tünel) | Hayır |
 | loki | Merkezi log deposu: tüm production konteynerlerinin logları, **14 gün** saklanır (`loki/loki.yml`) | Hayır |
 | alloy | Konteyner loglarını Docker'dan okur, e-posta / telefon / TC kimlik no'yu maskeler, Loki'ye yazar (`alloy/config.alloy`) | Hayır |
 
@@ -31,6 +31,7 @@ Tetiklenen uyarılar panonun en üstündeki **Aktif uyarılar** tablosunda gör�
 |---|---|---|
 | ApiHazirDegil | `/health/ready` içeriden 2 dk başarısız | kritik |
 | DisErisimYok | api içeride ayakta ama alan adından 5 dk erişilemiyor (tünel / internet) | kritik |
+| WebErisimYok | api dışarıdan erişilebilir ama `app.cvnebakalim.com` 5 dk açılmıyor (web servisi / tünel eşlemesi) | kritik |
 | PostgresKapali | 2 dk bağlantı yok | kritik |
 | DiskAz | C: boş alan < %10, 10 dk | kritik |
 | RamYuksek | Docker RAM'i > %85, 10 dk (docs/mimari.md bellek bütçesi) | uyarı |

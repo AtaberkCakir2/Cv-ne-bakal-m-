@@ -140,7 +140,7 @@ def no_ocr(monkeypatch: pytest.MonkeyPatch) -> None:
     """OCR çıktısı Tesseract sürümüne ve kuruluma göre değişir; golden'a girmez. Taranmış CV'ler (syn-009, syn-012)
     burada "OCR da metin bulamadı" olarak kalır. OCR'ın kendisi `tests/ocr` ve `eval/scripts/ocr_accuracy.py` ile,
     akışa bağlanması `tests/pipeline` ile sınanır."""
-    monkeypatch.setattr(ocr_extract, "ocr_pdf", lambda data: "")
+    monkeypatch.setattr(ocr_extract, "ocr_pdf", lambda data, **_: "")
 
 
 def contract(result: dict[str, Any]) -> dict[str, Any]:
