@@ -12,7 +12,7 @@ set -euo pipefail
 REF="${1:?Kullanım: deploy.sh <etiket-veya-commit> [production|staging]}"
 ENV_NAME="${2:-production}"
 IMAGE_PREFIX="${IMAGE_PREFIX:-ghcr.io/ataberkcakir2/careerai}"
-SERVICES=(api worker-data)
+SERVICES=(api worker-data web)
 
 case "$ENV_NAME" in
   production) PROJECT=careerai-prod; ENV_FILE=.env.prod ;;
@@ -34,8 +34,13 @@ compose() { docker compose -p "$PROJECT" --env-file "$ENV_FILE" -f compose.yml "
 use_images() {  # $1: new (bu commit) veya previous
   local s
   if [[ "$1" == previous ]]; then
-    for s in "${SERVICES[@]}"; do docker tag "careerai/$s:$ENV_NAME-previous" "careerai/$s:$ENV_NAME"; done
-    return
+    # Yeni eklenen bir servisin (ör. web) önceki imajı olmayabilir; o servis yeni imajında kalır.
+    for s in "${SERVICES[@]}"; do
+      if docker image inspect "careerai/$s:$ENV_NAME-previous" >/dev/null 2>&1; then
+        docker tag "careerai/$s:$ENV_NAME-previous" "careerai/$s:$ENV_NAME"
+      fi
+    done
+    return 0
   fi
   # Önce hepsi indirilir: biri inmezse hiçbir etiket değişmeden durulur, yarım sürüm kalmaz.
   for s in "${SERVICES[@]}"; do
@@ -142,7 +147,11 @@ roll_out() {
 have_previous=false
 if docker image inspect "careerai/api:$ENV_NAME" >/dev/null 2>&1 \
   && docker image inspect "careerai/worker-data:$ENV_NAME" >/dev/null 2>&1; then
-  for s in "${SERVICES[@]}"; do docker tag "careerai/$s:$ENV_NAME" "careerai/$s:$ENV_NAME-previous"; done
+  for s in "${SERVICES[@]}"; do
+    if docker image inspect "careerai/$s:$ENV_NAME" >/dev/null 2>&1; then
+      docker tag "careerai/$s:$ENV_NAME" "careerai/$s:$ENV_NAME-previous"
+    fi
+  done
   have_previous=true
 fi
 

@@ -121,10 +121,13 @@ services:
       cv-redis:
         condition: service_healthy
 
-  # Celery AI worker'ı (sahibi: Burak). ai/Dockerfile eklenince aktif olur.
+  # Celery AI worker'ı (sahibi: Burak). ai/Dockerfile eklenince aktif olur. Bağlam repo kökü: işçi kodu
+  # backend'de, taksonomi scraper'da (ai/Dockerfile başındaki not, CI'daki "AI worker imajı" ile aynı).
   worker:
     profiles: ["worker"]
-    build: ./ai
+    build:
+      context: .
+      dockerfile: ai/Dockerfile
     image: careerai/worker:dev
     env_file: .env
     environment: *app-env
