@@ -10,7 +10,8 @@ Model bilgisayarda çalışır; metin dışarı gönderilmez (karar #1). Kuralla
 
 İki düzeltme modelin ham çıktısına göre hatayı azaltır (deneyde gerçek yanlış pozitif 13 → 3):
 1. Model kelimeleri parçalara böler ("Post" + "##man"); bulunan varlık kapsadığı tam kelimelere genişletilir.
-2. Yetkinlik taksonomisindeki kelimeler (Flutter, Kafka, Postman…) ad sayılmaz.
+2. Yetkinlik taksonomisindeki kelimeler (Flutter, Kafka, Postman…) ad sayılmaz; soyadı da olanlar ("İrem Bulut")
+   varlıkta başka bir ad varsa sayılır.
 
 `transformers` ve `torch` isteğe bağlıdır: `pip install -e ".[ner]"`. Yoksa `default_detector()` None döner.
 """
@@ -23,7 +24,7 @@ from collections.abc import Callable, Iterable
 from functools import cache
 from typing import Any
 
-from pii.names import Lang, NameDetector
+from pii.names import Lang, NameDetector, is_namesake
 from pii.taxonomy import skill_words
 
 log = logging.getLogger(__name__)
@@ -71,8 +72,10 @@ class BertNerDetector:
                     start -= 1
                 while end < len(text) and text[end].isalnum():
                     end += 1
-                for m in _WORD.finditer(text, start, end):
-                    if m.group().lower() not in self._skip:
+                words = list(_WORD.finditer(text, start, end))
+                named = any(m.group().lower() not in self._skip for m in words)
+                for m in words:
+                    if m.group().lower() not in self._skip or (named and is_namesake(text, m.start(), self._skip)):
                         spans.append((m.start(), m.end()))
         return spans
 
