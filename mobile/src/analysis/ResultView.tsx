@@ -11,6 +11,12 @@ type Analysis = components["schemas"]["AnalysisOut"];
 type Resource = components["schemas"]["ResourceOut"];
 
 const MAX_COMMENT = 1000;
+// T-081 sorumluluk reddi (docs/model-card.md); web'deki ResultDashboard ile aynı metin olmalı.
+export const DISCLAIMER =
+  "Bu sonuç yapay zekâ destekli, tahmini bir değerlendirmedir. Uyum puanı, seçtiğin pozisyonun güncel ilanlarında " +
+  "en sık istenen yetkinliklere göre hesaplanır; bir işe uygunluğunu veya işe alınma olasılığını göstermez. " +
+  "Yetkinlikler ve seviyeleri CV'nden otomatik çıkarıldı, hatalı ya da eksik olabilir. CV'n saklanmaz; sadece " +
+  "çıkarılan yetkinlikler kaydedilir.";
 
 /**
  * T-062: tamamlanmış analizin sonuç panosu (web/src/analysis/ResultDashboard.tsx ile aynı içerik): uyum puanı, CV'de
@@ -57,6 +63,8 @@ export function ResultView({
       {postings != null && postings < LOW_DATA_POSTINGS && (
         <Alert tone="warning">Bu pozisyon için sadece {postings} güncel ilan var; oranlar daha az güvenilir.</Alert>
       )}
+
+      <Body muted>{DISCLAIMER}</Body>
 
       <Section title={`CV'nde bulunanlar (${present.length})`}>
         {present.length ? (
