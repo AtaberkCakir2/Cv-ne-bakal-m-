@@ -100,7 +100,15 @@ seviye adın yanındaki ipucundan ("Python (ileri düzey)") okunur. İkinci yön
 Dil modelinin çıktısı doğrudan kullanılmamaktadır. Modelin önerdiği her ad taksonomiye eşlenmeye çalışılmakta;
 taksonomideki bir yetkinlik ancak v1 de onu metinde bulduysa kabul edilmekte, taksonomide olmayan bir ad ise yalnızca
 metinde aynen geçiyorsa "tahmini" olarak eklenmektedir. Böylece model metinde olmayan bir yetkinlik uyduramamaktadır.
-Model v1'in bulamadığı seviye bilgisini tamamlamakta ve taksonomi dışı adları (sertifikalar, çerçeveler) yakalamaktadır.
+Model ayrıca taksonomi dışı adları (sertifikalar, çerçeveler) yakalamaktadır.
+
+Seviye üç kaynaktan, şu öncelikle belirlenmektedir: özgeçmişte yazılı ifade ("ileri düzey", "B2"); yoksa deneyim
+süresi ve yeri; o da yoksa dil modelinin tahmini. Süre kodla hesaplanmaktadır: deneyim bölümündeki her işin tarih
+aralığı ("Mart 2022 – halen", "2019 – 2024") okunmakta, o işin satırlarında geçen yetkinliğe bu süre verilmekte, aynı
+yetkinlik birden çok işte geçiyorsa aylar birleştirilmektedir. Kılavuzdaki kurala göre üç yıl ve üzeri iş deneyimi
+"ileri", bir–üç yıl "orta", yalnızca proje veya eğitim bölümünde geçmek "başlangıç" seviyesi verir. Bu hesabın dil
+modeline bırakıldığı denemede 8B modelin yetkinliği doğru işe bağlayıp süre hesaplayamadığı ve seviyeleri olduğundan
+yüksek verdiği görülmüştür (Bölüm 5.1).
 Model yanıt vermezse veya yanıt şemaya uymazsa bir kez farklı tohum değeriyle tekrar sorulmakta, yine olmazsa yalnızca
 v1 sonucu kullanılmaktadır.
 
@@ -258,8 +266,13 @@ Gruplara göre F1 değerleri Türkçe 0,89, İngilizce 0,88; tek sütunlu 0,90, 
 anlatılmasından ve düzen okuma hatalarından kaynaklanmaktadır. İngilizce özgeçmişlerde kesinlik (0,83) Türkçeye
 (0,90) göre düşüktür.
 
-Seviye doğruluğu %36 ile zayıftır; hataların çoğu modelin seviye yerine "bilinmiyor" demesidir. Seviye uyum puanını
-etkilememekte, sonuç ekranındaki sorumluluk reddinde seviyelerin hatalı olabileceği belirtilmektedir.
+Seviye doğruluğu (gold seviyesi belli 483 yetkinlikte) seviyenin dil modelinden alındığı ölçümde %36 idi; hataların
+çoğu modelin "bilinmiyor" demesi ve kılavuzun "yalnızca projede kullanıldıysa başlangıç" kuralını uygulamamasıydı.
+Seviyenin kanıtını modelin seçtiği bir denemede doğruluk %43'e çıkmış, ancak model 59 yetkinliğe "üç yıldan fazla iş
+deneyimi" demiş, bunların yalnızca 12'si doğru çıkmış ve gold'da başlangıç olan 51 yetkinliğe ileri seviye verilmiştir.
+Süre ve yer kodla hesaplandığında (Bölüm 3.2.3) seviye doğruluğu **%65**'e çıkmış, F1 değişmemiş (0,88) ve fazla
+yüksek seviye artmamıştır (gold'da başlangıç olana ileri: 16 → 14). Seviye uyum puanını etkilememekte, sonuç
+ekranındaki sorumluluk reddinde seviyelerin hatalı olabileceği belirtilmektedir.
 Dil modelinden deneyim yılının istenmemesi (prompt v3) çıktıyı %27 kısaltmış ve çıkarım adımını hızlandırmıştır
 (p50 4,7 → 3,7 sn); metinli belgelerde doğru, fazla ve eksik yetkinlik sayıları v2 ile birebir aynı kalmış, seviye
 doğruluğu düşmemiştir (%35 → %36).
@@ -291,7 +304,7 @@ kısaltılmıştır: yetkinlik çıkarımında deneyim yılı istenmemiş (çık
 yetkinlik başına bir seçim ve beş aday verilmiştir (gerçekçi veride öneri çağrısı 18–128 saniyeden 48 saniyeye
 inmiştir). İki çağrıda farklı bağlam penceresi kullanılmasının modeli her analizde yeniden yüklettiği ve analizi 17
 saniye uzattığı ölçülmüş, pencere ortak tutulmuştur. Değerlendirme setinin 50 özgeçmişinde (grafik işlemci) yetkinlik
-çıkarımı adımı p50 3,7, p95 5,6 saniye; taranmış belgelerde OCR sayfa başına 1,6–3,3 saniye eklemektedir. [DOLDUR: üretim bilgisayarında p50 / p95 (hedef p95 < 120 sn).]
+çıkarımı adımı p50 3,5, p95 5,3 saniye, PDF'ten çıkarımın sonuna kadar p50 4,3, p95 6,2 saniye; taranmış belgelerde OCR sayfa başına 1,6–3,3 saniye eklemektedir. [DOLDUR: üretim bilgisayarında p50 / p95 (hedef p95 < 120 sn).]
 
 ## 5.5. Güvenlik
 
@@ -316,7 +329,7 @@ analiz yapılabildiği gösterilmiştir.]
 
 Sistemin bilinen sınırlılıkları ve yanlılık riskleri model kartında (`docs/model-card.md`) ayrıntılı olarak
 verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır; ilanlar
-uzaktan çalışma sitelerinden ve İngilizcedir, yerel iş piyasasını eksik temsil edebilir; seviye tahmini zayıftır;
+uzaktan çalışma sitelerinden ve İngilizcedir, yerel iş piyasasını eksik temsil edebilir; seviye tahmini orta düzeydedir (%65);
 cümle içinde anlatılan dolaylı yetkinlikler kaçabilir; çok sütunlu belgelerde ve kötü kaliteli taramalarda doğruluk
 düşüktür. Uyum puanı
 bir pozisyonun ilanlarında en sık istenen yetkinliklere sahip olma derecesini göstermekte, işe uygunluğu veya işe
@@ -328,7 +341,8 @@ alınma olasılığını ölçmemektedir; bu durum kullanıcıya sonuç ekranın
 
 • Türkiye'deki iş ilanı kaynaklarıyla izinli veri paylaşımı ve yerel talep istatistikleri.
 
-• Kullanıcı geri bildirimleriyle prompt ve eşiklerin düzenli ayarlanması (T-086) ve seviye tahmininin iyileştirilmesi.
+• Kullanıcı geri bildirimleriyle prompt ve eşiklerin düzenli ayarlanması (T-086); yalnızca yetenek listesinde geçen
+yetkinliklerin seviyesinin iyileştirilmesi.
 
 • Aynı özgeçmiş ve pozisyon için sonuç önbelleği ve daha küçük bir modelle işlemcide süre azaltımı.
 
