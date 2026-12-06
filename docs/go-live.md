@@ -198,6 +198,20 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 
 **Ataberk'in kendi açıkları (canlıdan önce):** #2 nmap (başka cihazdan), #51 telefon paylaşımı denemesi, #1 BitLocker (canlıdan hemen önce), #25 için `worker-ai` servisi (T-057'den sonra).
 
+### Güncelleme (06.12.2026, Anıl)
+
+Sorumlusu Anıl olan maddelerde kuru çalıştırmadan sonra değişenler. Kutular işaretlenmedi.
+
+| Madde | Durum | Kanıt / eksik |
+|---|---|---|
+| 52 Tanıtım/yasal sayfalar Pages'te | Uygun (taslak bandı hariç) | 06.12'de `api.cvnebakalim.com/health` 530 dönerken (PC/tünel kapalı) `cvnebakalim.com/kurulum/`, `/gizlilik/` ve `/hesap-silme/` 200 döndü. Sayfalardaki "Taslak" bandı #209 birleşip Pages yeniden yayımlayınca kalkar |
+| 45 README, API, mimari, model kartı | Kısmen → Uygun'a yakın | Model kartı birleşti (`docs/model-card.md`, #218). README ve API listesinin son hali T-092'de (kod dondurma) bir kez daha karşılaştırılacak |
+| 28 Electron kurulumu | Kısmen | macOS kurulum dosyası artık CI'da derleniyor (`.github/workflows/desktop.yml`, #212: Windows NSIS + macOS dmg/zip, `--smoke` testi, SHA256SUMS). Temiz Windows ve macOS'ta kurulum denemesi yok |
+| 29 Otomatik güncelleme | Kısmen | Karar #36 ile sürüm deposu (`cvnebakalim-surumler`) public; ilk yayın v1.0.0-rc ile, v1.0.0 → v1.0.1 testi ondan sonra |
+| 42 Play formları | Hazırlandı, girilmedi | Veri güvenliği ve içerik derecelendirmesi cevapları #211'de (inceleme bekliyor); gizlilik URL'si `https://cvnebakalim.com/gizlilik/`. Play Console hesabı açılınca girilecek |
+| 43 Mağaza görselleri | Kısmen | 512×512 simge var (`infra/marka/magaza/play-store-512.png`, #213); TR/EN açıklamalar #211'de. 1024×500 öne çıkan görsel ve telefon ekran görüntüleri yok |
+| 41 ★ Play kapalı testi | Başlamadı | 21.12.2026'da başlamalı (T-076); Play Console geliştirici hesabı henüz açılmadı |
+
 ## Hizmet seviyesi hedefleri (SLO)
 
 | Metrik | Hedef | Ölçüm | Hedef tutmazsa | Sorumlu |
