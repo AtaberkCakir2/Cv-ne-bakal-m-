@@ -354,6 +354,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Ataberk, Burak
 - **Çıktı:** v1.0.0 etiketi
 - **Kabul kriteri:** Sadece kritik hata düzeltmesi; CHANGELOG; sürüm etiketi v1.0.0; release notları.
+- **Devam notu (06.12.2026):** Yapılan: `CHANGELOG.md` taslağı (24.10–06.12 arası 169 PR, türe göre) ve `docs/surum/v1.0.0.md` sürüm notu taslağı; go-live listesine 06.12 güncellemesi (#52, #45, #28, #29, #41–#43). · Sıradaki adım: 13.01.2027'de son PR'ları CHANGELOG'a ekle, başlığı `[1.0.0] - 2027-01-18` yap, indirme tablosunu SHA-256 ile doldur, `v1.0.0` etiketi. · Branch: anil/surum-notlari
 
 ### T-093 · Go-Live kontrol listesinin tamamlanması
 

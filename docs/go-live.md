@@ -82,9 +82,9 @@
 
 ### Mağaza
 
-- [ ] **41.** ★ Play Store kapalı testi 12+ testçi ile 14 gün tamamlandı ve üretim erişimi alındı — _Doğrulama:_ Play Console — _Sorumlu:_ Anıl
-- [ ] **42.** Veri güvenliği formu, içerik derecelendirmesi, gizlilik URL'si dolduruldu — _Doğrulama:_ Play Console — _Sorumlu:_ Anıl
-- [ ] **43.** Ekran görüntüleri, ikon, açıklamalar (TR/EN) hazır — _Doğrulama:_ Mağaza önizlemesi — _Sorumlu:_ Anıl
+- [ ] ~~**41.** ★ Play Store kapalı testi 12+ testçi ile 14 gün tamamlandı ve üretim erişimi alındı — _Doğrulama:_ Play Console — _Sorumlu:_ Anıl~~ — **İptal (karar #46):** mobil uygulama mağazaya çıkmıyor
+- [ ] ~~**42.** Veri güvenliği formu, içerik derecelendirmesi, gizlilik URL'si dolduruldu — _Doğrulama:_ Play Console — _Sorumlu:_ Anıl~~ — **İptal (karar #46)**
+- [ ] ~~**43.** Ekran görüntüleri, ikon, açıklamalar (TR/EN) hazır — _Doğrulama:_ Mağaza önizlemesi — _Sorumlu:_ Anıl~~ — **İptal (karar #46)**
 
 ### Dokümantasyon
 
@@ -197,6 +197,18 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 | 50 Go/No-Go toplantısı | Anıl | Henüz zamanı değil | 15.01.2027 |
 
 **Ataberk'in kendi açıkları (canlıdan önce):** #2 nmap (başka cihazdan), #51 telefon paylaşımı denemesi, #1 BitLocker (canlıdan hemen önce), #25 için `worker-ai` servisi (T-057'den sonra).
+
+### Güncelleme (06.12.2026, Anıl)
+
+Sorumlusu Anıl olan maddelerde kuru çalıştırmadan sonra değişenler. Kutular işaretlenmedi.
+
+| Madde | Durum | Kanıt / eksik |
+|---|---|---|
+| 52 Tanıtım/yasal sayfalar Pages'te | Uygun (taslak bandı hariç) | 06.12'de `api.cvnebakalim.com/api/v1/health` 530 dönerken (PC/tünel kapalı) `cvnebakalim.com/kurulum/`, `/gizlilik/` ve `/hesap-silme/` 200 döndü. Sayfalardaki "Taslak" bandı #209 birleşip Pages yeniden yayımlayınca kalkar |
+| 45 README, API, mimari, model kartı | Kısmen → Uygun'a yakın | Model kartı birleşti (`docs/model-card.md`, #218). README ve API listesinin son hali T-092'de (kod dondurma) bir kez daha karşılaştırılacak |
+| 28 Electron kurulumu | Kısmen | macOS kurulum dosyası artık CI'da derleniyor (`.github/workflows/desktop.yml`, #212: Windows NSIS + macOS dmg/zip, `--smoke` testi, SHA256SUMS). Temiz Windows ve macOS'ta kurulum denemesi yok |
+| 29 Otomatik güncelleme | Kısmen | Karar #36 ile sürüm deposu (`cvnebakalim-surumler`) public; ilk yayın v1.0.0-rc ile, v1.0.0 → v1.0.1 testi ondan sonra |
+| 41, 42, 43 Play Store | İptal | Karar #46: mobil uygulama mağazaya çıkmıyor, bilgisayarda çalıştırılarak gösteriliyor |
 
 ## Hizmet seviyesi hedefleri (SLO)
 
