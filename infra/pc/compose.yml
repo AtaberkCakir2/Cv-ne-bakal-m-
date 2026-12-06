@@ -26,7 +26,8 @@ x-logging: &logging
 
 services:
   # Cloudflare Tunnel. Sadece TUNNEL_TOKEN dolu ortamda açılır (COMPOSE_PROFILES=tunnel, env dosyasında).
-  # Alan adı → servis eşlemesi Cloudflare panelinde yapılır: api.cvnebakalim.com → http://api:8000 (infra/pc/deploy.md).
+  # Alan adı → servis eşlemesi Cloudflare panelinde yapılır: api.cvnebakalim.com → http://api:8000,
+  # app.cvnebakalim.com → http://web:8080 (infra/pc/deploy.md).
   cloudflared:
     profiles: ["tunnel"]
     image: cloudflare/cloudflared:2025.8.1
@@ -69,6 +70,18 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+
+  # Web arayüzü (karar #42): derlenmiş statik dosyalar, nginx. Sadece tünelin açık olduğu ortamda (production)
+  # çalışır; imaj api adresini derlemede gömdüğü için (https://api.cvnebakalim.com) provada anlamı yok.
+  web:
+    profiles: ["tunnel"]
+    image: careerai/web:${APP_ENVIRONMENT}  # deploy.sh GHCR imajını bu ada bağlar
+    read_only: true
+    tmpfs:
+      - /tmp  # nginx-unprivileged pid ve geçici dosyaları
+    mem_limit: 64m
+    logging: *logging
+    restart: unless-stopped
 
   worker-data:
     image: careerai/worker-data:${APP_ENVIRONMENT}
