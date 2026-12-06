@@ -57,6 +57,8 @@ jobs:
             && im+=('{"name":"api","context":"backend","file":"backend/Dockerfile","ignore":""}')
           degisti '^((scraper|backend|ai)/pyproject\.toml|scraper/Dockerfile)$' \
             && im+=('{"name":"worker-data","context":".","file":"scraper/Dockerfile","ignore":""}')
+          degisti '^(web/package(-lock)?\.json|infra/pc/web/)' \
+            && im+=('{"name":"web","context":"web","file":"infra/pc/web/Dockerfile","ignore":""}')
           degisti '^infra/backup/' \
             && im+=('{"name":"backup","context":"infra/backup","file":"infra/backup/Dockerfile","ignore":"infra/backup/.trivyignore"}')
           {
