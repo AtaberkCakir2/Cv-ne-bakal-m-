@@ -271,13 +271,12 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-076 · Google Play kapalı test (14 gün, 12+ testçi)
 
-- **Durum:** Devam Ediyor
+- **Durum:** İptal (karar #46: mobil uygulama mağazaya çıkmıyor, bilgisayarda çalıştırılarak gösteriliyor)
 - **Tarih:** 21.12.2026 – 04.01.2027 · **Öncelik:** P0 · **Efor:** 6 saat · **Alan:** Mobil
 - **Bağımlılık:** T-062 (Burak), T-065
 - **Destek:** Burak
 - **Çıktı:** Kapalı test kanalı
 - **Kabul kriteri:** Play Console hesabı; veri güvenliği formu, gizlilik politikası URL'si, içerik derecelendirmesi; AAB yükleme. Yeni kişisel geliştirici hesaplarında üretime çıkmak için en az 12 testçiyle 14 gün kesintisiz kapalı test ZORUNLU → en geç 21.12.2026'da başlamalı.
-- **Devam notu (06.12.2026):** Yapılan: mağaza metinleri ve form yanıt taslakları #211'de (`docs/magaza/google-play.md`). · Sıradaki adım: Play Console geliştirici hesabını Anıl açar (kimlik doğrulama ve ücret Anıl'da); Burak'tan imzalı AAB; 12+ testçi e-posta listesi (beta katılımcılarından, `@example.com` değil gerçek testçi). · Açık sorular / engeller: hesap ve AAB olmadan kapalı test başlamaz; 14 günlük süre nedeniyle en geç 21.12.2026'da başlamalı. · Branch: anil/beta-hazirlik
 
 ### T-078 · Beta / UAT planı ve beta kullanıcı toplama
 
@@ -335,13 +334,12 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-090 · Mağaza kayıtları
 
-- **Durum:** Devam Ediyor
+- **Durum:** İptal (karar #46: mobil uygulama mağazaya çıkmıyor, bilgisayarda çalıştırılarak gösteriliyor)
 - **Tarih:** 04.01.2027 – 10.01.2027 · **Öncelik:** P1 · **Efor:** 5 saat · **Alan:** Mobil
 - **Bağımlılık:** T-076
 - **Destek:** Burak
 - **Çıktı:** Play Store kaydı
 - **Kabul kriteri:** Uygulama ikonu, ekran görüntüleri, kısa/uzun açıklama (TR+EN), kategori, iletişim e-postası, içerik derecelendirmesi.
-- **Devam notu (06.12.2026):** Yapılan: kısa/uzun açıklama (TR+EN), kategori, iletişim e-postası, içerik derecelendirmesi yanıtları #211'de. · Sıradaki adım: 1024×500 öne çıkan görsel `infra/marka` altında Ataberk'ten istenecek; ekran görüntüleri Burak'ın AAB'si cihazda çalışınca alınır. · Açık sorular / engeller: T-076'ya bağlı. · Branch: anil/magaza-metinleri (#211)
 
 ---
 
@@ -367,7 +365,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-095 · Play Store üretim yayını
 
-- **Durum:** Yapılacak
+- **Durum:** İptal (karar #46: mobil uygulama mağazaya çıkmıyor, bilgisayarda çalıştırılarak gösteriliyor)
 - **Tarih:** 18.01.2027 – 18.01.2027 · **Öncelik:** P0 · **Efor:** 2 saat · **Alan:** Go-Live
 - **Bağımlılık:** T-076, T-094 (Ataberk)
 - **Destek:** Burak
