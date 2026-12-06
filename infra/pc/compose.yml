@@ -5,7 +5,8 @@
 #
 # Host'a sadece Grafana açılır, o da 127.0.0.1'e (izleme profili). Dışarıdan tek giriş cloudflared'dir (Cloudflare Tunnel, sadece dışarıya bağlantı
 # kurar). Sunum B planı için api'yi sadece bu PC'ye açan ek dosya: compose.local.yml.
-# worker-ai / worker-analysis ve cv-redis, ai/Dockerfile (Burak) ve #58/#60 main'e girince buraya gelecek.
+# Analiz akışı (T-057): api CV'yi kalıcılığı kapalı cv-redis'e koyar, işi redis kuyruğuna (analysis) yazar; worker-ai
+# (ai/Dockerfile, Burak) CV'yi bellekte işler, LLM için ollama'yı çağırır.
 
 x-app-env: &app-env
   ENVIRONMENT: ${APP_ENVIRONMENT:?env dosyasında APP_ENVIRONMENT yok (production veya staging)}
@@ -13,6 +14,8 @@ x-app-env: &app-env
   # çalışır (deploy.sh DATABASE_URL'i o adımda ezer). Rolü deploy.sh oluşturur.
   DATABASE_URL: postgresql+psycopg://careerai_app:${APP_DB_PASSWORD:?env dosyasında APP_DB_PASSWORD yok}@postgres:5432/${POSTGRES_DB}
   REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+  # Kuyruktaki CV baytları (karar #9): broker'dan ayrı, kalıcılığı kapalı Redis. Aynı sunucu olursa backend açılmaz.
+  CV_REDIS_URL: redis://:${REDIS_PASSWORD}@cv-redis:6379/0
   OLLAMA_URL: http://ollama:11434
   # Ayarlar ortak olduğu için worker-data da bunu ister: geliştirme anahtarıyla açılmaz.
   JWT_SECRET: ${JWT_SECRET:?env dosyasında JWT_SECRET yok}
@@ -70,6 +73,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      cv-redis:
+        condition: service_healthy
 
   # Web arayüzü (karar #42): derlenmiş statik dosyalar, nginx. Sadece tünelin açık olduğu ortamda (production)
   # çalışır; imaj api adresini derlemede gömdüğü için (https://api.cvnebakalim.com) provada anlamı yok.
@@ -82,6 +87,29 @@ services:
     mem_limit: 64m
     logging: *logging
     restart: unless-stopped
+
+  # Analiz işçisi (T-057; imaj ai/Dockerfile, Burak). Eşzamanlılık 1, komut ve sağlık kontrolü imajda. Modeller
+  # imaja gömülü, internete çıkmaz (HF_HUB_OFFLINE). CV diske yazılmaz: sadece cv-redis'ten belleğe okunur.
+  worker-ai:
+    image: careerai/worker-ai:${APP_ENVIRONMENT}  # deploy.sh GHCR imajını bu ada bağlar
+    environment:
+      <<: *app-env
+      OLLAMA_MODEL: llama3.1:8b  # karar #26; ai/extraction/llm.py varsayılanıyla aynı
+    # NER ~760 MB + embedding ~470 MB + torch ve PDF/OCR (#176). Toplam limitler WSL'in 20 GB'ının altında kalır.
+    mem_limit: 3g
+    # Kapanırken süren analiz bitsin (en fazla 200 sn); yoksa iş 10 dk sonra yeniden teslim edilir.
+    stop_grace_period: 210s
+    logging: *logging
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      cv-redis:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
 
   worker-data:
     image: careerai/worker-data:${APP_ENVIRONMENT}
@@ -140,6 +168,26 @@ services:
     logging: *logging
     restart: unless-stopped
 
+  # Kuyruktaki CV baytlarının geçici deposu (T-039, karar #9). Kuyruk Redis'inden AYRI ve kalıcılığı kapalı: RDB/AOF
+  # yok, /data bellekte (tmpfs), konteyner durunca içindekiler silinir; yedeğe girmez. Bellek dolunca yazma reddedilir
+  # (noeviction) ve api 503 döner. 256 MB: en fazla 8 bekleyen CV × 5 MB'ın çok üstü.
+  cv-redis:
+    image: redis:7
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction",
+              "--requirepass", "${REDIS_PASSWORD:?env dosyasında REDIS_PASSWORD yok}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 320m
+    logging: *logging
+    restart: unless-stopped
+
   # Günlük şifreli yedek (T-068): restic → PC dışı depo. Zamanlayıcı konteynerin içinde (02:00, kaçarsa açılışta).
   # Sadece RESTIC_REPOSITORY dolu ortamda açılır (COMPOSE_PROFILES=...,backup). Ayrıntı: infra/backup/README.md
   backup:
@@ -175,6 +223,9 @@ services:
     environment:
       OLLAMA_NUM_PARALLEL: "1"
       OLLAMA_MAX_LOADED_MODELS: "1"
+      # Model hep bellekte kalır (varsayılan 5 dk boşta kalınca atılır). Soğuk yükleme ilk analizde LLM bütçesini
+      # yiyor: prova 06.12.2026, soğukta çıkarım 90 sn'de LLM_TIMEOUT, sıcakta 60 sn ve hatasız. Açılışta deploy.sh ısıtır.
+      OLLAMA_KEEP_ALIVE: "-1"
     volumes:
       - ollama:/root/.ollama
     healthcheck:

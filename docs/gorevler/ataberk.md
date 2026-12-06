@@ -314,6 +314,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Çıktı:** Yük testi raporu
 - **Kabul kriteri:** 20 eşzamanlı kullanıcı, 30 dk. Hedef: API p95 < 300 ms (analiz hariç), hata oranı < %1, RAM < %85. Kuyruk birikme süresi ölçüldü; worker sayısı buna göre ayarlandı.
 - **Not:** 18.11.2026: k6 betiği ve çalıştırıcı hazır (`tests/yuk/`). API kısmı ölçüldü (E2E ortamı, örnek analiz): 20 kullanıcı 30 dk, p95 49,5 ms, hata %0, RAM en yüksek %14,7 (`tests/yuk/README.md`). Kalan: T-057 (Burak) gelince gerçek analizle kuyruk bekleme süresini ölçüp worker/kuyruk sınırlarını ayarlamak.
+- **Not (06.12.2026):** worker-ai production compose'a eklendi (`ataberk/worker-ai`), provada gerçek analiz ölçüldü: tek analiz 100–161 sn (`infra/pc/deploy.md` "Analiz işçisi"). Eşzamanlılık 1 ile saatte ~25–35 analiz; kuyruk sınırı 8 (`analysis_queue_limit`) dolarsa son gelen ~15–20 dk bekler. Kalan: production'da 20 kullanıcıyla analiz dahil k6 turu; LLM süreleri Burak'ın bütçe düzeltmesinden sonra.
 
 ### T-075 · Production ortamı kurulumu
 
