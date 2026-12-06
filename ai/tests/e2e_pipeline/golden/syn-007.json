@@ -20,7 +20,7 @@
     },
     {
       "skill": "Android SDK",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.85,
       "verified": true
     },
@@ -32,37 +32,37 @@
     },
     {
       "skill": "Android Studio",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.6,
       "verified": true
     },
     {
       "skill": "Jetpack Compose",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "Firebase",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "Dart",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "REST API",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "İletişim",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.6,
       "verified": true
     },

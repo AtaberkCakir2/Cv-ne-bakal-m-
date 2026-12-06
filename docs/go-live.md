@@ -142,7 +142,7 @@ Sorumlusu Anıl olan maddeler, Ataberk'in tablosuyla aynı amaçla. Kutular işa
 
 Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk olan maddeler ölçüldü; diğerlerinde repodaki ve production'daki kanıt kontrol edildi, sahibinin ön kontrolü varsa ona atıf yapıldı. Kutular **işaretlenmedi**. ★ = kritik.
 
-**Özet:** 49 madde (#20, #22 ve #48 iptal, listede yok). **Uygun 22 · Kısmen 17 · Değil 5 · Ölçülemedi / henüz zamanı değil 5** (27.11: #3 ve #21 Kısmen → Uygun; 28.11: #18 Ölçülemedi → Uygun, #44 Kısmen → Uygun, #48 iptal; 03.12: #36 Değil → Kısmen, #46 Değil → Uygun; 05.12: #2 Kısmen → Uygun). Kritik maddelerden 3'ü **Değil**: #25, #30 ve #41. #25 ve #30 analiz işçisinin production'da olmamasından kaynaklanıyor (T-057). #41 için Play kapalı testi 21.12'de başlayacak.
+**Özet:** 46 madde (#20, #22, #48 ve karar #46 ile #41–#43 iptal, sayılmaz). **Uygun 23 · Kısmen 17 · Değil 3 · Ölçülemedi / henüz zamanı değil 3** (27.11: #3 ve #21 Kısmen → Uygun; 28.11: #18 Ölçülemedi → Uygun, #44 Kısmen → Uygun, #48 iptal; 03.12: #36 Değil → Kısmen, #46 Değil → Uygun; 05.12: #2 Kısmen → Uygun; 06.12: #41, #42, #43 iptal (karar #46, mobil uygulama mağazaya çıkmıyor), #52 Değil → Uygun (Anıl'ın 06.12 güncellemesi)). Kritik maddelerden 2'si **Değil**: #25 ve #30. İkisi de analiz işçisinin production'da olmamasından kaynaklanıyor (T-057; işçi imajı `ai/Dockerfile` #176 ile main'de, production'a alınması bekleniyor).
 
 | Madde | Sorumlu | Durum | Kanıt / eksik (24.11.2026) |
 |---|---|---|---|
