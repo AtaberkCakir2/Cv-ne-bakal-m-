@@ -95,6 +95,9 @@ services:
     environment:
       <<: *app-env
       OLLAMA_MODEL: llama3.1:8b  # karar #26; ai/extraction/llm.py varsayılanıyla aynı
+      # İstekteki keep_alive sunucu ayarını (ollama servisi, aşağıda) ezer; T-056 ile işçi bunu bu değişkenden okur
+      # (yoksa "30m"). İkisi aynı tutulur: model hep bellekte.
+      OLLAMA_KEEP_ALIVE: "-1"
     # NER ~760 MB + embedding ~470 MB + torch ve PDF/OCR (#176). Toplam limitler WSL'in 20 GB'ının altında kalır.
     mem_limit: 3g
     # Kapanırken süren analiz bitsin (en fazla 200 sn); yoksa iş 10 dk sonra yeniden teslim edilir.
