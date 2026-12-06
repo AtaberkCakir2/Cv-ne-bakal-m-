@@ -73,8 +73,10 @@ Bu maddeler Anıl'ın modülünde; testleri incelendi, yeniden yazılmadı. Test
 
 ## Kalan
 
-- **OWASP ZAP baseline**: çalışan bir ortama karşı koşturulmalı (`zap-baseline.py -t https://api.cvnebakalim.com`).
-  Dizüstünde Docker çalışmadığı için yapılmadı; staging veya production PC'de Ataberk ile birlikte.
+- **OWASP ZAP baseline — Ataberk'e devredildi (06.12.2026).** Çalışan bir ortama karşı koşturulur
+  (`docker run --rm -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t https://api.cvnebakalim.com`, sonra aynısı
+  `https://app.cvnebakalim.com` için). Burak'ın dizüstünde Docker olmadığından burada yapılmadı; Docker'ı olan production
+  PC'den koşturulur. Bulgular ve düzeltmeler bu dosyaya, bu başlığın altına eklenir.
 - API ayrıca kendi PDF denetimini yapıyor (`backend/app/services/cv_validation.py`, pypdf). Sayfa ağacını okuyor,
   içerik akışlarını açmıyor; S-1/S-2 işçide yakalanıyor. API'de de erken reddetmek istenirse aynı ölçüm oraya taşınabilir
   (öneri, Anıl).
