@@ -142,17 +142,17 @@ Sorumlusu Anıl olan maddeler, Ataberk'in tablosuyla aynı amaçla. Kutular işa
 
 Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk olan maddeler ölçüldü; diğerlerinde repodaki ve production'daki kanıt kontrol edildi, sahibinin ön kontrolü varsa ona atıf yapıldı. Kutular **işaretlenmedi**. ★ = kritik.
 
-**Özet:** 49 madde (#20, #22 ve #48 iptal, listede yok). **Uygun 20 · Kısmen 17 · Değil 7 · Ölçülemedi / henüz zamanı değil 5** (27.11: #3 ve #21 Kısmen → Uygun; 28.11: #18 Ölçülemedi → Uygun, #44 Kısmen → Uygun, #48 iptal). Kritik maddelerden 4'ü **Değil**: #25, #30, #36 ve #41. #25 ve #30 analiz işçisinin production'da olmamasından kaynaklanıyor (T-057). #36 yasal sayfaların yayında olmamasından (#71). #41 için Play kapalı testi 21.12'de başlayacak.
+**Özet:** 49 madde (#20, #22 ve #48 iptal, listede yok). **Uygun 22 · Kısmen 17 · Değil 5 · Ölçülemedi / henüz zamanı değil 5** (27.11: #3 ve #21 Kısmen → Uygun; 28.11: #18 Ölçülemedi → Uygun, #44 Kısmen → Uygun, #48 iptal; 03.12: #36 Değil → Kısmen, #46 Değil → Uygun; 05.12: #2 Kısmen → Uygun). Kritik maddelerden 3'ü **Değil**: #25, #30 ve #41. #25 ve #30 analiz işçisinin production'da olmamasından kaynaklanıyor (T-057). #41 için Play kapalı testi 21.12'de başlayacak.
 
 | Madde | Sorumlu | Durum | Kanıt / eksik (24.11.2026) |
 |---|---|---|---|
 | 1 ★ PC hazırlığı | Ataberk | Kısmen | Uyku ve hazırda bekletme (prizde) kapalı, Güvenlik Duvarı üç profilde açık, son Windows güncellemesi 21.11, NVIDIA sürücüsü 621.24. BitLocker karar #31 gereği canlıdan hemen önce açılacak (durumu yönetici yetkisiyle okunur, bugün okunmadı) |
-| 2 ★ Port açık değil | Ataberk | Kısmen | `docker compose config`: 15 serviste `ports:` yok, tek istisna Grafana `127.0.0.1:3000`. Aynı ağdaki başka cihazdan nmap hâlâ yapılmadı |
+| 2 ★ Port açık değil | Ataberk | Uygun | `docker compose config`: 15 serviste `ports:` yok, tek istisna Grafana `127.0.0.1:3000`. 05.12: PC'de 5432/6379/11434/8000 dinlenmiyor, güvenlik duvarı açık (ağ profili Public); aynı Wi-Fi'deki telefondan Fing port taraması (`192.168.0.30`): açık port yok |
 | 3 ★ HTTPS | Ataberk | Uygun | SSL Labs (27.11.2026, `api.cvnebakalim.com`, sonuç gizli): Cloudflare'in 4 adresinin (2 IPv4, 2 IPv6) hepsi **A+**. Protokoller: TLS 1.3 ve 1.2 açık; TLS 1.1, 1.0, SSL 3, SSL 2 kapalı. HSTS uzun süreli (`max-age=15552000; includeSubDomains`), HTTP → HTTPS 301 |
 | 4 DNS, app./api. | Ataberk | Kısmen | `api.cvnebakalim.com` çözülüyor. `app.`, `www.` ve kök alan adının kaydı yok: web adresi kararı (Anıl) ve #71 bekleniyor |
 | 5 Bellek limiti, restart | Ataberk | Uygun | 15 serviste `mem_limit`, `restart: unless-stopped` ve json-file log rotasyonu var |
 | 6 Disk ≥ 40 GB | Ataberk | Uygun | C: 56,2 GB boş (20.11: 67,5 GB; aradaki fark deploy imajları ve vektör imajı) |
-| 51 ★ Sunum düzeni, B planı | Ataberk | Kısmen | B planı 21.11'de denendi (yerel demo ~1 dk). Telefondan internet paylaşımıyla tünel denenmedi; sunum haftası Windows güncellemesi ertelemesi o hafta yapılacak |
+| 51 ★ Sunum düzeni, B planı | Ataberk | Kısmen | B planı 21.11'de denendi (yerel demo ~1 dk). 05.12: telefondan internet paylaşımıyla tünel denendi: kablo çıkarılıp hotspot'a geçilince kesinti olmadı (QUIC bağlantıları yeni ağa taşındı, API 1 dk boyunca 200), kabloya dönüşte 4 bağlantıdan 3'ü ~22 sn'de yeniden kuruldu, istekler aralıksız 200 (`infra/pc/deploy.md` §6). Kalan tek iş: sunum haftası Windows güncellemesi ertelemesi (o hafta) |
 | 52 Tanıtım/yasal sayfalar Pages'te | Anıl | Değil | Kök ve `www` için DNS kaydı yok; Pages projesi #71 birleşince açılacak (`infra/landing/README.md`) |
 | 7 ★ Repoda sır yok | Ataberk | Uygun | gitleaks tüm geçmiş temiz (23.11 haftalık tarama ve 24.11 `main` push'u); GitHub secret scanning açık uyarı 0 |
 | 8 ★ Kritik/yüksek açık yok | Ataberk | Uygun | 23.11 haftalık taramada pip-audit (backend, ai, scraper), npm audit (web, mobile) ve Trivy (api, worker-data, backup) yeşil. Dependabot'ta 2 orta seviye uyarı (`minimatch`: `mobile/`, `web/desktop/`), kritik/yüksek yok |
@@ -181,7 +181,7 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 | 33 Model ve prompt sürümü sabit | Burak | Değil | Model karar #26 ile seçildi (`llama3.1:8b`, `ai/extraction/llm.py` `DEFAULT_MODEL`); sürüm sabitlenmedi: production'daki etiket digest'le bağlı değil (şu an `46e0c10c039e`), v1.0.0 ile birlikte sabitlenecek |
 | 34 Gece toplaması hatasız (karar #39) | Ataberk | Uygun | 18–24.11 arası PC'nin açık olduğu 6 günde 42 çalışma, **0 hata**; 19.11'de PC kapalıydı. 22.11 ve 23.11'de kaçan geceler açılışta telafi edildi, ikinci kez toplanmadı (#162) |
 | 35 Ölü link < %2 | Ataberk | Uygun | 4 / 1.699 = **%0,24**, son kontrol 24.11 15:09 |
-| 36 ★ Yasal metinler yayında | Burak | **Değil** | Metinler #71'de (taslak); yayın yeri (Pages, kök alan adı) henüz açılmadı. Mobil ve web bu adreslere bağlantı veriyor |
+| 36 ★ Yasal metinler yayında | Burak | Kısmen | 03.12: `https://cvnebakalim.com/` altında yayında (Cloudflare Pages, T-070): /aydinlatma/, /gizlilik/, /kullanim-kosullari/, /hesap-silme/ 200. Metinler hâlâ TASLAK (sayfada uyarı + `noindex`); son hâlleri yayınlanınca Uygun |
 | 37 ★ CV saklanmıyor | Burak | Kısmen | Mobil önbellek kopyası silme #161'de eklendi; disk/yedek taraması production'da analiz başlayınca yapılmalı |
 | 38 ★ Hesap silme, dışa aktarma | Anıl | Kısmen | E2E testinde hesap silme var (#166 ile React Router 7 sonrası düzeltildi); production'da test hesabıyla deneme yok |
 | 39 Veri ihlali prosedürü | Burak | Uygun | `docs/runbook/operasyon.md` §6: ilk adımlar ≤ 1 saat, KVK Kurulu'na ≤ 72 saat |
@@ -191,7 +191,7 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 | 43 Mağaza görselleri | Anıl | Henüz zamanı değil | — |
 | 44 Runbook güncel, herkes okudu | Ataberk | Uygun | `docs/runbook/operasyon.md` ve `felaket-kurtarma.md` güncel; Burak ve Anıl okuduklarını 28.11.2026'da ekip kanalında onayladı |
 | 45 README, API, mimari, model kartı | Anıl | Kısmen | README, `docs/mimari.md` ve ADR'ler (T-079) var; model kartı yok (Burak) |
-| 46 Kullanıcı rehberi / SSS | Anıl | Değil | Tanıtım sayfası yayında değil |
+| 46 Kullanıcı rehberi / SSS | Anıl | Uygun | 03.12: tanıtım sayfası `https://cvnebakalim.com/` yayında; SSS'de imzasız kurulum uyarısı maddesi ve `/kurulum/` rehberine bağlantı var |
 | 47 Destek e-postası | Anıl | Kısmen | Anıl'ın ön kontrolü: adresin posta alıp almadığı belirsiz |
 | 49 ★ Rollback 15 dk | Ataberk | Uygun | 21.11 provası 146 sn; v1.0.0 adayıyla Ocak'ta tekrarlanacak |
 | 50 Go/No-Go toplantısı | Anıl | Henüz zamanı değil | 15.01.2027 |

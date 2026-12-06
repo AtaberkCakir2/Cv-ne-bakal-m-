@@ -8,12 +8,14 @@ import os
 import shutil
 import subprocess
 import tempfile
+import time
 from typing import Any
 
 import pymupdf
 import pytest
 
 from ocr import OcrError, extract_with_ocr, ocr_pdf
+from ocr.extract import PAGE_TIMEOUT_SECONDS
 from parsing import PdfError, Reason
 from tests.parsing.conftest import make_pdf, single_column_cv
 
@@ -145,6 +147,53 @@ def test_timeout_drops_partial_output(monkeypatch: pytest.MonkeyPatch) -> None:
         extract_with_ocr(scanned())
     assert err.value.__cause__ is None and err.value.__suppress_context__
     assert "Gizli" not in str(err.value)
+
+
+def test_page_timeout_is_capped_by_budget(monkeypatch: pytest.MonkeyPatch) -> None:
+    timeouts: list[float] = []
+
+    def run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        timeouts.append(kwargs["timeout"])
+        return subprocess.CompletedProcess(command, 0, OCR_TEXT.encode(), b"")
+
+    monkeypatch.setenv("TESSERACT_CMD", "tesseract-sahte")
+    monkeypatch.setattr(subprocess, "run", run)
+    extract_with_ocr(scanned(2), budget_s=30)
+    assert len(timeouts) == 2 and all(0 < t <= 30 for t in timeouts)
+    extract_with_ocr(scanned(), budget_s=None)
+    assert timeouts[-1] == PAGE_TIMEOUT_SECONDS
+
+
+def test_spent_budget_stops_before_next_page(tesseract: FakeTesseract, monkeypatch: pytest.MonkeyPatch) -> None:
+    clock = iter([100.0, 100.0, 200.0])  # bütçe 30 sn: ilk sayfa okunur, ikinci sayfaya gelindiğinde süre dolmuş
+    monkeypatch.setattr(time, "monotonic", lambda: next(clock))
+    with pytest.raises(OcrError):
+        ocr_pdf(scanned(2), budget_s=30)
+    assert len(tesseract.commands) == 1
+
+
+def test_zero_size_page_is_skipped(tesseract: FakeTesseract, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Boyutsuz sayfa sıfıra bölmeye (INTERNAL) yol açmasın; atlanır, diğer sayfalar okunur."""
+
+    class Page:
+        def __init__(self, side: float) -> None:
+            self.rect = pymupdf.Rect(0, 0, side, side)
+
+        def get_pixmap(self, **_: Any) -> Any:
+            return type("Pixmap", (), {"tobytes": lambda self, fmt: b"png"})()
+
+    class Doc:
+        def __enter__(self) -> Doc:
+            return self
+
+        def __exit__(self, *_: object) -> None:
+            return None
+
+        def pages(self) -> list[Page]:
+            return [Page(0), Page(600)]
+
+    monkeypatch.setattr(pymupdf, "open", lambda **_: Doc())
+    assert ocr_pdf(b"%PDF") and len(tesseract.commands) == 1
 
 
 def test_nothing_is_written_to_disk(tesseract: FakeTesseract, monkeypatch: pytest.MonkeyPatch) -> None:
