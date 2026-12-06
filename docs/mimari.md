@@ -113,7 +113,7 @@ R = yapan · A = son onay · C = danışılan · I = bilgilendirilen
 | FastAPI, auth, kuyruk | C | C | A/R | I |
 | Web ve Electron arayüzü, UI/UX | I | I | A/R | I |
 | Mobil uygulama | I | A/R | C | I |
-| Play Store yayını | I | C | A/R | I |
+| ~~Play Store yayını~~ (iptal, karar #46) | I | C | A/R | I |
 | Altyapı, CI/CD, izleme, yedekleme | A/R | I | C | I |
 | Güvenlik incelemesi | A/R | R | R | I |
 | KVKK metinleri ve uyum | C | A/R | R | C |
