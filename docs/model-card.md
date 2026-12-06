@@ -21,7 +21,7 @@ karşılaştırır, 0–100 arası bir uyum puanı ve eksik yetkinlik listesi ve
 |---|---|---|---|
 | PDF → metin | pdfplumber, yedek PyMuPDF; çok sütun düzeni; taranmış PDF'te **Tesseract** OCR (tur + eng) | `ai/parsing`, `ai/ocr` | Bellek içi; dosya diske yazılmaz (karar #9). En çok 5 MB, 5 sayfa; kötü amaçlı PDF'e karşı içerik ve metin uzunluğu sınırı (T-073) |
 | Kişisel veri maskeleme | Kurallar + **BERTurk NER** `akdeniz27/bert-base-turkish-cased-ner` (MIT, revizyon sabit) | `ai/pii`, karar #24 | Ad-soyad, e-posta, telefon, T.C. kimlik no, IBAN, adres, doğum tarihi, kişisel bağlantılar. LLM maskelenmiş metni görür |
-| Yetkinlik çıkarımı | v1 taksonomi sözlüğü + **Llama 3.1 8B Instruct** (q4_K_M, Ollama, yerel), prompt `skill_extraction` v3 (T-056; `years` istenmez), JSON şeması zorunlu, temperature 0.1 | `ai/extraction`, karar #26 | Dış yapay zekâ API'si yok. LLM düşerse sadece v1 sonucu kullanılır |
+| Yetkinlik çıkarımı | v1 taksonomi sözlüğü + **Llama 3.1 8B Instruct** (q4_K_M, Ollama, yerel), prompt `skill_extraction` v3 (T-056; `years` istenmez), JSON şeması zorunlu, temperature 0.1; seviye: yazılı ifade > deneyim süresi/yeri (kodla, `extraction/experience.py`) > LLM | `ai/extraction`, karar #26 | Dış yapay zekâ API'si yok. LLM düşerse sadece v1 sonucu kullanılır |
 | Eşleştirme | Talep oranı × IDF ağırlıklı puan; taksonomi dışı adlar **multilingual-e5-small** (384 boyut) ile kosinüs ≥ 0,90 | `ai/matching`, `ai/embedding` | Puan kuraldır, LLM üretmez |
 | Kaynak önerisi | Veritabanındaki aday kaynaklardan Llama 3.1 8B seçer ve gerekçe yazar (prompt `recommendation` v1) | `ai/recommendation` | Link ve başlık her zaman veritabanı kaydından gelir (karar #10); ilan istatistiği cümlesini kod yazar |
 
@@ -48,7 +48,7 @@ Analizde kullanılan model ve prompt sürümleri her sonuçla birlikte kaydedili
 | Yetkinlik çıkarımı F1, metinli 44 PDF | 0,88 | ≥ 0,80 |
 | Yetkinlik çıkarımı F1, taranmış 6 PDF (OCR) | 0,87 | — |
 | Metinli PDF'ler, sadece taksonomi içi yetkinlikler | 0,93 | — |
-| Seviye doğruluğu (beginner/intermediate/advanced) | %36 | — |
+| Seviye doğruluğu (beginner/intermediate/advanced; 06.12, süre/yer kuralıyla) | %72 (önce %36) | — |
 | Gecikme, çıkarım adımı, p50 / p95 (geliştirme GPU'su) | 3,7 / 5,6 sn | analiz < 180 sn |
 | Gecikme, PDF'ten çıkarıma kadar, p50 / p95 (geliştirme GPU'su, 27.11 temiz ölçüm) | 5,5 / 8,8 sn | analiz < 180 sn |
 | Öneri alakalılığı (3 değerlendirici, 1–5) | ölçülmedi | ≥ 4,0 |
@@ -62,8 +62,11 @@ yeni mezun 0,92 · stajyer 0,89 · deneyimli 0,85. Ayrıntı ve hata analizi: `a
    6 taranmış CV'de F1 0,87 (metinli PDF'lerde 0,88), ama bu taramalar sentetik ve temiz. Tesseract düşük
    çözünürlüklü, eğik veya gölgeli taramada harf hatası yapar; yanlış okunan yetkinlik adı bulunamaz. OCR sayfa
    başına ~2–3 sn ekler.
-2. **Seviye tahmini zayıf (%36).** Seviye arayüzde gösterilir, ama uyum puanını etkilemez. Kullanıcıya
-   "tahmini" olduğu söylenmeli.
+2. **Seviye tahmini orta düzeyde (%72).** Seviye CV'deki yazılı ifadeden, yoksa deneyim süresi ve yerinden kodla
+   (≥ 3 yıl iş → ileri, 1–3 yıl → orta, sadece proje/eğitimde → başlangıç), o da yoksa LLM'in tahmininden gelir.
+   Tarihleri okunamayan veya alışılmadık biçimde yazılmış deneyimde ve sadece yetenek listesinde geçen yetkinlikte
+   hata yapabilir; "halen" süren işin süresi analiz gününe göre hesaplanır. Seviye arayüzde gösterilir, ama uyum
+   puanını etkilemez. Kullanıcıya "tahmini" olduğu söylenmeli.
 3. **Dolaylı anlatılan yetkinlikler kaçabilir:** liderlik, kod incelemesi, performans iyileştirme gibi
    cümle içinde anlatılan beceriler, ayrıca liste halinde yazılmadıkça sıkça bulunamıyor.
 4. **Taksonomi dışı adlar** (sertifikalar, Türkçe açıklamalar) "tahmini" olarak işaretlenir. Bunlar
