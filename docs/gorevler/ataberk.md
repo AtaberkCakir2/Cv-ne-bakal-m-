@@ -55,6 +55,8 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Not:** 06.11.2026: karar #30 ile Caddy/Let's Encrypt yerine Cloudflare Tunnel; staging-api. ve status. alt alan adları kaldırıldı.
 
 - **Not (13.11.2026):** Alan adı `cvnebakalim.com` Cloudflare'de (Registrar, 560 TL); `careerai-pc` tüneli production compose'da `cloudflared` konteyneri, token sadece PC'deki `infra/pc/.env.prod`'da. Uçtan uca denendi: `https://api.cvnebakalim.com/api/v1/health` ve `/health/ready` dışarıdan 200 (Cloudflare → tünel → `http://api:8000`; paneldeki servis türü HTTPS'ten HTTP'ye düzeltildi). `http://` → 301 `https://`, en düşük TLS 1.2 (TLS 1.1 reddediliyor), HSTS 6 ay + includeSubDomains (preload yok), `X-Content-Type-Options: nosniff` Cloudflare'den. Tanımsız alt alan adları açılmıyor. Kök alan adı → Cloudflare Pages T-070'e (tanıtım sayfası) devredildi; `app.` Pages'te mi tünelde mi Anıl'la karar verilecek. Cloudflare hesabında 2FA henüz yok (GitHub girişi 2FA'lı).
+- **Not (28.11.2026):** `app.` kararı: web arayüzü tünelden, PC'den sunulur (karar #42, #71'deki yorum). `infra/pc/web/Dockerfile` (nginx, statik), compose'da `web` servisi (`tunnel` profili), CI/deploy/Trivy'de `web` imajı, izlemede `WebErisimYok` (branch `ataberk/web-tunel`). Kalan: birleşip imaj CI'da üretilince Cloudflare panelinde public hostname `app` → `web:8080`, `.env.prod`'da `CORS_ORIGINS`/`FRONTEND_URL` (`infra/pc/deploy.md` 3. adım), deploy ve canlıda kontrol.
+
 ### T-011 · Veri tabanı şeması v1 (ERD)
 
 - **Durum:** Tamamlandı

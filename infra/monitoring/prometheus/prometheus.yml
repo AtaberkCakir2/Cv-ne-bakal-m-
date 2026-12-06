@@ -44,6 +44,11 @@ scrape_configs:
           - https://api.cvnebakalim.com/api/v1/health/ready
         labels:
           probe: dis
+      # Web arayüzü (karar #42): aynı tünelden, web servisinden.
+      - targets:
+          - https://app.cvnebakalim.com/
+        labels:
+          probe: web
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
