@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -55 1180 1180">
+  <!-- Android 13+ temalı simge: tek renk siluet (sistem boyar). Turuncu çizgiler boşluk olarak kesilir. -->
+  <mask id="m" maskUnits="userSpaceOnUse" x="-22" y="-55" width="1180" height="1180">
+    <path d="M354 285H578L683 368V718a22 22 0 0 1-22 22H354a22 22 0 0 1-22-22V307a22 22 0 0 1 22-22Z" fill="#fff"/>
+    <path d="M598 292V340a22 22 0 0 0 22 22H676" fill="none" stroke="#000" stroke-width="16" stroke-linejoin="round"/>
+    <g stroke="#000" stroke-width="22" stroke-linecap="round"><path d="M404 437H614M404 511H530M404 583H476"/></g>
+    <circle cx="640" cy="600" r="140" fill="#000"/>
+    <path d="M723 683 775 757" stroke="#000" stroke-width="58" stroke-linecap="round"/>
+    <circle cx="640" cy="600" r="98" fill="none" stroke="#fff" stroke-width="40"/>
+    <path d="M726 686 775 757" stroke="#fff" stroke-width="30" stroke-linecap="round"/>
+  </mask>
+  <rect x="-22" y="-55" width="1180" height="1180" fill="#fff" mask="url(#m)"/>
+</svg>

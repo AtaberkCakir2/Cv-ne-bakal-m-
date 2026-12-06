@@ -1,0 +1,100 @@
+# Masaüstü kurulum dosyaları (T-059, T-089; öneri Anıl #141, sahibi: Ataberk). Windows (NSIS) ve macOS (dmg + zip,
+# x64 + arm64) dosyalarını GitHub'ın makinelerinde derler, paketli uygulamayı --smoke ile açıp dener.
+# Yayımlamaz (--publish never), imzalamaz: dosyalar SHA256SUMS ile 14 gün "Artifacts" olarak durur. Otomatik
+# güncelleme (electron-updater) için latest*.yml ve *.blockmap da yapıta girer; sürüme kurulum dosyalarıyla birlikte
+# yüklenmeleri gerekir. Yayın karar #36'ya göre Anıl'ın elinde, sürüm reposuna (cvnebakalim-surumler) taslak olarak.
+#
+# Kota: repo özel; macOS dakikası 10, Windows dakikası 2 sayılır (Pro: ayda 3.000 dk). Bir tam çalışma ≈ 25 dk
+# (05.12.2026 ölçümü: macOS ≈ 2 dk × 10, Windows ≈ 3 dk × 2).
+# Bu yüzden sadece masaüstüne özgü dosyalar değişince ve elle çalışır; web/ arayüz değişiklikleri tetiklemez.
+# Elle: Actions → Masaüstü → Run workflow ("platform" ile sadece Windows veya sadece macOS seçilebilir).
+name: Masaüstü
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Hangi kurulum dosyaları derlensin?
+        type: choice
+        default: hepsi
+        options: [hepsi, windows, macos]
+  pull_request:
+    paths:
+      - "web/desktop/**"
+      - ".github/workflows/desktop.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Kurulum dosyası (${{ matrix.name }})
+    runs-on: ${{ matrix.name == 'windows' && 'windows-2022' || 'macos-15' }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # Elle çalıştırmada seçilen platform; PR'da ikisi. (Job seviyesindeki if matrix'i göremediği için liste burada süzülür.)
+        name: >-
+          ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.platform != 'hepsi'
+          && format('["{0}"]', inputs.platform) || '["windows", "macos"]') }}
+    env:
+      VITE_API_URL: https://api.cvnebakalim.com
+      CSC_IDENTITY_AUTO_DISCOVERY: "false" # kod imzalama yok; uyarılar docs/kurulum/masaustu-kurulum.md'de
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            web/desktop/package-lock.json
+      - name: Bağımlılıklar
+        run: |
+          npm ci --prefix web
+          npm ci --prefix web/desktop
+      - name: Derle
+        working-directory: web/desktop
+        run: |
+          npm run check:api
+          npm run web
+          # macos-15 Apple Silicon; mac.target → arch ile x64 dosyası da üretilir
+          npx electron-builder ${{ matrix.name == 'windows' && '--win nsis' || '--mac' }} --publish never
+      - name: Paketli uygulamayı aç (--smoke)
+        working-directory: web/desktop
+        run: |
+          if [ "${{ matrix.name }}" = windows ]; then app="release/win-unpacked/Cv'ne Bakalım!.exe"
+          else app="release/mac-arm64/Cv'ne Bakalım!.app/Contents/MacOS/Cv'ne Bakalım!"; fi  # smoke arm64'te
+          out="$("$app" --smoke 2>&1 || true)"
+          echo "$out"
+          grep -q "SMOKE OK" <<<"$out"
+      - name: SHA-256
+        working-directory: web/desktop/release
+        run: |
+          shopt -s nullglob
+          files=(*.exe *.dmg *.zip)
+          [ ${#files[@]} -gt 0 ] || { echo "Kurulum dosyası üretilmedi"; exit 1; }
+          if command -v sha256sum >/dev/null; then sha256sum "${files[@]}"; else shasum -a 256 "${files[@]}"; fi > SHA256SUMS
+          cat SHA256SUMS
+          # otomatik güncelleme dosyaları (nullglob açık olduğu için ls yerine compgen)
+          compgen -G "latest*.yml" && compgen -G "*.blockmap" || { echo "latest*.yml / *.blockmap üretilmedi"; exit 1; }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cvnebakalim-${{ matrix.name }}
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            web/desktop/release/*.exe
+            web/desktop/release/*.dmg
+            web/desktop/release/*.zip
+            web/desktop/release/*.blockmap
+            web/desktop/release/latest*.yml
+            web/desktop/release/SHA256SUMS

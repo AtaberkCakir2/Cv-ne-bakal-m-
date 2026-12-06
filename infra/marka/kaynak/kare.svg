@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="172 172 680 680">
+  <!-- Köşesiz, tam dolu kare: iOS simgesi ve Play Store 512 px (köşeleri mağaza yuvarlar). Çizim %92'ye küçültüldü. -->
+  <rect x="172" y="172" width="680" height="680" fill="#cd5830"/>
+  <g transform="translate(512 512) scale(0.92) translate(-512 -512)">
+  <path d="M354 285H578L683 368V718a22 22 0 0 1-22 22H354a22 22 0 0 1-22-22V307a22 22 0 0 1 22-22Z" fill="#fff"/>
+  <path d="M598 292V340a22 22 0 0 0 22 22H676" fill="none" stroke="#cd5830" stroke-width="16" stroke-linejoin="round"/>
+  <g stroke="#cd5830" stroke-width="22" stroke-linecap="round"><path d="M404 437H614M404 511H530M404 583H476"/></g>
+  <circle cx="640" cy="600" r="140" fill="#cd5830"/>
+  <path d="M723 683 775 757" stroke="#cd5830" stroke-width="58" stroke-linecap="round"/>
+  <circle cx="640" cy="600" r="98" fill="none" stroke="#fff" stroke-width="40"/>
+  <path d="M640 502A98 98 0 0 1 738 600" fill="none" stroke="#f6d1bd" stroke-width="40"/>
+  <path d="M726 686 775 757" stroke="#fff" stroke-width="30" stroke-linecap="round"/>
+  </g>
+</svg>
