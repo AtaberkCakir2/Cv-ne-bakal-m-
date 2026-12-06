@@ -20,7 +20,7 @@ Depo PC'den ayrı bir yerde olmalı. Veritabanı küçük (Kasım 2026: ~6,5 MB 
 
 restic B2'ye **S3 uyumlu adresinden** bağlanır (`s3:https://s3.eu-central-003.backblazeb2.com/…`), B2'nin kendi arayüzüyle (`b2:`) değil: B2'nin dosya indirme sunucusu (`f003.backblazeb2.com`) Türkiye'deki ağlarda TLS el sıkışmasında kesiliyor ve restic hata vermeden takılı kalıyor (15.11.2026). Anahtar aynı B2 uygulama anahtarıdır; compose bunu `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` olarak verir.
 
-**Kuruldu (06.11.2026, Ataberk):** hesap EU Central bölgesinde, bucket `cvnebakalim-yedek`, uygulama anahtarı `careerai-pc`; anahtarlar ve hesap bilgileri parola yöneticisinde. Yeniden kurmak gerekirse:
+**Kuruldu (06.11.2026, Ataberk):** hesap EU Central bölgesinde, bucket `cvnebakalim-yedek`, uygulama anahtarı `careerai-pc`; anahtarlar ve hesap bilgileri parola yöneticisinde. Bucket'ın yaşam döngüsü kuralı **Keep only the last version of the file** 05.12.2026'da açıldığı doğrulandı: silinen yedeklerin gizli eski sürümleri 1 gün içinde gider; yasal metinlerdeki yedek süresi buna dayanır (`docs/yasal/README.md` 5. madde, #214). Yeniden kurmak gerekirse:
 
 1. backblaze.com → **Sign Up** (B2 Cloud Storage), bölge **EU Central**. Hesapta iki adımlı doğrulama açılır.
 2. **Caps & Alerts:** bütün sınırlar **$0** (ücretsiz kota aşılırsa ücret yerine işlem durur, uyarı e-postası gelir).

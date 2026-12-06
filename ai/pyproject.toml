@@ -7,7 +7,7 @@ dependencies = [
     "pdfplumber>=0.11",
     # AGPL lisanslı; proje açık kaynak/akademik olduğu sürece uygun. Ticari kullanımda lisans gözden geçirilmeli.
     # Sürüm sabit: yeni sürüm tip bilgisini değiştirince mypy (CI) kırılıyor, PDF davranışı da değişebilir.
-    "pymupdf==2.1",
+    "pymupdf==2.2",
     # LLM yanıtlarının doğrulanması (extraction/llm.py, T-074).
     "pydantic>=2.7",
 ]
@@ -18,13 +18,13 @@ dependencies = [
 # Sürümler T-030 ölçümündeki (karar #24) gibi sabit; değiştirirken ölçümü tekrarla.
 ner = [
     "torch==2.15.0",
-    "transformers==5.23.0",
+    "transformers==5.24.1",
 ]
 # Embedding servisi (T-041, embedding/). Model: intfloat/multilingual-e5-small (~470 MB), ilk çalışmada indirilir.
 # Sunucuda torch'un CPU sürümü: --index-url https://download.pytorch.org/whl/cpu. torch/transformers ner ile aynı sabit.
 embedding = [
     "torch==2.15.0",
-    "transformers==5.23.0",
+    "transformers==5.24.1",
     "sentence-transformers==6.3.0",
     "psycopg[binary]>=3.2",
 ]
