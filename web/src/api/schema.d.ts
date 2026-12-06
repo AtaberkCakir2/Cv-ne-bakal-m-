@@ -414,7 +414,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** AnalysisCreated */
+        /**
+         * AnalysisCreated
+         * @example {
+         *       "analysis_id": "3f6c2a9e-8d1b-4c7a-9e2f-1a2b3c4d5e6f",
+         *       "status": "queued"
+         *     }
+         */
         AnalysisCreated: {
             /**
              * Analysis Id
@@ -455,6 +461,80 @@ export interface components {
         /**
          * AnalysisOut
          * @description contracts/analysis_result.schema.json. `feedback` API'nin eki (sözleşmede yok): verildiyse yanıtta yer alır.
+         * @example {
+         *       "analysis_id": "3f6c2a9e-8d1b-4c7a-9e2f-1a2b3c4d5e6f",
+         *       "completed_at": "2026-11-20T10:01:12Z",
+         *       "created_at": "2026-11-20T10:00:00Z",
+         *       "match_score": 62.5,
+         *       "missing_skills": [
+         *         {
+         *           "demand_ratio": 0.75,
+         *           "priority": 1,
+         *           "resources": [
+         *             {
+         *               "duration_min": 90,
+         *               "is_free": true,
+         *               "language": "tr",
+         *               "level": "beginner",
+         *               "provider": "youtube",
+         *               "reason": "İncelenen 150 Backend Developer ilanının %75'i Docker istiyor; CV'nde Docker bulunamadı.",
+         *               "resource_id": 101,
+         *               "title": "Örnek: Docker'a Giriş (Türkçe)",
+         *               "url": "https://example.com/docker-giris"
+         *             }
+         *           ],
+         *           "skill": "Docker"
+         *         },
+         *         {
+         *           "demand_ratio": 0.62,
+         *           "priority": 2,
+         *           "resources": [
+         *             {
+         *               "duration_min": 120,
+         *               "is_free": true,
+         *               "language": "en",
+         *               "level": "beginner",
+         *               "provider": "docs",
+         *               "reason": "İlanların %62'si PostgreSQL istiyor; temel SQL bilgin bu konuya hızlı geçmeni sağlar.",
+         *               "resource_id": 205,
+         *               "title": "Örnek: PostgreSQL Temelleri",
+         *               "url": "https://example.com/postgresql-temelleri"
+         *             }
+         *           ],
+         *           "skill": "PostgreSQL"
+         *         }
+         *       ],
+         *       "model": {
+         *         "name": "llama3.1:8b",
+         *         "prompt_version": "v1"
+         *       },
+         *       "postings_analyzed": 150,
+         *       "present_skills": [
+         *         {
+         *           "confidence": 0.94,
+         *           "level": "advanced",
+         *           "skill": "Python",
+         *           "verified": true
+         *         },
+         *         {
+         *           "confidence": 0.81,
+         *           "level": "beginner",
+         *           "skill": "SQL",
+         *           "verified": true
+         *         },
+         *         {
+         *           "confidence": 0.88,
+         *           "level": "intermediate",
+         *           "skill": "Git",
+         *           "verified": true
+         *         }
+         *       ],
+         *       "status": "done",
+         *       "target_role": {
+         *         "name": "Backend Developer",
+         *         "slug": "backend-developer"
+         *       }
+         *     }
          */
         AnalysisOut: {
             /**
@@ -521,6 +601,7 @@ export interface components {
         Body_create_analysis_api_v1_analyses_post: {
             /**
              * File
+             * Format: binary
              * @description CV (PDF, en fazla 5 MB ve 5 sayfa)
              */
             file: string;
@@ -576,6 +657,14 @@ export interface components {
         /**
          * ConsentsIn
          * @description Metnin yeni sürümü onaylanınca gönderilir. Aynı sürüm daha önce onaylandıysa tekrar kaydedilmez.
+         * @example {
+         *       "consents": [
+         *         {
+         *           "consent_type": "acik_riza",
+         *           "version": "2027-01"
+         *         }
+         *       ]
+         *     }
          */
         ConsentsIn: {
             /** Consents */
@@ -584,6 +673,9 @@ export interface components {
         /**
          * DeleteAccountIn
          * @description Çalınmış bir oturumla hesap silinemesin diye şifre tekrar istenir.
+         * @example {
+         *       "password": "ornek-sifre-123"
+         *     }
          */
         DeleteAccountIn: {
             /** Password */
@@ -604,7 +696,12 @@ export interface components {
              */
             error?: string | null;
         };
-        /** EmailIn */
+        /**
+         * EmailIn
+         * @example {
+         *       "email": "ogrenci@example.com"
+         *     }
+         */
         EmailIn: {
             /**
              * Email
@@ -742,7 +839,13 @@ export interface components {
             /** Priority */
             priority: number | null;
         };
-        /** FeedbackIn */
+        /**
+         * FeedbackIn
+         * @example {
+         *       "comment": "Önerilen kaynaklar işime yaradı.",
+         *       "rating": 4
+         *     }
+         */
         FeedbackIn: {
             /**
              * Rating
@@ -776,7 +879,13 @@ export interface components {
          * @enum {string}
          */
         LangCode: "tr" | "en";
-        /** LoginIn */
+        /**
+         * LoginIn
+         * @example {
+         *       "email": "ogrenci@example.com",
+         *       "password": "ornek-sifre-123"
+         *     }
+         */
         LoginIn: {
             /**
              * Email
@@ -826,6 +935,11 @@ export interface components {
         /**
          * ProfileUpdateIn
          * @description Sadece gönderilen alanlar değişir; `null` göndermek alanı temizler. Bilinmeyen alan 422 verir.
+         * @example {
+         *       "full_name": "Örnek Öğrenci",
+         *       "target_role_id": 1
+         *     }
+         * @example {}
          */
         ProfileUpdateIn: {
             /** Full Name */
@@ -851,12 +965,38 @@ export interface components {
                 [key: string]: components["schemas"]["DependencyStatus"];
             };
         };
-        /** RefreshIn */
+        /**
+         * RefreshIn
+         * @example {
+         *       "refresh_token": "kX3v9..."
+         *     }
+         */
         RefreshIn: {
             /** Refresh Token */
             refresh_token: string;
         };
-        /** RegisterIn */
+        /**
+         * RegisterIn
+         * @example {
+         *       "consents": [
+         *         {
+         *           "consent_type": "kvkk_aydinlatma",
+         *           "version": "2026-12"
+         *         },
+         *         {
+         *           "consent_type": "acik_riza",
+         *           "version": "2026-12"
+         *         },
+         *         {
+         *           "consent_type": "kullanim_kosullari",
+         *           "version": "2026-12"
+         *         }
+         *       ],
+         *       "email": "ogrenci@example.com",
+         *       "full_name": "Örnek Öğrenci",
+         *       "password": "ornek-sifre-123"
+         *     }
+         */
         RegisterIn: {
             /**
              * Email
@@ -881,7 +1021,13 @@ export interface components {
              */
             user_id: string;
         };
-        /** ResetPasswordIn */
+        /**
+         * ResetPasswordIn
+         * @example {
+         *       "new_password": "yeni-ornek-sifre-456",
+         *       "token": "e-postadaki-bağlantıdaki-token"
+         *     }
+         */
         ResetPasswordIn: {
             /** Token */
             token: string;
@@ -1001,12 +1147,25 @@ export interface components {
             /** Name */
             name: string;
         };
-        /** TokenIn */
+        /**
+         * TokenIn
+         * @example {
+         *       "token": "e-postadaki-bağlantıdaki-token"
+         *     }
+         */
         TokenIn: {
             /** Token */
             token: string;
         };
-        /** TokenOut */
+        /**
+         * TokenOut
+         * @example {
+         *       "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+         *       "expires_in": 900,
+         *       "refresh_token": "kX3v9...",
+         *       "token_type": "bearer"
+         *     }
+         */
         TokenOut: {
             /** Access Token */
             access_token: string;
