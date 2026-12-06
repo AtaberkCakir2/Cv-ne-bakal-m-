@@ -1,7 +1,7 @@
 {
   "name": "careerai-desktop",
   "productName": "Cv'ne Bakalım!",
-  "version": "0.1.0",
+  "version": "0.9.0",
   "private": true,
   "description": "Cv'ne Bakalım! masaüstü uygulaması (Electron, T-059)",
   "author": "Cv'ne Bakalım! ekibi",
