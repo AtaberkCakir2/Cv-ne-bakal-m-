@@ -45,6 +45,9 @@ Plan: #30'da Ataberk'le kararlaştırıldı (29.10.2026). Görev durumu: `docs/g
 Claude etiketinin kalitesini görmek için her kişi kendi atamasındaki (aşağıdaki tablo, 1. etiketleyici sütunu) **3–4 CV**'yi kontrol eder; tercihen biri Türkçe, biri İngilizce, biri çok sütunlu veya taranmış olsun.
 
 1. CV'yi `dataset/synthetic/<cv_id>.pdf`'ten oku, [etiketleme-kilavuzu.md](etiketleme-kilavuzu.md)'yi aç.
+   Nereye özellikle bakılacağı için (model ile gold'un ayrıldığı yetkinlikler ve CV'de geçtikleri satırlar):
+   `python eval/scripts/kontrol_listesi.py <cv_id>... --tag 2026-12-05-llama3.1-8b-v3-ocr --out eval/kontrol/<adın>.md`
+   (ai/ klasöründe). Liste CV'yi okumanın yerine geçmez: ikisinin de kaçırdığı yetkinlik listede çıkmaz.
 2. `dataset/gold/<cv_id>.json`'da eksik yetkinliği ekle, yanlış olanı sil, seviyeyi/yılı düzelt.
 3. `"adjudicator"` alanına kendi adını yaz, `"notes"`'a kaç ekleme/silme/seviye düzeltmesi yaptığını yaz (ör. `"kontrol: +2 −1 seviye 3"`). `labels/<cv_id>/claude.json`'a dokunma: kontrolde ne düzeltildiği bu ikisinin farkından ölçülür.
 4. `python ai/eval/scripts/check_labels.py` hata vermemeli.
