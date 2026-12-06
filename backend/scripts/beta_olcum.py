@@ -1,0 +1,234 @@
+"""Beta ölçümlerini hesaplar (T-082; docs/uat/beta-uat-plani.md §7 ve §8).
+
+Kullanım (backend/ klasöründe):
+    python scripts/beta_olcum.py --anket anket.csv --gozlem gozlem.csv
+    python scripts/beta_olcum.py --analiz 2026-12-28 2027-01-10     (production veritabanı, DATABASE_URL)
+
+- ``--anket``: anket formunun CSV dışa aktarımı. SUS maddeleri sütun adından bulunur: başlık ``S1``…``S10`` ya da
+  plandaki madde metnini içeriyorsa. Cevaplar ``4`` veya ``4 = Katılıyorum`` biçiminde olabilir.
+- ``--gozlem``: gözlemci kaydı formunun CSV'si (docs/uat/formlar.md, bölüm C). Görev sütunları "G1 … sonucu" ve
+  "G1 … süresi" başlıklarından bulunur.
+- ``--analiz``: verilen tarihler arasında (bitiş günü dahil) oluşturulan analizlerde done / (done + failed).
+
+CSV dosyaları kişisel veri içermemeli (anket anonim, gözlem kaydında sadece katılımcı kodu); betik dosyaya
+hiçbir şey yazmaz, sadece özet sayıları ekrana basar.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import math
+import re
+import statistics
+import sys
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from datetime import date, timedelta
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
+
+# Plandaki (§8) madde metinleri; form başlığı bu metni içeriyorsa o madde sayılır.
+SUS_MADDELERI = (
+    "Bu uygulamayı sık sık kullanmak isterim",
+    "Uygulamayı gereksiz yere karmaşık buldum",
+    "Uygulamanın kullanımı kolaydı",
+    "teknik bilgisi olan birinin yardımına ihtiyaç duyarım",
+    "işlevlerin birbiriyle iyi bütünleştiğini",
+    "çok fazla tutarsızlık olduğunu",
+    "Çoğu insanın bu uygulamayı çok çabuk öğreneceğini",
+    "Uygulamayı kullanmayı çok zahmetli buldum",
+    "kendimden emin hissettim",
+    "birçok şey öğrenmem gerekti",
+)
+
+# Student t dağılımı, iki yönlü %95 (serbestlik derecesi 1–30); üstünde normal yaklaşım.
+_T95 = (
+    12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228,
+    2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086,
+    2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042,
+)  # fmt: skip
+
+SONUCLAR = ("Yardımsız tamamlandı", "Yardımla tamamlandı", "Tamamlanamadı")
+
+
+def _norm(s: str) -> str:
+    return " ".join(s.casefold().split())
+
+
+def sus_sutunlari(basliklar: Sequence[str]) -> list[str]:
+    """Her SUS maddesi için CSV sütun adını sırayla döndürür; bulunamayan ya da birden çok eşleşen olursa hata."""
+    sutunlar = []
+    for i, metin in enumerate(SUS_MADDELERI, start=1):
+        eslesen = [b for b in basliklar if _norm(b) == f"s{i}" or _norm(metin) in _norm(b)]
+        if len(eslesen) != 1:
+            raise ValueError(f"SUS {i}. madde için {len(eslesen)} sütun bulundu (beklenen 1): {metin!r}")
+        sutunlar.append(eslesen[0])
+    return sutunlar
+
+
+def cevap(deger: str) -> int | None:
+    """'4' veya '4 = Katılıyorum' → 4; boş ya da 1–5 dışı → None."""
+    m = re.match(r"\s*([1-5])(?!\d)", deger or "")
+    return int(m.group(1)) if m else None
+
+
+def sus_puani(cevaplar: Sequence[int | None]) -> float | None:
+    """Brooke (1996): tek maddelerde cevap − 1, çiftlerde 5 − cevap; toplam × 2,5. Boş madde varsa None."""
+    if len(cevaplar) != 10 or any(c is None for c in cevaplar):
+        return None
+    toplam = sum((c - 1) if i % 2 == 0 else (5 - c) for i, c in enumerate(cevaplar) if c is not None)
+    return toplam * 2.5
+
+
+def kabul_edilebilirlik(puan: float) -> str:
+    """Bangor, Kortum ve Miller (2008) kabul edilebilirlik aralıkları."""
+    if puan > 70:
+        return "kabul edilebilir"
+    if puan >= 50:
+        return "sınırda"
+    return "kabul edilemez"
+
+
+@dataclass(frozen=True)
+class SusOzeti:
+    n: int
+    eksik: int
+    ortalama: float | None
+    alt: float | None
+    ust: float | None
+
+
+def sus_ozeti(puanlar: Iterable[float | None]) -> SusOzeti:
+    """Ortalama ve %95 güven aralığı (t dağılımı); eksik maddeli anketler ortalamaya katılmaz (plan §8)."""
+    hepsi = list(puanlar)
+    gecerli = [p for p in hepsi if p is not None]
+    eksik = len(hepsi) - len(gecerli)
+    if not gecerli:
+        return SusOzeti(0, eksik, None, None, None)
+    ort = statistics.fmean(gecerli)
+    if len(gecerli) < 2:
+        return SusOzeti(1, eksik, ort, None, None)
+    sd = statistics.stdev(gecerli)
+    df = len(gecerli) - 1
+    t = _T95[df - 1] if df <= len(_T95) else 1.96
+    yari = t * sd / math.sqrt(len(gecerli))
+    return SusOzeti(len(gecerli), eksik, ort, ort - yari, ort + yari)
+
+
+@dataclass(frozen=True)
+class GorevOzeti:
+    gorev: str
+    sayilar: dict[str, int]
+    medyan_sn: float | None
+
+
+def gorev_ozetleri(satirlar: Sequence[dict[str, str]]) -> list[GorevOzeti]:
+    """G1…G6 için sonuç dağılımı ve medyan süre; G3 bekleme süresi ayrı satır olarak eklenir."""
+    if not satirlar:
+        return []
+    basliklar = list(satirlar[0])
+    ozetler = []
+    for g in range(1, 7):
+        sonuc_s = [b for b in basliklar if re.search(rf"\bG{g}\b.*sonu", b, re.I)]
+        sure_s = [b for b in basliklar if re.search(rf"\bG{g}\b.*süre", b, re.I) and "bekleme" not in _norm(b)]
+        if len(sonuc_s) != 1:
+            raise ValueError(f"G{g} sonucu için {len(sonuc_s)} sütun bulundu (beklenen 1)")
+        sayilar = dict.fromkeys(SONUCLAR, 0)
+        for s in satirlar:
+            deger = _norm(s[sonuc_s[0]])
+            for ad in SONUCLAR:
+                if deger == _norm(ad):
+                    sayilar[ad] += 1
+        ozetler.append(GorevOzeti(f"G{g}", sayilar, _medyan(satirlar, sure_s[0]) if len(sure_s) == 1 else None))
+    bekleme = [b for b in basliklar if "bekleme" in _norm(b)]
+    if len(bekleme) == 1:
+        ozetler.append(GorevOzeti("G3 bekleme", {}, _medyan(satirlar, bekleme[0])))
+    return ozetler
+
+
+def _medyan(satirlar: Sequence[dict[str, str]], sutun: str) -> float | None:
+    degerler = []
+    for s in satirlar:
+        try:
+            degerler.append(float(s[sutun].replace(",", ".")))
+        except ValueError:
+            continue
+    return statistics.median(degerler) if degerler else None
+
+
+def _oku(yol: Path) -> list[dict[str, str]]:
+    # utf-8-sig: Google Forms / Excel dışa aktarımının başındaki BOM.
+    with yol.open(encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def analiz_sayilari(session: Session, baslangic: date, bitis: date) -> tuple[int, int]:
+    """Tarih aralığında (bitiş günü dahil) oluşturulan done ve failed analiz sayısı; silinmiş analizler de sayılır."""
+    from sqlalchemy import text
+
+    sorgu = text(
+        "SELECT status::text, count(*) FROM analyses "
+        "WHERE created_at >= :bas AND created_at < :bit AND status IN ('done', 'failed') GROUP BY status"
+    )
+    satirlar = session.execute(sorgu, {"bas": baslangic, "bit": bitis + timedelta(days=1)}).all()
+    sayilar: dict[str, int] = {durum: sayi for durum, sayi in satirlar}
+    return int(sayilar.get("done", 0)), int(sayilar.get("failed", 0))
+
+
+def analiz_basari_orani(baslangic: date, bitis: date) -> tuple[int, int]:
+    """Production veritabanına (DATABASE_URL) bağlanıp analiz_sayilari'nı çalıştırır."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # backend/ (app paketi)
+    from app.db.session import get_sessionmaker
+
+    with get_sessionmaker()() as session:
+        return analiz_sayilari(session, baslangic, bitis)
+
+
+def _yuzde(pay: int, payda: int) -> str:
+    return f"%{100 * pay / payda:.1f}" if payda else "-"
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
+    ap.add_argument("--anket", type=Path, help="anket CSV'si (SUS)")
+    ap.add_argument("--gozlem", type=Path, help="gözlemci kaydı CSV'si")
+    ap.add_argument("--analiz", nargs=2, type=date.fromisoformat, metavar=("BASLANGIC", "BITIS"))
+    args = ap.parse_args(argv)
+    if not (args.anket or args.gozlem or args.analiz):
+        ap.error("en az bir ölçüm seçin: --anket, --gozlem veya --analiz")
+
+    if args.anket:
+        satirlar = _oku(args.anket)
+        sutunlar = sus_sutunlari(list(satirlar[0]) if satirlar else [])
+        ozet = sus_ozeti(sus_puani([cevap(s[c]) for c in sutunlar]) for s in satirlar)
+        print(f"SUS: {ozet.n} geçerli anket ({ozet.eksik} eksik maddeli, ortalamaya katılmadı)")
+        if ozet.ortalama is not None:
+            aralik = f", %95 GA {ozet.alt:.1f}–{ozet.ust:.1f}" if ozet.alt is not None else ""
+            print(f"  ortalama {ozet.ortalama:.1f}{aralik} → {kabul_edilebilirlik(ozet.ortalama)} (hedef ≥ 70)")
+
+    if args.gozlem:
+        print("Görevler (yardımsız / yardımla / tamamlanamadı · medyan süre):")
+        for g in gorev_ozetleri(_oku(args.gozlem)):
+            sure = f"{g.medyan_sn:.0f} sn" if g.medyan_sn is not None else "-"
+            if not g.sayilar:
+                print(f"  {g.gorev}: medyan {sure}")
+                continue
+            n = sum(g.sayilar.values())
+            yardimsiz = g.sayilar[SONUCLAR[0]]
+            print(
+                f"  {g.gorev}: {yardimsiz} / {g.sayilar[SONUCLAR[1]]} / {g.sayilar[SONUCLAR[2]]}"
+                f" (yardımsız {_yuzde(yardimsiz, n)}, hedef ≥ %90) · {sure}"
+            )
+
+    if args.analiz:
+        done, failed = analiz_basari_orani(*args.analiz)
+        print(f"Analiz başarı oranı: {done} done, {failed} failed → {_yuzde(done, done + failed)} (hedef ≥ %95)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
