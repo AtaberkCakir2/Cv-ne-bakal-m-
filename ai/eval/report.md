@@ -1,6 +1,7 @@
 # Model değerlendirme raporu (T-055)
 
-> **Durum: 05.12.2026 ölçümü** (prompt `skill_extraction` v3, OCR açık). Gold etiketleri şu an Claude'un
+> **Durum: 05.12.2026 ölçümü** (prompt `skill_extraction` v3, OCR açık); seviye için 06.12 ölçümü (aynı zincir +
+> seviye süre kuralı, `burak/seviye-sure`). Gold etiketleri şu an Claude'un
 > etiketleri (karar #43); ekibin kontrolü (kişi başı 3–4 CV) bitince `report` aynı komutla tekrarlanır. Öneri
 > alakalılığı ve production gecikmesi henüz ölçülmedi (aşağıda "Eksikler"). İlk ölçüm (27.11.2026, v2, OCR'sız)
 > karşılaştırma için tablolarda duruyor.
@@ -12,9 +13,9 @@
 | Yetkinlik çıkarımı F1, 50 CV | ≥ 0,80 | **0,88** | 0,83 | ✓ |
 | Yetkinlik çıkarımı F1, metinli 44 PDF | ≥ 0,80 | **0,88** | 0,88 | ✓ |
 | Yetkinlik çıkarımı F1, taranmış 6 PDF (OCR) | — | **0,87** | 0 (okunamıyordu) | |
-| Seviye doğruluğu | — | %36 | %35 | zayıf, aşağıda |
+| Seviye doğruluğu | — | %36 → **%65** (06.12, süre kuralı) | %35 | aşağıda |
 | Öneri alakalılığı (3 değerlendirici, 1–5) | ≥ 4,0 | ölçülmedi | | form hazır: [`relevance/`](relevance/README.md) |
-| Gecikme p50 / p95, çıkarım adımı (GPU) | analiz < 180 sn | 3,7 / 5,6 sn | 4,7 / 7,7 sn | production ayrıca ölçülecek |
+| Gecikme p50 / p95, çıkarım adımı (GPU) | analiz < 180 sn | 3,7 / 5,6 sn (06.12: 3,5 / 5,3) | 4,7 / 7,7 sn | production ayrıca ölçülecek |
 
 ## Kurulum
 
@@ -79,38 +80,54 @@ ve gold) karşılaştırma yaklaşıktır.
 
 ## Seviye
 
-Doğru bulunan 650 yetkinliğin (metinli PDF'ler) 483'ünde gold seviyesi belli; model bunların **%36**'sında aynı
-seviyeyi verdi (v2: %35).
+Doğru bulunan 650 yetkinliğin (metinli PDF'ler) 483'ünde gold seviyesi belli.
 
-| Gold \ Model | beginner | intermediate | advanced | unknown |
+**06.12: seviye kodla, deneyim süresi ve yerinden** (`extraction/experience.py`, `burak/seviye-sure`). Kılavuzun
+kuralı kodla uygulanıyor: deneyim bölümündeki her işin tarih aralığı okunur ("Mart 2022 – halen", "2019 – 2024",
+"Jan 2017 – May 2021"), o işin satırlarında geçen yetkinliğe süre verilir (birden çok işte geçerse aylar birleşim);
+≥ 3 yıl → advanced, 1–3 yıl → intermediate, sadece proje/eğitim bölümünde geçiyorsa → beginner. Sıra: CV'de yazılı
+ifade ("Python (ileri düzey)") > süre/yer kuralı > LLM'in tahmini. 1 yıldan kısa işte geçen yetkinliğe kural karar
+vermez (kılavuz bir şey söylemiyor), LLM'inki kalır. Aynı zincir, aynı prompt (v3), 50 CV
+([`results/2026-12-06-llama3.1-8b-v3-sure.jsonl`](results/2026-12-06-llama3.1-8b-v3-sure.jsonl)):
+
+| Ölçüt | 05.12 (LLM'in seviyesi) | 06.12 (süre/yer kuralı) |
+|---|---|---|
+| Seviye doğruluğu | %36 | **%65** |
+| F1 (50 CV / metinli 44) | 0,88 / 0,88 | 0,88 / 0,88 (fazla bulunan 115 → 114) |
+| Seviyesi unknown verilen (gold'da belli olanlarda) | 213 | 99 |
+| Gold beginner → model advanced (fazla yüksek) | 16 | 14 |
+| Gold'da seviyesi yok → model advanced | 15 | 15 |
+
+| Gold \ Model (06.12) | beginner | intermediate | advanced | unknown |
 |---|---|---|---|---|
-| beginner | 42 | 51 | 16 | 123 |
-| intermediate | 0 | 51 | 22 | 51 |
-| advanced | 1 | 4 | 83 | 39 |
-| unknown | 0 | 20 | 15 | 132 |
+| beginner | 142 | 22 | 14 | 54 |
+| intermediate | 4 | 67 | 22 | 31 |
+| advanced | 3 | 4 | 106 | 14 |
+| unknown | 9 | 22 | 15 | 121 |
 
-- Hatanın çoğu **"unknown" demek** (213 yetkinlik). Özellikle kılavuzun "kişisel projede veya 6 aydan kısa işte
-  kullanıldıysa temel" kuralı modelde yok: gold'da beginner olan 232 yetkinliğin 123'üne model unknown diyor.
-- Model ters yönde de hata yapıyor: beginner → intermediate (51) ve intermediate → advanced (22).
-- Seviye arayüzde gösteriliyor ama eşleştirme puanını etkilemiyor (T-042). Yine de rapor ve sunumda seviyenin
-  "tahmini" olduğu söylenmeli.
-- **Hatanın kaynağı (27.11 ölçümü):** seviyesi yanlış veya eksik olan 313 yetkinliğin 126'sını sadece v1 sözlüğü
-  buldu (LLM listesinde yok). v1 seviye çıkarmadığı için bunlar her zaman `unknown`.
-- **Denenen (27.11): kılavuzun seviye kurallarını prompt'a eklemek.** F1 değişmedi, seviye doğruluğu %36'ya çıktı
-  ama model bu kez fazla yüksek seviye verdi (gold'da beginner olan 53 yetkinliğe advanced). Kullanıcıya seviyesini
-  olduğundan yüksek göstermek daha kötü olduğu için bu deneme yayımlanmadı.
-- **Denenen (06.12, T-086): LLM'den seviye yerine kanıt istemek.** Prompt `skill_extraction:v4` (`burak/seviye-kanit`
-  dalı, birleştirilmedi) modele sekiz kanıttan birini seçtiriyor (yazılı ifade ×3, iş/staj süresi ×3, proje, sadece
-  liste); seviye kılavuz tablosuyla kodda hesaplanıyor. 50 CV'de
-  ([`results/2026-12-06-llama3.1-8b-v4-kanit.jsonl`](results/2026-12-06-llama3.1-8b-v4-kanit.jsonl)) F1 aynı (0,88),
-  seviye doğruluğu %36 → **%43**, ama fazla yüksek seviye çok arttı: gold'da beginner olan yetkinliğe advanced 16 → 51,
-  gold'da seviyesi olmayana advanced 15 → 63. Ham kanıtlara bakıldığında (15 CV) sebep süre hesabı: model 59
-  yetkinliğe "işte 3 yıldan fazla" dedi, bunların sadece 12'si gold'da advanced (15'i beginner, 12'si unknown);
-  "1–3 yıl" ve "proje" kanıtlarını hiç seçmedi. 8B model, yetkinliği doğru işe bağlayıp tarih aralığından süre
-  hesaplayamıyor. Kullanıcıya seviyesini olduğundan yüksek göstermek daha kötü olduğu için v4 yayımlanmadı.
-- **Öneri (ayrı iş):** süreyi LLM'e bırakmamak. Deneyim bölümündeki tarih aralıklarını kodla okuyup her işin süresini
-  hesaplamak, o işin metninde geçen yetkinliklere bu süreyi vermek; LLM'den sadece yazılı ifadeyi ve
-  "işte / projede / sadece listede" ayrımını istemek. v1'in tek başına bulduğu yetkinliklere de aynı kural uygulanır.
+- En büyük kazanç "sadece projede → beginner" kuralından (gold beginner'da doğru 42 → 142) ve süre hesabından
+  (advanced 83 → 106, intermediate 51 → 67). Fazla yüksek seviye artmadı; v4 denemesinin (aşağıda) aksine.
+- Kalan hata: gold'da beginner olup sadece yetenek listesinde ve özette geçen yetkinlikler (54 → unknown).
+  Kılavuza göre bunlar unknown olmalı; gold'un ekip kontrolünde (T-019) bakılacak.
+- "Halen" süren işin bitişi analiz günüdür; aynı CV'nin seviyesi zamanla (ör. 2 yıl 11 ay → 3 yıl) değişebilir.
+  Golden testte tarih sabit.
+- Model çıktısı aynı kaldığı için ölçüm yeniden koşmadan da hesaplanabiliyordu (v3 çıktısı + kural: %66,5); gerçek
+  koşuyla fark LLM'in sıcaklık/seed farkından.
+
+**Önceki denemeler:**
+
+- **27.11: kılavuzun seviye kurallarını prompt'a eklemek.** F1 değişmedi, seviye doğruluğu %36'ya çıktı ama model bu
+  kez fazla yüksek seviye verdi (gold'da beginner olan 53 yetkinliğe advanced). Yayımlanmadı.
+- **06.12 (v4): LLM'den seviye yerine kanıt istemek.** Prompt `skill_extraction:v4` (`burak/seviye-kanit` dalı,
+  birleştirilmedi) modele sekiz kanıttan birini seçtiriyor; seviye kodda hesaplanıyor. 50 CV'de
+  ([`results/2026-12-06-llama3.1-8b-v4-kanit.jsonl`](results/2026-12-06-llama3.1-8b-v4-kanit.jsonl)) F1 aynı,
+  seviye doğruluğu %43, ama fazla yüksek seviye çok arttı (gold beginner → advanced 16 → 51, seviyesi olmayana
+  advanced 15 → 63). Model 59 yetkinliğe "işte 3 yıldan fazla" dedi, sadece 12'si gold'da advanced; "1–3 yıl" ve
+  "proje" kanıtlarını hiç seçmedi. 8B model yetkinliği doğru işe bağlayıp tarih aralığından süre hesaplayamıyor; bu
+  yüzden süre hesabı koda alındı (yukarıda).
+- 05.12'de seviyenin çoğu hatası "unknown" demekti (213); seviyesi eksik yetkinliklerin bir kısmını sadece v1
+  sözlüğü buluyor ve v1 seviye çıkarmıyordu. Süre/yer kuralı v1'in bulduklarına da uygulanıyor.
+- Seviye arayüzde gösteriliyor ama eşleştirme puanını etkilemiyor (T-042).
 
 ## Gecikme
 
@@ -124,8 +141,19 @@ Geliştirme makinesinde (GPU), saniye:
 | Toplam (1–3), metinli 44 | 5,3 | 15,3 | 21,4 |
 | Toplam (1–3), taranmış 6 (OCR dahil; OCR 1,6–3,3 sn) | 8,1 | 13,6 | 13,6 |
 
+06.12 ölçümü (aynı makine, yanında başka iş yok; süre kuralı dahil):
+
+| Adım | p50 | p95 | en fazla |
+|---|---|---|---|
+| PDF → metin (metinli 44) | 0,1 | 0,2 | 0,2 |
+| Maskeleme (BERTurk dahil) | 0,6 | 0,9 | 8,1 |
+| Çıkarım (v1 + LLM + süre kuralı) | 3,5 | 5,3 | 12,6 |
+| Toplam (1–3), metinli 44 | 4,3 | 6,2 | 20,7 |
+| Toplam (1–3), taranmış 6 (OCR dahil) | 5,5 | 6,7 | 6,7 |
+
 - Çıkarım v2'ye göre ~1 sn hızlı (p50 4,7 → 3,7): `years` alanı olmadan model daha az token üretiyor (T-056).
-- **Maskeleme sütunu bu ölçümde güvenilir değil:** ölçümün ilk ~15 CV'si sırasında aynı makinede CPU'yu yoğun
+- Süre kuralı ölçülebilir süre eklemiyor (metin üzerinde birkaç düzenli ifade).
+- **05.12 maskeleme sütunu güvenilir değil:** ölçümün ilk ~15 CV'si sırasında aynı makinede CPU'yu yoğun
   kullanan başka işler (npm kurulumu) çalıştı. BERTurk CPU'da çalıştığı için p95 7,2 sn çıktı. 27.11'deki temiz
   ölçümde p50 / p95 0,7 / 0,9 sn idi; toplam süre için de o ölçüm (5,5 / 8,8 sn) daha doğru. GPU'da çalışan çıkarım
   adımı bundan etkilenmedi.
