@@ -60,6 +60,7 @@ Alan adı Cloudflare'e eklendikten (ad sunucuları Cloudflare'de) sonra:
 1. Cloudflare paneli → **Zero Trust** → **Networks** → **Tunnels** → **Create a tunnel** → **Cloudflared** → ad: `careerai-pc`.
 2. Kurulum ekranında **Docker** seçin; gösterilen komuttaki `--token` sonrasındaki uzun değeri `.env.prod` içindeki `TUNNEL_TOKEN=` satırına yazın. Komutu çalıştırmayın (cloudflared compose'da).
 3. **Public Hostname** → **Add a public hostname**: Subdomain `api`, Domain `cvnebakalim.com`, Type `HTTP`, URL `api:8000`. Kaydedin.
+   Aynı ekranda ikinci kayıt (web arayüzü, karar #42): Subdomain `app`, Domain `cvnebakalim.com`, Type `HTTP`, URL `web:8080`. Kaydedin. DNS kaydını Cloudflare kendisi ekler. `.env.prod`'da `CORS_ORIGINS` listesinde `https://app.cvnebakalim.com` ve `FRONTEND_URL=https://app.cvnebakalim.com` olmalı (`.env.example`).
 4. Cloudflare paneli → alan adı → **SSL/TLS** → **Edge Certificates**: **Always Use HTTPS** açık, **Minimum TLS Version** 1.2, **HSTS** açık.
 
 Grafana ve veri tabanı için public hostname **eklenmez**. Yönetim paneli api'nin içinde (`/admin`) olduğu için
@@ -109,7 +110,9 @@ make prod-local-down     # api normal ayarlarına döner, 8100 kapanır
 
 Tarayıcıda `http://127.0.0.1:5173` → Durum sayfasında db/redis/ollama ✓ olmalı. Olay adımları: `docs/go-live.md` "Sunum sırasında dış erişim yok"; telefondan internet paylaşımıyla tünel de geri gelebilir (PC'yi telefonun ağına bağlayın, `cloudflared` kendiliğinden yeniden bağlanır).
 
-**Prova (21.11.2026, T-091 / go-live #51):** `make prod-local` 11 sn, `make prod-local-web` 35 sn (ilk `npm ci` dahil) → yaklaşık 1 dk'da yerel arayüz hazır. Gerçek tarayıcıda yerel arayüz production verisini okudu (12 pozisyon, kaynaklar, Durum sayfası), konsol hatası yok; tünel bu sırada da 200 verdi. `make prod-local-down` 9 sn; sonra 8100 kapalı, CORS eski hâlinde. Eskiden `compose.local.yml` sadece portu açıyordu: production'da `CORS_ORIGINS=[]` olduğu için tarayıcıdaki arayüz api'yi çağıramazdı; yerel web için derleme komutu da yoktu. Telefondan internet paylaşımı ve analiz akışı (analiz işçisi production'da yok, T-057) bu provada denenmedi.
+**Prova (21.11.2026, T-091 / go-live #51):** `make prod-local` 11 sn, `make prod-local-web` 35 sn (ilk `npm ci` dahil) → yaklaşık 1 dk'da yerel arayüz hazır. Gerçek tarayıcıda yerel arayüz production verisini okudu (12 pozisyon, kaynaklar, Durum sayfası), konsol hatası yok; tünel bu sırada da 200 verdi. `make prod-local-down` 9 sn; sonra 8100 kapalı, CORS eski hâlinde. Eskiden `compose.local.yml` sadece portu açıyordu: production'da `CORS_ORIGINS=[]` olduğu için tarayıcıdaki arayüz api'yi çağıramazdı; yerel web için derleme komutu da yoktu. Analiz akışı (analiz işçisi production'da yok, T-057) bu provada denenmedi.
+
+**Telefondan internet paylaşımı (05.12.2026, go-live #51):** Ethernet çıkarılıp PC telefonun hotspot'una bağlandı (dış IP operatörünkü oldu): `cloudflared` yeniden bağlanmadı bile, QUIC bağlantıları yeni ağa taşındı; site ve `api.cvnebakalim.com/api/v1/health` geçişte ve 1 dk boyunca 200. Kabloya dönüşte 4 tünel bağlantısından 3'ü "no recent network activity" ile düşüp ~22 sn'de yeniden kuruldu; kalan bağlantı sayesinde istekler aralıksız 200. Sunumda internet giderse yapılacak tek şey PC'yi telefonun ağına bağlamak.
 
 ## 7. Vektörler (T-057 gelene kadar elle)
 
@@ -138,4 +141,3 @@ Kontrol: `docker compose -p careerai-prod --env-file infra/pc/.env.prod -f infra
 ## Henüz eksik
 
 - `worker-ai` / analiz işçisi ve CV Redis'i: `ai/Dockerfile` (Burak) ve #58/#60 main'e girince eklenecek; o zamana kadar analizler çalışmaz.
-- Web arayüzü (`app.cvnebakalim.com`): Cloudflare Pages'te mi tünelde mi yayınlanacağı Anıl'la kararlaştırılacak.

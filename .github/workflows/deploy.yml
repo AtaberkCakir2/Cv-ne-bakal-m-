@@ -1,4 +1,4 @@
-# CD (T-036, sahibi: Ataberk, karar #30). main'de CI yeşil olunca api ve worker-data imajlarını GHCR'a gönderir.
+# CD (T-036, sahibi: Ataberk, karar #30). main'de CI yeşil olunca api, worker-data ve web imajlarını GHCR'a gönderir.
 # Deploy CI'dan yapılmaz: production Ataberk'in PC'sinde, PC'ye dışarıdan erişim açılmaz. Sürüm PC'de
 # `bash infra/pc/deploy.sh vX.Y.Z` ile alınır (infra/pc/deploy.md). Elle çalıştırma (Run workflow) seçilen dalın
 # imajlarını derler.
@@ -41,6 +41,8 @@ jobs:
         include:
           - { name: api, context: backend, file: backend/Dockerfile }
           - { name: worker-data, context: ., file: scraper/Dockerfile }
+          # Web arayüzü (karar #42); api adresi Dockerfile'daki varsayılan (https://api.cvnebakalim.com).
+          - { name: web, context: web, file: infra/pc/web/Dockerfile }
     steps:
       - uses: actions/checkout@v7
         with:
