@@ -49,7 +49,9 @@ def test_compare_example_pair() -> None:
     report = Report()
     labels = load_labels(EXAMPLES, load_skill_names(SKILLS), report)
     assert not report.errors
-    a, b = agreement.pick_pair(labels["syn-001"], "syn-001")
+    pair = agreement.pick_pair(labels["syn-001"], "syn-001")
+    assert pair is not None
+    a, b = pair
     result = agreement.compare("syn-001", a, labels["syn-001"][a], b, labels["syn-001"][b])
 
     assert (a, b) == ("ataberk", "burak")
