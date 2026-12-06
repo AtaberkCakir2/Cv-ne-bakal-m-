@@ -56,8 +56,8 @@ def test_sus_ozeti_tek_ve_bos(b: Any) -> None:
 
 
 def test_kabul_edilebilirlik(b: Any) -> None:
-    assert b.kabul_edilebilirlik(71) == "kabul edilebilir"
-    assert b.kabul_edilebilirlik(70) == "sınırda"
+    assert b.kabul_edilebilirlik(70) == "kabul edilebilir"
+    assert b.kabul_edilebilirlik(69.9) == "sınırda"
     assert b.kabul_edilebilirlik(49.9) == "kabul edilemez"
 
 

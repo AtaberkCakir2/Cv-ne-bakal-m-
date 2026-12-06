@@ -85,8 +85,8 @@ def sus_puani(cevaplar: Sequence[int | None]) -> float | None:
 
 
 def kabul_edilebilirlik(puan: float) -> str:
-    """Bangor, Kortum ve Miller (2008) kabul edilebilirlik aralıkları."""
-    if puan > 70:
+    """Bangor, Kortum ve Miller (2008) aralıkları; sınır, beta planındaki hedefle (≥ 70) aynı."""
+    if puan >= 70:
         return "kabul edilebilir"
     if puan >= 50:
         return "sınırda"
@@ -167,7 +167,10 @@ def _oku(yol: Path) -> list[dict[str, str]]:
 
 
 def analiz_sayilari(session: Session, baslangic: date, bitis: date) -> tuple[int, int]:
-    """Tarih aralığında (bitiş günü dahil) oluşturulan done ve failed analiz sayısı; silinmiş analizler de sayılır."""
+    """Tarih aralığında (bitiş günü dahil) oluşturulan done ve failed analiz sayısı.
+
+    Tabloda duran analizler sayılır; silinmiş işaretli olanlar dahil, tablodan kalkanlar hariç.
+    """
     from sqlalchemy import text
 
     sorgu = text(
