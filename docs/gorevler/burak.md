@@ -250,12 +250,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-081 · Model kartı ve sınırlılıklar
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 21.12.2026 – 27.12.2026 · **Öncelik:** P1 · **Efor:** 3 saat · **Alan:** Dokümantasyon
 - **Bağımlılık:** T-055
 - **Destek:** —
 - **Çıktı:** docs/model-card
 - **Kabul kriteri:** Kullanılan modeller, değerlendirme sonuçları, bilinen sınırlılıklar ve yanlılık riskleri; kullanıcıya gösterilen sorumluluk reddi metni.
+- **Not (05.12.2026):** `docs/model-card.md` (modeller, veri, T-055 ön sonuçları, 10 sınırlılık, yanlılık riskleri, TR/EN sorumluluk reddi). Sorumluluk reddi mobilde gösteriliyor (`ResultView` `DISCLAIMER`); web için aynı metin Anıl'a iletildi. Sayılar T-055 ön sonucu: T-055 son ölçümü bitince kartın değerlendirme tablosu güncellenir (kartın "Bakım" bölümü).
 
 ---
 
