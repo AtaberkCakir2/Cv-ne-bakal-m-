@@ -270,7 +270,7 @@ Seviye doğruluğu (gold seviyesi belli 483 yetkinlikte) seviyenin dil modelinde
 çoğu modelin "bilinmiyor" demesi ve kılavuzun "yalnızca projede kullanıldıysa başlangıç" kuralını uygulamamasıydı.
 Seviyenin kanıtını modelin seçtiği bir denemede doğruluk %43'e çıkmış, ancak model 59 yetkinliğe "üç yıldan fazla iş
 deneyimi" demiş, bunların yalnızca 12'si doğru çıkmış ve gold'da başlangıç olan 51 yetkinliğe ileri seviye verilmiştir.
-Süre ve yer kodla hesaplandığında (Bölüm 3.2.3) seviye doğruluğu **%65**'e çıkmış, F1 değişmemiş (0,88) ve fazla
+Süre ve yer kodla hesaplandığında (Bölüm 3.2.3) seviye doğruluğu **%72**'ye çıkmış, F1 değişmemiş (0,88) ve fazla
 yüksek seviye artmamıştır (gold'da başlangıç olana ileri: 16 → 14). Seviye uyum puanını etkilememekte, sonuç
 ekranındaki sorumluluk reddinde seviyelerin hatalı olabileceği belirtilmektedir.
 Dil modelinden deneyim yılının istenmemesi (prompt v3) çıktıyı %27 kısaltmış ve çıkarım adımını hızlandırmıştır
@@ -329,7 +329,7 @@ analiz yapılabildiği gösterilmiştir.]
 
 Sistemin bilinen sınırlılıkları ve yanlılık riskleri model kartında (`docs/model-card.md`) ayrıntılı olarak
 verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır; ilanlar
-uzaktan çalışma sitelerinden ve İngilizcedir, yerel iş piyasasını eksik temsil edebilir; seviye tahmini orta düzeydedir (%65);
+uzaktan çalışma sitelerinden ve İngilizcedir, yerel iş piyasasını eksik temsil edebilir; seviye tahmini orta düzeydedir (%72);
 cümle içinde anlatılan dolaylı yetkinlikler kaçabilir; çok sütunlu belgelerde ve kötü kaliteli taramalarda doğruluk
 düşüktür. Uyum puanı
 bir pozisyonun ilanlarında en sık istenen yetkinliklere sahip olma derecesini göstermekte, işe uygunluğu veya işe
