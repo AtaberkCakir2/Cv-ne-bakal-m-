@@ -31,16 +31,15 @@ Bu dosya [beta-uat-plani.md](beta-uat-plani.md)'deki kayıt formunun, gözlemci 
 
 | # | Soru | Tür | Seçenekler / not | Zorunlu |
 |---|---|---|---|---|
-| 1 | E-posta adresin | Kısa yanıt (e-posta doğrulamalı) | Açıklama: "Android ile Play kapalı testine de katılmak istersen Google hesabının (Gmail) adresini yaz." | Evet |
+| 1 | E-posta adresin | Kısa yanıt (e-posta doğrulamalı) | | Evet |
 | 2 | 18 yaşından büyük müsün? | Tek seçim | Evet / Hayır. "Hayır" seçilirse form bitiş mesajına gider: "İlgin için teşekkürler; beta testi sadece 18 yaş ve üzeri için." | Evet |
 | 3 | Okuduğun bölüm | Tek seçim | Bilgisayar Mühendisliği / Yazılım Mühendisliği / Yönetim Bilişim Sistemleri / Bilgisayar Programcılığı (ön lisans) / Diğer: ___ | Evet |
 | 4 | Sınıfın | Tek seçim | Hazırlık / 1 / 2 / 3 / 4 / Yüksek lisans / Yeni mezun | Evet |
 | 5 | Hedeflediğin pozisyona en yakın olan | Tek seçim | Backend / Frontend / Full-stack / Mobil / Veri bilimi / Veri mühendisliği / Yapay zekâ ve makine öğrenmesi / DevOps ve bulut / Siber güvenlik / Henüz karar vermedim | Evet |
-| 6 | Oturumda hangi cihazı kullanırsın? | Çoklu seçim | Windows bilgisayar / macOS bilgisayar / Android telefon / Sadece tarayıcı (hangisi olursa) | Evet |
-| 7 | Android telefonunla Play Store'daki kapalı teste de katılır mısın? | Tek seçim | Evet (1. sorudaki adres Google hesabım) / Hayır. Açıklama: "Kapalı test 21.12.2026'da başlar; uygulamayı Play Store'dan yükleyip birkaç gün kullanman yeterli." | Hayır |
-| 8 | Oturum nasıl olsun? | Tek seçim | Yüz yüze / Çevrim içi (ekran paylaşımlı) / İkisi de olur | Evet |
-| 9 | Hangi günler uygunsun? | Çoklu seçim | 28.12 – 31.12 hafta içi / 02.01 – 03.01 hafta sonu / 04.01 – 08.01 hafta içi / 09.01 – 10.01 hafta sonu | Evet |
-| 10 | Günün hangi saatleri? | Çoklu seçim | 10.00 – 12.00 / 13.00 – 15.00 / 15.00 – 17.00 / 18.00 sonrası | Evet |
+| 6 | Oturumda hangi cihazı kullanırsın? | Çoklu seçim | Windows bilgisayar / macOS bilgisayar / Sadece tarayıcı (hangisi olursa) | Evet |
+| 7 | Oturum nasıl olsun? | Tek seçim | Yüz yüze / Çevrim içi (ekran paylaşımlı) / İkisi de olur | Evet |
+| 8 | Hangi günler uygunsun? | Çoklu seçim | 28.12 – 31.12 hafta içi / 02.01 – 03.01 hafta sonu / 04.01 – 08.01 hafta içi / 09.01 – 10.01 hafta sonu | Evet |
+| 9 | Günün hangi saatleri? | Çoklu seçim | 10.00 – 12.00 / 13.00 – 15.00 / 15.00 – 17.00 / 18.00 sonrası | Evet |
 
 Pozisyon seçenekleri (5. soru) katılımcıyı yönlendirmek içindir; uygulamadaki pozisyon listesi oturumda seçilir. Plan, en az üç farklı pozisyonun temsil edilmesini istiyor (§2); dağılım bu soruya bakarak dengelenir.
 
@@ -65,7 +64,7 @@ Her katılımcı için bir kez doldurulur. Görev metinleri ve "tamamlandı" öl
 | Katılımcı kodu | Kısa yanıt (`K-01`…) |
 | Tarih | Tarih |
 | Oturum | Yüz yüze / Çevrim içi |
-| Platform | Web / Windows / macOS / Android |
+| Platform | Web / Windows / macOS / Mobil (bilgisayarda emülatör) |
 | CV | Kendi CV'si / Örnek CV |
 | Seçilen pozisyon | Kısa yanıt (uygulamadaki ad) |
 | G1 … G6 sonucu (her görev ayrı soru) | Yardımsız tamamlandı / Yardımla tamamlandı / Tamamlanamadı |
@@ -92,7 +91,6 @@ Kısa duyuru plandaki (§2) metindir. Kanala göre uzun hâlleri:
 >
 > 🗓 28 Aralık – 10 Ocak arasında, yüz yüze veya çevrim içi, yaklaşık 35 dakika
 > 🔒 CV'n kaydedilmiyor; istersen bizim verdiğimiz örnek CV ile de deneyebilirsin
-> 📱 Android'in varsa Play Store kapalı testine de katılabilirsin
 >
 > Kayıt (2 dakika): _(form bağlantısı)_
 
@@ -119,7 +117,7 @@ Kısa duyuru plandaki (§2) metindir. Kanala göre uzun hâlleri:
 >
 > Beta testine kaydın için teşekkürler. Oturumun **[gün, saat]**, **[yer / çevrim içi bağlantı]**.
 >
-> - Yanına [Windows / macOS bilgisayar / Android telefon] al (kayıtta seçtiğin).
+> - Yanına [Windows / macOS bilgisayar] al (kayıtta seçtiğin).
 > - Kendi CV'ni PDF olarak getirebilirsin; istemezsen örnek CV veririz. CV'n kaydedilmez.
 > - Oturumda yeni bir hesap açacaksın; e-postana gelecek doğrulama bağlantısına erişebilmen gerekiyor.
 >
