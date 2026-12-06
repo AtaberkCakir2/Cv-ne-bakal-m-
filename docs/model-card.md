@@ -48,7 +48,7 @@ Analizde kullanılan model ve prompt sürümleri her sonuçla birlikte kaydedili
 | Yetkinlik çıkarımı F1, metinli 44 PDF | 0,88 | ≥ 0,80 |
 | Yetkinlik çıkarımı F1, taranmış 6 PDF (OCR) | 0,87 | — |
 | Metinli PDF'ler, sadece taksonomi içi yetkinlikler | 0,93 | — |
-| Seviye doğruluğu (beginner/intermediate/advanced; 06.12, süre/yer kuralıyla) | %65 (önce %36) | — |
+| Seviye doğruluğu (beginner/intermediate/advanced; 06.12, süre/yer kuralıyla) | %72 (önce %36) | — |
 | Gecikme, çıkarım adımı, p50 / p95 (geliştirme GPU'su) | 3,7 / 5,6 sn | analiz < 180 sn |
 | Gecikme, PDF'ten çıkarıma kadar, p50 / p95 (geliştirme GPU'su, 27.11 temiz ölçüm) | 5,5 / 8,8 sn | analiz < 180 sn |
 | Öneri alakalılığı (3 değerlendirici, 1–5) | ölçülmedi | ≥ 4,0 |
@@ -62,7 +62,7 @@ yeni mezun 0,92 · stajyer 0,89 · deneyimli 0,85. Ayrıntı ve hata analizi: `a
    6 taranmış CV'de F1 0,87 (metinli PDF'lerde 0,88), ama bu taramalar sentetik ve temiz. Tesseract düşük
    çözünürlüklü, eğik veya gölgeli taramada harf hatası yapar; yanlış okunan yetkinlik adı bulunamaz. OCR sayfa
    başına ~2–3 sn ekler.
-2. **Seviye tahmini orta düzeyde (%65).** Seviye CV'deki yazılı ifadeden, yoksa deneyim süresi ve yerinden kodla
+2. **Seviye tahmini orta düzeyde (%72).** Seviye CV'deki yazılı ifadeden, yoksa deneyim süresi ve yerinden kodla
    (≥ 3 yıl iş → ileri, 1–3 yıl → orta, sadece proje/eğitimde → başlangıç), o da yoksa LLM'in tahmininden gelir.
    Tarihleri okunamayan veya alışılmadık biçimde yazılmış deneyimde ve sadece yetenek listesinde geçen yetkinlikte
    hata yapabilir; "halen" süren işin süresi analiz gününe göre hesaplanır. Seviye arayüzde gösterilir, ama uyum

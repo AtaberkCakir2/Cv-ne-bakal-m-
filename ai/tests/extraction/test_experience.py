@@ -65,6 +65,37 @@ def test_unreadable_or_reversed_range_is_not_a_job() -> None:
     assert jobs("Deneyim\nİş\n2024 – 2019\nYaz 2025\n", TODAY) == []
 
 
+@pytest.mark.parametrize(
+    "header",
+    [
+        "Deneyim",
+        "Deneyimler",
+        "Deneyimlerim",
+        "İş Deneyimi",
+        "İŞ DENEYİMİ",
+        "İş Deneyimleri:",
+        "İş Tecrübesi",
+        "Tecrübeler",
+        "TECRÜBELERİM",
+        "Mesleki Deneyim",
+        "Staj Deneyimi",
+        "Stajlar",
+        "İş ve Staj Deneyimi",
+        "Deneyim ve Etkinlikler",
+        "Work Experience",
+    ],
+)
+def test_experience_headers(header: str) -> None:
+    text = f"Özet\nkısa\n{header}\nGeliştirici — Şirket\n2021 – 2024\n• Python\nEğitim\nOkul\n"
+    assert [k for k, _, _ in sections(text)] == ["other", "experience", "education"]
+    assert [len(j.months) for j in jobs(text, TODAY)] == [36]
+
+
+@pytest.mark.parametrize("line", ["İş deneyimi olan adaylar", "3 yıl deneyimi var", "Staj arıyorum"])
+def test_sentence_is_not_an_experience_header(line: str) -> None:
+    assert [k for k, _, _ in sections(f"Özet\n{line}\n")] == ["other"]
+
+
 def test_sections_and_jobs() -> None:
     kinds = [k for k, _, _ in sections(CV_TR)]
     assert kinds == ["other", "other", "experience", "project", "education"]

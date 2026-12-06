@@ -58,8 +58,9 @@ _HEADERS: list[tuple[str, re.Pattern[str]]] = [
     (
         "experience",
         re.compile(
-            r"^(?:iş\s+|profesyonel\s+|staj\s+)?(?:deneyim(?:ler)?|tecrübe|staj(?:lar)?|(?:work\s+|professional\s+)?"
-            r"experience|employment(?:\s+history)?|internships?)(?:\s+ve\s+\w+)?$",
+            r"^(?:iş\s+ve\s+staj\s+|iş\s+|profesyonel\s+|mesleki\s+|çalışma\s+|staj\s+)?"
+            r"(?:deneyim(?:i|im|ler|leri|lerim)?|tecrübe(?:si|m|ler|leri|lerim)?|staj(?:lar|ları|larım)?"
+            r"|(?:work\s+|professional\s+)?experience|employment(?:\s+history)?|internships?)(?:\s+ve\s+\w+)?$",
             re.IGNORECASE,
         ),
     ),

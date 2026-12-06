@@ -15,7 +15,7 @@ Birleştirme kuralları:
 - LLM çalışmazsa (zaman aşımı, bozuk yanıt) v1 sonucu döner; `llm_error` hata kodunu taşır.
 - Seviye sırası: CV'de yazılı ifade (v1: "Python (ileri düzey)") > deneyim süresi ve yeri (kodla,
   `extraction.experience`: ≥ 3 yıl iş → advanced, 1–3 yıl → intermediate, sadece proje/eğitimde → beginner) > LLM'in
-  tahmini. Süreyi LLM hesaplayamıyor (T-055, v4 deneyi); kodla hesaplanınca seviye doğruluğu %36 → %66
+  tahmini. Süreyi LLM hesaplayamıyor (T-055, v4 deneyi); kodla hesaplanınca seviye doğruluğu %36 → %72
   (ai/eval/report.md).
 
 Prompt injection koruması (T-074):
