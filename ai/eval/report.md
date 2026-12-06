@@ -13,7 +13,7 @@
 | Yetkinlik çıkarımı F1, 50 CV | ≥ 0,80 | **0,88** | 0,83 | ✓ |
 | Yetkinlik çıkarımı F1, metinli 44 PDF | ≥ 0,80 | **0,88** | 0,88 | ✓ |
 | Yetkinlik çıkarımı F1, taranmış 6 PDF (OCR) | — | **0,87** | 0 (okunamıyordu) | |
-| Seviye doğruluğu | — | %36 → **%65** (06.12, süre kuralı) | %35 | aşağıda |
+| Seviye doğruluğu | — | %36 → **%72** (06.12, süre kuralı) | %35 | aşağıda |
 | Öneri alakalılığı (3 değerlendirici, 1–5) | ≥ 4,0 | ölçülmedi | | form hazır: [`relevance/`](relevance/README.md) |
 | Gecikme p50 / p95, çıkarım adımı (GPU) | analiz < 180 sn | 3,7 / 5,6 sn (06.12: 3,5 / 5,3) | 4,7 / 7,7 sn | production ayrıca ölçülecek |
 
@@ -88,31 +88,31 @@ kuralı kodla uygulanıyor: deneyim bölümündeki her işin tarih aralığı ok
 ≥ 3 yıl → advanced, 1–3 yıl → intermediate, sadece proje/eğitim bölümünde geçiyorsa → beginner. Sıra: CV'de yazılı
 ifade ("Python (ileri düzey)") > süre/yer kuralı > LLM'in tahmini. 1 yıldan kısa işte geçen yetkinliğe kural karar
 vermez (kılavuz bir şey söylemiyor), LLM'inki kalır. Aynı zincir, aynı prompt (v3), 50 CV
-([`results/2026-12-06-llama3.1-8b-v3-sure.jsonl`](results/2026-12-06-llama3.1-8b-v3-sure.jsonl)):
+([`results/2026-12-06-llama3.1-8b-v3-sure2.jsonl`](results/2026-12-06-llama3.1-8b-v3-sure2.jsonl)). Kuralın ilk
+sürümü %65 vermişti ([`results/2026-12-06-llama3.1-8b-v3-sure.jsonl`](results/2026-12-06-llama3.1-8b-v3-sure.jsonl)):
+"İş Deneyimi", "Staj Deneyimi" gibi başlıkları deneyim bölümü saymıyordu; PR incelemesinde bulundu ve düzeltildi.
 
 | Ölçüt | 05.12 (LLM'in seviyesi) | 06.12 (süre/yer kuralı) |
 |---|---|---|
-| Seviye doğruluğu | %36 | **%65** |
+| Seviye doğruluğu | %36 | **%72** |
 | F1 (50 CV / metinli 44) | 0,88 / 0,88 | 0,88 / 0,88 (fazla bulunan 115 → 114) |
-| Seviyesi unknown verilen (gold'da belli olanlarda) | 213 | 99 |
+| Seviyesi unknown verilen (gold'da belli olanlarda) | 213 | 72 |
 | Gold beginner → model advanced (fazla yüksek) | 16 | 14 |
 | Gold'da seviyesi yok → model advanced | 15 | 15 |
 
 | Gold \ Model (06.12) | beginner | intermediate | advanced | unknown |
 |---|---|---|---|---|
 | beginner | 142 | 22 | 14 | 54 |
-| intermediate | 4 | 67 | 22 | 31 |
-| advanced | 3 | 4 | 106 | 14 |
+| intermediate | 4 | 94 | 16 | 10 |
+| advanced | 3 | 5 | 111 | 8 |
 | unknown | 9 | 22 | 15 | 121 |
 
 - En büyük kazanç "sadece projede → beginner" kuralından (gold beginner'da doğru 42 → 142) ve süre hesabından
-  (advanced 83 → 106, intermediate 51 → 67). Fazla yüksek seviye artmadı; v4 denemesinin (aşağıda) aksine.
+  (advanced 83 → 111, intermediate 51 → 94). Fazla yüksek seviye artmadı; v4 denemesinin (aşağıda) aksine.
 - Kalan hata: gold'da beginner olup sadece yetenek listesinde ve özette geçen yetkinlikler (54 → unknown).
   Kılavuza göre bunlar unknown olmalı; gold'un ekip kontrolünde (T-019) bakılacak.
 - "Halen" süren işin bitişi analiz günüdür; aynı CV'nin seviyesi zamanla (ör. 2 yıl 11 ay → 3 yıl) değişebilir.
   Golden testte tarih sabit.
-- Model çıktısı aynı kaldığı için ölçüm yeniden koşmadan da hesaplanabiliyordu (v3 çıktısı + kural: %66,5); gerçek
-  koşuyla fark LLM'in sıcaklık/seed farkından.
 
 **Önceki denemeler:**
 
@@ -145,11 +145,11 @@ Geliştirme makinesinde (GPU), saniye:
 
 | Adım | p50 | p95 | en fazla |
 |---|---|---|---|
-| PDF → metin (metinli 44) | 0,1 | 0,2 | 0,2 |
-| Maskeleme (BERTurk dahil) | 0,6 | 0,9 | 8,1 |
-| Çıkarım (v1 + LLM + süre kuralı) | 3,5 | 5,3 | 12,6 |
-| Toplam (1–3), metinli 44 | 4,3 | 6,2 | 20,7 |
-| Toplam (1–3), taranmış 6 (OCR dahil) | 5,5 | 6,7 | 6,7 |
+| PDF → metin (metinli 44) | 0,1 | 0,2 | 0,3 |
+| Maskeleme (BERTurk dahil) | 0,6 | 0,8 | 7,2 |
+| Çıkarım (v1 + LLM + süre kuralı) | 3,5 | 5,3 | 7,0 |
+| Toplam (1–3), metinli 44 | 4,3 | 6,2 | 14,3 |
+| Toplam (1–3), taranmış 6 (OCR dahil) | 5,4 | 6,7 | 6,7 |
 
 - Çıkarım v2'ye göre ~1 sn hızlı (p50 4,7 → 3,7): `years` alanı olmadan model daha az token üretiyor (T-056).
 - Süre kuralı ölçülebilir süre eklemiyor (metin üzerinde birkaç düzenli ifade).
