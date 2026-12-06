@@ -50,7 +50,7 @@
     },
     {
       "skill": "LightGBM",
-      "level": "unknown",
+      "level": "advanced",
       "confidence": 0.85,
       "verified": true
     },
@@ -80,13 +80,13 @@
     },
     {
       "skill": "İstatistik",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "A/B Testi",
-      "level": "unknown",
+      "level": "advanced",
       "confidence": 0.85,
       "verified": true
     },
@@ -110,13 +110,13 @@
     },
     {
       "skill": "Apache Airflow",
-      "level": "unknown",
+      "level": "advanced",
       "confidence": 0.6,
       "verified": true
     },
     {
       "skill": "MLflow",
-      "level": "unknown",
+      "level": "advanced",
       "confidence": 0.6,
       "verified": true
     },

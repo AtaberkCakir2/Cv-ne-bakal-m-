@@ -13,6 +13,10 @@ Birleştirme kuralları:
 - Taksonomide olmayan yetkinlik `verified=False` (doğrulanmamış) eklenir, ama sadece adı metinde geçiyorsa
   (halüsinasyon filtresi: metinde olmayan ad atılır).
 - LLM çalışmazsa (zaman aşımı, bozuk yanıt) v1 sonucu döner; `llm_error` hata kodunu taşır.
+- Seviye sırası: CV'de yazılı ifade (v1: "Python (ileri düzey)") > deneyim süresi ve yeri (kodla,
+  `extraction.experience`: ≥ 3 yıl iş → advanced, 1–3 yıl → intermediate, sadece proje/eğitimde → beginner) > LLM'in
+  tahmini. Süreyi LLM hesaplayamıyor (T-055, v4 deneyi); kodla hesaplanınca seviye doğruluğu %36 → %66
+  (ai/eval/report.md).
 
 Prompt injection koruması (T-074):
 - CV metni `<cv>…</cv>` arasında veri olarak gönderilir; prompt (v2) içindeki talimatların yok sayılmasını ister.
@@ -38,10 +42,12 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, BeforeValidator, ValidationError
 
+from extraction.experience import evidence, evidence_level
 from extraction.extract import ExtractedSkill, Level, extract_skills
 from extraction.taxonomy import Lang, Matcher, Skill, default_matcher, fold
 from prompts import ModelInfo, Prompt, get_prompt, model_info
@@ -263,7 +269,9 @@ def extract_skills_v2(
     model: str | None = None,
     prompt: Prompt | None = None,
     matcher: Matcher | None = None,
+    today: date | None = None,
 ) -> ExtractionResult:
+    """`today`: "halen" süren işlerin bitişi (varsayılan bugün; testlerde sabitlenir)."""
     matcher = matcher or default_matcher()
     model = model or os.environ.get("OLLAMA_MODEL") or DEFAULT_MODEL
     prompt = prompt or get_prompt("skill_extraction")
@@ -274,9 +282,25 @@ def extract_skills_v2(
         fallback = [
             MergedSkill(s.skill, s.slug, s.level, s.years, s.confidence, verified=True, source="v1") for s in v1
         ]
+        apply_evidence_levels(text, v1, fallback, matcher, today)
         return ExtractionResult(fallback, model_info(model, prompt), llm_error=e.code)
     skills, rejected = merge(text, v1, llm, matcher)
+    apply_evidence_levels(text, v1, skills, matcher, today)
     return ExtractionResult(skills, model_info(model, prompt), rejected=rejected)
+
+
+def apply_evidence_levels(
+    text: str, v1: list[ExtractedSkill], skills: list[MergedSkill], matcher: Matcher, today: date | None = None
+) -> None:
+    """Yazılı seviyesi olmayan taksonomi yetkinliklerine deneyim süresi/yerinden seviye (yerinde değiştirir)."""
+    written = {s.slug for s in v1 if s.level != "unknown"}
+    found = evidence(text, matcher, today)
+    for s in skills:
+        if s.slug is None or s.slug in written:
+            continue
+        level = evidence_level(found.get(s.slug))
+        if level is not None:
+            s.level = level
 
 
 def _to_taxonomy(name: str, matcher: Matcher) -> list[Skill] | None:
