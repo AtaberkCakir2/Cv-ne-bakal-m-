@@ -272,7 +272,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-076 · Google Play kapalı test (14 gün, 12+ testçi)
 
-- **Durum:** Yapılacak
+- **Durum:** İptal (karar #46: mobil uygulama mağazaya çıkmıyor, bilgisayarda çalıştırılarak gösteriliyor)
 - **Tarih:** 21.12.2026 – 04.01.2027 · **Öncelik:** P0 · **Efor:** 6 saat · **Alan:** Mobil
 - **Bağımlılık:** T-062 (Burak), T-065
 - **Destek:** Burak
@@ -305,21 +305,23 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-082 · Beta / UAT yürütme
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 28.12.2026 – 10.01.2027 · **Öncelik:** P0 · **Efor:** 10 saat · **Alan:** Test & QA
 - **Bağımlılık:** T-078, T-075 (Ataberk)
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Beta raporu
 - **Kabul kriteri:** 2 hafta; günlük hata triyajı. Çıkış kriteri: kritik (P0) hata = 0, SUS ≥ 70, analiz başarı oranı ≥ %95.
+- **Devam notu (06.12.2026):** Yapılan: ölçüm betiği `backend/scripts/beta_olcum.py` (SUS ortalaması + %95 GA ve Bangor 2008 aralığı, eksik maddeli anketleri dışarıda bırakır; gözlemci kaydından G1–G6 sonuç dağılımı ve medyan süre; `--analiz BAS BIT` ile production'da done/(done+failed)); testleri `backend/tests/test_beta_olcum.py`, `backend/tests/auth/test_beta_olcum_db.py`. · Sıradaki adım: #221 birleşince formların CSV başlıklarıyla betiği bir kez sahte satırla dene; beta başlayınca günlük triyaj (plan §6). · Açık sorular / engeller: T-078 (#221) ve T-075 (Ataberk) bitmeli. · Branch: anil/beta-hazirlik
 
 ### T-084 · Beta hata düzeltmeleri — Backend ve istemciler
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 28.12.2026 – 10.01.2027 · **Öncelik:** P0 · **Efor:** 12 saat · **Alan:** Backend API
 - **Bağımlılık:** T-082
 - **Destek:** —
 - **Çıktı:** Kapanmış issue'lar
 - **Kabul kriteri:** API, web, Electron ve mobil hataları; regresyon testi.
+- **Devam notu (06.12.2026):** Yapılan: beta öncesi regresyon tabanı (06.12.2026, main + bu dal): backend 257 test geçti, kapsam %97,8 (ruff, mypy temiz); web `eslint`, `tsc -b` ve `vite build` temiz. Beta sırasındaki her düzeltmeden sonra aynı tur tekrarlanır. · Sıradaki adım: beta başlayınca (28.12) P0/P1 issue'ları düzelt, her düzeltmeye test ekle. · Açık sorular / engeller: T-082 başlamadan iş yok. · Branch: anil/beta-hazirlik
 
 ### T-089 · Masaüstü dağıtım
 
@@ -333,7 +335,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-090 · Mağaza kayıtları
 
-- **Durum:** Yapılacak
+- **Durum:** İptal (karar #46: mobil uygulama mağazaya çıkmıyor, bilgisayarda çalıştırılarak gösteriliyor)
 - **Tarih:** 04.01.2027 – 10.01.2027 · **Öncelik:** P1 · **Efor:** 5 saat · **Alan:** Mobil
 - **Bağımlılık:** T-076
 - **Destek:** Burak
@@ -352,6 +354,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Ataberk, Burak
 - **Çıktı:** v1.0.0 etiketi
 - **Kabul kriteri:** Sadece kritik hata düzeltmesi; CHANGELOG; sürüm etiketi v1.0.0; release notları.
+- **Devam notu (06.12.2026):** Yapılan: `CHANGELOG.md` taslağı (24.10–06.12 arası 169 PR, türe göre) ve `docs/surum/v1.0.0.md` sürüm notu taslağı; go-live listesine 06.12 güncellemesi (#52, #45, #28, #29, #41–#43). · Sıradaki adım: 13.01.2027'de son PR'ları CHANGELOG'a ekle, başlığı `[1.0.0] - 2027-01-18` yap, indirme tablosunu SHA-256 ile doldur, `v1.0.0` etiketi. · Branch: anil/surum-notlari
 
 ### T-093 · Go-Live kontrol listesinin tamamlanması
 
@@ -364,7 +367,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-095 · Play Store üretim yayını
 
-- **Durum:** Yapılacak
+- **Durum:** İptal (karar #46: mobil uygulama mağazaya çıkmıyor, bilgisayarda çalıştırılarak gösteriliyor)
 - **Tarih:** 18.01.2027 – 18.01.2027 · **Öncelik:** P0 · **Efor:** 2 saat · **Alan:** Go-Live
 - **Bağımlılık:** T-076, T-094 (Ataberk)
 - **Destek:** Burak

@@ -8,19 +8,19 @@
   "present_skills": [
     {
       "skill": "HTML",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "CSS",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "JavaScript",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.85,
       "verified": true
     },
@@ -38,7 +38,7 @@
     },
     {
       "skill": "Vue.js",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.85,
       "verified": true
     },
@@ -140,13 +140,13 @@
     },
     {
       "skill": "Firebase",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.6,
       "verified": true
     },
     {
       "skill": "Duyarlı Tasarım",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.6,
       "verified": true
     }
