@@ -19,12 +19,14 @@ from __future__ import annotations
 import csv
 import json
 import os
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 import jsonschema
 import pytest
 
+import extraction.experience as experience
 import ocr.extract as ocr_extract
 from extraction.llm import LlmError
 from extraction.taxonomy import DEFAULT_TAXONOMY
@@ -133,6 +135,12 @@ def run(cv_id: str, slug: str, *, real_llm: bool) -> dict[str, Any]:
 @pytest.fixture(autouse=True)
 def rules_only_names(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(analyze_module, "_name_detector", lambda: None)
+
+
+@pytest.fixture(autouse=True)
+def fixed_today(monkeypatch: pytest.MonkeyPatch) -> None:
+    # "halen" süren işlerin süresi (seviye) bugüne bağlı; golden sonuç ay değişince değişmesin.
+    monkeypatch.setattr(experience, "current_date", lambda: date(2026, 12, 1))
 
 
 @pytest.fixture(autouse=True)
