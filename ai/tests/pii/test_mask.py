@@ -226,3 +226,39 @@ def test_real_addresses_are_still_masked(address: str) -> None:
 def test_first_name_after_capitalized_word(text: str, expected: str) -> None:
     # Önceki büyük harfli kelime ilk adı atlatmamalı; addan sonra gelen yetkinlik ada katılmamalı.
     assert mask(text).text == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        # Soyadı yetkinlik (taksonomi) veya unvan kelimesi
+        ("İrem Bulut\nTest Mühendisi", "[AD SOYAD]\nTest Mühendisi"),
+        ("İREM BULUT\nTest Mühendisi", "[AD SOYAD]\nTest Mühendisi"),
+        ("Nuriye Çevik\nJava", "[AD SOYAD]\nJava"),
+        ("Selin Uzman\nJava", "[AD SOYAD]\nJava"),
+        # İlk adı yetkinlik kelimesi: sadece ilk satırda
+        ("Derin Kaya\nJava", "[AD SOYAD]\nJava"),
+        ("Julia Smith\nJava", "[AD SOYAD]\nJava"),
+        # Tam ad başka yerde de maskelenir, yetkinlik kalır
+        (
+            "Nuriye Bulut\nBulut bilişim, AWS\nReferans: NURİYE BULUT",
+            "[AD SOYAD]\nBulut bilişim, AWS\nReferans: [AD SOYAD]",
+        ),
+        ("Deneyim\nEkip lideri Ayşe Bulut ile çalıştım.", "Deneyim\nEkip lideri [AD SOYAD] ile çalıştım."),
+    ],
+)
+def test_names_that_are_also_skill_words(text: str, expected: str) -> None:
+    assert mask(text).text == expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Bulut Bilişim\nBüyük Veri\nDerin Öğrenme",
+        "Özgeçmiş\nBulut Teknolojileri\nJulia Programlama",
+        "Stajda Mert Bulut Bilişim ekibindeydi.",
+        "Projede Elif Büyük Veri işledi.",
+    ],
+)
+def test_namesake_followed_by_skill_word_is_kept(text: str) -> None:
+    assert mask(text).text == text

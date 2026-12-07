@@ -244,6 +244,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Çıktı:** Kurulum dosyaları
 - **Kabul kriteri:** Web arayüzünü sarmalar; contextIsolation açık, nodeIntegration kapalı; electron-builder ile Windows (NSIS) ve macOS (dmg); electron-updater + GitHub Releases ile otomatik güncelleme.
 - **Devam notu (17.11.2026):** Yapılan: `web/desktop/` (Electron 44, app://careerai protokolü, güvenli webPreferences, CSP, dış bağlantılar sistem tarayıcısında, izinler kapalı, electron-updater); Windows NSIS kurulum dosyası üretildi ve paketli uygulama `--smoke` ile denendi. Simge (`web/desktop/resources/icon.png`) ve backend varsayılan `CORS_ORIGINS`'e `app://careerai` eklendi (testli, #84). Görünen ad Cv'ne Bakalım! (#99): kurulum dosyası `CvneBakalim-Setup-<sürüm>.exe`, `userData` eski adla (`%APPDATA%\CareerAI`) sabit. · Sıradaki adım: macOS dmg'yi bir Mac'te üretmek; ilk sürümü `npm run release:win` ile `cvnebakalim-surumler`'e yayınlamak (karar #36; sadece o repoya `contents: write` yetkili süreli token, `GH_TOKEN` ortam değişkeninde); production `.env.prod`'da `CORS_ORIGINS`'e `app://careerai` (Ataberk). · Açık sorular / engeller: Mac erişimi; kod imzalama yok (uyarılar README'de). · Branch: (yeni iş için açılacak)
+- **Devam notu (06.12.2026):** Yapılan: macOS engeli kalktı; Ataberk'in `desktop.yml` iş akışı (#212) Windows NSIS ve macOS dmg/zip üretip `--smoke` ile açıyor. 06.12'de Windows derlemesi başarılı (run 47641889470, `CvneBakalim-Setup-0.1.0.exe`). Beta (28.12) için sürüm 0.9.0'a çekildi; beta sırasında 0.9.0 → 0.9.1 ile otomatik güncelleme denenecek (go-live #29). · Sıradaki adım: Anıl'a `cvnebakalim-surumler` reposunda yazma yetkisi (Ataberk) → `desktop.yml`'yi `platform=hepsi` ile çalıştır → yapıtlardan taslak sürüm `v0.9.0` (exe, dmg, zip, `latest.yml`, `latest-mac.yml`, SHA256SUMS) → Anıl onaylayınca yayımla. · Engel (Ataberk): sürüm deposunda yazma yetkisi; `desktop.yml` yapıtlarına `latest*.yml` ve `*.blockmap` eklenmeli (yoksa otomatik güncelleme çalışmaz); production API 530. · Branch: anil/masaustu-beta
 
 ### T-065 · KVKK aydınlatma metni, açık rıza, gizlilik politikası, kullanım koşulları
 
@@ -271,7 +272,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-076 · Google Play kapalı test (14 gün, 12+ testçi)
 
-- **Durum:** Yapılacak
+- **Durum:** İptal (karar #46: mobil uygulama mağazaya çıkmıyor, bilgisayarda çalıştırılarak gösteriliyor)
 - **Tarih:** 21.12.2026 – 04.01.2027 · **Öncelik:** P0 · **Efor:** 6 saat · **Alan:** Mobil
 - **Bağımlılık:** T-062 (Burak), T-065
 - **Destek:** Burak
@@ -304,21 +305,23 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-082 · Beta / UAT yürütme
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 28.12.2026 – 10.01.2027 · **Öncelik:** P0 · **Efor:** 10 saat · **Alan:** Test & QA
 - **Bağımlılık:** T-078, T-075 (Ataberk)
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Beta raporu
 - **Kabul kriteri:** 2 hafta; günlük hata triyajı. Çıkış kriteri: kritik (P0) hata = 0, SUS ≥ 70, analiz başarı oranı ≥ %95.
+- **Devam notu (06.12.2026):** Yapılan: ölçüm betiği `backend/scripts/beta_olcum.py` (SUS ortalaması + %95 GA ve Bangor 2008 aralığı, eksik maddeli anketleri dışarıda bırakır; gözlemci kaydından G1–G6 sonuç dağılımı ve medyan süre; `--analiz BAS BIT` ile production'da done/(done+failed)); testleri `backend/tests/test_beta_olcum.py`, `backend/tests/auth/test_beta_olcum_db.py`. · Sıradaki adım: #221 birleşince formların CSV başlıklarıyla betiği bir kez sahte satırla dene; beta başlayınca günlük triyaj (plan §6). · Açık sorular / engeller: T-078 (#221) ve T-075 (Ataberk) bitmeli. · Branch: anil/beta-hazirlik
 
 ### T-084 · Beta hata düzeltmeleri — Backend ve istemciler
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 28.12.2026 – 10.01.2027 · **Öncelik:** P0 · **Efor:** 12 saat · **Alan:** Backend API
 - **Bağımlılık:** T-082
 - **Destek:** —
 - **Çıktı:** Kapanmış issue'lar
 - **Kabul kriteri:** API, web, Electron ve mobil hataları; regresyon testi.
+- **Devam notu (06.12.2026):** Yapılan: beta öncesi regresyon tabanı (06.12.2026, main + bu dal): backend 257 test geçti, kapsam %97,8 (ruff, mypy temiz); web `eslint`, `tsc -b` ve `vite build` temiz. Beta sırasındaki her düzeltmeden sonra aynı tur tekrarlanır. · Sıradaki adım: beta başlayınca (28.12) P0/P1 issue'ları düzelt, her düzeltmeye test ekle. · Açık sorular / engeller: T-082 başlamadan iş yok. · Branch: anil/beta-hazirlik
 
 ### T-089 · Masaüstü dağıtım
 
@@ -332,7 +335,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-090 · Mağaza kayıtları
 
-- **Durum:** Yapılacak
+- **Durum:** İptal (karar #46: mobil uygulama mağazaya çıkmıyor, bilgisayarda çalıştırılarak gösteriliyor)
 - **Tarih:** 04.01.2027 – 10.01.2027 · **Öncelik:** P1 · **Efor:** 5 saat · **Alan:** Mobil
 - **Bağımlılık:** T-076
 - **Destek:** Burak
@@ -351,6 +354,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Ataberk, Burak
 - **Çıktı:** v1.0.0 etiketi
 - **Kabul kriteri:** Sadece kritik hata düzeltmesi; CHANGELOG; sürüm etiketi v1.0.0; release notları.
+- **Devam notu (06.12.2026):** Yapılan: `CHANGELOG.md` taslağı (24.10–06.12 arası 169 PR, türe göre) ve `docs/surum/v1.0.0.md` sürüm notu taslağı; go-live listesine 06.12 güncellemesi (#52, #45, #28, #29, #41–#43). · Sıradaki adım: 13.01.2027'de son PR'ları CHANGELOG'a ekle, başlığı `[1.0.0] - 2027-01-18` yap, indirme tablosunu SHA-256 ile doldur, `v1.0.0` etiketi. · Branch: anil/surum-notlari
 
 ### T-093 · Go-Live kontrol listesinin tamamlanması
 
@@ -363,7 +367,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-095 · Play Store üretim yayını
 
-- **Durum:** Yapılacak
+- **Durum:** İptal (karar #46: mobil uygulama mağazaya çıkmıyor, bilgisayarda çalıştırılarak gösteriliyor)
 - **Tarih:** 18.01.2027 – 18.01.2027 · **Öncelik:** P0 · **Efor:** 2 saat · **Alan:** Go-Live
 - **Bağımlılık:** T-076, T-094 (Ataberk)
 - **Destek:** Burak
