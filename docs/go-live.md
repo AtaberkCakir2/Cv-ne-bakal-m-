@@ -82,9 +82,9 @@
 
 ### Mağaza
 
-- [ ] **41.** ★ Play Store kapalı testi 12+ testçi ile 14 gün tamamlandı ve üretim erişimi alındı — _Doğrulama:_ Play Console — _Sorumlu:_ Anıl
-- [ ] **42.** Veri güvenliği formu, içerik derecelendirmesi, gizlilik URL'si dolduruldu — _Doğrulama:_ Play Console — _Sorumlu:_ Anıl
-- [ ] **43.** Ekran görüntüleri, ikon, açıklamalar (TR/EN) hazır — _Doğrulama:_ Mağaza önizlemesi — _Sorumlu:_ Anıl
+- [ ] ~~**41.** ★ Play Store kapalı testi 12+ testçi ile 14 gün tamamlandı ve üretim erişimi alındı — _Doğrulama:_ Play Console — _Sorumlu:_ Anıl~~ — **İptal (karar #46):** mobil uygulama mağazaya çıkmıyor
+- [ ] ~~**42.** Veri güvenliği formu, içerik derecelendirmesi, gizlilik URL'si dolduruldu — _Doğrulama:_ Play Console — _Sorumlu:_ Anıl~~ — **İptal (karar #46)**
+- [ ] ~~**43.** Ekran görüntüleri, ikon, açıklamalar (TR/EN) hazır — _Doğrulama:_ Mağaza önizlemesi — _Sorumlu:_ Anıl~~ — **İptal (karar #46)**
 
 ### Dokümantasyon
 
@@ -142,7 +142,7 @@ Sorumlusu Anıl olan maddeler, Ataberk'in tablosuyla aynı amaçla. Kutular işa
 
 Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk olan maddeler ölçüldü; diğerlerinde repodaki ve production'daki kanıt kontrol edildi, sahibinin ön kontrolü varsa ona atıf yapıldı. Kutular **işaretlenmedi**. ★ = kritik.
 
-**Özet:** 49 madde (#20, #22 ve #48 iptal, listede yok). **Uygun 22 · Kısmen 17 · Değil 5 · Ölçülemedi / henüz zamanı değil 5** (27.11: #3 ve #21 Kısmen → Uygun; 28.11: #18 Ölçülemedi → Uygun, #44 Kısmen → Uygun, #48 iptal; 03.12: #36 Değil → Kısmen, #46 Değil → Uygun; 05.12: #2 Kısmen → Uygun). Kritik maddelerden 3'ü **Değil**: #25, #30 ve #41. #25 ve #30 analiz işçisinin production'da olmamasından kaynaklanıyor (T-057). #41 için Play kapalı testi 21.12'de başlayacak.
+**Özet:** 46 madde (#20, #22, #48 ve karar #46 ile #41–#43 iptal, sayılmaz). **Uygun 23 · Kısmen 17 · Değil 3 · Ölçülemedi / henüz zamanı değil 3** (27.11: #3 ve #21 Kısmen → Uygun; 28.11: #18 Ölçülemedi → Uygun, #44 Kısmen → Uygun, #48 iptal; 03.12: #36 Değil → Kısmen, #46 Değil → Uygun; 05.12: #2 Kısmen → Uygun; 06.12: #41, #42, #43 iptal (karar #46, mobil uygulama mağazaya çıkmıyor), #52 Değil → Uygun (Anıl'ın 06.12 güncellemesi)). Kritik maddelerden 2'si **Değil**: #25 ve #30. İkisi de analiz işçisinin production'da olmamasından kaynaklanıyor (T-057; işçi imajı `ai/Dockerfile` #176 ile main'de, production'a alınması bekleniyor).
 
 | Madde | Sorumlu | Durum | Kanıt / eksik (24.11.2026) |
 |---|---|---|---|
@@ -197,6 +197,18 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 | 50 Go/No-Go toplantısı | Anıl | Henüz zamanı değil | 15.01.2027 |
 
 **Ataberk'in kendi açıkları (canlıdan önce):** #2 nmap (başka cihazdan), #51 telefon paylaşımı denemesi, #1 BitLocker (canlıdan hemen önce), #25 için `worker-ai` servisi (T-057'den sonra).
+
+### Güncelleme (06.12.2026, Anıl)
+
+Sorumlusu Anıl olan maddelerde kuru çalıştırmadan sonra değişenler. Kutular işaretlenmedi.
+
+| Madde | Durum | Kanıt / eksik |
+|---|---|---|
+| 52 Tanıtım/yasal sayfalar Pages'te | Uygun (taslak bandı hariç) | 06.12'de `api.cvnebakalim.com/api/v1/health` 530 dönerken (PC/tünel kapalı) `cvnebakalim.com/kurulum/`, `/gizlilik/` ve `/hesap-silme/` 200 döndü. Sayfalardaki "Taslak" bandı #209 birleşip Pages yeniden yayımlayınca kalkar |
+| 45 README, API, mimari, model kartı | Kısmen → Uygun'a yakın | Model kartı birleşti (`docs/model-card.md`, #218). README ve API listesinin son hali T-092'de (kod dondurma) bir kez daha karşılaştırılacak |
+| 28 Electron kurulumu | Kısmen | macOS kurulum dosyası artık CI'da derleniyor (`.github/workflows/desktop.yml`, #212: Windows NSIS + macOS dmg/zip, `--smoke` testi, SHA256SUMS). Temiz Windows ve macOS'ta kurulum denemesi yok |
+| 29 Otomatik güncelleme | Kısmen | Karar #36 ile sürüm deposu (`cvnebakalim-surumler`) public; ilk yayın v1.0.0-rc ile, v1.0.0 → v1.0.1 testi ondan sonra |
+| 41, 42, 43 Play Store | İptal | Karar #46: mobil uygulama mağazaya çıkmıyor, bilgisayarda çalıştırılarak gösteriliyor |
 
 ## Hizmet seviyesi hedefleri (SLO)
 
