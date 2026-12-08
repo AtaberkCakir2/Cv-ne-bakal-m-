@@ -311,7 +311,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Beta raporu
 - **Kabul kriteri:** 2 hafta; günlük hata triyajı. Çıkış kriteri: kritik (P0) hata = 0, SUS ≥ 70, analiz başarı oranı ≥ %95.
-- **Devam notu (06.12.2026):** Yapılan: ölçüm betiği `backend/scripts/beta_olcum.py` (SUS ortalaması + %95 GA ve Bangor 2008 aralığı, eksik maddeli anketleri dışarıda bırakır; gözlemci kaydından G1–G6 sonuç dağılımı ve medyan süre; `--analiz BAS BIT` ile production'da done/(done+failed)); testleri `backend/tests/test_beta_olcum.py`, `backend/tests/auth/test_beta_olcum_db.py`. · Sıradaki adım: #221 birleşince formların CSV başlıklarıyla betiği bir kez sahte satırla dene; beta başlayınca günlük triyaj (plan §6). · Açık sorular / engeller: T-078 (#221) ve T-075 (Ataberk) bitmeli. · Branch: anil/beta-hazirlik
+- **Devam notu (08.12.2026):** Yapılan: ölçüm betiği `backend/scripts/beta_olcum.py` (SUS ortalaması + %95 GA ve Bangor 2008 aralığı, eksik maddeli anketleri dışarıda bırakır; gözlemci kaydından G1–G6 sonuç dağılımı ve medyan süre; `--analiz BAS BIT` ile production'da done/(done+failed)); testleri `backend/tests/test_beta_olcum.py`, `backend/tests/auth/test_beta_olcum_db.py`. 08.12'de formların (docs/uat/formlar.md, plan §8) başlıklarıyla sahte CSV'lerle denendi, SUS elle hesapla aynı; Türkçe Excel'in noktalı virgüllü CSV'si artık tanınıyor. · Sıradaki adım: beta başlayınca (28.12) günlük triyaj (plan §6), bitince (10.01) betikle ölçüm ve beta raporu. · Açık sorular / engeller: T-075 (Ataberk) bitmeli. · Branch: anil/beta-olcum-csv
 
 ### T-084 · Beta hata düzeltmeleri — Backend ve istemciler
 

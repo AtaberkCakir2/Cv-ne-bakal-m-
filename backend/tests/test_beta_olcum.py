@@ -97,6 +97,18 @@ def test_main_anket_ciktisi(b: Any, tmp_path: Path, capsys: pytest.CaptureFixtur
     assert "ortalama 75.0" in cikti
 
 
+def test_main_noktali_virgullu_csv(b: Any, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # Türkçe Excel'in "CSV" kaydı; madde metinlerinde virgül de var, ayraç yine noktalı virgül seçilmeli.
+    csv_yolu = tmp_path / "gozlem.csv"
+    basliklar = ["Katılımcı kodu"] + [f"G{g} sonucu" for g in range(1, 7)] + ["G1 süresi, saniye"]
+    satir = ["K-01"] + ["Yardımsız tamamlandı"] * 5 + ["Tamamlanamadı", "75"]
+    csv_yolu.write_text(";".join(basliklar) + "\n" + ";".join(satir) + "\n", encoding="utf-8-sig")
+    assert b.main(["--gozlem", str(csv_yolu)]) == 0
+    cikti = capsys.readouterr().out
+    assert "G1: 1 / 0 / 0" in cikti and "75 sn" in cikti
+    assert "G6: 0 / 0 / 1" in cikti
+
+
 def test_main_secimsiz_hata(b: Any) -> None:
     with pytest.raises(SystemExit):
         b.main([])
