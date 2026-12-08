@@ -162,8 +162,13 @@ def _medyan(satirlar: Sequence[dict[str, str]], sutun: str) -> float | None:
 
 def _oku(yol: Path) -> list[dict[str, str]]:
     # utf-8-sig: Google Forms / Excel dışa aktarımının başındaki BOM.
+    # Türkçe Excel "CSV" kaydı ayraç olarak noktalı virgül kullanır; tanınmazsa tüm satır tek sütun olur ve sonuçlar
+    # sessizce 0 çıkar. Ayraç başlık satırından seçilir.
     with yol.open(encoding="utf-8-sig", newline="") as f:
-        return list(csv.DictReader(f))
+        baslik = f.readline()
+        f.seek(0)
+        ayrac = ";" if baslik.count(";") > baslik.count(",") else ","
+        return list(csv.DictReader(f, delimiter=ayrac))
 
 
 def analiz_sayilari(session: Session, baslangic: date, bitis: date) -> tuple[int, int]:
