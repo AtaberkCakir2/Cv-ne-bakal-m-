@@ -131,18 +131,19 @@ def test_unknown_role_is_rejected(client: TestClient, queue: Queue) -> None:
     assert queue.calls == []
 
 
-def test_queue_down_answers_503_and_marks_failed(
+def test_queue_down_answers_503_and_leaves_no_row(
     client: TestClient, queue: Queue, role: int, db_sessionmaker: sessionmaker[Session]
 ) -> None:
+    headers = signed_in(client)
     queue.fail = True
-    response = upload(client, signed_in(client), role)
+    response = upload(client, headers, role)
     assert response.status_code == 503
     assert response.headers["retry-after"]
     assert response.headers["content-type"].startswith("application/problem+json")
+    # Kuyruğa giremeyen analiz geçmişte "başarısız" görünmez ve hata oranı uyarısını tetiklemez.
     with db_sessionmaker() as session:
-        saved = session.scalars(select(Analysis)).one()
-        assert saved.status is AnalysisStatus.FAILED
-        assert saved.error_code is AnalysisErrorCode.INTERNAL
+        assert session.scalars(select(Analysis)).all() == []
+    assert client.get(URL, headers=headers).json()["total"] == 0
 
 
 def test_status_is_visible_only_to_the_owner(client: TestClient, queue: Queue, role: int) -> None:
