@@ -14,13 +14,46 @@ updates:
       python-kucuk:
         update-types: [minor, patch]
 
+  # npm üç ayrı kayıt: ignore kuralı kaydın bütün klasörlerine uygulanır, klasöre göre ayrılamaz.
   - package-ecosystem: npm
-    directories: [/web, /mobile, /tests/e2e]
+    directory: /web
     schedule: { interval: weekly, day: monday, time: "08:00", timezone: Europe/Istanbul }
     open-pull-requests-limit: 5
     commit-message: { prefix: "chore" }
     groups:
       npm-kucuk:
+        update-types: [minor, patch]
+    # openapi-typescript 7.x peer olarak typescript@^5 istiyor; TS 6 ile `npm ci` ERESOLVE ile düşüyor (#195).
+    # openapi-typescript TS 6 desteği çıkarınca silinir.
+    ignore:
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+
+  # Mobil: bu paketlerin sürümünü Expo SDK belirler (`npx expo install --check`); farklı react sürümü uygulamayı
+  # açılışta düşürür (#189, #225). SDK yükseltmesinde Burak `npx expo install --fix` ile birlikte günceller.
+  # ignore güvenlik güncellemelerini de durdurur; bu paketlerdeki açık SDK yükseltmesiyle kapatılır.
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule: { interval: weekly, day: monday, time: "08:00", timezone: Europe/Istanbul }
+    open-pull-requests-limit: 5
+    commit-message: { prefix: "chore" }
+    groups:
+      npm-kucuk-mobil:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: react
+      - dependency-name: react-native
+      - dependency-name: "@types/react"
+      - dependency-name: typescript
+      - dependency-name: eslint
+
+  - package-ecosystem: npm
+    directory: /tests/e2e
+    schedule: { interval: weekly, day: monday, time: "08:00", timezone: Europe/Istanbul }
+    open-pull-requests-limit: 5
+    commit-message: { prefix: "chore" }
+    groups:
+      npm-kucuk-e2e:
         update-types: [minor, patch]
 
   - package-ecosystem: docker
