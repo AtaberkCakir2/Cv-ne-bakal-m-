@@ -161,7 +161,8 @@ export function analiz(data) {
   let durum = "queued";
   while (Date.now() - baslangic < ANALIZ_BEKLEME * 1000) {
     sleep(3);
-    const r = http.get(`${BASE}/analyses/${id}`, { headers, ...api("analiz", "analyses/{id}") });
+    // Kuyrukta beklemek token ömründen (15 dk) uzun sürebilir: her yoklamada oturum tazelenir, yoksa 401 döner.
+    const r = http.get(`${BASE}/analyses/${id}`, { headers: yetki(data), ...api("analiz", "analyses/{id}") });
     durum = r.status === 200 ? r.json("status") : durum;
     if (durum === "done" || durum === "failed") break;
   }

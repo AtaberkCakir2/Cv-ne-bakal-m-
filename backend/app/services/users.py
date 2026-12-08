@@ -6,8 +6,8 @@ Hesap silme iki aşamalıdır (docs/veritabani.md, "Soft delete"):
 2. 30 gün sonra: `purge_deleted_users` kullanıcıyı kalıcı siler; bağlı kayıtlar CASCADE ile gider.
 
 Rıza geri alma: sadece açık rıza geri alınır; aydınlatma bir bildirim, kullanım koşulları sözleşmedir (çıkış: hesap
-silme). Geri alınan satır silinmez (ispat için). Yeni analizi engelleme, analiz ucu kimlik doğrulamaya bağlanınca
-eklenir (T-048).
+silme). Geri alınan satır silinmez (ispat için). Açık rıza artık istenmiyor ve analizi etkilemez (karar #45); uç eski
+istemciler için duruyor.
 """
 
 import uuid

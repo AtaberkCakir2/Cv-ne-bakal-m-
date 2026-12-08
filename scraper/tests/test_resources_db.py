@@ -198,3 +198,17 @@ def test_export_import_keeps_videos_and_skips_deleted(session: Session, tmp_path
     video = session.scalars(select(Resource)).one()
     assert video.url.endswith("v=abc")
     assert (video.title, video.duration_min, video.level) == ("Docker Eğitimi", 60, ResourceLevel.INTERMEDIATE)
+
+
+def test_check_links_skips_videos_when_youtube_fails_but_checks_the_rest(session: Session) -> None:
+    resources.seed(session, [row("https://a.dev/yok")])
+    resources.seed(session, [row("https://www.youtube.com/watch?v=var", ResourceProvider.YOUTUBE)])
+    web = client(lambda r: httpx.Response(404))
+    quota = client(lambda _: httpx.Response(403, text="quotaExceeded"))
+    r = resources.check_links(session, web, quota, "k")
+    assert (r.checked, r.dead, r.youtube_skipped) == (1, 1, True)
+    by_url = {x.url: x for x in session.scalars(select(Resource))}
+    assert not by_url["https://a.dev/yok"].is_alive
+    # Video ölü sayılmaz ve kontrol edilmiş görünmez.
+    assert by_url["https://www.youtube.com/watch?v=var"].is_alive
+    assert by_url["https://www.youtube.com/watch?v=var"].last_checked_at is None

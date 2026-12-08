@@ -307,13 +307,14 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-072 · Yük testi (k6 / Locust)
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 14.12.2026 – 20.12.2026 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Test & QA
 - **Bağımlılık:** T-057 (Burak), T-035
 - **Destek:** Burak
 - **Çıktı:** Yük testi raporu
 - **Kabul kriteri:** 20 eşzamanlı kullanıcı, 30 dk. Hedef: API p95 < 300 ms (analiz hariç), hata oranı < %1, RAM < %85. Kuyruk birikme süresi ölçüldü; worker sayısı buna göre ayarlandı.
 - **Not:** 18.11.2026: k6 betiği ve çalıştırıcı hazır (`tests/yuk/`). API kısmı ölçüldü (E2E ortamı, örnek analiz): 20 kullanıcı 30 dk, p95 49,5 ms, hata %0, RAM en yüksek %14,7 (`tests/yuk/README.md`). Kalan: T-057 (Burak) gelince gerçek analizle kuyruk bekleme süresini ölçüp worker/kuyruk sınırlarını ayarlamak.
+- **Not (08.12.2026):** Gerçek analizle iki tur (`tests/yuk/prova.sh`, prova ortamı, production kopyası, 20 kullanıcı 30 dk): API p95 80/88 ms, hata %0, RAM en çok %37. worker-ai eşzamanlılığı 1: 11 analiz bitti, kuyrukta bekleme p95 1.461 sn; 2: 22 analiz, p95 642 sn. İşleme her analizde ~160 sn (165 sn bütçe; çıkarım LLM'i 90 sn'de zaman aşımına düşüyor, go-live #32 Değil, Burak). Karar: eşzamanlılık 1 kalır (2'de Ollama paylaşılır, öneri LLM'i de düşer). Bulunan: kuyruk dolu 503'leri `failed/INTERNAL` satırı bırakıyor (Anıl'a), k6 yoklama döngüsünde 401 (düzeltildi). Ayrıntı `tests/yuk/README.md`.
 
 ### T-075 · Production ortamı kurulumu
 
@@ -385,6 +386,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 ---
 
 ## Sprint 6
+- **Not (08.12.2026, worker-ai ile prova):** Prova ortamında production kopyasıyla: production'daki `eb04a84` → `03bb8cf` + worker-ai (#231 compose'u) deploy 116 sn; B planı düzeninde (127.0.0.1:8100) uçtan uca analiz `done` 159 sn; önceki sürüme dönüş 59 sn, veri ve uçlar doğru. Bulunan: `deploy.sh` ve `compose.yml` çalışma klasöründen okunduğu için servis listesi değişen sürüme (ilk web/worker-ai deploy'undan öncesine) dönüş şu anki betikle durur (imaj yok, değişiklik yok); önce `git checkout <eski>` gerekir (`docs/runbook/operasyon.md` 2. bölüm, go-live #49). Kalan: #231 birleşip production deploy'u; Ocak'ta v1.0.0 adayıyla deploy + rollback ve kuru çalıştırma tekrarı; #2 port taraması ve #1 BitLocker (kullanıcı).
 
 ### T-094 · Production deploy (v1.0.0)
 
