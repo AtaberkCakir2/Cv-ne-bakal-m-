@@ -81,12 +81,24 @@ def test_register_stores_argon2_hash_consents_and_sends_verification(
     assert mail.to == EMAIL and "/e-posta-dogrula?token=" in mail.link
 
 
-def test_register_requires_all_consents(client: TestClient) -> None:
+def test_register_requires_aydinlatma_and_terms(client: TestClient) -> None:
     response = client.post(
         f"{API}/auth/register", json={"email": EMAIL, "password": PASSWORD, "consents": CONSENTS[:2]}
     )
     assert response.status_code == 422
     assert "kullanim_kosullari" in response.json()["detail"]
+    response = client.post(
+        f"{API}/auth/register", json={"email": EMAIL, "password": PASSWORD, "consents": CONSENTS[1:]}
+    )
+    assert response.status_code == 422
+    assert "kvkk_aydinlatma" in response.json()["detail"]
+
+
+def test_register_does_not_require_explicit_consent(client: TestClient) -> None:
+    # Karar #45: CV analizinin hukuki sebebi sözleşmenin ifası; açık rıza istenmez.
+    consents = [c for c in CONSENTS if c["consent_type"] != "acik_riza"]
+    response = client.post(f"{API}/auth/register", json={"email": EMAIL, "password": PASSWORD, "consents": consents})
+    assert response.status_code == 201
 
 
 def test_register_rejects_duplicate_consent(client: TestClient) -> None:

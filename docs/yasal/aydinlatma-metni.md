@@ -1,18 +1,15 @@
 # Cv'ne Bakalım! Kişisel Verilerin İşlenmesine İlişkin Aydınlatma Metni
 
-**Sürüm:** 2026-12-taslak · **Yürürlük:** [yayın tarihi]
-
-> TASLAK — hukuki inceleme bekliyor. Açık noktalar: [README](README.md).
+**Sürüm:** 2026-12 · **Yürürlük:** 06.12.2026
 
 Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi uyarınca, Cv'ne Bakalım! uygulamasını (web, masaüstü ve Android) kullanırken kişisel verilerinizin nasıl işlendiğini açıklar.
 
 ## 1. Veri sorumlusu
 
-[Veri sorumlusunun adı / unvanı]
-Adres: [adres]
-E-posta: [kvkk@alanadi]
+Ataberk Çakır, Burak Doğan ve Anıl Akyıl (Cv'ne Bakalım! proje ekibi), birlikte veri sorumlusu olarak.
+E-posta: kvkk@cvnebakalim.com
 
-Cv'ne Bakalım!, [üniversite adı] [bölüm adı] bitirme projesi olarak geliştirilen ücretsiz bir hizmettir.
+Cv'ne Bakalım!, İstanbul Nişantaşı Üniversitesi Bilgisayar Mühendisliği Bölümü bitirme projesi olarak geliştirilen ücretsiz bir hizmettir. Üniversite veri sorumlusu değildir.
 
 ## 2. Hangi verileri işliyoruz?
 
@@ -40,7 +37,7 @@ Verileriniz, uygulama arayüzünden doldurduğunuz formlar ve yüklediğiniz dos
 | Amaç | Hukuki sebep (KVKK md. 5/2) |
 |---|---|
 | Hesap oluşturma, giriş, şifre sıfırlama, e-posta doğrulama | (c) Sözleşmenin kurulması ve ifası |
-| CV analizi: yetkinlik çıkarımı, ilanlarla karşılaştırma, kaynak önerisi, geçmiş analizlerin gösterilmesi | (c) Sözleşmenin kurulması ve ifası [README madde 3: ekip kararı bekliyor] |
+| CV analizi: yetkinlik çıkarımı, ilanlarla karşılaştırma, kaynak önerisi, geçmiş analizlerin gösterilmesi | (c) Sözleşmenin kurulması ve ifası |
 | Hesap ve sistem güvenliği, kötüye kullanımın önlenmesi, işlem kayıtları, uygulama hatalarının tespiti | (f) Meşru menfaat |
 | Doğrulama ve şifre sıfırlama e-postalarının gönderilmesi | (c) Sözleşmenin kurulması ve ifası |
 | Onaylarınızın ispatı, hukuki taleplere cevap | (e) Bir hakkın tesisi, kullanılması veya korunması |
@@ -56,13 +53,14 @@ Uygulama ve veritabanı, proje ekibinden bir üyeye ait, Türkiye'de bulunan bir
 
 | Alıcı | Ne için | Hangi veri | Konum |
 |---|---|---|---|
-| Cloudflare, Inc. | Alan adı, DNS, HTTPS bağlantısı ve uygulamaya erişim tüneli (Cloudflare Tunnel); tanıtım ve yasal sayfaların yayını (Cloudflare Pages) | Uygulamayla aranızdaki trafiğin tamamı: IP adresiniz, istekleriniz ve yüklediğiniz CV dosyası dahil. Bağlantı şifrelidir; ancak HTTPS Cloudflare'in sunucularında açılıp tünelle yeniden şifrelendiği için içerik aktarım sırasında Cloudflare'in sistemlerinden geçer. Cloudflare bu içeriği hizmet dışında kullanmaz ve saklamaz [Cloudflare'in veri işleme şartlarıyla teyit edilecek]. | ABD; trafik Cloudflare'in size en yakın veri merkezinden geçer |
+| Cloudflare, Inc. | Alan adı, DNS, HTTPS bağlantısı ve uygulamaya erişim tüneli (Cloudflare Tunnel); tanıtım ve yasal sayfaların yayını (Cloudflare Pages) | Uygulamayla aranızdaki trafiğin tamamı: IP adresiniz, istekleriniz ve yüklediğiniz CV dosyası dahil. Bağlantı şifrelidir; ancak HTTPS Cloudflare'in sunucularında açılıp tünelle yeniden şifrelendiği için içerik aktarım sırasında Cloudflare'in sistemlerinden geçer. Cloudflare, veri işleme şartlarına (Data Processing Addendum) göre bu veriyi sadece hizmeti sunmak için işler. | ABD; trafik Cloudflare'in size en yakın veri merkezinden geçer |
 | Backblaze, Inc. (Backblaze B2) | Şifreli günlük yedek | Veritabanı yedeği (bizim tarafımızda şifrelenir; sağlayıcı içeriği okuyamaz) | AB, EU Central bölgesi (Amsterdam, Hollanda); şirket ABD merkezli |
-| E-posta gönderim servisi [henüz seçilmedi] | Doğrulama ve şifre sıfırlama e-postaları | E-posta adresi | [ülke] |
+
+Doğrulama ve şifre sıfırlama e-postaları için henüz bir gönderim servisi kullanılmıyor; servis seçildiğinde bu tabloya eklenir ve metnin yeni sürümü yayımlanır.
 
 Yetkili kamu kurum ve kuruluşlarına, kanunen zorunlu olduğu hallerde ve istenen ölçüde aktarılabilir.
 
-Cloudflare ABD merkezli olduğu için bu paylaşım KVKK md. 9 kapsamında yurt dışına aktarımdır. Aktarımın dayanağı: [standart sözleşme / uygun güvence — hukuki inceleme bekliyor]. Yedek ve diğer sağlayıcılar yurt dışındaysa aynı kapsamdadır; sağlayıcı ve ülke yukarıdaki tablodadır.
+Cloudflare ABD merkezli olduğu için bu paylaşım KVKK md. 9 kapsamında yurt dışına aktarımdır. Cloudflare ve Backblaze ile aramızdaki ilişkiye bu şirketlerin veri işleme şartları uygulanır; bu şartlar AB standart sözleşme hükümlerine dayanır. KVKK md. 9'da öngörülen standart sözleşme bu şirketlerle ayrıca imzalanmamıştır. Sağlayıcı ve ülke yukarıdaki tablodadır.
 
 ## 5. Ne kadar süre saklıyoruz?
 
@@ -91,6 +89,6 @@ Veri sorumlusuna başvurarak:
 
 haklarına sahipsiniz.
 
-Uygulama içinden de: **Profil → Verilerim** bölümünden verilerinizi indirebilir ve açık rızanızı geri alabilir, **Geçmiş** sayfasından analizlerinizi, **Profil → Hesabını sil** ile hesabınızı silebilirsiniz.
+Uygulama içinden de: **Profil → Verilerim** bölümünden verilerinizi indirebilir, **Geçmiş** sayfasından analizlerinizi, **Profil → Hesabını sil** ile hesabınızı silebilirsiniz.
 
-**Başvuru:** Talebinizi kayıtlı e-posta adresinizden [kvkk@alanadi] adresine veya yazılı olarak [adres] adresine iletebilirsiniz. Başvurunuzda adınız soyadınız, tebligat adresiniz veya e-posta adresiniz ve talep konunuz bulunmalıdır. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır (işlemin ayrıca bir maliyet gerektirmesi halinde Kurul'un belirlediği tarife uygulanabilir). Başvurunuzun reddedilmesi, cevabı yetersiz bulmanız veya süresinde cevap verilmemesi halinde, cevabı öğrendiğiniz tarihten itibaren 30 gün, her halde başvuru tarihinden itibaren 60 gün içinde Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz (KVKK md. 14).
+**Başvuru:** Talebinizi kayıtlı e-posta adresinizden kvkk@cvnebakalim.com adresine iletebilirsiniz. Başvurunuzda adınız soyadınız, tebligat adresiniz veya e-posta adresiniz ve talep konunuz bulunmalıdır. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır (işlemin ayrıca bir maliyet gerektirmesi halinde Kurul'un belirlediği tarife uygulanabilir). Başvurunuzun reddedilmesi, cevabı yetersiz bulmanız veya süresinde cevap verilmemesi halinde, cevabı öğrendiğiniz tarihten itibaren 30 gün, her halde başvuru tarihinden itibaren 60 gün içinde Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz (KVKK md. 14).
