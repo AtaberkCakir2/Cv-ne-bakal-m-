@@ -3,7 +3,7 @@
 import argparse
 import os
 from collections.abc import Callable, Collection, Iterator
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -11,8 +11,8 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from app.db.enums import ScrapeStatus
-from app.db.models import JobSource, ScrapeRun
-from sqlalchemy import Engine, create_engine, func, select
+from app.db.models import JobPosting, JobSource, ScrapeRun
+from sqlalchemy import Engine, create_engine, func, select, update
 from sqlalchemy.orm import Session
 
 from collector.http import PoliteClient
@@ -151,3 +151,34 @@ def test_second_night_only_fetches_new_postings(factory: Callable[[], Session]) 
 def test_quiet_night_still_refreshes_stats(factory: Callable[[], Session]) -> None:
     report = run_nightly(factory, [good("kaynak-a")], jitter=None)
     assert report.ok and not report.normalized and report.stats_rows is not None
+
+
+def test_expired_postings_are_deactivated_every_night(factory: Callable[[], Session]) -> None:
+    eski = Posting(
+        external_id="eski",
+        title_raw="Backend Developer",
+        description_clean="Python and Django",
+        language="en",
+        posted_at=date(2000, 1, 1),
+    )
+    tarihsiz = Posting(
+        external_id="tarihsiz", title_raw="Backend Developer", description_clean="Go and gRPC", language="en"
+    )
+    with factory() as s:
+        run_import(s, info("kaynak-a"), [eski, tarihsiz, posting("yeni", "Rust and Tokio")])
+        # Tarihi olmayan ilanda eklendiği gün sayılır: 11 ay önce eklenmiş gibi.
+        s.execute(
+            update(JobPosting)
+            .where(JobPosting.external_id == "tarihsiz")
+            .values(created_at=datetime.now(UTC) - timedelta(days=335))
+        )
+        s.commit()
+
+    report = run_nightly(factory, [good("kaynak-a")], jitter=None)  # yeni ilan yok: yine çalışır
+    assert report.expired == 2 and report.ok
+    with factory() as s:
+        active = dict(s.execute(select(JobPosting.external_id, JobPosting.is_active)).tuples().all())
+    assert active == {"eski": False, "tarihsiz": False, "yeni": True}
+
+    # Ertesi gece kapatılacak yeni ilan yok; pasif ilan geri açılmaz.
+    assert run_nightly(factory, [good("kaynak-a")], jitter=None).expired == 0
