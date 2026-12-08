@@ -40,7 +40,7 @@ class FakeRepository:
         self.added.append((user_id, target_role_id, cv_sha256, cv_pages))
         return uuid.uuid4()
 
-    def mark_failed(self, analysis_id: uuid.UUID, code: object) -> None:
+    def discard(self, analysis_id: uuid.UUID) -> None:
         raise AssertionError
 
     def get_owned(self, analysis_id: uuid.UUID, user_id: uuid.UUID) -> None:
