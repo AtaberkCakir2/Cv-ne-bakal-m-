@@ -189,7 +189,7 @@ def nightly(force: bool = False) -> dict[str, Any]:
     if not report.ok:
         # İzleme (T-066) Celery'nin hata kaydından uyarı üretecek; kaynak düşmesi sessiz kalmasın.
         log.error("Gece toplamasında başarısız kaynak var")
-    return {"inserted": report.inserted, "stats_rows": report.stats_rows, "ok": report.ok}
+    return {"inserted": report.inserted, "expired": report.expired, "stats_rows": report.stats_rows, "ok": report.ok}
 
 
 @app.task(name=RESOURCES_SEARCH_TASK, soft_time_limit=1800, time_limit=2100)
@@ -225,4 +225,10 @@ def resources_check() -> dict[str, Any]:
         rep["dead_ratio"] * 100,
         resources.MAX_DEAD_RATIO_PCT,
     )
-    return {"checked": r.checked, "dead": r.dead, "revived": r.revived, "dead_ratio": rep["dead_ratio"]}
+    return {
+        "checked": r.checked,
+        "dead": r.dead,
+        "revived": r.revived,
+        "dead_ratio": rep["dead_ratio"],
+        "youtube_skipped": r.youtube_skipped,
+    }

@@ -1,4 +1,4 @@
-"""Gece toplaması (T-034): izinli kaynaklar sırayla → normalize → role_skill_stats.
+"""Gece toplaması (T-034): izinli kaynaklar sırayla → süresi dolanlar → normalize → role_skill_stats.
 
 Her kaynak ayrı çalışır ve `scrape_runs`'a ayrı kaydedilir (store.run_import); biri düşerse diğerleri devam eder.
 403 veya tekrar denemelere rağmen 429 alan kaynak pasife alınır (kaynak-uygunluk.md kural 3) ve sonraki gecelerde
@@ -21,7 +21,7 @@ from collector.http import PoliteClient
 from collector.posting import Posting, SourceInfo
 from collector.sources import arbeitnow, himalayas, hn, jobicy, remoteok, remotive
 from collector.store import RunResult, error_summary, run_import
-from etl import stats
+from etl import expire, stats
 from etl.pipeline import normalize
 
 log = logging.getLogger(__name__)
@@ -62,6 +62,7 @@ class SourceOutcome:
 @dataclass
 class NightlyReport:
     sources: list[SourceOutcome] = field(default_factory=list)
+    expired: int = 0
     normalized: bool = False
     stats_rows: int | None = None
 
@@ -79,6 +80,7 @@ class NightlyReport:
             + (f" ({s.error})" if s.error else "")
             for s in self.sources
         ]
+        lines.append(f"süresi dolan: {self.expired} ilan pasife alındı ({expire.MAX_AGE_MONTHS} ay)")
         lines.append(f"normalize: {'evet' if self.normalized else 'hayır (yeni ilan yok)'}")
         lines.append(f"role_skill_stats: {self.stats_rows if self.stats_rows is not None else 'YENİLENEMEDİ'} satır")
         return "\n".join(lines)
@@ -143,6 +145,9 @@ def run_nightly(
         log.info("%s: %s, +%d", outcome.name, outcome.status, outcome.result.inserted)
         report.sources.append(outcome)
 
+    # Kaynaklardan bağımsız, her gece: süresi dolan ilan benzer ilan karşılaştırmasına ve istatistiğe girmesin.
+    with session_factory() as session:
+        report.expired = expire.deactivate_expired(session)
     # Yeni ilan yoksa normalize gereksiz; ama 6 aylık pencere her gün kaydığı için istatistik yine yenilenir.
     if report.inserted:
         with session_factory() as session:
