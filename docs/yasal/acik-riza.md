@@ -2,7 +2,7 @@
 
 **Sürüm:** 2026-12-taslak
 
-> TASLAK — hukuki inceleme bekliyor. Taslaklarda CV analizinin hukuki sebebi "sözleşmenin ifası" (KVKK md. 5/2-c) olarak yazıldı; o seçilirse bu metin **kullanılmaz**. Bu metin sadece ekip ve danışman analiz için açık rızayı seçerse kullanılır (README madde 3). Hizmetin ana işlevi CV analizi olduğundan, analiz için zorunlu tutulan bir açık rıza "bağlı rıza" sayılabilir; bu risk değerlendirilmeden seçilmemeli. Kullanılırsa kayıt ekranında değil **CV yükleme ekranında**, aydınlatma metninden ayrı gösterilir.
+> TASLAK — **kullanılmıyor.** Karar #45 ile CV analizinin hukuki sebebi "sözleşmenin ifası" (KVKK md. 5/2-c) seçildi; bu metin yayımlanmaz ve kayıtta açık rıza istenmez. Açık rızaya geçilirse kayıt ekranında değil **CV yükleme ekranında**, aydınlatma metninden ayrı ve isteğe bağlı gösterilmeli (zorunlu tutulan açık rıza "bağlı rıza" sayılır).
 
 ## Onay kutuları
 
