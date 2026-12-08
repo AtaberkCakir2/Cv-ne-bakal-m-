@@ -23,7 +23,7 @@ Windows'ta adreslerde `localhost` yerine `127.0.0.1` yazın (`localhost` önce I
 
 ## Kimlik doğrulama
 
-1. `POST /auth/register`: e-posta, şifre (8-128 karakter) ve üç zorunlu onay (`kvkk_aydinlatma`, `acik_riza`, `kullanim_kosullari`). Doğrulama bağlantısı e-postayla gider. E-postayı doğrulamadan da giriş yapılabilir.
+1. `POST /auth/register`: e-posta, şifre (8-128 karakter) ve iki zorunlu onay (`kvkk_aydinlatma`, `kullanim_kosullari`; `acik_riza` istenmez, gönderilirse kaydedilir, karar #45). Doğrulama bağlantısı e-postayla gider. E-postayı doğrulamadan da giriş yapılabilir.
    - **Şimdilik gerçek e-posta gönderilmiyor** (e-posta servisi seçilmedi). `ENVIRONMENT=local` iken doğrulama ve sıfırlama bağlantıları API loguna yazılır.
 2. `POST /auth/login` → `access_token` (15 dk), `refresh_token` (7 gün), `expires_in` (saniye).
 3. Korumalı her istekte: `Authorization: Bearer <access_token>`.
@@ -75,7 +75,6 @@ Analiz bitince `GET /analyses/{id}` yanıtı [`contracts/examples/analysis_resul
 | Bozuk veya şifreli PDF | 422, `code: PDF_UNREADABLE` |
 | En fazla 5 sayfa | 422, `code: PDF_TOO_LARGE` |
 | `target_role_id` bilinmeyen bir pozisyon | 422, "Pozisyon bulunamadı." (`code` yok) |
-| Açık rıza geri alınmışsa analiz başlamaz | 403, `code: CONSENT_WITHDRAWN` |
 | Kuyruk dolu | 503 + `Retry-After` |
 
 CV dosyası diske yazılmaz ve saklanmaz. Kalıcı olarak sadece SHA-256 özeti, sayfa sayısı ve çıkarılan yetkinlikler tutulur. Analiz başarısız olursa `error.code` şunlardan biridir: `PDF_UNREADABLE`, `PDF_TOO_LARGE`, `NO_TEXT_FOUND`, `LLM_TIMEOUT`, `INTERNAL`. `error.message` kullanıcıya gösterilebilir.

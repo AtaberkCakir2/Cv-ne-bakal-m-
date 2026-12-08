@@ -1,0 +1,114 @@
+"""Beta ölçüm betiği (T-082): SUS puanlama, güven aralığı, gözlem kaydı özeti. Veriler sahtedir."""
+
+import importlib.util
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+BETIK = Path(__file__).resolve().parents[1] / "scripts" / "beta_olcum.py"
+
+
+@pytest.fixture(scope="module")
+def b() -> Any:
+    spec = importlib.util.spec_from_file_location("beta_olcum", BETIK)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["beta_olcum"] = module  # dataclass, modülü sys.modules'te arar
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_sus_puani_brooke(b: Any) -> None:
+    assert b.sus_puani([5, 1] * 5) == 100.0
+    assert b.sus_puani([1, 5] * 5) == 0.0
+    assert b.sus_puani([3] * 10) == 50.0
+    assert b.sus_puani([4, 2, 4, 2, 4, 2, 4, 2, 4, 2]) == 75.0
+
+
+def test_eksik_madde_puanlanmaz(b: Any) -> None:
+    assert b.sus_puani([3] * 9 + [None]) is None
+    assert b.sus_puani([3] * 9) is None
+
+
+@pytest.mark.parametrize(
+    ("deger", "beklenen"),
+    [("4", 4), (" 2 = Katılmıyorum", 2), ("", None), ("6", None), ("10", None), ("abc", None)],
+)
+def test_cevap(b: Any, deger: str, beklenen: int | None) -> None:
+    assert b.cevap(deger) == beklenen
+
+
+def test_sus_ozeti_guven_araligi(b: Any) -> None:
+    ozet = b.sus_ozeti([70.0, 80.0, 90.0, None])
+    assert (ozet.n, ozet.eksik) == (3, 1)
+    assert ozet.ortalama == pytest.approx(80.0)
+    # sd = 10, t(2) = 4.303 → yarı genişlik 4.303 * 10 / √3
+    assert ozet.alt == pytest.approx(80 - 24.844, abs=0.01)
+    assert ozet.ust == pytest.approx(80 + 24.844, abs=0.01)
+
+
+def test_sus_ozeti_tek_ve_bos(b: Any) -> None:
+    tek = b.sus_ozeti([72.5])
+    assert (tek.n, tek.ortalama, tek.alt) == (1, 72.5, None)
+    assert b.sus_ozeti([None]).ortalama is None
+
+
+def test_kabul_edilebilirlik(b: Any) -> None:
+    assert b.kabul_edilebilirlik(70) == "kabul edilebilir"
+    assert b.kabul_edilebilirlik(69.9) == "sınırda"
+    assert b.kabul_edilebilirlik(49.9) == "kabul edilemez"
+
+
+def test_sus_sutunlari_metinden_ve_koddan(b: Any) -> None:
+    metinli = [f"{i}. {m}." for i, m in enumerate(b.SUS_MADDELERI, start=1)]
+    assert b.sus_sutunlari(["Zaman damgası", *metinli]) == metinli
+    kodlu = [f"S{i}" for i in range(1, 11)]
+    assert b.sus_sutunlari(kodlu) == kodlu
+    with pytest.raises(ValueError, match="SUS 10"):
+        b.sus_sutunlari(kodlu[:9])
+
+
+def test_gorev_ozetleri(b: Any) -> None:
+    satirlar = []
+    for kod, sonuc, sure in [("K-01", "Yardımsız tamamlandı", "40"), ("K-02", "Yardımla tamamlandı", "60,5"),
+                             ("K-03", "Tamamlanamadı", "")]:  # fmt: skip
+        satir = {"Katılımcı kodu": kod}
+        for g in range(1, 7):
+            satir[f"G{g} sonucu"] = sonuc
+            satir[f"G{g} süresi (sn)"] = sure
+        satir["G3 analiz bekleme süresi (sn)"] = "90"
+        satirlar.append(satir)
+    ozetler = b.gorev_ozetleri(satirlar)
+    assert [o.gorev for o in ozetler] == ["G1", "G2", "G3", "G4", "G5", "G6", "G3 bekleme"]
+    assert ozetler[0].sayilar == {"Yardımsız tamamlandı": 1, "Yardımla tamamlandı": 1, "Tamamlanamadı": 1}
+    assert ozetler[2].medyan_sn == pytest.approx(50.25)
+    assert ozetler[-1].medyan_sn == 90
+
+
+def test_main_anket_ciktisi(b: Any, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    csv_yolu = tmp_path / "anket.csv"
+    basliklar = ",".join(f"S{i}" for i in range(1, 11))
+    csv_yolu.write_text(f"﻿{basliklar}\n{','.join(['4', '2'] * 5)}\n{','.join(['3'] * 9)},\n", encoding="utf-8")
+    assert b.main(["--anket", str(csv_yolu)]) == 0
+    cikti = capsys.readouterr().out
+    assert "1 geçerli anket (1 eksik maddeli" in cikti
+    assert "ortalama 75.0" in cikti
+
+
+def test_main_noktali_virgullu_csv(b: Any, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # Türkçe Excel'in "CSV" kaydı; madde metinlerinde virgül de var, ayraç yine noktalı virgül seçilmeli.
+    csv_yolu = tmp_path / "gozlem.csv"
+    basliklar = ["Katılımcı kodu"] + [f"G{g} sonucu" for g in range(1, 7)] + ["G1 süresi, saniye"]
+    satir = ["K-01"] + ["Yardımsız tamamlandı"] * 5 + ["Tamamlanamadı", "75"]
+    csv_yolu.write_text(";".join(basliklar) + "\n" + ";".join(satir) + "\n", encoding="utf-8-sig")
+    assert b.main(["--gozlem", str(csv_yolu)]) == 0
+    cikti = capsys.readouterr().out
+    assert "G1: 1 / 0 / 0" in cikti and "75 sn" in cikti
+    assert "G6: 0 / 0 / 1" in cikti
+
+
+def test_main_secimsiz_hata(b: Any) -> None:
+    with pytest.raises(SystemExit):
+        b.main([])

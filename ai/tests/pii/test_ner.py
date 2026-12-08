@@ -44,6 +44,14 @@ def test_skill_words_are_not_names() -> None:
     assert _words(text, detector(text, "tr")) == ["Ayşe", "Kaya"]
 
 
+def test_surname_that_is_a_skill_word_is_kept_next_to_a_name() -> None:
+    text = "Referans: Nehir Bulut. Nehir Bulut Bilişim ekibinde; Bulut mimarisi."
+    detector = BertNerDetector(
+        {"bulut", "bilişim"}, pipe=_fake_pipe(("Nehir Bulut", "PER", 0.9), ("Bulut", "PER", 0.9))
+    )
+    assert _words(text, detector(text, "tr")) == ["Nehir", "Bulut", "Nehir"]
+
+
 def test_other_labels_and_low_scores_are_ignored() -> None:
     text = "Ankara'da Mert Bilişim'de Deniz ile."
     pipe = _fake_pipe(("Ankara", "LOC", 0.99), ("Mert Bilişim", "ORG", 0.9), ("Deniz", "PER", 0.3))

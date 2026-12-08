@@ -109,7 +109,8 @@ async function doRefresh(): Promise<boolean> {
 export function refreshSession(): Promise<boolean> {
   if (refreshing) return refreshing;
   if (!readRefresh()) return Promise.resolve(false);
-  const run = navigator.locks ? navigator.locks.request(REFRESH_KEY, doRefresh) : doRefresh();
+  // TS 5.9 lib'inde request, async geri çağrının tipini Promise<Promise<T>> verir; then ile düzleştirilir.
+  const run = navigator.locks ? navigator.locks.request(REFRESH_KEY, doRefresh).then((ok) => ok) : doRefresh();
   refreshing = run.finally(() => {
     refreshing = null;
   });

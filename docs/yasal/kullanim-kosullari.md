@@ -1,14 +1,12 @@
 # Cv'ne Bakalım! Kullanım Koşulları
 
-**Sürüm:** 2026-12-taslak · **Yürürlük:** [yayın tarihi]
-
-> TASLAK — hukuki inceleme bekliyor. Açık noktalar: [README](README.md).
+**Sürüm:** 2026-12 · **Yürürlük:** 06.12.2026
 
 Bu koşullar, Cv'ne Bakalım! uygulamasını (web, masaüstü ve Android; birlikte "Hizmet") kullanmanızı düzenler. Hesap oluştururken bu koşulları kabul etmiş olursunuz.
 
 ## 1. Hizmet nedir?
 
-Cv'ne Bakalım!, yüklediğiniz CV'deki yetkinlikleri seçtiğiniz hedef pozisyon için toplanan güncel iş ilanlarıyla karşılaştırır, eksik yetkinlikleri talep sırasına göre gösterir ve bu eksikleri kapatmak için eğitim kaynakları önerir. Hizmet, [üniversite adı] bitirme projesi olarak [veri sorumlusu] tarafından sunulur ve ücretsizdir.
+Cv'ne Bakalım!, yüklediğiniz CV'deki yetkinlikleri seçtiğiniz hedef pozisyon için toplanan güncel iş ilanlarıyla karşılaştırır, eksik yetkinlikleri talep sırasına göre gösterir ve bu eksikleri kapatmak için eğitim kaynakları önerir. Hizmet, İstanbul Nişantaşı Üniversitesi Bilgisayar Mühendisliği Bölümü bitirme projesi olarak Ataberk Çakır, Burak Doğan ve Anıl Akyıl tarafından sunulur ve ücretsizdir.
 
 ## 2. Kimler kullanabilir?
 
@@ -54,11 +52,11 @@ Kanunun izin verdiği ölçüde; sonuçlara dayanarak verdiğiniz kararlardan, �
 
 ## 9. Fikri haklar
 
-Uygulamanın yazılımı ve tasarımı [hak sahibi]'ne aittir. İlan metinleri kaynak sitelere ve ilan sahiplerine aittir; derlenen istatistikler üzerindeki haklar kaynakların lisanslarına bağlıdır. [Kaynak kodu açık kaynak yayımlanırsa lisansı buraya yazılır.] Yüklediğiniz CV ve sonuçlarınız size aittir.
+Uygulamanın yazılımı ve tasarımı proje ekibine (Ataberk Çakır, Burak Doğan, Anıl Akyıl) aittir. İlan metinleri kaynak sitelere ve ilan sahiplerine aittir; derlenen istatistikler üzerindeki haklar kaynakların lisanslarına bağlıdır. Yüklediğiniz CV ve sonuçlarınız size aittir.
 
 ## 10. Değişiklikler
 
-Bu koşullar değişirse yeni sürüm yürürlüğe girmeden en az 15 gün önce bildirilir ve uygulamada yayımlanır; sonraki girişinizde yeniden onayınız istenir. Kabul etmezseniz hesabınızı kapatabilirsiniz.
+Bu koşullar değişirse yeni sürüm yürürlüğe girmeden en az 15 gün önce bildirilir ve uygulamada yayımlanır; yeni sürüm için onayınız uygulamada istenir. Kabul etmezseniz hesabınızı kapatabilirsiniz.
 
 ## 11. Uygulanacak hukuk
 
@@ -66,4 +64,4 @@ Bu koşullara Türkiye Cumhuriyeti hukuku uygulanır. Uyuşmazlıklarda tüketic
 
 ## 12. İletişim
 
-[iletisim@alanadi]
+kvkk@cvnebakalim.com
