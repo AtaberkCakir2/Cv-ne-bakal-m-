@@ -27,7 +27,9 @@ from app.db.models import Consent, RefreshToken, User, UserToken
 from app.repositories.users import UserRepository
 from app.services.email import EmailMessage, EmailSender
 
-REQUIRED_CONSENTS = frozenset(ConsentType)
+# Karar #45: CV analizinin hukuki sebebi sözleşmenin ifası; açık rıza istenmez. Eski istemcilerin gönderdiği
+# acik_riza onayı reddedilmez, kaydedilir.
+REQUIRED_CONSENTS = frozenset({ConsentType.KVKK_AYDINLATMA, ConsentType.KULLANIM_KOSULLARI})
 
 
 class AuthError(Exception):

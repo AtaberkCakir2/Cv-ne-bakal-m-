@@ -1,8 +1,6 @@
 # Cv'ne Bakalım! Gizlilik Politikası
 
-**Sürüm:** 2026-12-taslak · **Son güncelleme:** [yayın tarihi]
-
-> TASLAK — hukuki inceleme bekliyor. Bu sayfa giriş yapmadan açılabilmeli; Google Play'e gizlilik politikası URL'si olarak bu sayfa verilir. Ayrıntılı ve bağlayıcı metin [Aydınlatma Metni](aydinlatma-metni.md)'dir; ikisi çelişmemeli.
+**Sürüm:** 2026-12 · **Son güncelleme:** 06.12.2026
 
 ## Kısaca
 
@@ -23,7 +21,7 @@ Ayrıntılar, amaçlar ve hukuki sebepler: [Aydınlatma Metni](aydinlatma-metni.
 
 ## Kimlerle paylaşıyoruz?
 
-Uygulama, proje ekibinden bir üyeye ait, Türkiye'de bulunan bir bilgisayarda çalışır; ayrı bir barındırma şirketi yoktur. Sadece hizmeti çalıştıran tedarikçilerle, gereken ölçüde paylaşıyoruz: alan adı, HTTPS ve erişim tüneli için Cloudflare (ABD; trafiğin tamamı, CV dosyası dahil, Cloudflare üzerinden geçer: HTTPS bağlantısı Cloudflare'de açılıp tünelle yeniden şifrelenir), şifreli yedek depolama için Backblaze B2 (AB, Amsterdam bölgesi; şirket ABD merkezli) ve e-posta gönderim servisi [ad, ülke]. Ayrıntı: [Aydınlatma Metni, bölüm 4](aydinlatma-metni.md#4-kimlere-aktarılıyor).
+Uygulama, proje ekibinden bir üyeye ait, Türkiye'de bulunan bir bilgisayarda çalışır; ayrı bir barındırma şirketi yoktur. Sadece hizmeti çalıştıran tedarikçilerle, gereken ölçüde paylaşıyoruz: alan adı, HTTPS ve erişim tüneli için Cloudflare (ABD; trafiğin tamamı, CV dosyası dahil, Cloudflare üzerinden geçer: HTTPS bağlantısı Cloudflare'de açılıp tünelle yeniden şifrelenir), şifreli yedek depolama için Backblaze B2 (AB, Amsterdam bölgesi; şirket ABD merkezli). Doğrulama e-postaları için henüz bir gönderim servisi kullanılmıyor. Ayrıntı: [Aydınlatma Metni, bölüm 4](aydinlatma-metni.md#4-kimlere-aktarılıyor).
 
 ## YouTube API Hizmetleri
 
@@ -46,11 +44,11 @@ Hesabınız açık olduğu sürece. Hesabınızı veya bir analizi sildiğinizde
 
 ## Hesabınızı ve verilerinizi silme
 
-Uygulamada **Profil → Hesabını sil**. Uygulamaya erişemiyorsanız [Hesap silme](hesap-silme.md) sayfasındaki adımlarla veya kayıtlı e-posta adresinizden [kvkk@alanadi] adresine yazarak silme isteyebilirsiniz. Hesap bilgileri, analizler ve onay kayıtları 30 gün içinde, işlem kayıtları 180 gün içinde, yedekler en geç 65 gün içinde silinir; süreler hesabın kapatıldığı tarihten itibaren işler. Tablo halinde: [Aydınlatma Metni, bölüm 5](aydinlatma-metni.md#5-ne-kadar-süre-saklıyoruz).
+Uygulamada **Profil → Hesabını sil**. Uygulamaya erişemiyorsanız [Hesap silme](hesap-silme.md) sayfasındaki adımlarla veya kayıtlı e-posta adresinizden kvkk@cvnebakalim.com adresine yazarak silme isteyebilirsiniz. Hesap bilgileri, analizler ve onay kayıtları 30 gün içinde, işlem kayıtları 180 gün içinde, yedekler en geç 65 gün içinde silinir; süreler hesabın kapatıldığı tarihten itibaren işler. Tablo halinde: [Aydınlatma Metni, bölüm 5](aydinlatma-metni.md#5-ne-kadar-süre-saklıyoruz).
 
 ## Güvenlik
 
-Bağlantılar HTTPS ile şifrelenir. Şifreler argon2id ile özetlenerek saklanır. Oturum anahtarları kısa ömürlüdür ve veritabanında sadece özetleri tutulur. Yedekler şifrelenmiş olarak bu bilgisayarın dışında saklanır. [Disk şifrelemesi teyit edilecek: Bilgisayarın diski şifrelidir.] Uygulamaya erişim yetkisi en az kişiyle sınırlıdır; uygulama internete port açılmadan, sadece şifreli tünel üzerinden erişilebilir. Veri ihlali olursa, ihlalin öğrenilmesinden itibaren en geç 72 saat içinde Kişisel Verileri Koruma Kurulu'na, etkilenen kişilere ise en kısa sürede bildirim yapılır (KVKK md. 12; Kurul Kararı 2019/10).
+Bağlantılar HTTPS ile şifrelenir. Şifreler argon2id ile özetlenerek saklanır. Oturum anahtarları kısa ömürlüdür ve veritabanında sadece özetleri tutulur. Yedekler şifrelenmiş olarak bu bilgisayarın dışında saklanır. Uygulamaya erişim yetkisi en az kişiyle sınırlıdır; uygulama internete port açılmadan, sadece şifreli tünel üzerinden erişilebilir. Veri ihlali olursa, ihlalin öğrenilmesinden itibaren en geç 72 saat içinde Kişisel Verileri Koruma Kurulu'na, etkilenen kişilere ise en kısa sürede bildirim yapılır (KVKK md. 12; Kurul Kararı 2019/10).
 
 ## Çocuklar
 
@@ -58,7 +56,7 @@ Hizmet 18 yaş ve üzeri kullanıcılar içindir.
 
 ## Haklarınız ve iletişim
 
-Veri sorumlusu: [ad / unvan, adres]. KVKK md. 11 kapsamındaki haklarınız ve başvuru yolu: [Aydınlatma Metni, bölüm 6](aydinlatma-metni.md#6-haklarınız-kvkk-md-11). Sorularınız için: [kvkk@alanadi].
+Veri sorumlusu: Ataberk Çakır, Burak Doğan ve Anıl Akyıl (Cv'ne Bakalım! proje ekibi). KVKK md. 11 kapsamındaki haklarınız ve başvuru yolu: [Aydınlatma Metni, bölüm 6](aydinlatma-metni.md#6-haklarınız-kvkk-md-11). Sorularınız için: kvkk@cvnebakalim.com.
 
 ## Değişiklikler
 
