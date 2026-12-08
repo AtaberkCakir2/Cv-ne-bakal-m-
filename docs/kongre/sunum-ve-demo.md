@@ -49,7 +49,7 @@ Stantta internet veya sunucu sorun çıkarırsa bu video oynatılır. Tam analiz
 | Süre | Ekran | Kaynak | Seslendirme / alt yazı |
 |---|---|---|---|
 | 0:00–0:10 | Başlık kartı | Video düzenleyici | "CareerAI: CV'ni güncel ilanlarla karşılaştır, eksiğini gör, nereden öğreneceğini bil." |
-| 0:10–0:30 | Kayıt ekranı, 3 onay kutusu, "E-postanı kontrol et" | Gerçek uygulama | "Kayıtta KVKK aydınlatması ve açık rıza ayrı ayrı alınıyor." |
+| 0:10–0:30 | Kayıt ekranı, 2 onay kutusu ve metin bağlantıları, "E-postanı kontrol et" | Gerçek uygulama | "Kayıtta KVKK aydınlatma metni ve kullanım koşulları ayrı ayrı onaylanıyor; metinler tek tıkla açılıyor." |
 | 0:30–0:40 | Giriş → Profil | Gerçek uygulama | "Oturum güvenli token yenilemeyle korunuyor." |
 | 0:40–0:55 | Hedef pozisyon seçimi | Gerçek uygulama | "Öğrenci hedefini seçiyor: Backend Developer." |
 | 0:55–1:10 | CV yükleme → analiz ediliyor | Gerçek uygulama | "CV yükleniyor; kişisel veriler maskeleniyor, dosya saklanmıyor." |

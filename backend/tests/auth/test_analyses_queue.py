@@ -10,7 +10,7 @@ from decimal import Decimal
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -118,27 +118,12 @@ def test_upload_saves_only_hash_and_pages_then_queues(
     assert saved.cv_pages == 3
 
 
-def test_withdrawn_explicit_consent_blocks_new_analysis_until_given_again(
-    client: TestClient, queue: Queue, role: int, db_sessionmaker: sessionmaker[Session]
-) -> None:
+def test_analysis_does_not_need_explicit_consent(client: TestClient, queue: Queue, role: int) -> None:
+    # Karar #45: hukuki sebep sözleşmenin ifası; eski istemcide geri alınan açık rıza analizi durdurmaz.
     headers = signed_in(client)
-    consents = "/api/v1/users/me/consents"
-    assert client.delete(f"{consents}/acik_riza", headers=headers).status_code == 200
-
-    def analyses() -> int | None:
-        with db_sessionmaker() as session:
-            return session.scalar(select(func.count()).select_from(Analysis))
-
-    before = analyses()
-    response = upload(client, headers, role)
-    assert response.status_code == 403
-    assert response.json()["code"] == "CONSENT_WITHDRAWN"
-    assert queue.calls == []
-    assert analyses() == before  # CV okunmadı, kayıt açılmadı
-
-    body = {"consents": [{"consent_type": "acik_riza", "version": "2026-12-taslak"}]}
-    assert client.post(consents, headers=headers, json=body).status_code == 200
+    assert client.delete("/api/v1/users/me/consents/acik_riza", headers=headers).status_code == 200
     assert upload(client, headers, role).status_code == 202
+    assert len(queue.calls) == 1
 
 
 def test_unknown_role_is_rejected(client: TestClient, queue: Queue) -> None:
@@ -183,7 +168,7 @@ def runner(sessions: sessionmaker[Session], analyzer: Analyzer) -> tuple[Analysi
     return AnalysisRunner(sessions, store, analyzer), store
 
 
-def test_queued_cv_is_not_analyzed_after_consent_is_withdrawn(
+def test_queued_cv_is_analyzed_even_if_explicit_consent_is_withdrawn(
     client: TestClient, queue: Queue, role: int, db_sessionmaker: sessionmaker[Session]
 ) -> None:
     analysis_id = queued(client, queue, role)
@@ -193,9 +178,8 @@ def test_queued_cv_is_not_analyzed_after_consent_is_withdrawn(
     work, store = runner(db_sessionmaker, analyzer)
     store.put(analysis_id, b"%PDF")
     work.run(analysis_id, last_attempt=False)
-    saved = row(db_sessionmaker, analysis_id)
-    assert saved.status is AnalysisStatus.FAILED
-    assert analyzer.calls == 0
+    assert row(db_sessionmaker, analysis_id).status is AnalysisStatus.DONE
+    assert analyzer.calls == 1
     assert store.items == {}
 
 
