@@ -79,7 +79,9 @@ try {
   await page.getByLabel("Şifre", { exact: true }).fill(SIFRE);
   await page.getByLabel("Şifre (tekrar)").fill(SIFRE);
   await page.getByLabel("KVKK aydınlatma metnini okudum.").check();
-  await page.getByLabel(/açık rıza veriyorum/).check();
+  // Açık rıza kutusu karar #45 (#209) ile kalkıyor; kutu varsa işaretlenir, yoksa atlanır.
+  const acikRiza = page.getByLabel(/açık rıza veriyorum/);
+  if ((await acikRiza.count()) > 0) await acikRiza.check();
   await page.getByLabel("Kullanım koşullarını kabul ediyorum.").check();
   await page.getByRole("button", { name: "Kayıt ol" }).click();
   await page.getByRole("heading", { name: "E-postanı kontrol et" }).waitFor();
