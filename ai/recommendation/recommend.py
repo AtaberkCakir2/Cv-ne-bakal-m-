@@ -27,7 +27,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 
-from extraction.llm import DEFAULT_MODEL, LlmError, LlmErrorCode, Transport, ollama_transport
+from extraction.llm import DEFAULT_MODEL, NUM_CTX, LlmError, LlmErrorCode, Transport, keep_alive, ollama_transport
 from matching.score import Missing
 from prompts import ModelInfo, Prompt, get_prompt, model_info
 
@@ -35,11 +35,20 @@ Provider = Literal["youtube", "udemy", "coursera", "btk_akademi", "docs", "blog"
 Level = Literal["beginner", "intermediate", "advanced"]
 
 PER_SKILL = 3  # yetkinlik başına önerilen kaynak
-CANDIDATES_PER_SKILL = 8  # LLM'e gösterilen aday (prompt kısa kalsın)
-# CPU'da üretim yavaş (~8 token/sn); LLM sadece öncelikli yetkinliklerin gerekçesini yazar, kalanlar kurallı.
+# LLM'e gösterilen aday (kurallı sıralamanın ilkleri). T-056: 8 aday × 5 yetkinlik prompt'u ~1900 token yapıyordu
+# (CPU'da ~32 sn); 5 adayla ~1340 token, ~16 sn.
+CANDIDATES_PER_SKILL = 5
+# CPU'da üretim yavaş (~7 token/sn); LLM sadece öncelikli yetkinliklerin gerekçesini yazar, kalanlar kurallı.
 LLM_SKILLS = 5
+# LLM yetkinlik başına bu kadar kaynak seçip gerekçe yazar; kalan yerleri kurallı seçim doldurur (T-056 ölçümü:
+# 3 seçim istenince model bazen 15 gerekçenin hepsini yazıyor, ~740 token, CPU'da 110 sn → zaman aşımı; 1 seçimde
+# en fazla 5 gerekçe, ~230 token).
+LLM_PICKS_PER_SKILL = 1
 TEMPERATURE = 0.2
-NUM_CTX = 8192
+# num_ctx çıkarımla aynı (extraction.llm.NUM_CTX): farklı değer modeli her çağrıda yeniden yükletir (T-056).
+# Çıktı sınırı: 5 seçim + gerekçe ölçümde en fazla ~230 token. Sınır sadece durmadan üreten yanıtı keser
+# (yarım JSON → kurallı öneri).
+NUM_PREDICT = 512
 MAX_REASON_CHARS = 240
 SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -196,9 +205,10 @@ def recommend(
     error: LlmErrorCode | None = None
     rejected = 0
     if use_llm and llm_targets:
+        llm_picks = min(per_skill, LLM_PICKS_PER_SKILL)
         try:
-            raw = _ask_llm(llm_targets, ranked, role_name, present, per_skill, transport, model, prompt)
-            chosen, rejected = _validate(raw, ranked, {m.skill for m in llm_targets}, per_skill)
+            raw = _ask_llm(llm_targets, ranked, role_name, present, llm_picks, transport, model, prompt)
+            chosen, rejected = _validate(raw, ranked, {m.skill for m in llm_targets}, llm_picks)
         except LlmError as e:
             error = e.code
 
@@ -235,7 +245,8 @@ def _ask_llm(
         "messages": [{"role": "system", "content": prompt.text}, {"role": "user", "content": "\n".join(lines)}],
         "stream": False,
         "format": SCHEMA,
-        "options": {"temperature": TEMPERATURE, "seed": 42, "num_ctx": NUM_CTX},
+        "keep_alive": keep_alive(),
+        "options": {"temperature": TEMPERATURE, "seed": 42, "num_ctx": NUM_CTX, "num_predict": NUM_PREDICT},
     }
     response = (transport or ollama_transport())(body)
     try:

@@ -12,6 +12,8 @@ import pytest
 
 from extraction.llm import (
     MAX_LLM_CHARS,
+    NUM_CTX,
+    NUM_PREDICT,
     SCHEMA,
     TEMPERATURE,
     ExtractionResult,
@@ -19,6 +21,7 @@ from extraction.llm import (
     LlmResponse,
     Transport,
     extract_skills_v2,
+    keep_alive,
     ollama_transport,
 )
 from extraction.taxonomy import DEFAULT_TAXONOMY
@@ -59,7 +62,23 @@ def test_request_uses_schema_low_temperature_and_versioned_prompt() -> None:
     assert body["stream"] is False
     assert body["messages"][0] == {"role": "system", "content": get_prompt("skill_extraction").text}
     assert body["messages"][1]["content"] == f"<cv>\n{CV}\n</cv>"
-    assert result.model == {"name": "llama3.1:8b", "prompt_version": "v2"}
+    assert result.model == {"name": "llama3.1:8b", "prompt_version": "v3"}
+
+
+def test_request_keeps_model_loaded_and_limits_output(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("OLLAMA_KEEP_ALIVE", raising=False)
+    calls: list[dict[str, Any]] = []
+    extract_skills_v2(CV, transport=fake([], calls))
+    body = calls[0]
+    assert body["keep_alive"] == "30m"
+    assert body["options"]["num_ctx"] == NUM_CTX
+    assert body["options"]["num_predict"] == NUM_PREDICT
+
+
+@pytest.mark.parametrize(("env", "expected"), [("1h", "1h"), ("-1", -1), ("0", 0), ("  ", "30m")])
+def test_keep_alive_comes_from_environment(monkeypatch: pytest.MonkeyPatch, env: str, expected: str | int) -> None:
+    monkeypatch.setenv("OLLAMA_KEEP_ALIVE", env)
+    assert keep_alive() == expected
 
 
 def test_llm_fills_unknown_level_and_years_of_v1_skill() -> None:
