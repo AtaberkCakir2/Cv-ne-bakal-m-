@@ -188,8 +188,19 @@ değerlendiricinin 1–5 arası puanlarıyla, süre ise analiz başına p50 ve p
 
 ## 3.6. Yapay Zekâ Araçlarının Kullanımı
 
-[DOLDUR: ara rapor 3.6 güncellenir; sentetik özgeçmiş metinleri ve geçici gold etiketlerinde Claude kullanımı
-(karar #20, #43) ve TÜBİTAK beyanı.]
+Bu raporun hazırlanmasında ve projedeki kodun bir bölümünün yazılmasında Anthropic'in Claude (Claude Opus 5.5)
+yapay zekâ aracından yararlanılmıştır. Araç; rapor metninin taslağının hazırlanması, kod yazımı ve kod incelemesi için
+kullanılmıştır. Değerlendirme setinde iki ayrı kullanım daha vardır. Gerçek kişilere ait özgeçmiş toplanmadığı için
+(karar #20) 50 sentetik özgeçmişin metinleri bu araçla üretilmiştir; adlar, okullar, şirketler ve iletişim bilgileri
+uydurmadır ve her özgeçmiş gerçek bir kişiye ait bilgi içermediği kontrol edilerek veri setine alınmıştır. Gold
+yetkinlik etiketleri de etiketleme kılavuzuna göre aynı araçla verilmiş, her ekip üyesi kendine düşen özgeçmişlerin
+bir kısmını metinle karşılaştırarak düzeltmiştir (karar #43; Bölüm 3.5). Etiketleri üreten araç sistemdeki dil
+modelinden (Llama 3.1 8B) farklıdır; yine de etiketlerin yapay zekâyla üretilmesi ölçümü iyimser gösterebilir ve bu
+durum sınırlılıklarda tartışılmaktadır (Bölüm 6.2).
+
+Üretilen içeriğin tamamı ekip tarafından okunmuş, denetlenmiş ve gerektiğinde düzeltilmiştir. Rapordaki sayısal
+sonuçlar ekibin çalıştırdığı ölçüm ve testlerden alınmıştır. Geliştirilen sistemin kendisinde dış yapay zekâ servisi
+kullanılmamakta, özgeçmiş analizi yerel olarak çalışan açık kaynak bir dil modeliyle yapılmaktadır.
 
 # 4. UYGULAMA
 
@@ -335,9 +346,17 @@ arka uç testleriyle doğrulanmaktadır. [DOLDUR: OWASP ZAP baseline sonucu.]
 
 ## 6.1. Sonuç
 
-[DOLDUR: genel sonuç. Yapay zekâ kısmı için: yerel 8B bir modelle, sözlük doğrulamasıyla birleştirildiğinde Türkçe ve
-İngilizce özgeçmişlerde F1 ≥ 0,80 hedefi karşılanmış; kişisel veri dışarı çıkmadan ve uydurma bağlantı üretmeden
-analiz yapılabildiği gösterilmiştir.]
+[DOLDUR: genel sonuç (ortak).]
+
+Yapay zekâ analiz hattında, yerel olarak çalışan 8 milyar parametreli bir dil modeli sözlük tabanlı çıkarım ve
+taksonomi doğrulamasıyla birleştirildiğinde, 50 sentetik özgeçmişte yetkinlik çıkarımı F1 0,88 ile hedefin (0,80)
+üzerinde ölçülmüştür; Türkçe (0,89) ve İngilizce (0,88) özgeçmişler arasında belirgin fark yoktur. Kişisel veriler dil
+modeline gitmeden maskelenmiş, değerlendirme setinde maskelemeden sonra açıkta kalan ad ve iletişim bilgisi
+bulunmamıştır. Öneri bağlantıları yalnızca doğrulanmış kaynak havuzundan alındığı için uydurma bağlantı üretilmemiştir.
+Böylece kişisel veriyi dışarı göndermeden ve dış bir yapay zekâ servisine bağlı kalmadan özgeçmiş analizi
+yapılabildiği gösterilmiştir. Seviye tahmininin dil modelinden alınması yetersiz kalmış (%36); süre ve yerin kodla
+hesaplanmasıyla %72'ye çıkmıştır. Bu, dil modelinin metinden çıkarım yapmakta güçlü, sayısal kurala uymakta ise zayıf
+olduğunu ve böyle adımların kodla yapılmasının daha güvenilir olduğunu göstermektedir.
 
 ## 6.2. Sınırlılıklar
 
@@ -360,9 +379,29 @@ yetkinliklerin seviyesinin iyileştirilmesi.
 
 • Aynı özgeçmiş ve pozisyon için sonuç önbelleği ve daha küçük bir modelle işlemcide süre azaltımı.
 
+• Seviye tahmininde yalnızca yetenek listesinde geçen yetkinlikler için daha iyi bir kanıt kaynağı (ör. proje
+açıklamalarıyla eşleştirme); taranmış özgeçmişlerde OCR öncesi görüntü iyileştirme.
+
+• Kişi adı tespitinde nadir adlar için ad sözlüğünün genişletilmesi ve isim varlığı tanıma modelinin özgeçmiş
+başlıklarıyla ince ayarı.
+
 • [DOLDUR: diğer modüller.]
 
 # KAYNAKLAR
 
-[DOLDUR: ara rapor kaynakları + Llama 3.1 (Meta, 2024), multilingual-e5 (Wang vd., 2024), BERTurk (Schweter,
-2020), Tesseract (Smith, 2007), RAG (Lewis vd., 2020). Künyeler APA 7'ye göre eklenecek.]
+[DOLDUR: ara rapor kaynakları (ortak); aşağıdaki yapay zekâ kaynakları alfabetik sıraya yerleştirilecek.]
+
+Grattafiori, A., Dubey, A., Jauhri, A., Pandey, A., Kadian, A., Al-Dahle, A. vd. (2024). The Llama 3 herd of models.
+*arXiv*. Erişim adresi: https://doi.org/10.48550/arXiv.2407.21783.
+
+Schweter, S. (2020). *BERTurk: BERT models for Turkish* [Yazılım]. Zenodo. Erişim adresi:
+https://doi.org/10.5281/zenodo.3770924.
+
+Smith, R. (2007). An overview of the Tesseract OCR engine. *Ninth International Conference on Document Analysis and
+Recognition (ICDAR 2007)* içinde (Cilt 2, ss. 629-633). IEEE. Erişim adresi: https://doi.org/10.1109/ICDAR.2007.4376991.
+
+Wang, L., Yang, N., Huang, X., Yang, L., Majumder, R. & Wei, F. (2024). Multilingual E5 text embeddings: A technical
+report. *arXiv*. Erişim adresi: https://doi.org/10.48550/arXiv.2402.05672.
+
+<!-- Künyeler yayıncı sayfasından teyit edilmeli (özellikle BERTurk ve Llama 3 yazar listesi); Lewis vd. (2020) ara rapor kaynaklarında var. Ad tespiti
+modeli akdeniz27/bert-base-turkish-cased-ner BERTurk'ten ince ayarlıdır; makalesi yoksa metinde model adıyla anılır. -->
