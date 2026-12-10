@@ -80,3 +80,6 @@ Bu maddeler Anıl'ın modülünde; testleri incelendi, yeniden yazılmadı. Test
 - API ayrıca kendi PDF denetimini yapıyor (`backend/app/services/cv_validation.py`, pypdf). Sayfa ağacını okuyor,
   içerik akışlarını açmıyor; S-1/S-2 işçide yakalanıyor. API'de de erken reddetmek istenirse aynı ölçüm oraya taşınabilir
   (öneri, Anıl).
+- Ön ölçüm sadece FlateDecode akışlarını bütçeyle (1 MB'lık parçalarla) açıyor. Başka süzgeçli akışlar
+  (`ai/parsing/backends.py`, `_stream_size`) bütçesiz açılır ve PyMuPDF'in kendi bomba korumasına kalır; bu süzgeçler
+  CV'lerde nadir. Bu yoldan bir bomba görülürse aynı parçalı açma oraya da eklenir (PR #234 incelemesi, Anıl).
