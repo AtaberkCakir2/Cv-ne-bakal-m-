@@ -56,13 +56,13 @@
     },
     {
       "skill": "Test Otomasyonu",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.6,
       "verified": true
     },
     {
       "skill": "Cypress",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.85,
       "verified": true
     },
@@ -74,13 +74,13 @@
     },
     {
       "skill": "GitHub Actions",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.6,
       "verified": true
     },
     {
       "skill": "Apache JMeter",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.85,
       "verified": true
     },

@@ -25,6 +25,7 @@ Vite sadece `VITE_` ile başlayan değişkenleri arayüze açar; bunlar tarayıc
 | Değişken | Varsayılan | Açıklama |
 |---|---|---|
 | `VITE_API_URL` | `http://127.0.0.1:8000` | Backend adresi |
+| `VITE_LEGAL_URL` | `https://cvnebakalim.com` | Yasal metinlerin sitesi (kayıt ekranındaki "Metni oku" bağlantıları) |
 
 Değiştirmek için `web/.env.local` dosyası oluşturun (commit'lenmez), ör. `VITE_API_URL=http://127.0.0.1:8001`. Windows'ta `localhost` yerine `127.0.0.1` yazın.
 

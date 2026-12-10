@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.db.enums import AnalysisErrorCode, AnalysisStatus
+from app.db.enums import AnalysisStatus
 from app.db.models import Analysis, Resource
 from app.repositories.analyses import AnalysisRepository
 from app.services.analysis_queue import AnalysisQueue, QueueUnavailable
@@ -16,10 +16,6 @@ logger = logging.getLogger(__name__)
 
 class UnknownRole(Exception):
     pass
-
-
-class ConsentWithdrawn(Exception):
-    """Açık rıza geri alınmış: CV işlenmez (KVKK md. 11; docs/yasal/acik-riza.md)."""
 
 
 class AnalysisNotFinished(Exception):
@@ -40,10 +36,9 @@ class AnalysisService:
     def create(self, user_id: uuid.UUID, content: bytes, content_type: str | None, target_role_id: int) -> uuid.UUID:
         """CV'yi doğrular, kaydı oluşturur ve kuyruğa verir.
 
-        ConsentWithdrawn, CvRejected, UnknownRole veya QueueUnavailable fırlatır. Rıza, CV okunmadan önce bakılır.
+        CvRejected, UnknownRole veya QueueUnavailable fırlatır. Açık rıza aranmaz: hukuki sebep sözleşmenin ifası
+        (karar #45).
         """
-        if not self.repository.has_explicit_consent(user_id):
-            raise ConsentWithdrawn
         cv = validate_cv(content, content_type)
         if not self.repository.role_exists(target_role_id):
             raise UnknownRole
@@ -51,10 +46,11 @@ class AnalysisService:
         try:
             self.queue.enqueue(analysis_id, cv.content)
         except QueueUnavailable:
+            # Kuyruk dolu veya Redis yok: analiz hiç başlamadı, satır kalmaz (geçmişte "başarısız" görünmesin).
             try:
-                self.repository.mark_failed(analysis_id, AnalysisErrorCode.INTERNAL)
+                self.repository.discard(analysis_id)
             except SQLAlchemyError as exc:  # kullanıcı yine 503 alsın; satırı askı kontrolü kapatır
-                logger.warning("analysis_mark_failed_error: %s", type(exc).__name__)
+                logger.warning("analysis_discard_error: %s", type(exc).__name__)
             raise
         return analysis_id
 

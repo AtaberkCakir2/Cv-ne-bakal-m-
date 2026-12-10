@@ -288,7 +288,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Anıl
 - **Çıktı:** Landing sayfası
 - **Kabul kriteri:** Ürün tanıtımı, ekran görüntüleri, indirme linkleri (Windows/macOS/Android), gizlilik politikası ve KVKK linkleri, iletişim.
-- **Not:** 13.11.2026: T-010'dan devralındı: sayfa Cloudflare Pages'te yayınlanır ve kök alan adı `cvnebakalim.com` Pages projesine bağlanır (Anıl'ın yasal sayfaları #71 ile aynı Pages projesi olabilir). 03.12.2026: Pages projesi `cvnebakalim` (GitHub'a bağlı, main'e her birleşmede yayın) açıldı; `cvnebakalim.com` ve `www.cvnebakalim.com` özel alan adı olarak bağlandı. Tüm sayfalar, `_headers` (CSP, DENY, noindex) ve HSTS dışarıdan doğrulandı. Ana sayfaya `/kurulum/` bağlantıları ve 404 sayfası eklendi. `*.pages.dev` Türkiye'de erişim engelinde; sadece özel alan adı kullanılır. Kalan (görev dışı): `www` → kök 301 yönlendirme kuralı (Cloudflare Redirect Rules), `iletisim@` için Email Routing.
+- **Not:** 13.11.2026: T-010'dan devralındı: sayfa Cloudflare Pages'te yayınlanır ve kök alan adı `cvnebakalim.com` Pages projesine bağlanır (Anıl'ın yasal sayfaları #71 ile aynı Pages projesi olabilir). 03.12.2026: Pages projesi `cvnebakalim` (GitHub'a bağlı, main'e her birleşmede yayın) açıldı; `cvnebakalim.com` ve `www.cvnebakalim.com` özel alan adı olarak bağlandı. Tüm sayfalar, `_headers` (CSP, DENY, noindex) ve HSTS dışarıdan doğrulandı. Ana sayfaya `/kurulum/` bağlantıları ve 404 sayfası eklendi. `*.pages.dev` Türkiye'de erişim engelinde; sadece özel alan adı kullanılır. 05.12.2026: `www` → kök 301 yönlendirmesi eklendi (Cloudflare Redirect Rules; yol ve sorgu korunuyor, dışarıdan doğrulandı). Kalan (görev dışı): `kvkk@cvnebakalim.com` için Email Routing (karar #45, #209).
 - **Not (21.11.2026):** Sayfa `infra/landing/` (saf HTML/CSS, uygulamanın tasarım değerleri, açık/koyu tema, 375 px'te taşma yok): tanıtım, nasıl çalışır, gizlilik güvenceleri, ekran görüntüleri (sahte CV, E2E ortamından `ekran-goruntuleri.mjs`), indirme (web, Windows/macOS → karar #36 sürüm reposu, Android "yakında"), SSS, yasal bağlantılar, iletişim, ESCO atfı. Yasal sitenin (#71) Pages projesine kök sayfa olarak eklenir (`build.sh`). Kalan: #71 birleşince Cloudflare Pages projesini kurmak ve kök alan adını bağlamak (`infra/landing/README.md`), canlı adreste kontrol.
 
 ---
@@ -307,13 +307,14 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-072 · Yük testi (k6 / Locust)
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 14.12.2026 – 20.12.2026 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Test & QA
 - **Bağımlılık:** T-057 (Burak), T-035
 - **Destek:** Burak
 - **Çıktı:** Yük testi raporu
 - **Kabul kriteri:** 20 eşzamanlı kullanıcı, 30 dk. Hedef: API p95 < 300 ms (analiz hariç), hata oranı < %1, RAM < %85. Kuyruk birikme süresi ölçüldü; worker sayısı buna göre ayarlandı.
 - **Not:** 18.11.2026: k6 betiği ve çalıştırıcı hazır (`tests/yuk/`). API kısmı ölçüldü (E2E ortamı, örnek analiz): 20 kullanıcı 30 dk, p95 49,5 ms, hata %0, RAM en yüksek %14,7 (`tests/yuk/README.md`). Kalan: T-057 (Burak) gelince gerçek analizle kuyruk bekleme süresini ölçüp worker/kuyruk sınırlarını ayarlamak.
+- **Not (08.12.2026):** Gerçek analizle iki tur (`tests/yuk/prova.sh`, prova ortamı, production kopyası, 20 kullanıcı 30 dk): API p95 80/88 ms, hata %0, RAM en çok %37. worker-ai eşzamanlılığı 1: 11 analiz bitti, kuyrukta bekleme p95 1.461 sn; 2: 22 analiz, p95 642 sn. İşleme her analizde ~160 sn (165 sn bütçe; çıkarım LLM'i 90 sn'de zaman aşımına düşüyor, go-live #32 Değil, Burak). Karar: eşzamanlılık 1 kalır (2'de Ollama paylaşılır, öneri LLM'i de düşer). Bulunan: kuyruk dolu 503'leri `failed/INTERNAL` satırı bırakıyor (Anıl'a), k6 yoklama döngüsünde 401 (düzeltildi). Ayrıntı `tests/yuk/README.md`.
 
 ### T-075 · Production ortamı kurulumu
 
@@ -379,12 +380,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Kabul kriteri:** PC'de prova projesinde (`careerai-staging`) production'ın birebir kopyasıyla deploy + rollback provası; checklist üzerinden kuru çalıştırma; sunum B planı (127.0.0.1'de yerel demo, telefondan internet paylaşımı) denendi.
 - **Not:** 21.11.2026: deploy + rollback provasının ilk turu yapıldı (go-live #49): production dökümüyle 146 sn, geri yükleme prosedüründeki yetki hatası düzeltildi (`docs/runbook/operasyon.md` 2. bölüm). `infra/pc/.env.staging` bu PC'de oluşturuldu. Ocak'ta v1.0.0 adayıyla tekrarlanacak; kalan: checklist kuru çalıştırma.
 - **Not (24.11.2026, kuru çalıştırma):** Listenin tamamı production'a karşı yürütüldü (`docs/go-live.md` "Kuru çalıştırma"): 50 maddeden Uygun 16, Kısmen 20, Değil 8, ölçülemedi/zamanı değil 6 (#34 karar #39 ile yeniden yazıldı). Kritik açıklar: #25 ve #30 (analiz işçisi production'da yok, T-057), #36 (yasal sayfalar, #71), #41 (Play testi 21.12'de). Ocak'ta v1.0.0 adayıyla bu tablo yeniden doldurulur.
-- **Not (21.11.2026, B planı):** `make prod-local` + yeni `make prod-local-web` / `prod-local-down` ile yerel demo ~1 dk'da hazır, production verisiyle tarayıcıda denendi (`infra/pc/deploy.md` §6). Düzeltilen: B planında CORS kapalıydı, yerel web derleme komutu yoktu. Kalan: telefondan internet paylaşımıyla tünel denemesi (Ataberk, elle), analiz akışı T-057'den sonra.
+- **Not (21.11.2026, B planı):** `make prod-local` + yeni `make prod-local-web` / `prod-local-down` ile yerel demo ~1 dk'da hazır, production verisiyle tarayıcıda denendi (`infra/pc/deploy.md` §6). Düzeltilen: B planında CORS kapalıydı, yerel web derleme komutu yoktu. Kalan: analiz akışı T-057'den sonra. 05.12.2026: telefondan internet paylaşımıyla tünel denendi, iki yönde de kesinti yok (`infra/pc/deploy.md` §6).
 - **Not (28.11.2026):** Kuru çalıştırma güncellendi (`docs/go-live.md`): #3 SSL Labs A+, #21 tünel durdurma testi, #18 yavaş sorgu (prova ortamında tek oturum, karar #40) Uygun; #48 iptal (karar #41). #44 runbook ekip onayı (Burak, Anıl) Uygun. Özet: 49 madde, Uygun 20 · Kısmen 17 · Değil 7 · Ölçülemedi 5. Kalan (Ataberk): #2 başka cihazdan port taraması, #51 telefon paylaşımıyla tünel, #1 BitLocker (canlıdan hemen önce); Ocak'ta v1.0.0 adayıyla deploy + rollback ve kuru çalıştırma tekrarı.
 
 ---
 
 ## Sprint 6
+- **Not (08.12.2026, worker-ai ile prova):** Prova ortamında production kopyasıyla: production'daki `eb04a84` → `03bb8cf` + worker-ai (#231 compose'u) deploy 116 sn; B planı düzeninde (127.0.0.1:8100) uçtan uca analiz `done` 159 sn; önceki sürüme dönüş 59 sn, veri ve uçlar doğru. Bulunan: `deploy.sh` ve `compose.yml` çalışma klasöründen okunduğu için servis listesi değişen sürüme (ilk web/worker-ai deploy'undan öncesine) dönüş şu anki betikle durur (imaj yok, değişiklik yok); önce `git checkout <eski>` gerekir (`docs/runbook/operasyon.md` 2. bölüm, go-live #49). Kalan: #231 birleşip production deploy'u; Ocak'ta v1.0.0 adayıyla deploy + rollback ve kuru çalıştırma tekrarı; #2 port taraması ve #1 BitLocker (kullanıcı).
 
 ### T-094 · Production deploy (v1.0.0)
 

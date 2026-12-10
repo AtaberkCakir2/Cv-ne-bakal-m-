@@ -168,13 +168,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-057 · AI worker'ının kuyruğa entegrasyonu
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 30.11.2026 – 06.12.2026 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** AI / NLP
 - **Bağımlılık:** T-039 (Anıl), T-043
 - **Destek:** Anıl
 - **Çıktı:** worker servisi
 - **Kabul kriteri:** Celery worker eşzamanlılık = 1 (RAM koruması), görev zaman aşımı, başarısız işler için hata kaydı ve kullanıcıya anlamlı mesaj; LLM düşerse v1 sözlük sonucuyla devam.
-- **Devam notu (21.11.2026):** Yapılan: AI tarafı `ai/pipeline` (`analyze_cv(pdf, role_id=, conn=)`): PDF → maskeleme → çıkarım v2 → eşleştirme → öneri; sözleşme hata kodları (`AnalysisError`), 165 sn bütçe, LLM düşerse v1 + kurallı öneri; karar önerisi #38 (`prompt_version` biçimi). Eşzamanlılık 1, 180 sn sınır ve hata kaydı Anıl'ın işçisinde (T-039, #123) hazır. · Sıradaki adım: Anıl `backend/app/services/analyzer.py`'de `AiAnalyzer` ile `analyze_cv` sonucunu `output_from_result`'a bağlar (`AnalysisError.code` → `AnalysisFailed`); analiz işçisinin imajına `ai` paketi ve modeller (Ataberk/Anıl); sonra gerçek veritabanı ve Ollama ile uçtan uca deneme, görev Tamamlandı. · Açık sorular / engeller: karar #38 onayı; production kaynak havuzu küçük (yetkinlik başına 2, Ataberk büyütüyor). · Branch: burak/ai-pipeline
+- **Not:** 05.12.2026. AI zinciri `ai/pipeline` (`analyze_cv`): PDF (taranmışsa Tesseract OCR) → maskeleme → çıkarım v2 → eşleştirme → öneri; sözleşme hata kodları, 165 sn bütçe, LLM düşerse v1 sözlük + kurallı öneri. Eşzamanlılık 1, 180 sn sınır ve hata kaydı Anıl'ın işçisinde (T-039, #123); `AiAnalyzer` (#173). İşçi imajı `ai/Dockerfile` (bağlam repo kökü: `docker build -f ai/Dockerfile .`; CPU torch, NER ve embedding modelleri imaja gömülü, çalışırken çevrimdışı; Tesseract + `tur`). Uçtan uca deneme (Anıl, #176): imaj gerçek Postgres, Redis ve Ollama (llama3.1:8b, CPU) ile syn-004 → Backend Developer `done` (19 mevcut, 55 eksik, 41 ilan); çıkarım 78,5 sn, öneri LLM'i zaman aşımına düştü ve kurallı öneriyle tamamlandı (LLM düşünce devam kriteri); işçinin en yüksek belleği 1,44 GB. İnceleme düzeltmeleri: NER'in sadece safetensors ağırlığı indirilir (~850 MB az; imaj 6,1 GB ölçüldü), model klasörü işçi kullanıcısına ait. CPU'da süre T-056'da. Altyapı (Ataberk): CI'da imaj derleme (#177), `deploy.yml`/`security.yml` matrisi ve `infra/pc/compose.yml`'de `worker-ai` (OLLAMA_MODEL, CV_REDIS_URL, start_period ≥ 120 sn, `depends_on: ollama`).
 
 ### T-060 · React Native (Expo) proje kurulumu
 
@@ -250,12 +250,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-081 · Model kartı ve sınırlılıklar
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 21.12.2026 – 27.12.2026 · **Öncelik:** P1 · **Efor:** 3 saat · **Alan:** Dokümantasyon
 - **Bağımlılık:** T-055
 - **Destek:** —
 - **Çıktı:** docs/model-card
 - **Kabul kriteri:** Kullanılan modeller, değerlendirme sonuçları, bilinen sınırlılıklar ve yanlılık riskleri; kullanıcıya gösterilen sorumluluk reddi metni.
+- **Not (05.12.2026):** `docs/model-card.md` (modeller, veri, T-055 ön sonuçları, 10 sınırlılık, yanlılık riskleri, TR/EN sorumluluk reddi). Sorumluluk reddi mobilde gösteriliyor (`ResultView` `DISCLAIMER`); web için aynı metin Anıl'a iletildi. Sayılar T-055 ön sonucu: T-055 son ölçümü bitince kartın değerlendirme tablosu güncellenir (kartın "Bakım" bölümü).
 
 ---
 

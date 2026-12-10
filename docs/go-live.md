@@ -82,9 +82,9 @@
 
 ### Mağaza
 
-- [ ] **41.** ★ Play Store kapalı testi 12+ testçi ile 14 gün tamamlandı ve üretim erişimi alındı — _Doğrulama:_ Play Console — _Sorumlu:_ Anıl
-- [ ] **42.** Veri güvenliği formu, içerik derecelendirmesi, gizlilik URL'si dolduruldu — _Doğrulama:_ Play Console — _Sorumlu:_ Anıl
-- [ ] **43.** Ekran görüntüleri, ikon, açıklamalar (TR/EN) hazır — _Doğrulama:_ Mağaza önizlemesi — _Sorumlu:_ Anıl
+- [ ] ~~**41.** ★ Play Store kapalı testi 12+ testçi ile 14 gün tamamlandı ve üretim erişimi alındı — _Doğrulama:_ Play Console — _Sorumlu:_ Anıl~~ — **İptal (karar #46):** mobil uygulama mağazaya çıkmıyor
+- [ ] ~~**42.** Veri güvenliği formu, içerik derecelendirmesi, gizlilik URL'si dolduruldu — _Doğrulama:_ Play Console — _Sorumlu:_ Anıl~~ — **İptal (karar #46)**
+- [ ] ~~**43.** Ekran görüntüleri, ikon, açıklamalar (TR/EN) hazır — _Doğrulama:_ Mağaza önizlemesi — _Sorumlu:_ Anıl~~ — **İptal (karar #46)**
 
 ### Dokümantasyon
 
@@ -142,17 +142,17 @@ Sorumlusu Anıl olan maddeler, Ataberk'in tablosuyla aynı amaçla. Kutular işa
 
 Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk olan maddeler ölçüldü; diğerlerinde repodaki ve production'daki kanıt kontrol edildi, sahibinin ön kontrolü varsa ona atıf yapıldı. Kutular **işaretlenmedi**. ★ = kritik.
 
-**Özet:** 49 madde (#20, #22 ve #48 iptal, listede yok). **Uygun 21 · Kısmen 18 · Değil 5 · Ölçülemedi / henüz zamanı değil 5** (27.11: #3 ve #21 Kısmen → Uygun; 28.11: #18 Ölçülemedi → Uygun, #44 Kısmen → Uygun, #48 iptal; 03.12: #36 Değil → Kısmen, #46 Değil → Uygun). Kritik maddelerden 3'ü **Değil**: #25, #30 ve #41. #25 ve #30 analiz işçisinin production'da olmamasından kaynaklanıyor (T-057). #41 için Play kapalı testi 21.12'de başlayacak.
+**Özet:** 46 madde (#20, #22, #48 ve karar #46 ile #41–#43 iptal, sayılmaz). **Uygun 23 · Kısmen 17 · Değil 3 · Ölçülemedi / henüz zamanı değil 3** (27.11: #3 ve #21 Kısmen → Uygun; 28.11: #18 Ölçülemedi → Uygun, #44 Kısmen → Uygun, #48 iptal; 03.12: #36 Değil → Kısmen, #46 Değil → Uygun; 05.12: #2 Kısmen → Uygun; 06.12: #41, #42, #43 iptal (karar #46, mobil uygulama mağazaya çıkmıyor), #52 Değil → Uygun (Anıl'ın 06.12 güncellemesi)). Kritik maddelerden 2'si **Değil**: #25 ve #30. İkisi de analiz işçisinin production'da olmamasından kaynaklanıyor (T-057; işçi imajı `ai/Dockerfile` #176 ile main'de, production'a alınması bekleniyor).
 
 | Madde | Sorumlu | Durum | Kanıt / eksik (24.11.2026) |
 |---|---|---|---|
 | 1 ★ PC hazırlığı | Ataberk | Kısmen | Uyku ve hazırda bekletme (prizde) kapalı, Güvenlik Duvarı üç profilde açık, son Windows güncellemesi 21.11, NVIDIA sürücüsü 621.24. BitLocker karar #31 gereği canlıdan hemen önce açılacak (durumu yönetici yetkisiyle okunur, bugün okunmadı) |
-| 2 ★ Port açık değil | Ataberk | Kısmen | `docker compose config`: 15 serviste `ports:` yok, tek istisna Grafana `127.0.0.1:3000`. Aynı ağdaki başka cihazdan nmap hâlâ yapılmadı |
+| 2 ★ Port açık değil | Ataberk | Uygun | `docker compose config`: 15 serviste `ports:` yok, tek istisna Grafana `127.0.0.1:3000`. 05.12: PC'de 5432/6379/11434/8000 dinlenmiyor, güvenlik duvarı açık (ağ profili Public); aynı Wi-Fi'deki telefondan Fing port taraması (`192.168.0.30`): açık port yok |
 | 3 ★ HTTPS | Ataberk | Uygun | SSL Labs (27.11.2026, `api.cvnebakalim.com`, sonuç gizli): Cloudflare'in 4 adresinin (2 IPv4, 2 IPv6) hepsi **A+**. Protokoller: TLS 1.3 ve 1.2 açık; TLS 1.1, 1.0, SSL 3, SSL 2 kapalı. HSTS uzun süreli (`max-age=15552000; includeSubDomains`), HTTP → HTTPS 301 |
 | 4 DNS, app./api. | Ataberk | Kısmen | `api.cvnebakalim.com` çözülüyor. `app.`, `www.` ve kök alan adının kaydı yok: web adresi kararı (Anıl) ve #71 bekleniyor |
 | 5 Bellek limiti, restart | Ataberk | Uygun | 15 serviste `mem_limit`, `restart: unless-stopped` ve json-file log rotasyonu var |
 | 6 Disk ≥ 40 GB | Ataberk | Uygun | C: 56,2 GB boş (20.11: 67,5 GB; aradaki fark deploy imajları ve vektör imajı) |
-| 51 ★ Sunum düzeni, B planı | Ataberk | Kısmen | B planı 21.11'de denendi (yerel demo ~1 dk). Telefondan internet paylaşımıyla tünel denenmedi; sunum haftası Windows güncellemesi ertelemesi o hafta yapılacak |
+| 51 ★ Sunum düzeni, B planı | Ataberk | Kısmen | B planı 21.11'de denendi (yerel demo ~1 dk). 05.12: telefondan internet paylaşımıyla tünel denendi: kablo çıkarılıp hotspot'a geçilince kesinti olmadı (QUIC bağlantıları yeni ağa taşındı, API 1 dk boyunca 200), kabloya dönüşte 4 bağlantıdan 3'ü ~22 sn'de yeniden kuruldu, istekler aralıksız 200 (`infra/pc/deploy.md` §6). 08.12: B planı düzeninde (127.0.0.1:8100) worker-ai ile uçtan uca analiz prova ortamında denendi: `done`, 159 sn, CORS doğru. Kalan tek iş: sunum haftası Windows güncellemesi ertelemesi (o hafta) |
 | 52 Tanıtım/yasal sayfalar Pages'te | Anıl | Değil | Kök ve `www` için DNS kaydı yok; Pages projesi #71 birleşince açılacak (`infra/landing/README.md`) |
 | 7 ★ Repoda sır yok | Ataberk | Uygun | gitleaks tüm geçmiş temiz (23.11 haftalık tarama ve 24.11 `main` push'u); GitHub secret scanning açık uyarı 0 |
 | 8 ★ Kritik/yüksek açık yok | Ataberk | Uygun | 23.11 haftalık taramada pip-audit (backend, ai, scraper), npm audit (web, mobile) ve Trivy (api, worker-data, backup) yeşil. Dependabot'ta 2 orta seviye uyarı (`minimatch`: `mobile/`, `web/desktop/`), kritik/yüksek yok |
@@ -177,7 +177,7 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 | 29 Otomatik güncelleme | Anıl | Kısmen | Yayın deposu açıldı (`cvnebakalim-surumler`, public); v1.0.0 → v1.0.1 testi yapılmadı |
 | 30 ★ F1 ≥ 0,80, öneri puanı ≥ 4,0 | Burak | **Değil** | `ai/eval/report.md` yok; ölçüm raporu bekleniyor |
 | 31 ★ Uydurma link yok | Burak | Kısmen | Golden testler birleşti (#160); production'da 100 analiz örneklemi analiz olmadığı için yapılamaz |
-| 32 Analiz p95 < 120 sn | Burak | Ölçülemedi | Ollama GPU ile (#168): prompt 82, üretim 4,8 token/sn (CPU'da 14,8 ve 3,1). Gerçek analiz süresi T-057 sonrası yük testiyle (T-072) |
+| 32 Analiz p95 < 120 sn | Burak | **Değil** | 08.12.2026 (T-072, prova ortamı, production kopyası): işleme süresi her analizde ~160 sn = zincirin 165 sn bütçesi. Tek analizde yük yokken: çıkarım LLM'i 90 sn sınırında zaman aşımı (v1 sözlük sonucu), öneri LLM'i 58 sn, toplam 149 sn. Ollama GTX 1650'de %64 CPU. Yükte kuyrukta bekleme ayrıca 8–25 dk (`tests/yuk/README.md`). LLM bütçesi/model düzeltmesi Burak'ta |
 | 33 Model ve prompt sürümü sabit | Burak | Değil | Model karar #26 ile seçildi (`llama3.1:8b`, `ai/extraction/llm.py` `DEFAULT_MODEL`); sürüm sabitlenmedi: production'daki etiket digest'le bağlı değil (şu an `46e0c10c039e`), v1.0.0 ile birlikte sabitlenecek |
 | 34 Gece toplaması hatasız (karar #39) | Ataberk | Uygun | 18–24.11 arası PC'nin açık olduğu 6 günde 42 çalışma, **0 hata**; 19.11'de PC kapalıydı. 22.11 ve 23.11'de kaçan geceler açılışta telafi edildi, ikinci kez toplanmadı (#162) |
 | 35 Ölü link < %2 | Ataberk | Uygun | 4 / 1.699 = **%0,24**, son kontrol 24.11 15:09 |
@@ -193,10 +193,22 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 | 45 README, API, mimari, model kartı | Anıl | Kısmen | README, `docs/mimari.md` ve ADR'ler (T-079) var; model kartı yok (Burak) |
 | 46 Kullanıcı rehberi / SSS | Anıl | Uygun | 03.12: tanıtım sayfası `https://cvnebakalim.com/` yayında; SSS'de imzasız kurulum uyarısı maddesi ve `/kurulum/` rehberine bağlantı var |
 | 47 Destek e-postası | Anıl | Kısmen | Anıl'ın ön kontrolü: adresin posta alıp almadığı belirsiz |
-| 49 ★ Rollback 15 dk | Ataberk | Uygun | 21.11 provası 146 sn; v1.0.0 adayıyla Ocak'ta tekrarlanacak |
+| 49 ★ Rollback 15 dk | Ataberk | Uygun | 21.11 provası 146 sn. 08.12: worker-ai'lı sürüme deploy 116 sn, önceki sürüme dönüş 59 sn; servis listesi değişen sürüme dönüşte önce `git checkout <eski>` gerekiyor (`docs/runbook/operasyon.md` 2. bölüm). v1.0.0 adayıyla Ocak'ta tekrarlanacak |
 | 50 Go/No-Go toplantısı | Anıl | Henüz zamanı değil | 15.01.2027 |
 
 **Ataberk'in kendi açıkları (canlıdan önce):** #2 nmap (başka cihazdan), #51 telefon paylaşımı denemesi, #1 BitLocker (canlıdan hemen önce), #25 için `worker-ai` servisi (T-057'den sonra).
+
+### Güncelleme (06.12.2026, Anıl)
+
+Sorumlusu Anıl olan maddelerde kuru çalıştırmadan sonra değişenler. Kutular işaretlenmedi.
+
+| Madde | Durum | Kanıt / eksik |
+|---|---|---|
+| 52 Tanıtım/yasal sayfalar Pages'te | Uygun (taslak bandı hariç) | 06.12'de `api.cvnebakalim.com/api/v1/health` 530 dönerken (PC/tünel kapalı) `cvnebakalim.com/kurulum/`, `/gizlilik/` ve `/hesap-silme/` 200 döndü. Sayfalardaki "Taslak" bandı #209 birleşip Pages yeniden yayımlayınca kalkar |
+| 45 README, API, mimari, model kartı | Kısmen → Uygun'a yakın | Model kartı birleşti (`docs/model-card.md`, #218). README ve API listesinin son hali T-092'de (kod dondurma) bir kez daha karşılaştırılacak |
+| 28 Electron kurulumu | Kısmen | macOS kurulum dosyası artık CI'da derleniyor (`.github/workflows/desktop.yml`, #212: Windows NSIS + macOS dmg/zip, `--smoke` testi, SHA256SUMS). Temiz Windows ve macOS'ta kurulum denemesi yok |
+| 29 Otomatik güncelleme | Kısmen | Karar #36 ile sürüm deposu (`cvnebakalim-surumler`) public; ilk yayın v1.0.0-rc ile, v1.0.0 → v1.0.1 testi ondan sonra |
+| 41, 42, 43 Play Store | İptal | Karar #46: mobil uygulama mağazaya çıkmıyor, bilgisayarda çalıştırılarak gösteriliyor |
 
 ## Hizmet seviyesi hedefleri (SLO)
 
