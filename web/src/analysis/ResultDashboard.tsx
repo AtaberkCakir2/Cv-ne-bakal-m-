@@ -15,6 +15,12 @@ type Resource = components["schemas"]["ResourceOut"];
 /** İlan sayısı bunun altındaysa oranlar daha az güvenilir (risk R-11). */
 const LOW_DATA_POSTINGS = 50;
 const MAX_COMMENT = 1000;
+// T-081 sorumluluk reddi (docs/model-card.md); mobildeki ResultView ile aynı metin olmalı.
+export const DISCLAIMER =
+  "Bu sonuç yapay zekâ destekli, tahmini bir değerlendirmedir. Uyum puanı, seçtiğin pozisyonun güncel ilanlarında " +
+  "en sık istenen yetkinliklere göre hesaplanır; bir işe uygunluğunu veya işe alınma olasılığını göstermez. " +
+  "Yetkinlikler ve seviyeleri CV'nden otomatik çıkarıldı, hatalı ya da eksik olabilir. CV'n saklanmaz; sadece " +
+  "çıkarılan yetkinlikler kaydedilir.";
 
 const LEVEL: Record<string, string> = {
   beginner: "başlangıç",
@@ -70,6 +76,8 @@ export function ResultDashboard({ data }: { data: Analysis }) {
           Bu pozisyon için sadece {postings} güncel ilan var; oranlar daha az güvenilir.
         </Alert>
       )}
+
+      <p className="muted">{DISCLAIMER}</p>
 
       <div className="result__cols">
         <Card title={`CV'nde bulunanlar (${present.length})`}>
