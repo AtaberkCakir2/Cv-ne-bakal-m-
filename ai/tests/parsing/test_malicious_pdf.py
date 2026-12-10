@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import base64
 import time
 import zlib
+from collections.abc import Callable
 from typing import Any
 
+import pymupdf
 import pytest
 
 from parsing import backends as backends_module
@@ -126,3 +129,113 @@ def test_worker_time_limit_in_content_check_is_not_swallowed(monkeypatch: pytest
     monkeypatch.setattr(backends_module, "content_size", timed_out)
     with pytest.raises(SoftTimeLimitExceeded):
         extract_text(make_pdf([single_column_cv()]))
+
+
+# --- Süzgeç zincirleri (PR #234 incelemesi, Anıl): her adım bütçeyle açılır ----------------------------------------
+
+
+def _run_length(data: bytes) -> bytes:
+    out = bytearray()
+    for i in range(0, len(data), 128):
+        chunk = data[i : i + 128]
+        out += bytes([len(chunk) - 1]) + chunk
+    return bytes(out + b"\x80")
+
+
+def _lzw_pack(codes: list[int]) -> bytes:
+    """Kodları PDF LZW biçiminde (EarlyChange 1) bit dizisine yazar; tablo büyüklüğünü çözücü gibi izler."""
+    bits, value, size, width, first = 0, 0, 258, 9, True
+    for code in [*codes, 257]:
+        value, bits = (value << width) | code, bits + width
+        if code == 256:
+            size, width, first = 258, 9, True
+            continue
+        if not first and size < 4096:
+            size += 1
+        first = False
+        if size + 1 >= 1 << width and width < 12:
+            width += 1
+    pad = -bits % 8
+    return (value << pad).to_bytes((bits + pad) // 8, "big")
+
+
+def _lzw_spaces(top: int, repeats: int, blocks: int = 1) -> bytes:
+    """Boşluk dizisi: 258 + i kodu i + 2 boşluktur; `top` koduna kadar kurulur, sonra o kod tekrarlanır. Bloklar
+    arasında tablo sıfırlanır (256), tablo hiç dolmaz: MuPDF dolu tabloda son girdileri oluşturmuyor."""
+    block = [32, *range(258, top + 1), *[top] * repeats]
+    return _lzw_pack([*block, *([256, *block] * (blocks - 1))])
+
+
+def _encoded(name: str, data: bytes) -> bytes:
+    encoders: dict[str, Callable[[bytes], bytes]] = {
+        "/FlateDecode": lambda d: zlib.compress(d, 9),
+        "/ASCIIHexDecode": lambda d: d.hex().encode() + b">",
+        "/ASCII85Decode": lambda d: base64.a85encode(d) + b"~>",
+        "/RunLengthDecode": _run_length,
+    }
+    return encoders[name](data)
+
+
+def chained(content: bytes, filters: list[str], *, raw: bytes | None = None) -> bytes:
+    """Süzgeç dizisi PDF sırasıyla (ilk süzgeç ilk çözülür); `raw` verilirse kodlanmış akış odur."""
+    if raw is None:
+        raw = content
+        for name in reversed(filters):
+            raw = _encoded(name, raw)
+    head = b"<< /Length %d /Filter [%s] >>\nstream\n" % (len(raw), " ".join(filters).encode())
+    return build(
+        [
+            b"<< /Type /Catalog /Pages 2 0 R >>",
+            b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> "
+            b"/Contents 4 0 R >>",
+            head + raw + b"\nendstream",
+            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        ]
+    )
+
+
+@pytest.mark.parametrize(
+    "filters",
+    [
+        ["/FlateDecode", "/FlateDecode"],
+        ["/ASCII85Decode", "/FlateDecode"],
+        ["/ASCIIHexDecode"],
+        ["/RunLengthDecode"],
+        ["/ASCIIHexDecode", "/RunLengthDecode", "/FlateDecode"],
+    ],
+    ids=lambda f: "+".join(n[1:4] for n in f),
+)
+def test_filter_chain_is_measured_like_the_library_decodes_it(filters: list[str]) -> None:
+    content = text(CV_LINES)
+    data = chained(content, filters)
+    with pymupdf.open(stream=data, filetype="pdf") as doc:
+        assert doc.xref_stream(4) == content  # MuPDF de aynı içeriği görüyor
+    assert backends_module.content_size(data, max_bytes=MAX_CONTENT_BYTES, max_chars=10**9)[0] == len(content)
+    assert "Python, Docker, Git" in extract_text(data).text
+
+
+def test_lzw_stream_is_measured_like_the_library_decodes_it() -> None:
+    # Tablo dolmadan (4096 girdi) karşılaştırılır: dolarken MuPDF son girdileri oluşturmuyor; gerçek kodlayıcılar
+    # orada tabloyu sıfırlar. Bizim çözücü o durumda fazla sayar (güvenli taraf).
+    data = chained(b"", ["/LZWDecode"], raw=_lzw_spaces(3999, 3))
+    with pymupdf.open(stream=data, filetype="pdf") as doc:
+        expected = len(doc.xref_stream(4))
+    assert expected == sum(range(1, 3744)) + 3 * 3743
+    assert backends_module.content_size(data, max_bytes=MAX_CONTENT_BYTES, max_chars=10**9)[0] == expected
+
+
+def test_double_flate_bomb_is_rejected() -> None:
+    # ~1 KB'lık dosya, 200 MB içerik. Zincir PyMuPDF'le bütçesiz açılıyordu: 2 GB'lık örnekte ~290 MB geçici bellek
+    # ve "bozuk PDF" hatası (PDF_UNREADABLE); şimdi ~25 MB ve PDF_TOO_LARGE.
+    inner = zlib.compressobj(9)
+    packed = b"".join(inner.compress(b" " * 1_000_000) for _ in range(200)) + inner.flush()
+    bomb = chained(b"", ["/FlateDecode", "/FlateDecode"], raw=zlib.compress(packed, 9))
+    assert len(bomb) < 2_000
+    assert_rejected(bomb, Reason.TOO_MUCH_CONTENT, ErrorCode.PDF_TOO_LARGE)
+
+
+def test_lzw_bomb_is_rejected() -> None:
+    bomb = chained(b"", ["/LZWDecode"], raw=_lzw_spaces(3999, 90, blocks=12))  # ~67 KB → ~88 MB
+    assert len(bomb) < 80_000
+    assert_rejected(bomb, Reason.TOO_MUCH_CONTENT, ErrorCode.PDF_TOO_LARGE)

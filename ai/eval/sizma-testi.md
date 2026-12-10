@@ -80,6 +80,11 @@ Bu maddeler Anıl'ın modülünde; testleri incelendi, yeniden yazılmadı. Test
 - API ayrıca kendi PDF denetimini yapıyor (`backend/app/services/cv_validation.py`, pypdf). Sayfa ağacını okuyor,
   içerik akışlarını açmıyor; S-1/S-2 işçide yakalanıyor. API'de de erken reddetmek istenirse aynı ölçüm oraya taşınabilir
   (öneri, Anıl).
-- Ön ölçüm sadece FlateDecode akışlarını bütçeyle (1 MB'lık parçalarla) açıyor. Başka süzgeçli akışlar
-  (`ai/parsing/backends.py`, `_stream_size`) bütçesiz açılır ve PyMuPDF'in kendi bomba korumasına kalır; bu süzgeçler
-  CV'lerde nadir. Bu yoldan bir bomba görülürse aynı parçalı açma oraya da eklenir (PR #234 incelemesi, Anıl).
+- **Süzgeç zincirleri (PR #234 incelemesi, Anıl; 10.12.2026 düzeltildi).** Ön ölçüm önce sadece tek `/FlateDecode`
+  süzgeçli akışları bütçeyle açıyordu; zincirler (`[/FlateDecode /FlateDecode]`, `[/ASCII85Decode /FlateDecode]`) ve
+  LZW / RunLength akışları PyMuPDF'le bütçesiz açılıyordu. Ölçüm: 4 KB'lık çift Flate dosyası (2 GB içerik) işçide
+  ~290 MB, 216 KB'lık LZW dosyası (~1,5 GB içerik) ~250 MB geçici bellek ayırtıyor, ikisi de PyMuPDF'in kendi
+  korumasıyla "bozuk PDF" (`PDF_UNREADABLE`) olarak reddediliyordu. Şimdi zincirdeki her süzgeç (Flate, ASCIIHex,
+  ASCII85, RunLength, LZW) sırayla ve bütçeyle açılıyor: ek bellek ~25 MB, hata `PDF_TOO_LARGE`. Testler:
+  `tests/parsing/test_malicious_pdf.py` (her süzgecin ölçtüğü boy MuPDF'in açtığıyla aynı; iki bomba reddediliyor).
+  Görüntü süzgeçleri (DCT, JPX, CCITT, JBIG2) sayfa içeriğinde geçersiz olduğundan PyMuPDF'e bırakıldı.
