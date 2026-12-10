@@ -46,8 +46,12 @@ puanlamıyor. Şemadan ve prompt'tan çıkarılınca (10 CV, GPU):
 - seviye doğruluğu T-019 taslak altın etiketlerine göre bozulmadı: %38,9 → %40,5 (tahmin edilen seviyelerde %54,9 → %60,5).
 
 05.12.2026'da v3'e geçildi (Burak'ın kararı; v2 dosyası değişmedi, T-044). Gerçek modelle golden test
-(`CAREERAI_OLLAMA_TEST=1`) geçti. T-055 raporu v2 ile ölçüldüğü için v3 ile yeniden koşulmalı. Yıl artık sadece
-v1'in metinden okuduğu değerdir.
+(`CAREERAI_OLLAMA_TEST=1`) geçti. Yıl artık sadece v1'in metinden okuduğu değerdir.
+
+T-055 değerlendirmesi v3 ile yeniden koşuldu (10.12.2026, bu dal + main: seviye süre kuralı ve ad maskeleme dahil,
+50 sentetik CV, GPU): F1 0,88 (v2 ile aynı), seviye doğruluğu %72, 50 CV'nin hepsinde LLM yanıt verdi; çıkarım p50 /
+p95 3,5 / 5,2 sn, PDF'ten çıkarım sonuna kadar 4,3 / 6,8 sn. Ayrıntı `ai/eval/report.md` (`burak/degerlendirme-raporu`).
+Gerçek modelle golden test artık LLM hata verince düşüyor (önce v1 sonucuyla geçiyordu, Ollama kapalıyken de).
 
 ## Sonuç önbelleği (kabul kriteri: aynı CV hash + pozisyon)
 
@@ -67,4 +71,3 @@ koymadan sonuç kopyalanır. Notlar:
 - **Production PC'de ölçüm** (Ataberk/Burak): `python eval/scripts/llm_olcum.py --cpu --soguk` ve gerçek veritabanıyla
   bir analiz; p95 < 120 sn sağlanmazsa: `LLM_SKILLS` 5 → 3, daha küçük model (karar #26).
 - Sonuç önbelleği (Anıl, backend).
-- T-055 değerlendirmesi v3 prompt'uyla.
