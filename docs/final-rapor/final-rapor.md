@@ -176,8 +176,9 @@ uzunluğu sınırlanmaktadır (bkz. 5.4).
 Yetkinlik çıkarımı, gerçek kişilere ait özgeçmiş kullanılmadan hazırlanan 50 sentetik özgeçmişle ölçülmüştür (karar
 #20). Set 25 Türkçe ve 25 İngilizce özgeçmişten oluşmakta, 10 pozisyonun her birinden beşer örnek içermekte; 21'i çok
 sütunlu, 6'sı taranmış belge olarak üretilmiştir ve yeni mezun, stajyer ve deneyimli profiller dengelidir. Gold
-etiketler etiketleme kılavuzundaki kurallarla verilmiş [DOLDUR: karar #43 sonrası ekip kontrolünün son durumu],
-toplam 822 yetkinlik içermektedir.
+etiketler etiketleme kılavuzundaki kurallarla Claude tarafından verilmiş (karar #43) ve ekip üyelerinin kontrolünden
+geçirilmektedir; 10.12.2026 itibarıyla 4 özgeçmişin kontrolü tamamlanmış (bir yetkinlik eklenmiş, iki seviye
+düzeltilmiştir) [DOLDUR: Ataberk ve Anıl'ın kontrolü bitince son durum]. Gold set toplam 823 yetkinlik içermektedir.
 
 Ölçüm, üretimdeki hattın aynı fonksiyonlarıyla (metin çıkarma, maskeleme, yetkinlik çıkarımı) yapılmaktadır. Yetkinlik
 adları büyük/küçük harf farkı yok sayılarak karşılaştırılmakta, kesinlik, duyarlılık ve F1 mikro ortalamayla
@@ -205,9 +206,9 @@ sözleşmeye (`contracts/analysis_result.schema.json`) bağlıdır ve testlerde 
 
 Analiz işçisi, arka ucun kuyruğundan iş alan ayrı bir Docker imajı olarak paketlenmiştir. İmajda Tesseract ve dil
 paketleri, isim varlığı tanıma ve vektör modelleri derleme sırasında indirilip sabitlenmekte, işçi ağdan model
-indirmeden ve yetkisiz bir kullanıcıyla çalışmaktadır. [DOLDUR: imaj boyutu ve canlı ortamdaki durum.]
+indirmeden ve yetkisiz bir kullanıcıyla çalışmaktadır. İmaj boyutu 6,1 GB'tır. [DOLDUR: canlı ortamdaki durum (Ataberk).]
 
-Modülde [DOLDUR: son sayı, ör. 451] birim ve entegrasyon testi bulunmaktadır. Bunlara ek olarak, 10 sentetik özgeçmişin
+Modülde 510 birim ve entegrasyon testi bulunmaktadır (10.12.2026). Bunlara ek olarak, 10 sentetik özgeçmişin
 hattan uçtan uca geçirildiği ve beklenen yetkinlik ile hata kodlarının kontrol edildiği uçtan uca (golden) testler,
 istenirse gerçek dil modeliyle de çalıştırılabilmektedir. Tüm testler, kod stili ve tip denetimi her değişiklik
 isteğinde otomatik olarak çalışmaktadır.
@@ -227,7 +228,9 @@ Android uygulaması React Native (Expo) ile geliştirilmiş, web arayüzüyle ay
 geçince duran yoklama), sonuç panosu, kaynak ayrıntısı, geçmiş analizler ve profil (onay yönetimi, hesap silme)
 ekranları tamamlanmıştır. Yenileme belirteci cihazın güvenli deposunda tutulmaktadır. Sonuç ekranında puanın tahmini
 olduğunu ve işe alınma olasılığını göstermediğini belirten bir sorumluluk reddi gösterilmektedir (bkz. 6.2).
-[DOLDUR: Android cihaz testi ve Google Play durumu (T-061, T-062, T-090).]
+Ekip kararıyla (karar #46) mobil uygulama mağazalarda yayımlanmamakta, Android emülatöründe (Expo) çalıştırılarak
+gösterilmektedir; mağaza kayıtları ve kapalı test kapsamdan çıkarılmıştır. [DOLDUR: Android emülatöründe uçtan uca
+deneme sonucu (T-061, T-062).]
 
 ## 4.6. Canlı Ortam ve Altyapı
 
@@ -239,20 +242,20 @@ olduğunu ve işe alınma olasılığını göstermediğini belirten bir sorumlu
 
 # 5. DEĞERLENDİRME SONUÇLARI
 
-<!-- Kaynak: ai/eval/report.md (T-055, 05.12.2026 ölçümü: llama3.1:8b, prompt v3, OCR açık). Gold ekip kontrolü (T-019) bitince report tekrar çalıştırılıp sayılar teyit edilecek. -->
+<!-- Kaynak: ai/eval/report.md (T-055, 10.12.2026 ölçümü: llama3.1:8b, prompt v3, OCR açık, main + T-056). Gold ekip kontrolü (T-019) bitince report tekrar çalıştırılıp sayılar teyit edilecek. -->
 
 ## 5.1. Yetkinlik Çıkarımı
 
 Yetkinlik çıkarımının sonuçları Tablo X'te verilmiştir. 50 özgeçmişin tamamında F1 0,88 ile hedefin (0,80)
 üzerindedir. Hattın kullandığı taksonomi içi yetkinliklerde F1 0,93'e çıkmaktadır.
 
-**Tablo X. Yetkinlik çıkarımı sonuçları (50 sentetik özgeçmiş, 822 gold yetkinlik)**
+**Tablo X. Yetkinlik çıkarımı sonuçları (50 sentetik özgeçmiş, 823 gold yetkinlik, 10.12.2026)**
 
 | Kapsam | Özgeçmiş | Kesinlik | Duyarlılık | F1 |
 |---|---|---|---|---|
 | Tüm özgeçmişler | 50 | 0,87 | 0,90 | 0,88 |
 | Metinli PDF'ler | 44 | 0,87 | 0,90 | 0,88 |
-| Taranmış PDF'ler (OCR) | 6 | 0,86 | 0,88 | 0,87 |
+| Taranmış PDF'ler (OCR) | 6 | 0,87 | 0,88 | 0,87 |
 | Metinli, sadece taksonomi içi | 44 | 0,92 | 0,94 | 0,93 |
 
 OCR hatta bağlanmadan önceki ölçümde (27.11.2026) 6 taranmış özgeçmişten yetkinlik çıkmıyordu ve 50 özgeçmişte F1
@@ -266,12 +269,12 @@ Gruplara göre F1 değerleri Türkçe 0,89, İngilizce 0,88; tek sütunlu 0,90, 
 anlatılmasından ve düzen okuma hatalarından kaynaklanmaktadır. İngilizce özgeçmişlerde kesinlik (0,83) Türkçeye
 (0,90) göre düşüktür.
 
-Seviye doğruluğu (gold seviyesi belli 483 yetkinlikte) seviyenin dil modelinden alındığı ölçümde %36 idi; hataların
+Seviye doğruluğu (gold seviyesi belli 484 yetkinlikte) seviyenin dil modelinden alındığı ölçümde %36 idi; hataların
 çoğu modelin "bilinmiyor" demesi ve kılavuzun "yalnızca projede kullanıldıysa başlangıç" kuralını uygulamamasıydı.
 Seviyenin kanıtını modelin seçtiği bir denemede doğruluk %43'e çıkmış, ancak model 59 yetkinliğe "üç yıldan fazla iş
 deneyimi" demiş, bunların yalnızca 12'si doğru çıkmış ve gold'da başlangıç olan 51 yetkinliğe ileri seviye verilmiştir.
 Süre ve yer kodla hesaplandığında (Bölüm 3.2.3) seviye doğruluğu **%72**'ye çıkmış, F1 değişmemiş (0,88) ve fazla
-yüksek seviye artmamıştır (gold'da başlangıç olana ileri: 16 → 14). Seviye uyum puanını etkilememekte, sonuç
+yüksek seviye artmamıştır (gold'da başlangıç olana ileri: 16). Seviye uyum puanını etkilememekte, sonuç
 ekranındaki sorumluluk reddinde seviyelerin hatalı olabileceği belirtilmektedir.
 Dil modelinden deneyim yılının istenmemesi (prompt v3) çıktıyı %27 kısaltmış ve çıkarım adımını hızlandırmıştır
 (p50 4,7 → 3,7 sn); metinli belgelerde doğru, fazla ve eksik yetkinlik sayıları v2 ile birebir aynı kalmış, seviye
@@ -279,7 +282,18 @@ doğruluğu düşmemiştir (%35 → %36).
 
 ## 5.2. Kişisel Veri Maskeleme
 
-[DOLDUR: ara rapor 5.2'nin son hali; değerlendirme setinde maskeleme sonrası kalan ad sayısı.]
+Ara rapordaki 58 öğelik sentetik sette ad yakalama oranı yalnızca kurallarla %44 iken, kurallar, yerel isim varlığı
+tanıma modeli ve taksonomi filtresi birlikte kullanıldığında %100'e çıkmıştı. Değerlendirme setinin 50 özgeçmişinde
+maskelenmiş metinde özgeçmiş sahibinin adının herhangi bir kelimesi ve başlıktaki iletişim bilgileri aranmıştır.
+Son ölçümde (10.12.2026) model açıkken de yalnızca kurallarla da açıkta kalan ad ve iletişim bilgisi sayısı
+**0**'dır.
+
+Bu ölçümde bir açık bulunarak düzeltilmiştir: soyadı taksonomide de bir kelime olan bir adayın (ör. "Bulut", bulut
+bilişim) adı, taksonomi filtresi yüzünden kurallarla hiç, modelle kısmen maskelenmemekteydi. Taksonomi kelimesi olan
+soyadları artık bir adın yanında olduklarında maskelenmekte, "Bulut Bilişim" gibi yetkinlik kullanımları ise yerinde
+kalmaktadır. Soyadının hemen ardından bir yetkinlik kelimesi gelen cümlelerde soyadı açıkta kalabilmektedir; bu,
+yetkinliği korumak için kabul edilmiş bir sınırdır. Set sentetiktir ve adlar yaygın Türkçe ve İngilizce adlardan
+seçilmiştir; nadir adlarda maskeleme daha çok isim varlığı tanıma modeline dayanmaktadır.
 
 ## 5.3. Kaynak Önerisi
 
@@ -304,7 +318,7 @@ kısaltılmıştır: yetkinlik çıkarımında deneyim yılı istenmemiş (çık
 yetkinlik başına bir seçim ve beş aday verilmiştir (gerçekçi veride öneri çağrısı 18–128 saniyeden 48 saniyeye
 inmiştir). İki çağrıda farklı bağlam penceresi kullanılmasının modeli her analizde yeniden yüklettiği ve analizi 17
 saniye uzattığı ölçülmüş, pencere ortak tutulmuştur. Değerlendirme setinin 50 özgeçmişinde (grafik işlemci) yetkinlik
-çıkarımı adımı p50 3,5, p95 5,3 saniye, PDF'ten çıkarımın sonuna kadar p50 4,3, p95 6,2 saniye; taranmış belgelerde OCR sayfa başına 1,6–3,3 saniye eklemektedir. [DOLDUR: üretim bilgisayarında p50 / p95 (hedef p95 < 120 sn).]
+çıkarımı adımı p50 3,5, p95 5,0 saniye, PDF'ten çıkarımın sonuna kadar p50 4,2, p95 6,4 saniye (10.12.2026); taranmış belgelerde OCR sayfa başına 1,6–3,3 saniye eklemektedir. [DOLDUR: üretim bilgisayarında p50 / p95 (hedef p95 < 120 sn).]
 
 ## 5.5. Güvenlik
 
