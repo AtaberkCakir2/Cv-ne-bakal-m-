@@ -30,7 +30,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "gen:api": "openapi-typescript ../web/src/api/openapi.json -o src/api/schema.d.ts",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "test": "node --test \"tests/**/*.test.ts\""
   },
   "private": true,
   "expo": {
