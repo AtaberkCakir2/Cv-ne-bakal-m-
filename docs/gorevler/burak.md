@@ -202,12 +202,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-056 · Çıkarım performans optimizasyonu
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 14.12.2026 – 20.12.2026 · **Öncelik:** P0 · **Efor:** 10 saat · **Alan:** AI / NLP
 - **Bağımlılık:** T-055
 - **Destek:** Ataberk
 - **Çıktı:** Performans notu
 - **Kabul kriteri:** Modeli bellekte tutma (keep_alive), num_ctx sınırlama, prompt kısaltma, aynı CV hash + pozisyon için sonuç önbelleği. Hedef analiz süresi p95 < 120 sn (CPU) / < 30 sn (GPU).
+- **Devam notu (10.12.2026):** Yapılan (kod kısmı bitti, PR'a hazır): `keep_alive` 30 dk (`OLLAMA_KEEP_ALIVE`), `num_ctx` iki çağrıda ortak 8192, `num_predict` çıkarım 1024 / öneri 512; öneri LLM'i yetkinlik başına 1 seçim + gerekçe, aday 8 → 5 (öneri CPU'da 18–128 → 48 sn); çıkarım prompt'u `skill_extraction:v3` (`years` yok, çıktı %27 kısa). Ölçüm ve gerekçeler `ai/eval/performans.md`, betik `ai/eval/scripts/llm_olcum.py`. 10.12: main (seviye süre kuralı #235, ad maskeleme #236) birleştirildi; 50 CV'de F1 0,88, seviye %72, LLM 50/50 yanıt verdi. Gerçek modelle golden test artık LLM hatasında düşüyor (önce Ollama kapalıyken de geçiyordu). `burak/sizma-testi` (#234) ile `ai/extraction/llm.py` ve testinin import listesinde küçük çakışma: ikinci birleşen dalda iki taraf da korunur. · Sıradaki adım: (1) production PC'de `python eval/scripts/llm_olcum.py --cpu --soguk` + gerçek veritabanıyla bir analiz, p95 < 120 sn kontrolü (Ataberk'le); (2) sonuç önbelleği backend'de (Anıl; öneri `performans.md`'de); ikisi bitince durum Tamamlandı. · Açık sorular / engeller: production PC ölçümü Ataberk'e, önbellek Anıl'ın klasörüne bağlı. · Branch: burak/cikarim-performans
 
 ### T-062 · Mobil ekranlar — sonuç panosu, kaynaklar, profil
 
