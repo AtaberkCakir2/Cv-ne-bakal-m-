@@ -61,6 +61,13 @@ Sürüm alma tek komuttur; betik imajları indirir, migration öncesi döküm al
    bash infra/pc/deploy.sh v0.9.0          # önceki etiket; etiket yoksa önceki commit: git log --oneline origin/main
    ```
    Migration'lar önceki sürümle uyumlu yazıldığı için (sütun silme ayrı PR'da) çoğu durumda bu yeterlidir.
+
+   **Servis listesi değişen bir sürüme dönüş** (ör. ilk worker-ai/web deploy'undan önceki sürüme): `deploy.sh` ve `compose.yml` git'teki sürümden değil **çalışma klasöründen** okunur. Şu anki betik önceki sürümde olmayan servisin imajını (`careerai-web:<eski-sha>`, `careerai-worker-ai:<eski-sha>`) indirmeye çalışır, bulamaz ve durur: hiçbir etiket ve konteyner değişmez, ama dönüş de olmaz. Bu durumda önce klasörü o sürüme alın, sonra deploy edin:
+   ```bash
+   git checkout <eski-sha>                  # deploy.sh ve compose.yml eski sürümünki olur
+   bash infra/pc/deploy.sh <eski-sha>       # eski compose'da olmayan servisler (worker-ai, cv-redis, web) --remove-orphans ile kaldırılır
+   git checkout main                        # düzeltme deploy'undan önce geri gelin
+   ```
 3. **Migration da geri alınacaksa** (yeni migration önceki kodu bozuyorsa). Önce yedek, sonra bir adım geri:
    ```bash
    make backup-now
@@ -80,6 +87,7 @@ Sürüm alma tek komuttur; betik imajları indirir, migration öncesi döküm al
    `--no-privileges` şart: yetkiler dökümden gelirse rolü eksik ortamda yükleme ilk `GRANT`'te durur, uygulama rolü tablolara erişemez; API 500 döner ama `/health/ready` 200 der. Bu yüzden kontrolü `/health/ready` ile değil bir veri ucuyla yapın: `curl -s -o /dev/null -w '%{http_code}\n' https://api.cvnebakalim.com/api/v1/roles` → 200. Dökümden sonra kaydolan kullanıcılar ve analizler kaybolur: aralığı not edin. Yedekten (restic) yükleme: `infra/backup/README.md` "Gerçek geri yükleme".
 
 **Prova (go-live #49, 21.11.2026):** prova ortamında (`careerai-staging`) production dökümüyle (2.389 ilan, 1.569 kaynak): önceki sürüm `e05fa18` → yeni `838b3c5` deploy, ardından veri bozuldu (yetkinlik bağlarının yarısı silindi). Geri dönüş: imaj (2. adım) 73 sn + dökümden yükleme 13 sn + yetkiler (deploy tekrar) 60 sn = **146 sn** (hedef 15 dk). Sonra satır sayıları dökümle aynı (bağ 13.184 → 26.448), `alembic_version` 0004, `/roles` ve `/skills/…/resources` 200. İki sürüm arasında migration yoktu; migration'lı dönüş `make backup-migration-test` ile ayrıca denendi (3. adım). Bulunan hata: eski prosedürde `pg_restore` yetkileri dökümden alıyordu, `careerai_monitor` rolü olmayan prova ortamında yükleme yarıda kesildi ve API 500 verdi; `--no-privileges` + deploy tekrar ile düzeltildi, `infra/backup/README.md` ve `felaket-kurtarma.md` de güncellendi. Prova ortamında deploy öncesi döküm alınmıyor (`backup_db` sadece production), provada production dökümü kullanıldı.
+**Prova (T-091, 08.12.2026, worker-ai ile):** prova ortamında production kopyasıyla (8.056 ilan, 1.804 kaynak): production'daki sürüm `eb04a84` (eski betik ve compose'la) 54 sn → yeni sürüm `03bb8cf` + worker-ai + CV Redis (`ataberk/worker-ai` #231 compose'u) **116 sn**, tüm servisler sağlıklı, worker-data kaçan iş başlatmadı. B planı düzeniyle (`compose.local.yml`, 127.0.0.1:8100) uçtan uca analiz: kayıt → anonim sentetik CV yükleme (202, CORS `http://127.0.0.1:5173`) → `done`, 158,8 sn. Geri dönüş: şu anki betikle `deploy.sh eb04a84` 24 sn'de durdu (`careerai-web:eb04a84` yok), değişiklik yok; eski sürümün betiğiyle (yukarıdaki `git checkout` yolu) **59 sn**, worker-ai ve CV Redis kaldırıldı, `/health/ready`, `/roles`, `/skills/…/resources` 200, satır sayıları aynı, migration 0004 (iki sürüm arasında migration yok). Bu dönüşte CV Redis de kaldırılır: kuyrukta bekleyen CV'ler (sadece bellekte, karar #9) kaybolur, o analizler tamamlanamaz; mümkünse kuyruk boşken dönün.
 5. **Sonrası:** hatalı commit'i geri alan PR (revert) veya düzeltme PR'ı; main'e girmeden tekrar deploy yok.
 
 ## 3. Ollama yanıt vermiyor

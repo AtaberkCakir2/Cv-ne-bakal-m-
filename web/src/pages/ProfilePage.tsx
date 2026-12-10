@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { api, problemMessage, unwrap } from "../api/client";
 import type { components } from "../api/schema";
-import { CONSENT_NAMES, CONSENT_VERSION } from "../auth/consents";
+import { CONSENT_NAMES } from "../auth/consents";
 import { clearSession, pendingRefresh } from "../auth/session";
 import { Alert, Button, Card, Dialog, Spinner, TextField } from "../ui";
 
@@ -123,15 +123,12 @@ function AccountCard({ profile }: { profile: Profile }) {
 }
 
 function MyDataCard() {
-  const queryClient = useQueryClient();
   const consents = useQuery({
     queryKey: ["consents"],
     queryFn: async () => unwrap(await api.GET("/api/v1/users/me/consents")),
   });
   const [exportError, setExportError] = useState<string>();
   const [exporting, setExporting] = useState(false);
-  const [confirmWithdraw, setConfirmWithdraw] = useState(false);
-  const [notice, setNotice] = useState<string>();
 
   // Her tür için en son kayıt yürürlüktedir; eski sürüm satırları silinmez (backend sürümlü tutar).
   const latest = new Map<string, Consent>();
@@ -139,29 +136,6 @@ function MyDataCard() {
     const prev = latest.get(c.consent_type);
     if (!prev || Date.parse(c.accepted_at) >= Date.parse(prev.accepted_at)) latest.set(c.consent_type, c);
   }
-  const explicit = latest.get("acik_riza");
-  const explicitActive = explicit != null && explicit.withdrawn_at == null;
-
-  const change = useMutation({
-    onMutate: () => setNotice(undefined),
-    mutationFn: async (give: boolean) =>
-      give
-        ? unwrap(
-            await api.POST("/api/v1/users/me/consents", {
-              body: { consents: [{ consent_type: "acik_riza", version: CONSENT_VERSION }] },
-            }),
-          )
-        : unwrap(
-            await api.DELETE("/api/v1/users/me/consents/{consent_type}", {
-              params: { path: { consent_type: "acik_riza" } },
-            }),
-          ),
-    onSuccess: (data, give) => {
-      queryClient.setQueryData(["consents"], data);
-      setConfirmWithdraw(false);
-      setNotice(give ? "Açık rızan kaydedildi; yeniden analiz başlatabilirsin." : "Açık rızan geri alındı.");
-    },
-  });
 
   async function download() {
     setExportError(undefined);
@@ -210,42 +184,9 @@ function MyDataCard() {
           ))}
         </ul>
       )}
-      <div role="status">{notice && <p>{notice}</p>}</div>
-      {change.isError && !confirmWithdraw && <Alert tone="error">{problemMessage(change.error)}</Alert>}
-      {consents.data &&
-        (explicitActive ? (
-          <Button variant="secondary" onClick={() => setConfirmWithdraw(true)}>
-            Açık rızamı geri al
-          </Button>
-        ) : (
-          <>
-            <p className="muted profile__note">
-              Açık rıza metninin {CONSENT_VERSION} sürümünü onaylamış olursun; CV'ndeki yetkinlikler analiz için işlenir.
-            </p>
-            <Button loading={change.isPending} onClick={() => change.mutate(true)}>
-              Açık rıza ver
-            </Button>
-          </>
-        ))}
       <p className="muted profile__note">
         Aydınlatma metni ve kullanım koşulları hizmetin kendisi için gerekli; onlardan çıkmak için hesabını silebilirsin.
       </p>
-
-      <Dialog open={confirmWithdraw} title="Açık rızan geri alınsın mı?" onClose={() => setConfirmWithdraw(false)}>
-        <p>
-          Geri alırsan yeni CV analizi başlatamazsın. Önceki analizlerin silinmez; istersen Geçmiş sayfasından
-          silebilirsin. Rızanı daha sonra bu sayfadan yeniden verebilirsin.
-        </p>
-        {change.isError && <Alert tone="error">{problemMessage(change.error)}</Alert>}
-        <div className="row">
-          <Button variant="danger" loading={change.isPending} onClick={() => change.mutate(false)}>
-            Geri al
-          </Button>
-          <Button variant="secondary" onClick={() => setConfirmWithdraw(false)}>
-            Vazgeç
-          </Button>
-        </div>
-      </Dialog>
     </Card>
   );
 }
