@@ -28,7 +28,6 @@ class RegisterIn(BaseModel):
                     "full_name": "Örnek Öğrenci",
                     "consents": [
                         {"consent_type": "kvkk_aydinlatma", "version": "2026-12"},
-                        {"consent_type": "acik_riza", "version": "2026-12"},
                         {"consent_type": "kullanim_kosullari", "version": "2026-12"},
                     ],
                 }
@@ -39,7 +38,11 @@ class RegisterIn(BaseModel):
     email: EmailStr
     password: str = Password
     full_name: str | None = Field(default=None, max_length=120)
-    consents: list[ConsentIn] = Field(description="Üç onay da zorunlu: kvkk_aydinlatma, acik_riza, kullanim_kosullari")
+    consents: list[ConsentIn] = Field(
+        description=(
+            "Zorunlu: kvkk_aydinlatma, kullanim_kosullari. acik_riza istenmez (karar #45); gelirse kaydedilir."
+        )
+    )
 
     _email = field_validator("email")(_normalize_email)
 
