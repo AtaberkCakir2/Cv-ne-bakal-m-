@@ -9,7 +9,8 @@ Ad-soyadın yapısı belli olmadığı için kurallar birleştirilir:
 5. Bulunan adın kelimeleri metnin geri kalanında büyük harfle geçtiği her yerde de maskelenir ("Mert'in …").
 
 Yetkinlik taksonomisinin kelimeleri ve unvan kelimeleri ("Python Django Developer", "Kıdemli Backend Geliştirici")
-başlık satırında ad sayılmaz ve yayılmaz; yoksa unvan satırındaki yetkinlikler bütün CV'de silinir.
+başlık satırında ad sayılmaz ve yayılmaz; yoksa unvan satırındaki yetkinlikler bütün CV'de silinir. Bunlardan kişi adı
+da olanlar ("İrem Bulut", "Julia Smith") adın yanında maskelenir (`NAMESAKES`, `GIVEN_NAMESAKES`), tek başına yayılmaz.
 
 Yerel varlık tanıma (NER) modeli `detector` parametresiyle eklenir (`pii.ner.default_detector()`, karar #24);
 sonuçları kurallarınkiyle birleştirilir.
@@ -82,6 +83,12 @@ TITLE_WORDS = frozenset(
     """.split()
 )
 
+# Yetkinlik veya unvan kelimesi olup soyadı (ya da ilk ad) da olanlar; küçük harf. Başka bir adın yanındaysa addır
+# ("İrem Bulut"); ardından yetkinlik/unvan kelimesi geliyorsa değildir ("Bulut Bilişim", "Büyük Veri").
+NAMESAKES = frozenset({"akıllı", "bulut", "büyük", "derin", "mimar", "uca", "uzman", "zaman", "çevik"})
+# Teknoloji adı olan ilk adlar: sadece belgenin ilk satırının başında ad sayılır ("Julia Smith").
+GIVEN_NAMESAKES = frozenset({"claude", "julia", "ruby"})
+
 # Sık görülen ilk adlar (Türkçe + birkaç İngilizce). Teknoloji adıyla aynı olanlar bilinçli olarak yok (Ada, Ruby).
 FIRST_NAMES = frozenset(
     """
@@ -135,7 +142,7 @@ def find_names(
             # Addan sonra gelen yetkinlik/unvan kelimesi ada katılmaz ("Mert Python ile …").
             end = w.end()
             for tok in re.finditer(r"\S+", phrase.group(2)):
-                if _is_skipped(tok.group(), skip):
+                if _is_skipped(tok.group(), skip) and not is_namesake(text, phrase.start(2) + tok.start(), skip):
                     break
                 end = phrase.start(2) + tok.end()
             if end > w.end():
@@ -149,10 +156,27 @@ def _is_skipped(word: str, skip: frozenset[str]) -> bool:
     return tr_lower(word) in skip or word.lower() in skip
 
 
-def _first_name_header(words: list[str]) -> bool:
-    """Başlıkta bilinen ilk adla başlayan 2–3 kelimelik satır addır; soyadı taksonomi kelimesi olsa bile ("İrem Bulut":
-    "bulut" → Bulut Bilişim). Unvan kelimesi varsa ("Selin Python Developer") ad sayılmaz."""
-    return 2 <= len(words) <= 3 and words[0] in FIRST_NAMES and not any(tr_lower(w) in TITLE_WORDS for w in words[1:])
+def is_namesake(text: str, start: int, skip: frozenset[str]) -> bool:
+    """`start`'taki kelime soyadı olabilir mi: `NAMESAKES`'te ve aynı satırda ardından yetkinlik/unvan kelimesi yok."""
+    m = re.compile(r"(\w+)(?:[ 	]+(\w+))?").match(text, start)
+    if m is None or tr_lower(m.group(1)) not in NAMESAKES:
+        return False
+    return m.group(2) is None or not _is_skipped(m.group(2), skip)
+
+
+def _is_header_name(words: list[str], skip: frozenset[str], first_line: bool) -> bool:
+    """Yetkinlik/unvan kelimesi içermeyen satır addır. Kişi adı da olan kelime engel değildir; satırın başındaysa
+    sadece belgenin ilk satırında ("Derin Kaya"), çünkü sonraki satırlar unvan olabilir ("Bulut Teknolojileri")."""
+    blocked = [i for i, w in enumerate(words) if _is_skipped(w, skip)]
+    if len(blocked) == len(words):
+        return False
+    # Bilinen ilk adla başlayan kısa satırda soyadı herhangi bir yetkinlik kelimesi olabilir; unvan kelimesi olamaz.
+    if len(words) <= 3 and tr_title(words[0]) in FIRST_NAMES:
+        return all(tr_lower(w) in NAMESAKES or tr_lower(w) not in TITLE_WORDS for w in words[1:])
+    return all(
+        tr_lower(words[i]) in NAMESAKES if i else first_line and tr_lower(words[i]) in NAMESAKES | GIVEN_NAMESAKES
+        for i in blocked
+    )
 
 
 def _header_name(text: str, skip: frozenset[str]) -> list[Span]:
@@ -167,7 +191,7 @@ def _header_name(text: str, skip: frozenset[str]) -> list[Span]:
             if (
                 not NOT_A_NAME.match(content)
                 and HEADER_LINE.match(content)
-                and (not any(_is_skipped(w, skip) for w in content.split()) or _first_name_header(content.split()))
+                and _is_header_name(content.split(), skip, first_line=seen == 1)
             ):
                 start = offset + line.index(content)
                 return [Span(start, start + len(content), Kind.NAME)]
@@ -191,15 +215,22 @@ def tr_title(s: str) -> str:
 
 def _propagate(text: str, spans: list[Span], skip: frozenset[str]) -> list[Span]:
     """Bulunan adların kelimeleri metnin başka yerlerinde de (büyük harfle, kelime olarak) maskelenir."""
+    # Yetkinlik kelimesi olan soyadı tek başına yayılmaz ("bulut" yetkinliği silinmesin); tam ad olarak yayılır.
+    phrases = {
+        " ".join(words)
+        for s in spans
+        if len(words := text[s.start : s.end].split()) > 1 and any(_is_skipped(w, skip) for w in words)
+    }
     tokens = {
         token
         for s in spans
         for token in re.findall(rf"[{_UPPER}{_LOWER}]+", text[s.start : s.end])
         if len(token) >= _MIN_PROPAGATE_LEN and token[0].isupper() and not _is_skipped(token, skip)
     }
+    tokens |= phrases
     if not tokens:
         return []
-    variants = tokens | {tr_upper(t) for t in tokens} | {tr_title(t) for t in tokens}
+    variants = tokens | {tr_upper(t) for t in tokens} | {" ".join(map(tr_title, t.split())) for t in tokens}
     pattern = re.compile(
         r"(?<![\w])(" + "|".join(re.escape(t) for t in sorted(variants, key=len, reverse=True)) + r")(?![\w])"
     )

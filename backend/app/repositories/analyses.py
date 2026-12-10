@@ -1,24 +1,23 @@
 """Analiz kayıtları (T-039, T-048). CV içeriği yok: sadece SHA-256 özeti ve sayfa sayısı (karar #9)."""
 
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Protocol
 
 from sqlalchemy import ColumnElement, func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from app.db.enums import AnalysisErrorCode, AnalysisStatus, ConsentType
-from app.db.models import Analysis, Consent, Feedback, Resource, Role, Skill
+from app.db.enums import AnalysisErrorCode, AnalysisStatus
+from app.db.models import Analysis, Feedback, Resource, Role, Skill
 
 _UNFINISHED = (AnalysisStatus.QUEUED, AnalysisStatus.PROCESSING)
 
 
 class AnalysisRepository(Protocol):
-    def has_explicit_consent(self, user_id: uuid.UUID) -> bool: ...
     def role_exists(self, role_id: int) -> bool: ...
     def add(self, user_id: uuid.UUID, target_role_id: int, cv_sha256: str, cv_pages: int) -> uuid.UUID: ...
-    def mark_failed(self, analysis_id: uuid.UUID, code: AnalysisErrorCode) -> None: ...
+    def discard(self, analysis_id: uuid.UUID) -> None: ...
     def get_owned(self, analysis_id: uuid.UUID, user_id: uuid.UUID) -> Analysis | None: ...
     def fail_stale(self, user_id: uuid.UUID, created_before: datetime) -> None: ...
     def list_owned(self, user_id: uuid.UUID, limit: int, offset: int) -> tuple[list[Analysis], int]: ...
@@ -37,15 +36,6 @@ class SqlAnalysisRepository:
     def __init__(self, session: Session) -> None:
         self.session = session
 
-    def has_explicit_consent(self, user_id: uuid.UUID) -> bool:
-        """Yürürlükte (geri alınmamış) açık rıza var mı? Geri alınınca yeni analiz başlatılmaz (KVKK md. 11)."""
-        stmt = select(Consent.id).where(
-            Consent.user_id == user_id,
-            Consent.consent_type == ConsentType.ACIK_RIZA,
-            Consent.withdrawn_at.is_(None),
-        )
-        return self.session.scalar(stmt.limit(1)) is not None
-
     def role_exists(self, role_id: int) -> bool:
         return self.session.scalar(select(Role.id).where(Role.id == role_id, Role.is_active)) is not None
 
@@ -56,12 +46,14 @@ class SqlAnalysisRepository:
         self.session.commit()
         return analysis.id
 
-    def mark_failed(self, analysis_id: uuid.UUID, code: AnalysisErrorCode) -> None:
+    def discard(self, analysis_id: uuid.UUID) -> None:
+        """Kuyruğa giremeyen analizin satırını siler: hiç başlamadı, kullanıcı 503 aldı ve geçmişinde görünmemeli.
+
+        Başarısız satır olarak kalsaydı kuyruk dolduğunda hata oranı uyarısı (AnalizHatalari) yanlış tetiklenirdi.
+        """
         analysis = self.session.get(Analysis, analysis_id)
         if analysis is not None:
-            analysis.status = AnalysisStatus.FAILED
-            analysis.error_code = code
-            analysis.completed_at = datetime.now(UTC)
+            self.session.delete(analysis)
             self.session.commit()
 
     def get_owned(self, analysis_id: uuid.UUID, user_id: uuid.UUID) -> Analysis | None:

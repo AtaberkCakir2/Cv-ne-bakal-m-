@@ -41,6 +41,38 @@ Ortam: production PC'si (i7-9750H, Docker'a 19,5 GB), **production aynı anda a�
 
 Yorum: API bu yükte rahat. api tek süreç çalıştığı için CPU'su bir çekirdeğe dayanıyor; kullanıcı sayısı artarsa ilk adım uvicorn işçi sayısını artırmak (Anıl, `backend/Dockerfile`).
 
-### Yapılacak: gerçek analizle (T-057 sonrası)
+### 08.12.2026: gerçek analizle (prova ortamı, production kopyası)
 
-Gerçek modelle bir analiz CPU'da ~1–2 dk sürer ve eşzamanlılık 1'dir: sistem saatte en fazla ~30–60 analiz işler. Varsayılan ayarda (20 kullanıcı × 5 dk'da bir = saatte 240 analiz) kuyruk dolacak ve `analiz_kuyruk_dolu` artacaktır; bu beklenen davranıştır. Ölçülecekler: kuyrukta bekleme süresi, 503 oranı, Ollama ile birlikte RAM. Sonuca göre `analysis_queue_limit`, kullanıcı başına analiz sınırı (5/saat) ve worker-ai eşzamanlılığı kararlaştırılır.
+Ortam: `bash tests/yuk/prova.sh` (aşağıda). Prova ortamı (`careerai-staging`) production veri tabanının kopyasıyla (8.056 ilan, 1.804 kaynak), api + worker-ai (03bb8cf, `ataberk/worker-ai` #231 compose'u) + CV Redis + Ollama (llama3.1:8b, GTX 1650: model %64 CPU / %36 GPU). Production aynı anda açıktı. Sahte CV tek sayfalık, çalışma anında üretilen anonim metin. İki tur, worker-ai eşzamanlılığı 1 ve 2:
+
+| Ölçüt | İşçi 1 | İşçi 2 | Hedef |
+|---|---|---|---|
+| API p95 (analiz hariç) | **80,5 ms** | **88,0 ms** | < 300 ms ✓ |
+| API hata oranı | %0 (0 / 84.116) | %0 (0 / 84.060) | < %1 ✓ |
+| RAM (Docker VM, production dahil) | en yüksek **%34,3** | en yüksek **%37,3** | < %85 ✓ |
+| Biten analiz (30 dk + bekleme) | 11 | 22 | — |
+| Kuyruk dolu (503) | 270 | 342 | beklenen (aşağıda) |
+| Kuyrukta bekleme: medyan / p95 / en çok | 748 / 1.461 / 1.538 sn | 478 / 642 / 783 sn | ölçüldü |
+| İşleme süresi (`duration_ms`) | 160 sn (hepsi) | 160 sn (hepsi) | go-live #32: p95 < 120 sn ✗ |
+| worker-ai bellek / CPU en çok | 0,85 GB / %99 | 1,57 GB / %210 | sınır 3 GB |
+| Ollama bellek / CPU en çok | — / %627 | 3,5 GB / %633 | sınır 8 GB |
+
+Bekleme = `completed_at − created_at − duration_ms` (veri tabanından, `kuyruk.tsv`). Yükleme → sonuç (k6 `analiz_suresi`) işçi 2'de medyan 10 dk 40 sn, en çok 15 dk 45 sn.
+
+**İşleme süresi neden hep 160 sn:** zincirin süre bütçesi 165 sn (`ai/pipeline/analyze.py`, işçi sınırı 180 sn). Tek analizde, yük yokken ve model ısınmışken adımlar (T-091 provası, `syn-004.pdf`): yetkinlik çıkarımı LLM'i **90 sn sınırında zaman aşımı** (`extraction_llm_error: LLM_TIMEOUT`, v1 sözlük sonucu kullanıldı), öneri LLM'i 57,8 sn'de bitti, toplam 148,8 sn (yükleme → sonuç 158,8 sn). Yani production donanımında v2 çıkarım hiç tamamlanmıyor; analiz yine `done` olur ama LLM çıkarımı yerine sözlük sonucuyla. İşçi 2'de iki analiz Ollama'yı paylaşır (`OLLAMA_NUM_PARALLEL=1`): süre yine bütçede kesildiği için işlenen analiz iki katına çıktı, ama öneri LLM'i de büyük olasılıkla zaman aşımına düşüp kurallı sıralamaya döndü (bu turda adım logları kaydedilmedi; `prova.sh` artık `analiz-adimlari.log`'a yazıyor). Bu, Burak'ın LLM bütçesi işidir (go-live #32).
+
+**Karar: worker-ai eşzamanlılığı 1 kalır** (`ai/Dockerfile` CMD, production compose). 2, kuyruğu yarıya indirir ama Ollama tek istek işlediği için tek çalışan LLM adımını (öneri) da bozar; RAM her ikisinde de rahat. Gerçek kullanımda (beta, sunum) yük bu testin çok altında: 20 kullanıcının 5 dk'da bir CV yüklemesi saatte 240 analiz demek, sistemin kapasitesi saatte ~22 (işçi 1). LLM süresi düzeltildikten sonra bu tur tekrarlanıp yeniden bakılır.
+
+**Kuyruk dolu davranışı:** `analysis_queue_limit = 8` dolunca API `503 + Retry-After` döner (beklenen). Ancak her reddedilen yükleme veri tabanına `failed / INTERNAL` satırı olarak yazılıyor (`backend/app/services/analyses.py` `create`: satır önce eklenir, kuyruk dolarsa `mark_failed(INTERNAL)`). Sonuç: kullanıcının geçmişinde "başarısız" analizler görünür ve `AnalizHatalari` uyarısı (son 1 saatte hata > %20) kuyruk dolduğunda yanlış alarm verir. Anıl'a iletilecek (kuyruk doluysa satır eklenmesin veya silinsin).
+
+**Betikte bulunan hata (düzeltildi):** ilk turda k6 `http_req_failed{tip:analiz}` %38,9 çıktı: sonucu yoklayan döngü oturum başlığını bir kez alıyordu, kuyrukta 15 dk'dan uzun bekleyen analizlerde access token süresi dolup `GET /analyses/{id}` 401 döndü (2.636 istek; 8 analizin sonucu görülemedi). Döngü artık her yoklamada `yetki()` çağırır; ikinci turda analiz hata oranı %0. Veri tabanı ölçümleri (bekleme, işleme) bu hatadan etkilenmedi.
+
+## Gerçek analizle çalıştırma (`prova.sh`)
+
+```bash
+bash tests/yuk/prova.sh                     # 20 kullanıcı, 30 dk, worker-ai eşzamanlılığı 1
+ISCI=2 bash tests/yuk/prova.sh              # eşzamanlılık 2
+VUS=3 SURE=5m bash tests/yuk/prova.sh       # kısa deneme
+```
+
+Gerekenler: production açık (veri tabanı dökümü buradan okunur, diske yazılmaz), `infra/pc/.env.staging`, worker-ai imajı (`ghcr.io/…/careerai-worker-ai:<SHA>`; #231 birleşene kadar compose'da worker-ai yok, betik `ataberk/worker-ai` dalında çalıştırılır). Production'a sadece okumak için bağlanır. worker-data açılmaz (açılışta kaçan gece toplamasını başlatıp gerçek sitelere istek atar). İstek sınırları kapalı. Sonuçlar `tests/yuk/sonuclar/<tarih>-prova-…/`: `k6.txt`, `ozet.json`, `kaynak.tsv` (30 sn'de bir VM RAM, kuyruk uzunluğu, `docker stats`), `kuyruk.tsv` (veri tabanından bekleme ve işleme süreleri), `analiz-adimlari.log` (adım süreleri ve LLM hata kodları; CV metni yok). Bitince prova ortamı verisiyle silinir (`ORTAMI_BIRAK=1` ile kalır).

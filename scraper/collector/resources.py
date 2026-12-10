@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import httpx
 from app.db.enums import LangCode, ResourceLevel, ResourceProvider
 from app.db.models import JobPosting, JobPostingSkill, Resource, Skill
 from sqlalchemy import func, select, update
@@ -219,12 +220,13 @@ class CheckResult:
     checked: int = 0
     dead: int = 0
     revived: int = 0
+    youtube_skipped: bool = False
 
 
 def check_links(session: Session, client: PoliteClient, yt_client: PoliteClient | None, key: str) -> CheckResult:
     """Haftalık: ölü link pasif, geri gelen tekrar aktif; YouTube başlık ve süreleri yenilenir (30 gün kuralı).
 
-    Anahtar yoksa YouTube satırlarına dokunulmaz. 403/429/5xx ölüm sayılmaz.
+    Anahtar yoksa veya YouTube API'si hata verirse YouTube satırlarına dokunulmaz. 403/429/5xx ölüm sayılmaz.
     """
     result = CheckResult()
     now = datetime.now(UTC)
@@ -239,8 +241,16 @@ def check_links(session: Session, client: PoliteClient, yt_client: PoliteClient 
         )
 
     videos = [r for r in rows if r.provider == ResourceProvider.YOUTUBE]
+    live: dict[str, youtube.Video] | None = None
     if yt_client and key:
-        live = {v.id: v for v in youtube.fetch_videos(yt_client, key, [_video_id(r.url) for r in videos])}
+        try:
+            live = {v.id: v for v in youtube.fetch_videos(yt_client, key, [_video_id(r.url) for r in videos])}
+        except (youtube.QuotaExceeded, youtube.YoutubeError, httpx.TransportError) as exc:
+            # Kota (aynı gün 100 arama kotanın tamamını harcar) veya API hatası: videolara bu hafta dokunulmaz (yarım
+            # liste, gelmeyen videoyu ölü sanardı), diğer linkler yine kontrol edilir. Açılış telafisi haftaya dener.
+            result.youtube_skipped = True
+            log.warning("Link kontrolü: YouTube atlandı (%s)", type(exc).__name__)
+    if live is not None:
         for r in videos:
             video = live.get(_video_id(r.url))
             extra = {"title": video.title, "duration_min": video.duration_min} if video else {}
