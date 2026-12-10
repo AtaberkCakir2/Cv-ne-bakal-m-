@@ -14,7 +14,7 @@
     },
     {
       "skill": "React",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.85,
       "verified": true
     },
@@ -32,115 +32,115 @@
     },
     {
       "skill": "NestJS",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "TypeScript",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.95,
       "verified": true
     },
     {
       "skill": "RabbitMQ",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.6,
       "verified": true
     },
     {
       "skill": "Next.js",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "GitHub Actions",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "Kubernetes",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "Helm",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.6,
       "verified": true
     },
     {
       "skill": "MongoDB",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "PostgreSQL",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "Express.js",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.6,
       "verified": true
     },
     {
       "skill": "REST API",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.6,
       "verified": true
     },
     {
       "skill": "GraphQL",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "Vue.js",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "Jest",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "Cypress",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "AWS",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "Amazon EC2",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.6,
       "verified": true
     },
     {
       "skill": "Amazon S3",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.6,
       "verified": true
     },
     {
       "skill": "Amazon RDS",
-      "level": "unknown",
+      "level": "intermediate",
       "confidence": 0.6,
       "verified": true
     },

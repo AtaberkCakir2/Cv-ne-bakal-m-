@@ -114,11 +114,12 @@ function page({ title, bodyHtml, draft, depth }) {
   <title>${escapeHtml(title)}</title>
   ${draft ? '<meta name="robots" content="noindex, nofollow">\n  ' : ""}<link rel="stylesheet" href="${up}tokens.css">
   <link rel="stylesheet" href="${up}site.css">
+  <link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
 </head>
 <body>
   <a class="skip" href="#icerik">İçeriğe geç</a>
   <header class="top">
-    <a class="brand" href="${up || "./"}">Cv'ne Bakalım!</a>
+    <a class="brand" href="${up || "./"}"><img src="${up}favicon.svg" width="32" height="32" alt="">Cv'ne Bakalım!</a>
     <a href="${escapeHtml(APP_URL)}">Uygulamaya git</a>
   </header>
   <main id="icerik">
@@ -155,6 +156,8 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 copyFileSync(join(HERE, "..", "src", "ui", "tokens.css"), join(OUT, "tokens.css"));
 copyFileSync(join(HERE, "site.css"), join(OUT, "site.css"));
+// Simge tanıtım sayfasıyla aynı dosya (infra/landing, Ataberk); yasal site tek başına derlense de başlıkta görünsün.
+copyFileSync(join(HERE, "..", "..", "infra", "landing", "favicon.svg"), join(OUT, "favicon.svg"));
 
 let anyDraft = false;
 for (const p of PAGES) {

@@ -1039,16 +1039,6 @@
               }
             }
           },
-          "403": {
-            "description": "Açık rıza geri alınmış",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "411": {
             "description": "Content-Length yok",
             "content": {
@@ -2068,7 +2058,7 @@
           {
             "consents": [
               {
-                "consent_type": "acik_riza",
+                "consent_type": "kullanim_kosullari",
                 "version": "2027-01"
               }
             ]
@@ -2890,7 +2880,7 @@
             },
             "type": "array",
             "title": "Consents",
-            "description": "Üç onay da zorunlu: kvkk_aydinlatma, acik_riza, kullanim_kosullari"
+            "description": "Zorunlu: kvkk_aydinlatma, kullanim_kosullari. acik_riza istenmez (karar #45); gelirse kaydedilir."
           }
         },
         "type": "object",
@@ -2905,10 +2895,6 @@
             "consents": [
               {
                 "consent_type": "kvkk_aydinlatma",
-                "version": "2026-12"
-              },
-              {
-                "consent_type": "acik_riza",
                 "version": "2026-12"
               },
               {
