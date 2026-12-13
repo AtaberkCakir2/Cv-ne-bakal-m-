@@ -17,7 +17,7 @@ ruff check . && ruff format --check .
 mypy . --exclude '^eval/tests/'   # CI ile aynı (.github/workflows/ci.yml); yeni modüller kendiliğinden girer
 ```
 
-Testler gerçek CV kullanmaz; PDF'ler test sırasında bellekte üretilir. `pytest --cov` kapsamayı ölçer ve %70'in altında hata verir (T-054, `pyproject.toml`; CI bu komutla çalışır, düz `pytest` ve tek dosya çalıştırma eşiğe takılmaz); 21.11.2026'da %96,6 (torch ve veritabanı testleri dahil değil: `TEST_DATABASE_URL`, `CAREERAI_EMBEDDING_TEST`).
+Testler gerçek CV kullanmaz; PDF'ler test sırasında bellekte üretilir. `pytest --cov` kapsamayı ölçer ve %70'in altında hata verir (T-054, `pyproject.toml`; CI bu komutla çalışır, düz `pytest` ve tek dosya çalıştırma eşiğe takılmaz); 10.12.2026'da %97,8 (torch ve veritabanı testleri dahil değil: `TEST_DATABASE_URL`, `CAREERAI_EMBEDDING_TEST`).
 
 ## Modüller
 
@@ -26,10 +26,12 @@ Testler gerçek CV kullanmaz; PDF'ler test sırasında bellekte üretilir. `pyte
 | `parsing/` | PDF → metin (T-020) | ✅ |
 | `ocr/` | Taranmış CV için OCR (T-029) | Hazır; analiz akışına bağlı, 5 CV'de karakter doğruluğu %97,6–98,7 |
 | `pii/` | Kişisel veri maskeleme (T-030) | ✅ |
-| `extraction/` | Yetkinlik çıkarımı (T-031 v1 sözlük + kural; T-032 LLM) | v1 ✅, v2 devam ediyor |
-| `prompts/` | Versiyonlu LLM prompt'ları (T-044) | Devam ediyor |
+| `extraction/` | Yetkinlik çıkarımı (T-031 v1 sözlük + kural; T-032 LLM; seviye süre/yer kuralı) | ✅ |
+| `prompts/` | Versiyonlu LLM prompt'ları (T-044) | ✅ (`skill_extraction:v3`, `recommendation:v1`) |
 | `embedding/` | Yetkinlik ve ilan vektörleri, pgvector (T-041) | ✅ |
 | `matching/` | Uyum skoru ve eksik yetkinlikler (T-042) | ✅ |
+| `recommendation/` | Eğitim kaynağı önerisi (T-043) | ✅ |
+| `pipeline/` | Analiz zinciri (T-057), golden test (T-058) | ✅ |
 | `eval/` | Etiketli değerlendirme seti ve araçları (T-019) | Devam ediyor |
 | `eval/benchmark/` | Yerel LLM benchmark'ı (T-018): Llama 3.1 8B seçildi, karar #26 | ✅ |
 
@@ -50,7 +52,7 @@ out.stats  # loglanabilir: sayfa, dil, maskelenen alan sayıları, adım sürele
 - **Gizlilik:** PDF ve ham metin sadece fonksiyonun içinde bellekte; yazılmaz, loglanmaz, sonuçta yok. LLM'e maskelenmiş metin, öneri adımına sadece yetkinlik adları gider. Hata mesajları sadece kod taşır.
 - **Süre:** analiz işçisinin sınırı 180 sn; zincir 165 sn bütçeyle çalışır. Çıkarım en fazla 90 sn bekler (yavaş makinede öneriye de süre kalsın; #155 incelemesinde production PC'de çıkarım 145 sn sürüp zaman aşımına düşüyordu), LLM çağrılarının zaman aşımı kalan süreye göre kısalır; 20 sn'den az kaldıysa LLM atlanır. LLM düşerse çıkarım v1 sözlük sonucuyla, öneri kurallı sıralamayla devam eder; analiz yine tamamlanır (`stats` hata kodunu taşır).
 - **Taranmış PDF:** metin 200 karakterden azsa Tesseract OCR devreye girer (`extract_with_ocr`, T-029; `stats.ocr`, `stats.ocr_s`). OCR'dan sonra da metin yoksa `NO_TEXT_FOUND`, Tesseract çalışamazsa `INTERNAL`.
-- **`model.prompt_version`:** iki prompt tek alanda, `"skill_extraction:v1,recommendation:v1"` (karar önerisi #38).
+- **`model.prompt_version`:** iki prompt tek alanda, ör. `"skill_extraction:v3,recommendation:v1"` (karar önerisi #38).
 - **Deneme (21.11.2026):** 3 TR sentetik CV (`eval/dataset/cv_specs`, syn-005…007), gerçek Ollama (Llama 3.1 8B, bu bilgisayar), sahte veritabanı: CV başına 10–28 sn (çıkarım 7–16 sn, öneri 0–2,4 sn), LLM hatası yok; ad, e-posta, telefon maskelendi.
 
 #### Golden test (T-058)
@@ -125,16 +127,17 @@ mask_text(text, "en")  # sadece metin, sadece kurallar; scraper/etl/pipeline.py 
 
 | Tür | Etiket | Nasıl |
 |---|---|---|
-| E-posta | `[E-POSTA]` | düzenli ifade |
-| Telefon | `[TELEFON]` | +90/0090/0 önekli 10 hane (cep ve sabit), parantez/nokta/tire; yurt dışı `+` numaralar |
-| TCKN | `[TCKN]` | 11 haneli her sayı (sağlama kontrolü yapılmaz: kaçırmaktansa fazla maskele) |
-| IBAN | `[IBAN]` | TR IBAN |
-| Bağlantı | `[BAĞLANTI]` | http/www ve küçük harfli alan adları; "Node.js", "ASP.NET", "socket.io" dokunulmaz |
+| E-posta | `[E-POSTA]` | düzenli ifade; @ çevresinde boşluk, tam genişlikli ＠ ve bot'lardan saklanmış biçim ("ad [at] gmail [dot] com", "ad at gmail dot com") |
+| Telefon | `[TELEFON]` | +90/0090/0 önekli 10 hane (cep ve sabit), parantez/nokta/tire; yurt dışı `+` ve `00` önekli numaralar; "Tel:", "Phone:", "Mobile:", "Cep:" etiketinden sonraki her numara (yıl aralığı hariç) |
+| TCKN | `[TCKN]` | 11 haneli her sayı (sağlama kontrolü yapılmaz: kaçırmaktansa fazla maskele); "TC Kimlik No:" etiketinden sonra boşluklu yazılmış 11 hane |
+| Kimlik no | `[KİMLİK NO]` | "Passport No:", "Pasaport:", "Ehliyet:" etiketinden sonraki numara |
+| IBAN | `[IBAN]` | TR IBAN; yurt dışı IBAN (ülke kodu + dörder karakter, en az 12 hane) |
+| Bağlantı | `[BAĞLANTI]` | http/www ve küçük harfli alan adları; "Node.js", "ASP.NET", "socket.io" dokunulmaz; etiketli kullanıcı adı ("GitHub: @ad", "LinkedIn: in/ad"; virgüllü liste kullanıcı adı sayılmaz) |
 | Doğum tarihi | `[DOĞUM TARİHİ]` | "Doğum Tarihi:", "D.T.", "Date of birth" sonrası; ayrıca yılı 1950–2012 olan her tam tarih |
-| Adres | `[ADRES]` | "Adres:" etiketi; Mah./Sok./Cad./Bulvarı/Street… ipucu ancak yanında kapı numarası, il veya posta kodu varsa ("Acme Street Labs" adres değil); posta kodu + il |
+| Adres | `[ADRES]` | "Adres:" etiketi; Mah./Sok./Cad./Bulvarı/Street… ipucu ancak yanında kapı numarası, il veya posta kodu varsa ("Acme Street Labs" adres değil); posta kodu + il veya il + posta kodu ("İzmir 35040"); ABD eyalet + ZIP ve Birleşik Krallık posta kodu; Mahallesi/Sokak/Caddesi tek başına yeter |
 | Ad soyad | `[AD SOYAD]` | kurallar (etiketli alan, belgenin ilk satırları, unvanlı adlar, bilinen ilk adla başlayan grup) + yerel BERTurk NER; bulunan adın kelimeleri metnin her yerinde (ör. "Mert'in"). Taksonomi ve unvan kelimeleri (Python, Backend, Developer, Kıdemli…) ad sayılmaz ve yayılmaz |
 
-- **Kabul kriteri:** telefon, e-posta, TCKN %100. Testler 12 telefon biçimi × 6 bağlam, 4 e-posta × 6 bağlam ve 500 rastgele TCKN × 4 bağlamla bunu doğrular; ayrıca yetkinlik metninin bozulmadığını (`KEEP` örnekleri) ve sentetik CV'lerde ad/iletişim kalmadığını (PDF → metin → maske) test eder.
+- **Kabul kriteri:** telefon, e-posta, TCKN %100. Testler 12 telefon biçimi × 6 bağlam, 4 e-posta × 6 bağlam ve 500 rastgele TCKN × 4 bağlamla bunu doğrular; `test_contact_formats.py` yurt dışı ve saklanmış biçimleri (22 vaka) ve bunlara benzeyen teknik metni (8 vaka); ayrıca yetkinlik metninin bozulmadığını (`KEEP` örnekleri) ve sentetik CV'lerde ad/iletişim kalmadığını (PDF → metin → maske) test eder.
 - **Ad tespiti: kurallar + NER (karar #24).** `pii/ner.py` yerel `akdeniz27/bert-base-turkish-cased-ner` modelini (MIT, sürüm sabit) kullanır. Modelin parçaladığı kelimeler ("Post" + "##man") tam kelimeye genişletilir; yetkinlik taksonomisindeki kelimeler (`scraper/taxonomy/skills.csv`, başka yol için `CAREERAI_TAXONOMY`) ad sayılmaz. Uzun metin satır sınırlarından 1000 karakterlik parçalara bölünür.
   - Ölçüm (58 öğelik sentetik set, 63 ad kelimesi): kurallar %44 → kurallar + NER + filtre %100, gerçek yanlış pozitif 3. ~420 MB disk, ~760 MB bellek, CV başına ~170 ms (CPU).
   - Kurulum isteğe bağlı: `pip install -e ".[ner]"` (sunucuda torch'un CPU sürümü). Kurulu değilse `default_detector()` None döner ve sadece kurallar çalışır; CI bu şekilde çalışır, gerçek model testi atlanır.

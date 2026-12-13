@@ -90,7 +90,7 @@ yeni mezun 0,92 · stajyer 0,89 · deneyimli 0,85. Ayrıntı ve hata analizi: `a
 11. **Ad maskeleme kurallara ve yerel modele dayanır.** 50 sentetik CV'de açıkta kalan ad yok. Soyadı aynı zamanda bir
     yetkinlik kelimesi olan adlar ("İrem Bulut") bir adın yanındayken maskelenir; ama "Nehir Bulut Bilişim ekibinde"
     gibi soyadının hemen ardından yetkinlik kelimesi gelen cümlede soyadı açıkta kalır ("Bulut Bilişim" yetkinliğini
-    korumak için bilerek, #236). Nadir adlarda maskeleme daha çok BERTurk'e dayanır. Maskelenmeyen ad yerel modele
+    korumak için bilerek, #236). Sözlükte olmayan adlarla 400 sentetik başlık ölçümünde sadece kurallarla 1, BERTurk açıkken 0 sızıntı (biçimler `tests/pii/test_rare_names.py`'de sabit); 2 harfli ad ("Su") başlıkta maskelenir ama metnin geri kalanına yayılmaz. Maskelenmeyen ad yerel modele
     gider; dışarı çıkmaz (karar #1), saklanmaz.
 
 ## Yanlılık riskleri
