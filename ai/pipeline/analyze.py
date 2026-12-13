@@ -161,7 +161,7 @@ def guess_lang(text: str) -> Lang:
 
 
 def prompt_version(extraction: ModelInfo, recommendation: ModelInfo) -> str:
-    """Analizdeki iki prompt sürümü tek alanda: "skill_extraction:v1,recommendation:v1".
+    """Analizdeki iki prompt sürümü tek alanda, ör. "skill_extraction:v3,recommendation:v1".
 
     Sözleşmede tek `model.prompt_version` alanı var (`analyses.prompt_version` varchar(60)); karar önerisi #38.
     """
