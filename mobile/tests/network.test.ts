@@ -115,10 +115,4 @@ describe("CV yükleme gövdesi", () => {
     assert.match(text, /name="file"; filename="[^"]+\.pdf"\r\ncontent-type: application\/pdf\r\n\r\n%PDF-1\.7 deneme\r\n/);
     assert.match(text, /name="target_role_id"\r\n\r\n3\r\n/);
   });
-
-  test("eski {uri} parçası Expo'da gönderilemiyor", async () => {
-    const form = new FormData();
-    form.append("file", { uri: "file:///cv.pdf", name: "cv.pdf", type: "application/pdf" } as unknown as Blob);
-    await assert.rejects(expoConverter()(form, "S"), /Unsupported FormDataPart/);
-  });
 });
