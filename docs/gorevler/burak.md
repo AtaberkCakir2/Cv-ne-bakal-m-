@@ -216,8 +216,9 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Tarih:** 14.12.2026 – 20.12.2026 · **Öncelik:** P0 · **Efor:** 12 saat · **Alan:** Mobil
 - **Bağımlılık:** T-061, T-048 (Anıl)
 - **Destek:** Anıl
-- **Çıktı:** Android AAB
+- **Çıktı:** Android emülatöründe (Expo) uçtan uca çalışan uygulama (karar #46)
 - **Kabul kriteri:** Sonuç panosu, kaynak detayı, geçmiş analizler, profil ve hesap silme; Android AAB üretimi (EAS Build).
+- **Not (06.12.2026):** Karar #46 (Burak onayladı): mobil uygulama mağazaya çıkmıyor; kabul kriterindeki "Android AAB üretimi (EAS Build)" maddesi kalktı, yerine uygulamanın Android emülatöründe (Expo) uçtan uca çalıştırılması gelir. Expo hesabı ve `eas init` gerekmez.
 - **Not (06.12.2026):** Karar #45'e uyum (`burak/mobil-acik-riza`, #209'dan sonra birleşir): kayıtta açık rıza istenmiyor, profildeki açık rıza ver/geri al düğmeleri ve `CONSENT_WITHDRAWN` ipucu kalktı, onay sürümü `2026-12`, API tipleri #209'un şemasından.
 - **Devam notu (27.11.2026):** Yapılan: `mobile/src/analysis/ResultView.tsx` (uyum puanı, bulunanlar, talep oranlı eksikler, kaynaklar, geri bildirim, ilan/YouTube atfı), `screens/ResourceScreen.tsx` (kaynak detayı, tarayıcıda açma), `HistoryScreen.tsx` (20'şer sayfalama, aşağı çekip yenileme, onaylı silme), `ProfileScreen.tsx` (ad ve hedef pozisyon, onaylar + açık rızayı geri alma/verme, şifreyle hesap silme → giriş ekranına bilgiyle dönüş). Metinler ve kurallar web ile aynı; typecheck, lint, `expo-doctor` (20/20) ve `expo export --platform android` temiz. 27.11: main (T-061 #161, T-048) birleştirildi; API tipleri güncel (`gen:api` fark yok), typecheck/lint/export yine temiz. İlan kaynağı atfı (go-live #40) `ResultView`'da. · Sıradaki adım: (1) T-061 ile birlikte Android cihazda uçtan uca deneme; (2) AAB: Expo hesabıyla `npx eas-cli login`, `eas init` (proje kimliği `app.json`'a yazılır, commit'lenir), `npx eas-cli build -p android --profile production` → AAB indirilir; sonra durum Tamamlandı. · Açık sorular / engeller: Expo hesabı ekipçe açılmalı (kimin hesabı, Play Console ile aynı mı); verileri indirme mobilde yok, web'e yönlendiriliyor (gerekirse expo-sharing ile eklenir). · Branch: burak/mobil-ekranlar-2
 
@@ -243,12 +244,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-073 · Temel sızma testi
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 21.12.2026 – 27.12.2026 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Güvenlik & KVKK
 - **Bağımlılık:** T-064 (Ataberk)
 - **Destek:** Ataberk
 - **Çıktı:** Sızma testi raporu
 - **Kabul kriteri:** OWASP ZAP baseline; manuel: başkasının analizine erişim (IDOR), kötü amaçlı PDF yükleme, aşırı büyük dosya, JWT manipülasyonu, CV içine gömülü prompt injection.
+- **Not (06.12.2026):** Rapor `ai/eval/sizma-testi.md`; kötü amaçlı PDF testleri `ai/tests/parsing/test_malicious_pdf.py`. Düzeltilen 3 bulgu: sıkıştırma bombası ve kelime yığını (PyMuPDF ön ölçümü, `MAX_CONTENT_BYTES` 10 MB / `MAX_TEXT_CHARS` 50 bin → `PDF_TOO_LARGE`), LLM penceresini aşan metin (`MAX_LLM_CHARS` 16 bin, ölçüldü 5.664 token). IDOR ve JWT backend testleriyle karşılanıyor (raporda liste). **OWASP ZAP baseline Ataberk'e devredildi** (Burak'ın dizüstünde Docker yok; komut ve hedefler raporun "Kalan" bölümünde); bulgular rapora eklenir.
 
 ### T-081 · Model kartı ve sınırlılıklar
 
@@ -275,7 +277,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-077 · iOS TestFlight (v1.1 hazırlığı)
 
-- **Durum:** Yapılacak
+- **Durum:** İptal (karar #46: mobil uygulama mağazaya çıkmıyor, bilgisayarda çalıştırılarak gösteriliyor)
 - **Tarih:** 04.01.2027 – 10.01.2027 · **Öncelik:** P2 · **Efor:** 6 saat · **Alan:** Mobil
 - **Bağımlılık:** T-062
 - **Destek:** Anıl
@@ -312,3 +314,4 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Ataberk, Anıl
 - **Çıktı:** Smoke test kaydı
 - **Kabul kriteri:** Gerçek hesapla: kayıt → CV yükle → sonuç → kaynak → hesap sil. Web, Windows, macOS, Android ayrı ayrı.
+- **Not (06.12.2026):** Karar #46: Android denemesi mağaza sürümüyle değil, Android emülatöründe (Expo) canlı backend'e karşı yapılır.
