@@ -122,14 +122,18 @@ def _no_llm(timeout: float) -> Any:
 
 def run(cv_id: str, slug: str, *, real_llm: bool) -> dict[str, Any]:
     """Sonuç ya da {"error": kod}. Ad tespiti sadece kurallarla (NER kurulu olsun olmasın aynı sonuç)."""
+    return run_with_stats(cv_id, slug, real_llm=real_llm)[0]
+
+
+def run_with_stats(cv_id: str, slug: str, *, real_llm: bool) -> tuple[dict[str, Any], dict[str, Any]]:
     pdf = (DATASET / "synthetic" / f"{cv_id}.pdf").read_bytes()
     try:
         out = analyze_cv(
             pdf, role_id=SLUGS.index(slug) + 1, conn=FixtureConn(), transport_factory=None if real_llm else _no_llm
         )
     except AnalysisError as e:
-        return {"error": e.code}
-    return out.result
+        return {"error": e.code}, {}
+    return out.result, out.stats
 
 
 @pytest.fixture(autouse=True)
@@ -209,7 +213,9 @@ def test_real_llm_keeps_golden_skills(row: dict[str, str]) -> None:
     """Prompt/model değişikliği regresyonu: LLM, v1'in bulduğu yetkinliği kaybettirmemeli, hata vermemeli."""
     cv_id, slug = row["cv_id"], row["target_role"]
     expected = json.loads((GOLDEN / f"{cv_id}.json").read_text(encoding="utf-8"))
-    result = run(cv_id, slug, real_llm=True)
+    result, stats = run_with_stats(cv_id, slug, real_llm=True)
+    # LLM düşünce zincir v1 sonucuyla yine de başarılı biter; test o durumda geçmemeli (Ollama kapalıyken geçiyordu).
+    assert stats["extraction_llm_error"] is None, stats["extraction_llm_error"]
     jsonschema.validate(contract(result), SCHEMA)
     found = {s["skill"] for s in result["present_skills"]}
     assert {s["skill"] for s in expected["present_skills"]} <= found

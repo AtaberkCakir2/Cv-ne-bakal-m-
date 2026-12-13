@@ -1,7 +1,7 @@
 # Model kartı: Cv'ne Bakalım! analiz akışı (T-081)
 
-> **Sürüm: 06.12.2026.** Değerlendirme sayıları T-055'in 05.12.2026 ölçümüdür (prompt v3, OCR açık;
-> `ai/eval/report.md`, T-055 dalında). Gold etiketlerinin ekip kontrolü (T-019, karar #43) ve production ölçümleri
+> **Sürüm: 10.12.2026.** Değerlendirme sayıları T-055'in 10.12.2026 ölçümüdür (prompt v3, OCR açık, seviye süre
+> kuralı, ad maskeleme düzeltmesi; `ai/eval/report.md`, T-055 dalında). Gold etiketlerinin ekip kontrolü (T-019, karar #43) ve production ölçümleri
 > bitince sayılar güncellenir (bkz. Bakım).
 
 ## Ne yapar, ne yapmaz
@@ -38,9 +38,10 @@ Analizde kullanılan model ve prompt sürümleri her sonuçla birlikte kaydedili
 - **Model eğitimi yok:** hiçbir model bu projenin verisiyle eğitilmedi veya ince ayarlanmadı. Kullanıcı CV'leri
   hiçbir modele eğitim verisi olarak gitmez ve saklanmaz (sadece SHA-256 hash ve çıkarılan yetkinlikler, karar #9).
 
-## Değerlendirme (T-055, 05.12.2026)
+## Değerlendirme (T-055, 10.12.2026)
 
-50 sentetik CV (karar #20: 25 Türkçe / 25 İngilizce, 21'i çok sütunlu, 6'sı taranmış), 822 gold yetkinlik.
+50 sentetik CV (karar #20: 25 Türkçe / 25 İngilizce, 21'i çok sütunlu, 6'sı taranmış), 823 gold yetkinlik
+(46 CV Claude etiketi, 4 CV ekip kontrolünden geçti; karar #43).
 
 | Ölçüt | Sonuç | Hedef |
 |---|---|---|
@@ -48,9 +49,10 @@ Analizde kullanılan model ve prompt sürümleri her sonuçla birlikte kaydedili
 | Yetkinlik çıkarımı F1, metinli 44 PDF | 0,88 | ≥ 0,80 |
 | Yetkinlik çıkarımı F1, taranmış 6 PDF (OCR) | 0,87 | — |
 | Metinli PDF'ler, sadece taksonomi içi yetkinlikler | 0,93 | — |
-| Seviye doğruluğu (beginner/intermediate/advanced; 06.12, süre/yer kuralıyla) | %72 (önce %36) | — |
-| Gecikme, çıkarım adımı, p50 / p95 (geliştirme GPU'su) | 3,7 / 5,6 sn | analiz < 180 sn |
-| Gecikme, PDF'ten çıkarıma kadar, p50 / p95 (geliştirme GPU'su, 27.11 temiz ölçüm) | 5,5 / 8,8 sn | analiz < 180 sn |
+| Seviye doğruluğu (beginner/intermediate/advanced; süre/yer kuralıyla) | %72 (önce %36) | — |
+| Maskeleme sonrası açıkta kalan CV sahibi adı / iletişim bilgisi (50 CV) | 0 / 0 | 0 |
+| Gecikme, çıkarım adımı, p50 / p95 (geliştirme GPU'su) | 3,5 / 5,0 sn | analiz < 180 sn |
+| Gecikme, PDF'ten çıkarıma kadar, p50 / p95 (geliştirme GPU'su) | 4,2 / 6,4 sn | analiz < 180 sn |
 | Öneri alakalılığı (3 değerlendirici, 1–5) | ölçülmedi | ≥ 4,0 |
 
 Gruplara göre F1 (metinli PDF'ler): Türkçe 0,89 · İngilizce 0,88 · tek sütun 0,90 · çok sütun 0,86 ·
@@ -85,6 +87,11 @@ yeni mezun 0,92 · stajyer 0,89 · deneyimli 0,85. Ayrıntı ve hata analizi: `a
    CV'de geçmeyen yetkinlik ise LLM'e talimat verilse bile sonuca giremez (T-074, T-073 S-8).
 10. **Süre.** Analiz GPU'da ~8 sn, CPU'da ~60–150 sn sürer (T-056 ölçümleri); LLM zaman aşımına uğrarsa
     sonuç sadece sözlükle (v1) ve kurallı öneriyle üretilir, kalite düşer.
+11. **Ad maskeleme kurallara ve yerel modele dayanır.** 50 sentetik CV'de açıkta kalan ad yok. Soyadı aynı zamanda bir
+    yetkinlik kelimesi olan adlar ("İrem Bulut") bir adın yanındayken maskelenir; ama "Nehir Bulut Bilişim ekibinde"
+    gibi soyadının hemen ardından yetkinlik kelimesi gelen cümlede soyadı açıkta kalır ("Bulut Bilişim" yetkinliğini
+    korumak için bilerek, #236). Nadir adlarda maskeleme daha çok BERTurk'e dayanır. Maskelenmeyen ad yerel modele
+    gider; dışarı çıkmaz (karar #1), saklanmaz.
 
 ## Yanlılık riskleri
 
