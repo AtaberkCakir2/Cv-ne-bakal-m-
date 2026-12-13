@@ -35,6 +35,7 @@ Prompt ve modelin metni/çıktısı loglanmaz; sadece sayılar loglanabilir.
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
@@ -171,7 +172,8 @@ def ollama_transport(url: str | None = None, timeout: float = TIMEOUT_SECONDS) -
             # Yanıt gövdesi ve hata ayrıntısı loglanmaz: içinde CV parçası olabilir.
             code: LlmErrorCode = "LLM_TIMEOUT" if isinstance(e.reason, TimeoutError) else "INTERNAL"
             raise LlmError(code) from None
-        except (OSError, ValueError):
+        except (OSError, ValueError, http.client.HTTPException):
+            # HTTPException: bağlantı yanıtın ortasında koptu (IncompleteRead) vb.; v1 yedeğine düşülür.
             raise LlmError("INTERNAL") from None
         return data
 
