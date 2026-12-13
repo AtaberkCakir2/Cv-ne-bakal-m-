@@ -292,6 +292,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** —
 - **Çıktı:** prompt v-next + eval sonucu
 - **Kabul kriteri:** Kullanıcı puanları düşük analizler incelendi; eşik ve prompt güncellendi; değerlendirme yeniden koşturuldu (F1 düşmedi).
+- **Not (06.12.2026):** Hazırlık: geri bildirim dışa aktarma sorgusu (`ai/eval/feedback/export.sql`, salt okunur, kimlik/hash almaz) ve rapor betiği (`ai/eval/scripts/geri_bildirim.py`: puan dağılımı, pozisyon/prompt kırılımı, düşük puanla sık geçen eksik yetkinlik/kaynak/sağlayıcı, maskelenmiş yorumlar). Beta (T-082) geri bildirimi gelince: Ataberk sorguyu çalıştırır, rapor üretilir, ayarlar yapılır. Adımlar: `ai/eval/feedback/README.md`.
 
 ---
 
