@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import subprocess
 import sys
+import urllib.request
 from typing import Any
 
 import pytest
@@ -221,6 +223,26 @@ def test_unreachable_ollama_is_internal_error() -> None:
     with pytest.raises(LlmError) as e:
         send({"model": "x"})
     assert e.value.code in ("INTERNAL", "LLM_TIMEOUT")
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        http.client.IncompleteRead(b'{"message": {"content": "[E-POSTA] Python'),  # yanıtın ortasında kopma
+        http.client.RemoteDisconnected("Remote end closed connection without response"),
+        http.client.BadStatusLine("garbage"),
+    ],
+)
+def test_broken_connection_is_internal_error(error: Exception, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Bağlantı hatası v1 yedeğine düşülecek `LlmError` olur; özgün hata (yanıt parçası taşıyabilir) gizlenir."""
+
+    def urlopen(*_: Any, **__: Any) -> Any:
+        raise error
+
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    with pytest.raises(LlmError) as e:
+        ollama_transport("http://127.0.0.1:11434")({"model": "x"})
+    assert e.value.code == "INTERNAL" and e.value.__suppress_context__
 
 
 def test_non_http_url_is_rejected() -> None:
