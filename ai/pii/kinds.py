@@ -10,6 +10,7 @@ class Kind(StrEnum):
     EMAIL = "email"
     PHONE = "phone"
     TCKN = "tckn"
+    ID_NUMBER = "id_number"
     IBAN = "iban"
     URL = "url"
     BIRTH_DATE = "birth_date"
@@ -21,6 +22,7 @@ PLACEHOLDERS: dict[Kind, str] = {
     Kind.EMAIL: "[E-POSTA]",
     Kind.PHONE: "[TELEFON]",
     Kind.TCKN: "[TCKN]",
+    Kind.ID_NUMBER: "[KİMLİK NO]",
     Kind.IBAN: "[IBAN]",
     Kind.URL: "[BAĞLANTI]",
     Kind.BIRTH_DATE: "[DOĞUM TARİHİ]",
@@ -35,6 +37,7 @@ PRIORITY: dict[Kind, int] = {
     Kind.URL: 6,
     Kind.PHONE: 5,
     Kind.TCKN: 4,
+    Kind.ID_NUMBER: 4,
     Kind.BIRTH_DATE: 3,
     Kind.NAME: 2,
     Kind.ADDRESS: 1,
