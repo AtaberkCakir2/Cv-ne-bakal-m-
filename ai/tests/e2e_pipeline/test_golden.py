@@ -198,7 +198,7 @@ def test_pipeline_matches_golden(row: dict[str, str]) -> None:
     assert snapshot(result) == expected
 
     if row["scanned"] == "true":
-        assert result == {"error": "NO_TEXT_FOUND"}  # OCR yedek akışı (T-029) gelince değişir
+        assert result == {"error": "NO_TEXT_FOUND"}  # OCR bu testte kapalı (no_ocr)
         return
     jsonschema.validate(contract(result), SCHEMA)
     assert result["model"]["prompt_version"].startswith("skill_extraction:v")

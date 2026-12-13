@@ -17,7 +17,7 @@ ruff check . && ruff format --check .
 mypy . --exclude '^eval/tests/'   # CI ile aynı (.github/workflows/ci.yml); yeni modüller kendiliğinden girer
 ```
 
-Testler gerçek CV kullanmaz; PDF'ler test sırasında bellekte üretilir. `pytest --cov` kapsamayı ölçer ve %70'in altında hata verir (T-054, `pyproject.toml`; CI bu komutla çalışır, düz `pytest` ve tek dosya çalıştırma eşiğe takılmaz); 21.11.2026'da %96,6 (torch ve veritabanı testleri dahil değil: `TEST_DATABASE_URL`, `CAREERAI_EMBEDDING_TEST`).
+Testler gerçek CV kullanmaz; PDF'ler test sırasında bellekte üretilir. `pytest --cov` kapsamayı ölçer ve %70'in altında hata verir (T-054, `pyproject.toml`; CI bu komutla çalışır, düz `pytest` ve tek dosya çalıştırma eşiğe takılmaz); 10.12.2026'da %97,8 (torch ve veritabanı testleri dahil değil: `TEST_DATABASE_URL`, `CAREERAI_EMBEDDING_TEST`).
 
 ## Modüller
 
@@ -26,10 +26,12 @@ Testler gerçek CV kullanmaz; PDF'ler test sırasında bellekte üretilir. `pyte
 | `parsing/` | PDF → metin (T-020) | ✅ |
 | `ocr/` | Taranmış CV için OCR (T-029) | Hazır; analiz akışına bağlı, 5 CV'de karakter doğruluğu %97,6–98,7 |
 | `pii/` | Kişisel veri maskeleme (T-030) | ✅ |
-| `extraction/` | Yetkinlik çıkarımı (T-031 v1 sözlük + kural; T-032 LLM) | v1 ✅, v2 devam ediyor |
-| `prompts/` | Versiyonlu LLM prompt'ları (T-044) | Devam ediyor |
+| `extraction/` | Yetkinlik çıkarımı (T-031 v1 sözlük + kural; T-032 LLM; seviye süre/yer kuralı) | ✅ |
+| `prompts/` | Versiyonlu LLM prompt'ları (T-044) | ✅ (`skill_extraction:v3`, `recommendation:v1`) |
 | `embedding/` | Yetkinlik ve ilan vektörleri, pgvector (T-041) | ✅ |
 | `matching/` | Uyum skoru ve eksik yetkinlikler (T-042) | ✅ |
+| `recommendation/` | Eğitim kaynağı önerisi (T-043) | ✅ |
+| `pipeline/` | Analiz zinciri (T-057), golden test (T-058) | ✅ |
 | `eval/` | Etiketli değerlendirme seti ve araçları (T-019) | Devam ediyor |
 | `eval/benchmark/` | Yerel LLM benchmark'ı (T-018): Llama 3.1 8B seçildi, karar #26 | ✅ |
 
@@ -50,7 +52,7 @@ out.stats  # loglanabilir: sayfa, dil, maskelenen alan sayıları, adım sürele
 - **Gizlilik:** PDF ve ham metin sadece fonksiyonun içinde bellekte; yazılmaz, loglanmaz, sonuçta yok. LLM'e maskelenmiş metin, öneri adımına sadece yetkinlik adları gider. Hata mesajları sadece kod taşır.
 - **Süre:** analiz işçisinin sınırı 180 sn; zincir 165 sn bütçeyle çalışır. Çıkarım en fazla 90 sn bekler (yavaş makinede öneriye de süre kalsın; #155 incelemesinde production PC'de çıkarım 145 sn sürüp zaman aşımına düşüyordu), LLM çağrılarının zaman aşımı kalan süreye göre kısalır; 20 sn'den az kaldıysa LLM atlanır. LLM düşerse çıkarım v1 sözlük sonucuyla, öneri kurallı sıralamayla devam eder; analiz yine tamamlanır (`stats` hata kodunu taşır).
 - **Taranmış PDF:** metin 200 karakterden azsa Tesseract OCR devreye girer (`extract_with_ocr`, T-029; `stats.ocr`, `stats.ocr_s`). OCR'dan sonra da metin yoksa `NO_TEXT_FOUND`, Tesseract çalışamazsa `INTERNAL`.
-- **`model.prompt_version`:** iki prompt tek alanda, `"skill_extraction:v1,recommendation:v1"` (karar önerisi #38).
+- **`model.prompt_version`:** iki prompt tek alanda, ör. `"skill_extraction:v3,recommendation:v1"` (karar önerisi #38).
 - **Deneme (21.11.2026):** 3 TR sentetik CV (`eval/dataset/cv_specs`, syn-005…007), gerçek Ollama (Llama 3.1 8B, bu bilgisayar), sahte veritabanı: CV başına 10–28 sn (çıkarım 7–16 sn, öneri 0–2,4 sn), LLM hatası yok; ad, e-posta, telefon maskelendi.
 
 #### Golden test (T-058)
