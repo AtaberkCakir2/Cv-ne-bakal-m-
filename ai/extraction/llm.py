@@ -58,8 +58,24 @@ TEMPERATURE = 0.1
 SEED = 42  # tekrarlanabilirlik; ikinci denemede SEED + 1
 # Analiz işçisi kapanırken 200 sn bekliyor (docker-compose worker-analysis); tek çağrı bunun altında kalmalı.
 TIMEOUT_SECONDS = 150
+# Bağlam penceresi (T-056 ölçümü): tek sayfalık CV + prompt ~800 token, ama 5 sayfalık yoğun CV ~6–7 bin token
+# olabilir; pencere aşılırsa Ollama girdinin başını (sistem prompt'unu) sessizce keser. Öneri çağrısı da aynı değeri
+# kullanır (recommendation.recommend): farklı num_ctx her çağrıda modeli yeniden yükletir.
 NUM_CTX = 8192
+# LLM'e giden CV metninin üst sınırı (T-073). Pencere aşılırsa Ollama baştan keser ve sistem prompt'u (enjeksiyon
+# koruması dahil) sessizce düşer. Ölçüldü (llama3.1:8b, sentetik Türkçe CV'ler): 16 bin karakter + sistem prompt'u
+# 5.664 token (~2,8 karakter/token); 1024 token çıktıyla 8192'ye sığar. Kesilen kısım LLM'e gitmez ama v1 (sözlük)
+# metnin tamamını okur.
+MAX_LLM_CHARS = 16_000
+# Çıktı sınırı: ölçülen en uzun çıkarım yanıtı 413 token. Model takılıp durmadan üretirse zaman aşımına kadar
+# beklenmez; yarım JSON şemaya uymaz ve v1 sonucuna düşülür.
+NUM_PREDICT = 1024
+# Model çağrılar arasında bellekte kalsın: CPU'da yeniden yükleme her analize eklenir (T-056). Ollama varsayılanı 5 dk.
+# `OLLAMA_KEEP_ALIVE` ile değiştirilir (ör. "-1" hep bellekte, "0" hemen boşalt).
+DEFAULT_KEEP_ALIVE = "30m"
 LEVELS: tuple[Level, ...] = ("beginner", "intermediate", "advanced", "unknown")
+# `years` istenmez (prompt skill_extraction:v3, T-056): sonuca girmiyordu ve CPU'da çıktının ~%27'siydi. Yıl, v1'in
+# metinden okuduğu değerdir; yanıtta yine de `years` gelirse (eski prompt) okunur.
 SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -70,9 +86,8 @@ SCHEMA: dict[str, Any] = {
                 "properties": {
                     "skill": {"type": "string"},
                     "level": {"type": "string", "enum": list(LEVELS)},
-                    "years": {"type": ["integer", "null"]},
                 },
-                "required": ["skill", "level", "years"],
+                "required": ["skill", "level"],
             },
         }
     },
@@ -135,6 +150,12 @@ class ExtractionResult:
             {"skill": s.skill, "level": s.level, "confidence": round(s.confidence, 2), "verified": s.verified}
             for s in self.skills
         ]
+
+
+def keep_alive() -> str | int:
+    """Ollama `keep_alive`: "30m" gibi süre ya da saniye (-1: hep bellekte, 0: hemen boşalt)."""
+    value = os.environ.get("OLLAMA_KEEP_ALIVE", "").strip() or DEFAULT_KEEP_ALIVE
+    return int(value) if value.lstrip("-").isdigit() else value
 
 
 def ollama_transport(url: str | None = None, timeout: float = TIMEOUT_SECONDS) -> Transport:
@@ -201,8 +222,13 @@ class LlmResponse(BaseModel):
 
 
 def as_data(text: str) -> str:
-    """CV metnini veri bloğuna koyar; bloğu kapatabilecek etiket ve sohbet belirteçleri silinir (T-074)."""
-    return f"{_DATA_OPEN}\n{_BREAKOUT.sub(' ', _INVISIBLE.sub('', text))}\n{_DATA_CLOSE}"
+    """CV metnini veri bloğuna koyar; bloğu kapatabilecek etiket ve sohbet belirteçleri silinir (T-074).
+    `MAX_LLM_CHARS`'tan uzun metin kelime sınırından kesilir (T-073)."""
+    clean = _BREAKOUT.sub(" ", _INVISIBLE.sub("", text))
+    if len(clean) > MAX_LLM_CHARS:
+        cut = clean.rfind(" ", 0, MAX_LLM_CHARS)
+        clean = clean[: cut if cut > 0 else MAX_LLM_CHARS]
+    return f"{_DATA_OPEN}\n{clean}\n{_DATA_CLOSE}"
 
 
 def llm_skills(text: str, transport: Transport, *, model: str, prompt: Prompt) -> list[LlmSkill]:
@@ -216,7 +242,8 @@ def llm_skills(text: str, transport: Transport, *, model: str, prompt: Prompt) -
         "messages": [{"role": "system", "content": prompt.text}, {"role": "user", "content": as_data(text)}],
         "stream": False,
         "format": SCHEMA,
-        "options": {"temperature": TEMPERATURE, "seed": SEED, "num_ctx": NUM_CTX},
+        "keep_alive": keep_alive(),
+        "options": {"temperature": TEMPERATURE, "seed": SEED, "num_ctx": NUM_CTX, "num_predict": NUM_PREDICT},
     }
     for attempt in range(ATTEMPTS):
         response = transport({**body, "options": {**body["options"], "seed": SEED + attempt}})

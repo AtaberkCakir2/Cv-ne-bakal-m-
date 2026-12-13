@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from extraction.llm import LlmError
+from extraction.llm import NUM_CTX, LlmError
 from matching import Missing
 from recommendation import Resource, load_candidates, percent_suffix, rank_key, recommend, stat_sentence
 
@@ -73,6 +74,24 @@ def test_percent_suffix_follows_turkish_vowel_harmony(n: int, suffix: str) -> No
     assert percent_suffix(n) == suffix
 
 
+@pytest.fixture
+def three_llm_picks(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Birden çok LLM seçiminin doğrulama kuralları (varsayılan yetkinlik başına 1 seçim)."""
+    monkeypatch.setattr(sys.modules["recommendation.recommend"], "LLM_PICKS_PER_SKILL", 3)
+
+
+def test_llm_writes_one_pick_per_skill_and_rules_fill_the_rest() -> None:
+    """T-056: LLM'den yetkinlik başına 1 seçim istenir (çıktı en fazla 5 gerekçe); fazlası atılır, kalanı kurallı."""
+    picks = [{"skill": "Docker", "resource_id": i, "reason": "İyi bir kaynak."} for i in (4, 2)]
+    t = llm(picks)
+    rec = run(t, per_skill=3)
+    assert "en fazla 1 kaynak" in t.calls[0]["messages"][1]["content"]
+    # 2'nin LLM gerekçesi atıldı (yetkinlik başına 1); 2 ve 5 kurallı sırayla gelir (Türkçe kaynaklar önde).
+    assert [(p.resource.resource_id, p.by) for p in rec.picks["Docker"]] == [(4, "llm"), (2, "rule"), (5, "rule")]
+    assert rec.rejected == 1
+
+
+@pytest.mark.usefixtures("three_llm_picks")
 def test_llm_picks_only_from_candidates_and_writes_reason() -> None:
     t = llm(
         [
@@ -113,6 +132,7 @@ def test_bad_reasons_fall_back_to_rule_reason(reason: Any) -> None:
     assert "Türkçe, başlangıç seviyesinde, ücretsiz" in rec.picks["Docker"][0].reason
 
 
+@pytest.mark.usefixtures("three_llm_picks")
 def test_duplicates_and_too_many_picks_are_dropped() -> None:
     picks = [{"skill": "Docker", "resource_id": i, "reason": "İyi bir kaynak."} for i in (1, 1, 2, 3, 4)]
     rec = run(llm(picks), per_skill=3)
@@ -153,6 +173,17 @@ def test_llm_sees_only_names_and_resources_and_limited_skills() -> None:
     assert "PostgreSQL" not in user  # llm_skills=1: sadece ilk yetkinlik
     assert "https://" not in user  # LLM'e link gösterilmez
     assert body["format"]["required"] == ["picks"] and body["stream"] is False
+
+
+def test_request_shares_context_and_keep_alive_with_extraction(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Aynı num_ctx ve keep_alive: çıkarımdan sonra model yeniden yüklenmez (T-056)."""
+    monkeypatch.delenv("OLLAMA_KEEP_ALIVE", raising=False)
+    t = llm([])
+    run(t)
+    body = t.calls[0]
+    assert body["options"]["num_ctx"] == NUM_CTX
+    assert body["keep_alive"] == "30m"
+    assert 0 < body["options"]["num_predict"] <= 1024
 
 
 def test_no_llm_call_without_candidates_or_when_disabled() -> None:

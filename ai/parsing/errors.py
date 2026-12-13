@@ -21,6 +21,7 @@ class Reason(StrEnum):
     ENCRYPTED = "encrypted"
     TOO_MANY_BYTES = "too_many_bytes"
     TOO_MANY_PAGES = "too_many_pages"
+    TOO_MUCH_CONTENT = "too_much_content"
     NO_TEXT = "no_text"
 
 
@@ -30,6 +31,7 @@ _MESSAGES = {
     Reason.ENCRYPTED: "PDF şifreli. Şifresiz bir kopyasını yükleyin.",
     Reason.TOO_MANY_BYTES: "Dosya 5 MB'tan büyük olamaz.",
     Reason.TOO_MANY_PAGES: "CV en fazla 5 sayfa olabilir.",
+    Reason.TOO_MUCH_CONTENT: "CV'nin içeriği çok büyük. Sade, en fazla 5 sayfalık bir CV yükleyin.",
     Reason.NO_TEXT: "CV'den metin okunamadı. Taranmış bir belgeyse daha net bir kopyasını deneyin.",
 }
 
@@ -39,6 +41,7 @@ _CODES = {
     Reason.ENCRYPTED: ErrorCode.PDF_UNREADABLE,
     Reason.TOO_MANY_BYTES: ErrorCode.PDF_TOO_LARGE,
     Reason.TOO_MANY_PAGES: ErrorCode.PDF_TOO_LARGE,
+    Reason.TOO_MUCH_CONTENT: ErrorCode.PDF_TOO_LARGE,
     Reason.NO_TEXT: ErrorCode.NO_TEXT_FOUND,
 }
 
