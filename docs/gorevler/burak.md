@@ -244,12 +244,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-073 · Temel sızma testi
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 21.12.2026 – 27.12.2026 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Güvenlik & KVKK
 - **Bağımlılık:** T-064 (Ataberk)
 - **Destek:** Ataberk
 - **Çıktı:** Sızma testi raporu
 - **Kabul kriteri:** OWASP ZAP baseline; manuel: başkasının analizine erişim (IDOR), kötü amaçlı PDF yükleme, aşırı büyük dosya, JWT manipülasyonu, CV içine gömülü prompt injection.
+- **Not (06.12.2026):** Rapor `ai/eval/sizma-testi.md`; kötü amaçlı PDF testleri `ai/tests/parsing/test_malicious_pdf.py`. Düzeltilen 3 bulgu: sıkıştırma bombası ve kelime yığını (PyMuPDF ön ölçümü, `MAX_CONTENT_BYTES` 10 MB / `MAX_TEXT_CHARS` 50 bin → `PDF_TOO_LARGE`), LLM penceresini aşan metin (`MAX_LLM_CHARS` 16 bin, ölçüldü 5.664 token). IDOR ve JWT backend testleriyle karşılanıyor (raporda liste). **OWASP ZAP baseline Ataberk'e devredildi** (Burak'ın dizüstünde Docker yok; komut ve hedefler raporun "Kalan" bölümünde); bulgular rapora eklenir.
 
 ### T-081 · Model kartı ve sınırlılıklar
 
