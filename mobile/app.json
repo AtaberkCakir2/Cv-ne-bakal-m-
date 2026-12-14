@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Cv'ne Bakalým!",
+    "name": "Cv'ne BakalÄ±m!",
     "slug": "cvnebakalim",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -25,7 +25,8 @@
     },
     "scheme": "cvnebakalim",
     "plugins": [
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-status-bar"
     ]
   }
 }

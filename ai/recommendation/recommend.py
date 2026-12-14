@@ -10,7 +10,8 @@ Akış: eksik yetkinliğin aday kaynakları veritabanından çekilir (`resources
 ve gerekçe yazar; sonuç doğrulanır:
 - Seçilen `resource_id` o yetkinliğin aday listesinde değilse atılır. Link, başlık ve diğer alanlar her zaman
   veritabanındaki kayıttan gelir; LLM'in yazdığı hiçbir şey link olamaz (karar #10).
-- Gerekçede link/adres varsa, boşsa veya çok uzunsa atılır; yerine kurallı gerekçe yazılır.
+- Gerekçede link/adres varsa, boşsa veya çok uzunsa atılır; yerine kurallı gerekçe yazılır. Kaynağın kaydıyla çelişen
+  gerekçe de öyle (İngilizce kaynağa "Türkçe", ücretliye "ücretsiz", ileri seviyeye "sıfırdan", yanlış süre).
 - İlan istatistiği ("İncelenen 150 ... ilanının %75'i Docker istiyor.") koddan üretilir, LLM sayı yazmaz.
 - LLM çalışmazsa veya az seçerse eksik kalan yerler kurallı sırayla doldurulur (Türkçe, başlangıç, ücretsiz önce).
 
@@ -72,9 +73,21 @@ SCHEMA: dict[str, Any] = {
 _LEVEL_ORDER = {"beginner": 0, "intermediate": 1, "advanced": 2}
 _LEVEL_TR = {"beginner": "başlangıç", "intermediate": "orta", "advanced": "ileri"}
 _LEVEL_PHRASE = {"beginner": "başlangıç seviyesinde", "intermediate": "orta seviyede", "advanced": "ileri seviyede"}
+# Kurallı gerekçenin sonu seviyeyle çelişmesin: ileri seviye kaynak "iyi bir başlangıç" değildir.
+_LEVEL_USE = {
+    "beginner": "{skill} için iyi bir başlangıç",
+    "intermediate": "{skill} temelini attıktan sonra uygun",
+    "advanced": "{skill} bilgisini derinleştirmek için uygun",
+}
 # Sayının okunuşundaki son kelimeye göre iyelik eki: %75'i (beş-i), %62'si (iki-si), %40'ı (kırk-ı), %100'ü (yüz-ü).
 _UNIT_SUFFIX = ("", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u")
 _TENS_SUFFIX = ("ı", "u", "si", "u", "ı", "si", "ı", "i", "i", "ı")  # sıfır, on, yirmi, otuz, kırk, elli, ...
+# LLM gerekçesindeki, kayıttan denetlenebilen iddialar (`_contradicts`).
+_CLAIM_FREE = re.compile(r"ücretsiz|bedava", re.IGNORECASE)
+_CLAIM_PAID = re.compile(r"(?<!\w)(?:ücretli|paralı)", re.IGNORECASE)
+_CLAIM_BEGINNER = re.compile(r"başlangıç\s+(?:seviye|düzey)|yeni\s+başlayan|sıfırdan", re.IGNORECASE)
+_CLAIM_ADVANCED = re.compile(r"ileri\s+(?:seviye|düzey)", re.IGNORECASE)
+_CLAIM_DURATION = re.compile(r"(\d+)\s*(saat|dakika|dk)(?!\w)", re.IGNORECASE)
 _LINK = re.compile(r"https?://|www\.|\b[\w-]+\.(?:com|org|net|io|dev|tr|be)\b|\]\(", re.IGNORECASE)
 
 
@@ -173,7 +186,7 @@ def rule_reason(r: Resource) -> str:
     text = ", ".join(parts)
     if r.duration_min:
         text += f" ve yaklaşık {_duration(r.duration_min)} süren"
-    return f"{text[0].upper()}{text[1:]} bir kaynak; {r.skill} için iyi bir başlangıç."
+    return f"{text[0].upper()}{text[1:]} bir kaynak; {_LEVEL_USE[r.level].format(skill=r.skill)}."
 
 
 def recommend(
@@ -267,12 +280,14 @@ def _validate(
     rejected = 0
     for item in raw:
         rid = item.get("resource_id") if isinstance(item, dict) else None
-        reason = _clean_reason(item.get("reason")) if isinstance(item, dict) else None
         resource = by_id.get(rid) if isinstance(rid, int) and not isinstance(rid, bool) else None
         if resource is None or rid in seen or len(out.get(resource.skill, [])) >= per_skill:
             rejected += 1
             continue
         seen.add(resource.resource_id)
+        reason = _clean_reason(item.get("reason"))
+        if reason is not None and _contradicts(reason, resource):
+            reason = None
         if reason is None:
             rejected += 1  # kaynak geçerli, gerekçe değil: kaynak kalır, gerekçe kurallı olur
             reason_text, by = rule_reason(resource), "rule"
@@ -289,6 +304,28 @@ def _clean_reason(value: Any) -> str | None:
     if not text or len(text) > MAX_REASON_CHARS or _LINK.search(text) or "%" in text:
         return None
     return text if text.endswith((".", "!")) else text + "."
+
+
+def _contradicts(reason: str, r: Resource) -> bool:
+    """Gerekçe kaynağın veritabanındaki kaydıyla çelişiyor mu. Dil adı yetkinliğin veya başlığın parçasıysa ("İngilizce"
+    yetkinliği, "Türkçe altyazılı" başlık) dil iddiası sayılmaz."""
+    text, known = _fold(reason), _fold(f"{r.skill} {r.title}")
+    other = "ingilizce" if r.language == "tr" else "türkçe"
+    if other in text and other not in known:
+        return True
+    if _CLAIM_FREE.search(text) and not r.is_free or _CLAIM_PAID.search(text) and r.is_free:
+        return True
+    if r.level == "advanced" and _CLAIM_BEGINNER.search(text) or r.level == "beginner" and _CLAIM_ADVANCED.search(text):
+        return True
+    durations = _CLAIM_DURATION.findall(text)
+    real = _CLAIM_DURATION.findall(_duration(r.duration_min)) if r.duration_min else []
+    return any(
+        (n, "dakika" if unit == "dk" else unit) not in real for n, unit in durations if f"{n} {unit}" not in known
+    )
+
+
+def _fold(text: str) -> str:
+    return text.replace("İ", "i").replace("I", "ı").lower()
 
 
 def _describe(r: Resource) -> str:

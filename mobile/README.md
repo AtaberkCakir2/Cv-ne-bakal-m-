@@ -21,6 +21,32 @@ API adresi `EXPO_PUBLIC_API_URL` ile verilir (`mobile/.env.local`, commit'lenmez
 gerekir (ör. `EXPO_PUBLIC_API_URL=http://192.168.1.20:8000`) ve backend'in o adreste dinlemesi gerekir. Uygulama
 tarayıcı olmadığı için CORS ayarı gerekmez.
 
+## Android emülatöründe uçtan uca deneme (T-061, T-062; karar #46)
+
+Uygulama mağazaya çıkmaz; emülatörde çalıştırılıp gösterilir. Gerekenler: Android Studio (SDK + bir emülatör, ör.
+Pixel, API 35), çalışan API (`:8000`) ve worker (altyapı: kök `README.md`, `docker compose up -d`). Emülatörden bilgisayara
+`10.0.2.2` ile ulaşılır.
+
+```bash
+cd mobile
+npm ci
+npm run android      # Expo emülatörü açar ve uygulamayı yükler
+```
+
+Deneme listesi (sentetik CV, ör. `ai/eval/dataset/synthetic/syn-004.pdf`, emülatöre sürükle-bırak ile kopyalanır):
+
+1. Kayıt: üç onay kutusu zorunlu, yasal metin bağlantıları açılıyor; açık rıza sorulmuyor (karar #45).
+2. Giriş → uygulamayı kapatıp aç: oturum sürüyor (refresh token güvenli depoda).
+3. CV seç → pozisyon → yükle: bekleme ekranı; uygulama arka plana alınınca yoklama duruyor, öne gelince sürüyor.
+4. Sonuç: uyum puanı, bulunanlar, talep oranlı eksikler, kaynaklar, sorumluluk reddi ve ilan/YouTube atfı.
+5. Kaynak detayı → tarayıcıda açma; geri bildirim gönderme.
+6. Hatalı yükleme (PDF olmayan dosya, 5 MB üstü): ipucu görünüyor, aynı dosya yeniden seçilebiliyor.
+7. Geçmiş: liste, aşağı çekip yenileme, analiz silme.
+8. Profil: ad ve hedef pozisyon kaydı, şifreyle hesap silme → giriş ekranına bilgiyle dönüş.
+9. Açık ve koyu temada ekranlar okunuyor.
+
+Sonuç ve bulunan hatalar görev dosyasındaki T-061/T-062 notuna yazılır.
+
 ## Yapı
 
 | Dosya | İş |
