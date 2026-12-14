@@ -17,6 +17,7 @@ import pytest
 from ocr import OcrError, extract_with_ocr, ocr_pdf
 from ocr.extract import PAGE_TIMEOUT_SECONDS
 from parsing import PdfError, Reason
+from parsing.extract import ParseResult
 from tests.parsing.conftest import make_pdf, single_column_cv
 
 OCR_TEXT = "Python ve FastAPI ile REST API geliştirdim. Çözüm üretmeyi seven bir öğrenciyim. " * 4
@@ -67,6 +68,45 @@ def test_scanned_pdf_uses_ocr(tesseract: FakeTesseract) -> None:
 def test_short_text_pdf_uses_ocr(tesseract: FakeTesseract) -> None:
     result = extract_with_ocr(make_pdf([[(56, 72, "Kısa metin", 11)]]))
     assert result.backend == "tesseract"
+
+
+def mixed(image_height: float = 842) -> bytes:
+    """Metinli ilk sayfa + görsel olarak eklenmiş ikinci sayfa."""
+    with pymupdf.open(stream=make_pdf([single_column_cv()]), filetype="pdf") as doc:
+        page = doc.new_page()
+        with pymupdf.open(stream=scanned(), filetype="pdf") as image:
+            rect = pymupdf.Rect(0, 0, page.rect.width, image_height)
+            page.insert_image(rect, pixmap=image[0].get_pixmap(dpi=50), keep_proportion=False)
+        return bytes(doc.tobytes())
+
+
+def test_scanned_page_in_digital_pdf_is_read(tesseract: FakeTesseract) -> None:
+    digital = extract_with_ocr(make_pdf([single_column_cv()]))
+    result = extract_with_ocr(mixed())
+    assert len(tesseract.commands) == 1  # sadece taranmış sayfa
+    assert result.text.startswith(digital.text) and len(result.text) > len(digital.text)
+
+
+def test_page_with_small_image_is_not_scanned(tesseract: FakeTesseract) -> None:
+    extract_with_ocr(mixed(image_height=200))
+    assert tesseract.commands == []
+
+
+@pytest.mark.parametrize(("ocr", "backend"), [(OCR_TEXT, "tesseract"), ("Az metin", "pdfplumber")])
+def test_garbled_text_is_replaced_only_by_enough_ocr_text(
+    monkeypatch: pytest.MonkeyPatch, ocr: str, backend: str
+) -> None:
+    """Font eşlemesi bozuksa OCR metni daha kısa da olsa alınır; OCR neredeyse hiç okuyamadıysa eldeki metin kalır."""
+    monkeypatch.setenv("TESSERACT_CMD", "tesseract-sahte")
+    monkeypatch.setattr(subprocess, "run", FakeTesseract(stdout=ocr))
+    garbled = ParseResult("Python ve Docker " * 50, 1, "pdfplumber", 0, garbled=True)
+    monkeypatch.setattr("ocr.extract.extract_text", lambda _: garbled)
+    assert extract_with_ocr(make_pdf([single_column_cv()])).backend == backend
+
+
+def test_digital_pages_survive_ocr_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TESSERACT_CMD", "/yok/tesseract")
+    assert extract_with_ocr(mixed()).text == extract_with_ocr(make_pdf([single_column_cv()])).text
 
 
 def test_tesseract_gets_grayscale_300_dpi_png_with_turkish_and_english(tesseract: FakeTesseract) -> None:

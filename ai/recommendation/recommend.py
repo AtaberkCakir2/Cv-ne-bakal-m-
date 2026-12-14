@@ -10,8 +10,9 @@ Akış: eksik yetkinliğin aday kaynakları veritabanından çekilir (`resources
 ve gerekçe yazar; sonuç doğrulanır:
 - Seçilen `resource_id` o yetkinliğin aday listesinde değilse atılır. Link, başlık ve diğer alanlar her zaman
   veritabanındaki kayıttan gelir; LLM'in yazdığı hiçbir şey link olamaz (karar #10).
-- Gerekçede link/adres varsa, boşsa veya çok uzunsa atılır; yerine kurallı gerekçe yazılır. Kaynağın kaydıyla çelişen
-  gerekçe de öyle (İngilizce kaynağa "Türkçe", ücretliye "ücretsiz", ileri seviyeye "sıfırdan", yanlış süre).
+- Gerekçede link/adres varsa, boşsa, çok uzunsa veya Türkçe değilse atılır; yerine kurallı gerekçe yazılır. Kaynağın
+  kaydıyla çelişen gerekçe de öyle (İngilizce kaynağa "Türkçe", ücretliye "ücretsiz", ileri seviyeye "sıfırdan",
+  yanlış süre).
 - İlan istatistiği ("İncelenen 150 ... ilanının %75'i Docker istiyor.") koddan üretilir, LLM sayı yazmaz.
 - LLM çalışmazsa veya az seçerse eksik kalan yerler kurallı sırayla doldurulur (Türkçe, başlangıç, ücretsiz önce).
 
@@ -24,6 +25,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal
@@ -88,7 +90,14 @@ _CLAIM_PAID = re.compile(r"(?<!\w)(?:ücretli|paralı)", re.IGNORECASE)
 _CLAIM_BEGINNER = re.compile(r"başlangıç\s+(?:seviye|düzey)|yeni\s+başlayan|sıfırdan", re.IGNORECASE)
 _CLAIM_ADVANCED = re.compile(r"ileri\s+(?:seviye|düzey)", re.IGNORECASE)
 _CLAIM_DURATION = re.compile(r"(\d+)\s*(saat|dakika|dk)(?!\w)", re.IGNORECASE)
-_LINK = re.compile(r"https?://|www\.|\b[\w-]+\.(?:com|org|net|io|dev|tr|be)\b|\]\(", re.IGNORECASE)
+_LINK = re.compile(
+    r"https?://|www\.|\b[\w-]+\.(?:com|org|net|io|dev|tr|be)\b|\]\(|\b[\w-]+\.[a-z]{2,}/|@\w", re.IGNORECASE
+)
+# Model bazen gerekçeyi İngilizce yazıyor. Türkçe cümlede geçmeyen sık kelimeler; kaynak adındaki tek bir İngilizce
+# kelime ("for", "with") yüzünden atılmasın diye en az ikisi aranır.
+_ENGLISH = frozenset(
+    {"the", "and", "for", "with", "you", "your", "this", "that", "is", "are", "to", "of", "from", "it"}
+)
 
 
 @dataclass(frozen=True)
@@ -303,7 +312,16 @@ def _clean_reason(value: Any) -> str | None:
     text = " ".join(value.split())
     if not text or len(text) > MAX_REASON_CHARS or _LINK.search(text) or "%" in text:
         return None
+    if not _is_turkish(text):
+        return None
     return text if text.endswith((".", "!")) else text + "."
+
+
+def _is_turkish(text: str) -> bool:
+    """Latin dışı harf veya İngilizce cümle yok mu (kullanıcıya gösterilen metin Türkçe olmalı)."""
+    if any(c.isalpha() and not unicodedata.name(c, "").startswith("LATIN") for c in text):
+        return False
+    return len(_ENGLISH & set(re.findall(r"[a-z]+", text.lower()))) < 2
 
 
 def _contradicts(reason: str, r: Resource) -> bool:
