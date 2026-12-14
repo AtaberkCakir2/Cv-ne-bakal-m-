@@ -14,8 +14,8 @@
     },
     {
       "skill": "CSS",
-      "level": "beginner",
-      "confidence": 0.85,
+      "level": "advanced",
+      "confidence": 0.95,
       "verified": true
     },
     {
@@ -26,32 +26,32 @@
     },
     {
       "skill": "TypeScript",
-      "level": "unknown",
-      "confidence": 0.85,
+      "level": "intermediate",
+      "confidence": 0.95,
       "verified": true
     },
     {
       "skill": "React",
-      "level": "unknown",
-      "confidence": 0.85,
+      "level": "advanced",
+      "confidence": 0.95,
       "verified": true
     },
     {
       "skill": "Vue.js",
       "level": "beginner",
-      "confidence": 0.85,
+      "confidence": 0.95,
       "verified": true
     },
     {
       "skill": "Tailwind CSS",
-      "level": "unknown",
-      "confidence": 0.75,
+      "level": "intermediate",
+      "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "Figma",
-      "level": "unknown",
-      "confidence": 0.75,
+      "level": "intermediate",
+      "confidence": 0.85,
       "verified": true
     },
     {
@@ -176,7 +176,7 @@
           "language": "en",
           "level": "intermediate",
           "is_free": true,
-          "reason": "İncelenen 200 Frontend Developer ilanının %30'u Next.js istiyor. İngilizce, orta seviyede, ücretsiz ve yaklaşık 2 saat süren bir kaynak; Next.js için iyi bir başlangıç.",
+          "reason": "İncelenen 200 Frontend Developer ilanının %30'u Next.js istiyor. İngilizce, orta seviyede, ücretsiz ve yaklaşık 2 saat süren bir kaynak; Next.js temelini attıktan sonra uygun.",
           "duration_min": 120
         }
       ]

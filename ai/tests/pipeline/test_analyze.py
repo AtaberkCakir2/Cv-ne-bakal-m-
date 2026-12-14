@@ -160,7 +160,7 @@ def test_result_follows_contract() -> None:
             assert set(item["properties"]["resources"]["items"]["required"]) <= r.keys()
     docker = missing[0]["resources"]
     assert docker[0]["resource_id"] == 11 and docker[0]["reason"].startswith("İncelenen 150 Backend Developer")
-    assert out.result["model"]["prompt_version"] == "skill_extraction:v2,recommendation:v1"
+    assert out.result["model"]["prompt_version"] == "skill_extraction:v3,recommendation:v1"
 
 
 def test_personal_data_never_leaves_the_function() -> None:
@@ -334,3 +334,49 @@ def test_guess_lang() -> None:
 def test_prompt_version_fits_column() -> None:
     v = prompt_version({"name": "m", "prompt_version": "v12"}, {"name": "m", "prompt_version": "v12"})
     assert v == "skill_extraction:v12,recommendation:v12" and len(v) <= 60
+
+
+class UnknownSkillOllama(FakeOllama):
+    """Taksonomide olmayan bir ad döndürür: eşleştirme embedding'e başvurur."""
+
+    def factory(self, timeout: float) -> Any:
+        real = super().factory(timeout)
+
+        def send(body: dict[str, Any]) -> dict[str, Any]:
+            if "skills" not in body["format"]["required"]:
+                return real(body)  # type: ignore[no-any-return]
+            content = {"skills": [{"skill": "uç noktaları", "level": "unknown", "years": None}]}
+            return {"message": {"content": json.dumps(content)}}
+
+        return send
+
+
+class VectorConn(FakeConn):
+    def execute(self, query: str, params: tuple[Any, ...] = (), /) -> Rows:
+        rows = super().execute(query, params)
+        if "FROM role_skill_stats r" in query:
+            vector = "[" + ",".join(["1"] + ["0"] * 383) + "]"
+            return Rows([(*row[:-1], vector) for row in rows.rows])
+        return rows
+
+
+def test_embedding_failure_does_not_fail_the_analysis(caplog: pytest.LogCaptureFixture) -> None:
+    def broken(texts: Any) -> Any:
+        raise OSError(f"model yüklenemedi: {list(texts)}")
+
+    out, _, _ = run(ollama=UnknownSkillOllama(), conn=VectorConn(), embed=broken)
+    plain, _, _ = run(ollama=UnknownSkillOllama(), conn=VectorConn())
+    assert out.stats["embedding_failed"] is True and "embedding_failed" not in plain.stats
+    assert out.result["match_score"] == plain.result["match_score"] > 0
+    assert "embedding_failed: OSError" in caplog.text and "uç noktaları" not in caplog.text
+
+
+def test_time_limit_during_embedding_is_not_swallowed() -> None:
+    class SoftTimeLimitExceeded(Exception):  # noqa: N818 — billiard'daki adıyla aynı olmalı
+        pass
+
+    def late(texts: Any) -> Any:
+        raise SoftTimeLimitExceeded
+
+    with pytest.raises(SoftTimeLimitExceeded):
+        run(ollama=UnknownSkillOllama(), conn=VectorConn(), embed=late)

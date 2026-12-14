@@ -35,9 +35,10 @@ from typing import Any, Literal, Protocol
 
 from extraction.llm import TIMEOUT_SECONDS, ExtractionResult, Transport, extract_skills_v2, ollama_transport
 from extraction.taxonomy import Lang
-from matching import CvSkill, MatchResult, load_role_demand, match
+from matching import CvSkill, MatchResult, RoleDemand, load_role_demand, match
 from ocr import OcrError, extract_with_ocr
 from parsing import PdfError
+from parsing.extract import _is_time_limit
 from pii import mask
 from prompts import ModelInfo
 from recommendation import Recommendation, load_candidates, recommend
@@ -135,7 +136,7 @@ def analyze_cv(
     except LookupError:
         raise AnalysisError("INTERNAL") from None
     cv = [CvSkill(s.skill, s.verified) for s in extraction.skills]
-    result = match(cv, role.demands, corpus_postings=role.corpus_postings, embed=embed if _has_unverified(cv) else None)
+    result = _match(cv, role, embed if _has_unverified(cv) else None, stats)
 
     # 5. Kaynak önerisi (LLM sadece süre kaldıysa)
     t = clock()
@@ -161,7 +162,7 @@ def guess_lang(text: str) -> Lang:
 
 
 def prompt_version(extraction: ModelInfo, recommendation: ModelInfo) -> str:
-    """Analizdeki iki prompt sürümü tek alanda: "skill_extraction:v1,recommendation:v1".
+    """Analizdeki iki prompt sürümü tek alanda, ör. "skill_extraction:v3,recommendation:v1".
 
     Sözleşmede tek `model.prompt_version` alanı var (`analyses.prompt_version` varchar(60)); karar önerisi #38.
     """
@@ -183,6 +184,21 @@ def _extract(
         return factory(timeout)(body)
 
     return extract_skills_v2(text, lang, transport=send)
+
+
+def _match(cv: list[CvSkill], role: RoleDemand, embed: Embed | None, stats: dict[str, Any]) -> MatchResult:
+    """Embedding modeli yüklenemez veya hata verirse analiz düşmez: taksonomi dışı adlar eşleşmeden sayılır, adıyla
+    eşleşen yetkinlikler (skorun neredeyse tamamı) aynı kalır."""
+    if embed is not None:
+        try:
+            return match(cv, role.demands, corpus_postings=role.corpus_postings, embed=embed)
+        except Exception as e:  # noqa: BLE001 — modelin hata türleri belirsiz (OSError, RuntimeError, ImportError…)
+            if _is_time_limit(e):
+                raise
+            # Hata metni loglanmaz: içinde CV'den bir ad geçebilir.
+            log.warning("embedding_failed: %s", type(e).__name__)
+            stats["embedding_failed"] = True
+    return match(cv, role.demands, corpus_postings=role.corpus_postings, embed=None)
 
 
 def _recommend(
