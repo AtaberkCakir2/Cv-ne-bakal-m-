@@ -48,7 +48,7 @@ Kontrol: `icacls infra\pc\.env.prod` çıktısında `BUILTIN\Users` satırı olm
 | Rol | Kim kullanır | Yetki |
 |---|---|---|
 | `POSTGRES_USER` (`careerai`) | Migration (deploy.sh), yedek, elle bakım | Sahip (süper kullanıcı) |
-| `careerai_app` | api, worker-data (`APP_DB_PASSWORD`) | Tablolarda okuma/yazma; tablo oluşturamaz, silemez, `TRUNCATE` yok; `audit_logs`'ta sadece ekleme/okuma; istatistik yenileme sadece `refresh_role_skill_stats()` ile |
+| `careerai_app` | api, worker-data, worker-ai (`APP_DB_PASSWORD`) | Tablolarda okuma/yazma; tablo oluşturamaz, silemez, `TRUNCATE` yok; `audit_logs`'ta sadece ekleme/okuma; istatistik yenileme sadece `refresh_role_skill_stats()` ile |
 | `careerai_monitor` | Grafana, postgres-exporter (`MONITOR_DB_PASSWORD`) | Salt okunur, sadece izleme sütunları |
 
 Rolleri deploy.sh her deploy'da migration'dan sonra kurar ve yetkileri yeniler (`infra/pc/app-role.sql`, `setup_monitor_role`); yeni tablolar da otomatik yetki alır. Şifreyi değiştirmek için dosyadaki değeri değiştirip yeniden deploy etmek yeter.
@@ -75,7 +75,7 @@ git fetch --tags origin
 bash infra/pc/deploy.sh v1.0.0
 ```
 
-Betik sırayla: imajları çeker → postgres/redis/ollama'yı başlatır → veri tabanı dökümü alır (`~/careerai-yedek`, son 5) → `alembic upgrade head` (sahip rolle) → uygulama ve izleme rollerini kurar → servisleri yeniler → `/health/ready` ile kontrol eder. Bir adım başarısız olursa önceki imajlara döner ve hata koduyla çıkar. Migration geri alınmaz; gerekirse döküm `pg_restore` ile yüklenir.
+Betik sırayla: imajları çeker → postgres/redis/ollama'yı başlatır → veri tabanı dökümü alır (`~/careerai-yedek`, son 5) → `alembic upgrade head` (sahip rolle) → uygulama ve izleme rollerini kurar → servisleri yeniler → `/health/ready` ile kontrol eder → Ollama modelini pipeline'ın ayarlarıyla belleğe alır (ilk analiz soğuk yüklemeye takılmasın). Bir adım başarısız olursa önceki imajlara döner ve hata koduyla çıkar. Migration geri alınmaz; gerekirse döküm `pg_restore` ile yüklenir.
 
 İlk kurulumda modeli bir kez indirin: `make prod-model` (~5 GB). Yedek deposunu bir kez oluşturun: `make backup-init` (`infra/backup/README.md`).
 
@@ -138,6 +138,8 @@ Kontrol: `docker compose -p careerai-prod --env-file infra/pc/.env.prod -f infra
 | Prompt işleme | 14,8 token/sn (~50 sn) | 82 token/sn (~9 sn) |
 | Üretim | 3,1 token/sn | 4,8 token/sn |
 
-## Henüz eksik
+## Analiz işçisi (worker-ai)
 
-- `worker-ai` / analiz işçisi ve CV Redis'i: `ai/Dockerfile` (Burak) ve #58/#60 main'e girince eklenecek; o zamana kadar analizler çalışmaz.
+`worker-ai` (imaj `ai/Dockerfile`, T-057) analiz kuyruğunu tek tek işler; CV'yi `cv-redis`'ten (kalıcılığı kapalı, tmpfs, karar #9) belleğe okur, LLM için `ollama`'yı çağırır. İmaj ~4,4 GB (torch CPU + NER ve embedding modelleri), GHCR'da son 5 sürümü tutulur. Ollama modeli hep bellekte kalır (`OLLAMA_KEEP_ALIVE=-1`); deploy sonunda ısıtılır.
+
+**Prova (06.12.2026, `bd31a74`, production dökümüyle, sentetik CV'ler `ai/eval/dataset/synthetic`):** kayıt → yükleme → sonuç → hesap silme uçtan uca çalıştı. Süreler: model soğukken 156 sn (çıkarımda `LLM_TIMEOUT`, taksonomi yedeğiyle sonuç), sıcakken 100 sn (LLM hatasız), daha uzun bir CV'de model sıcakken bile 161 sn ve iki LLM adımında `LLM_TIMEOUT`. GPU'ya 33 katmanın 11'i sığıyor (%36). worker-ai bellek ~840 MB, Ollama ~5 GB. LLM bütçesi/prompt uzunluğu Burak'ta (T-057, go-live #30).
