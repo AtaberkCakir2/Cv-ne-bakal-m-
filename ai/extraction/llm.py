@@ -12,6 +12,8 @@ Birleştirme kuralları:
   v1'de olmayan taksonomi yetkinliği alınmaz: ya v1 kuralı onu bilerek eledi ("Go öğrenmek istiyorum"), ya metinde yok.
 - Taksonomide olmayan yetkinlik `verified=False` (doğrulanmamış) eklenir, ama sadece adı metinde geçiyorsa
   (halüsinasyon filtresi: metinde olmayan ad atılır).
+- Doğrulanmamış ad yetkinliğe benzemeli (`extraction.unverified`): şehir, tarih, firma, unvan, başlık, yarım cümle ve
+  sadece istek/yokluk cümlesinde ya da ders listesinde geçen ad atılır. En çok `MAX_UNVERIFIED` tane tutulur.
 - LLM çalışmazsa (zaman aşımı, bozuk yanıt) v1 sonucu döner; `llm_error` hata kodunu taşır.
 - Seviye sırası: CV'de yazılı ifade (v1: "Python (ileri düzey)") > deneyim süresi ve yeri (kodla,
   `extraction.experience`: ≥ 3 yıl iş → advanced, 1–3 yıl → intermediate, sadece proje/eğitimde → beginner) > LLM'in
@@ -51,6 +53,7 @@ from pydantic import BaseModel, BeforeValidator, ValidationError
 from extraction.experience import evidence, evidence_level
 from extraction.extract import ExtractedSkill, Level, extract_skills
 from extraction.taxonomy import Lang, Matcher, Skill, default_matcher, fold
+from extraction.unverified import claimed, looks_like_skill
 from prompts import ModelInfo, Prompt, get_prompt, model_info
 
 DEFAULT_URL = "http://127.0.0.1:11434"
@@ -101,12 +104,19 @@ _MAX_CONFIDENCE = 0.99
 _UNVERIFIED_CONFIDENCE = 0.3
 _MAX_NAME_LEN = 60
 _MAX_YEARS = 50
+MAX_UNVERIFIED = 15  # sonuç listesini doğrulanmamış adlar doldurmasın
 ATTEMPTS = 2  # bozuk yanıtta toplam deneme (T-074)
 _DATA_OPEN, _DATA_CLOSE = "<cv>", "</cv>"
 # Metnin veri bloğundan çıkmasını sağlayabilecek diziler: etiket taklidi ve sohbet şablonu belirteçleri.
 _BREAKOUT = re.compile(r"<\s*/?\s*cv\s*>|<\|[^|<>]{0,40}\|>", re.IGNORECASE)
 # Görünmez karakterler (NFKC bunları silmez): taklidin arasına konup filtreyi atlatmasın (#158 incelemesi).
 _INVISIBLE = re.compile("[\u00ad\u200b-\u200f\u2060-\u2064\ufeff]")
+# Adın sonundaki sürüm, ek ve tür sözü: "Python 3.11", "REST API'leri", "REST APIs", "Go programlama dili".
+_NAME_TAIL = re.compile(
+    r"(?:\s+v?\d+(?:\.\d+)*(?:\+|\.x)?|['’][^\W\d_]+|(?<=\bAPI)s|\s+(?:programlama\s+dili|programming\s+language|framework(?:ü)?))$",
+    re.IGNORECASE,
+)
+_NAME_LEVEL = re.compile(r"^(?:temel|orta|ileri|basic|intermediate|advanced)\s+(?:düzey\s+|seviye\s+)?", re.IGNORECASE)
 _SPLIT = re.compile(r"\s*(?:/|&|,|\+| ve | and )\s*")
 
 LlmErrorCode = Literal["LLM_TIMEOUT", "INTERNAL"]
@@ -250,10 +260,20 @@ def llm_skills(text: str, transport: Transport, *, model: str, prompt: Prompt) -
     for attempt in range(ATTEMPTS):
         response = transport({**body, "options": {**body["options"], "seed": SEED + attempt}})
         try:
-            return LlmResponse.model_validate_json(response["message"]["content"]).items()
+            content = response["message"]["content"]
+            if response.get("done_reason") == "length":
+                content = _close_list(content)
+            return LlmResponse.model_validate_json(content).items()
         except (KeyError, TypeError, ValueError):  # ValidationError da ValueError'dır
             continue
     raise LlmError("INTERNAL")
+
+
+def _close_list(content: str) -> str:
+    """Çıktı sınırına (`NUM_PREDICT`) takılıp yarıda kesilen yanıt: tamamlanmış öğeler kalır, son yarım öğe atılır.
+    Aynı uzun yanıtı ikinci kez beklemekten (CPU'da ~2 dk) ve sonra v1'e düşmekten iyidir."""
+    end = content.rfind("}")
+    return content[: end + 1] + "]}" if end >= 0 and not content.rstrip().endswith("]}") else content
 
 
 def merge(text: str, v1: list[ExtractedSkill], llm: list[LlmSkill], matcher: Matcher) -> tuple[list[MergedSkill], int]:
@@ -268,8 +288,16 @@ def merge(text: str, v1: list[ExtractedSkill], llm: list[LlmSkill], matcher: Mat
         skills = _to_taxonomy(item.name, matcher)
         if skills is None:
             key = fold(item.name, "tr")
-            if key in unverified or not _appears(key, folded_text) or "[" in item.name:
-                rejected += key not in unverified
+            if key in unverified:
+                continue
+            if (
+                "[" in item.name
+                or len(unverified) >= MAX_UNVERIFIED
+                or not _appears(key, folded_text)
+                or not looks_like_skill(item.name)
+                or not claimed(text, key)
+            ):
+                rejected += 1
                 continue
             unverified[key] = MergedSkill(
                 item.name, None, item.level, item.years, _UNVERIFIED_CONFIDENCE, verified=False, source="llm"
@@ -334,7 +362,7 @@ def apply_evidence_levels(
 
 def _to_taxonomy(name: str, matcher: Matcher) -> list[Skill] | None:
     """Adın tamamı bir taksonomi adı/eş anlamlısıysa o yetkinlik; "Git & GitHub" gibi birleşikler parçalanır."""
-    whole = _exact(name, matcher)
+    whole = _exact(name, matcher) or _exact(_NAME_TAIL.sub("", _NAME_LEVEL.sub("", name)), matcher)
     if whole is not None:
         return [whole]
     parts = [p for p in _SPLIT.split(name) if p.strip()]

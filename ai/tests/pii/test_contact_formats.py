@@ -72,3 +72,22 @@ def test_lookalike_text_is_kept(line: str) -> None:
     masked = _masked_line(line)
     kept = [w for w in line.replace(",", " ").split() if "." not in w or w == "socket.io"]
     assert all(w in masked for w in kept), masked
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "elif . kaya @ example . com",
+        "elif.kaya@example. com",
+        "elif.kaya @ example .com.tr",
+        "elif.kaya@mail . example . edu . tr",
+    ],
+)
+def test_email_with_spaces_around_dots(text: str) -> None:
+    masked = mask_text(f"E-posta: {text}\nPython", "tr")
+    assert "kaya" not in masked and "example" not in masked and "Python" in masked
+
+
+@pytest.mark.parametrize("text", ["Engineer @ Google. Python, Docker", "Python. Docker @ Acme . Kubernetes"])
+def test_at_sign_in_a_sentence_is_not_an_email(text: str) -> None:
+    assert mask_text(text, "en") == text

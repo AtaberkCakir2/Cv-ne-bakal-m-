@@ -14,16 +14,19 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from parsing import backends
 from parsing.errors import PdfError, Reason
-from parsing.layout import Page, normalize, page_text
+from parsing.layout import Page, normalize, page_text, unmapped
 
 MAX_BYTES = 5 * 1024 * 1024
 MAX_PAGES = 5
 MIN_TEXT_CHARS = 200
+# Karakterlerin bu oranından fazlası harfe çevrilemediyse (fontun eşlemesi bozuk) metne güvenilmez: yedek kütüphane,
+# o da okuyamazsa OCR denenir.
+MAX_UNMAPPED_RATIO = 0.1
 # T-073: kötü amaçlı PDF'e karşı (ai/eval/sizma-testi.md). Sentetik CV'lerde içerik ~7 KB ve ~1.300 karakter;
 # 5 sayfalık yoğun gerçek CV ~25 bin karakter. Sınırlar bunların çok üstünde.
 MAX_CONTENT_BYTES = 10 * 1024 * 1024
@@ -46,10 +49,12 @@ class ParseResult:
     page_count: int
     backend: Backend
     multi_column_pages: int
+    page_texts: tuple[str, ...] = field(default=(), repr=False)  # sayfa sayfa metin (yarısı taranmış PDF için)
+    garbled: bool = False  # font eşlemesi bozuk, metnin çoğu eksik
 
     @property
     def needs_ocr(self) -> bool:
-        return len(self.text) < MIN_TEXT_CHARS
+        return self.garbled or len(self.text) < MIN_TEXT_CHARS
 
 
 def extract_text(data: bytes, *, max_bytes: int = MAX_BYTES, max_pages: int = MAX_PAGES) -> ParseResult:
@@ -80,6 +85,13 @@ def extract_text(data: bytes, *, max_bytes: int = MAX_BYTES, max_pages: int = MA
         logger.info("PDF içeriği sınırı aşıyor: %d bayt, %d karakter", content, chars)
         raise PdfError(Reason.TOO_MUCH_CONTENT)
 
+    try:
+        data = backends.upright(data)
+    except Exception as exc:  # noqa: BLE001 — sayfa yönü düzeltilemezse dosya olduğu gibi okunur
+        if _is_time_limit(exc):
+            raise
+        logger.warning("sayfa yönü düzeltilemedi: %s", type(exc).__name__)
+
     readers: list[tuple[Backend, Callable[[bytes], list[Page]]]] = [
         ("pdfplumber", backends.pdfplumber_pages),
         ("pymupdf", backends.pymupdf_pages),
@@ -93,7 +105,7 @@ def extract_text(data: bytes, *, max_bytes: int = MAX_BYTES, max_pages: int = MA
                 raise
             logger.warning("%s ile okunamadı: %s", name, type(exc).__name__)
             continue
-        if best is None or len(result.text) > len(best.text):
+        if best is None or (not result.garbled, len(result.text)) > (not best.garbled, len(best.text)):
             best = result
         if not best.needs_ocr:
             break
@@ -110,9 +122,13 @@ def _build(pages: list[Page], backend: Backend) -> ParseResult:
         text, has_columns = page_text(page)
         texts.append(text)
         multi += has_columns
+    raw = "\n\n".join(texts)
     return ParseResult(
-        text=normalize("\n\n".join(texts)),
+        text=normalize(raw),
         page_count=len(pages),
         backend=backend,
         multi_column_pages=multi,
+        page_texts=tuple(normalize(t) for t in texts),
+        garbled=(bad := unmapped(raw)) > 0
+        and bad > MAX_UNMAPPED_RATIO * (bad + sum(c.isalnum() for c in normalize(raw))),
     )
