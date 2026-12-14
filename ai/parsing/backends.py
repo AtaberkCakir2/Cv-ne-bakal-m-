@@ -11,6 +11,36 @@ import pymupdf
 
 from parsing.layout import Page, Word
 
+# Kalınlık taklidi: bazı araçlar kalın yazıyı aynı harfi en çok bu kadar (pt) kaydırarak iki kez basar; ikinci kopya
+# atılmazsa metin "PPyytthhoonn" çıkar, yetkinlik de e-posta da bulunmaz.
+DUPLICATE_TOLERANCE = 1.0
+
+
+def upright(data: bytes) -> bytes:
+    """Yan veya ters kaydedilmiş sayfaları düzeltir: yazısı sayfa çevrilmemişken düz duran sayfanın `/Rotate` değeri
+    kaldırılır. Yazısı da döndürülmüş (açılınca düz görünen) yatay sayfalara dokunmaz. Dosya bellekte kalır."""
+    with pymupdf.open(stream=data, filetype="pdf") as doc:
+        turned = False
+        for page in doc:
+            if page.rotation:
+                rotation = page.rotation
+                page.set_rotation(0)
+                if _mostly_horizontal(page):
+                    turned = True
+                else:
+                    page.set_rotation(rotation)
+        return bytes(doc.tobytes()) if turned else data
+
+
+def _mostly_horizontal(page: pymupdf.Page) -> bool:
+    horizontal = total = 0
+    for block in page.get_text("dict", flags=pymupdf.TEXT_PRESERVE_WHITESPACE)["blocks"]:
+        for line in block.get("lines", ()):
+            size = sum(len(span["text"]) for span in line["spans"])
+            total += size
+            horizontal += size if line["dir"][0] > 0.9 else 0
+    return horizontal > total / 2
+
 
 def pdfplumber_pages(data: bytes) -> list[Page]:
     with pdfplumber.open(io.BytesIO(data)) as pdf:
@@ -20,7 +50,9 @@ def pdfplumber_pages(data: bytes) -> list[Page]:
                 height=float(page.height),
                 words=[
                     Word(float(w["x0"]), float(w["top"]), float(w["x1"]), float(w["bottom"]), str(w["text"]))
-                    for w in page.extract_words(keep_blank_chars=False, use_text_flow=False)
+                    for w in page.dedupe_chars(tolerance=DUPLICATE_TOLERANCE).extract_words(
+                        keep_blank_chars=False, use_text_flow=False
+                    )
                 ],
             )
             for page in pdf.pages

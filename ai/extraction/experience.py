@@ -36,27 +36,36 @@ _MONTHS = {
     "october": 10, "november": 11, "december": 12,
     "jan": 1, "feb": 2, "apr": 4, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "sept": 9, "oct": 10, "nov": 11,
     "dec": 12,
+    # Mevsim: başladığı ay
+    "ilkbahar": 3, "bahar": 3, "yaz": 6, "sonbahar": 9, "güz": 9, "kış": 12,
+    "spring": 3, "summer": 6, "fall": 9, "autumn": 9, "winter": 12,
 }  # fmt: skip
 _MONTH = "|".join(sorted(map(re.escape, _MONTHS), key=len, reverse=True))
 _NOW = (
     r"halen|hâlâ|hala|günümüz|bugün|devam(?:\s+ediyor|\s+etmekte)?|sürüyor|şu\s+an|şimdi|present|current(?:ly)?|now|today"
     r"|ongoing|(?:to\s+)?date"
 )
+_SEASONS = frozenset({"ilkbahar", "bahar", "yaz", "sonbahar", "güz", "kış"}) | frozenset(
+    {"spring", "summer", "fall", "autumn", "winter", "wınter", "sprıng"}
+)
 _YEAR = r"(?:19|20)\d{2}"
 
 
 def _point(p: str) -> str:
-    """Tarih: "01.03.2024", "03/2024", "2024-03", "Mart 2024", "Mart '24", "March, 2024", "2024". `p`: grup öneki."""
+    """Tarih: "01.03.2024", "03/2024", "2024-03", "Mart 2024", "Mart '24", "March, 2024", "2024",
+    "15 Mart 2024", "March 15, 2024", "2024 Mart", "03-2024", "03/24". `p`: grup öneki."""
     return (
         rf"(?:\d{{1,2}}[./-](?P<{p}dm>\d{{1,2}})[./-](?P<{p}dy>{_YEAR})"
-        rf"|(?P<{p}nm>\d{{1,2}})[./](?P<{p}ny>{_YEAR})"
+        rf"|(?P<{p}nm>\d{{1,2}})[./-](?P<{p}ny>{_YEAR})"
+        rf"|(?P<{p}tm>0[1-9]|1[0-2])/(?P<{p}ty>1[3-9]|[2-4]\d)(?![\d/])"
         rf"|(?P<{p}iy>{_YEAR})[-/.](?P<{p}im>0[1-9]|1[0-2])(?:-\d{{2}})?(?!\d)"
-        rf"|(?P<{p}m>{_MONTH})\.?,?\s*(?:(?P<{p}my>{_YEAR})|['’‘](?P<{p}sy>\d{{2}}))(?!\d)"
+        rf"|(?P<{p}fy>{_YEAR})\s+(?P<{p}fm>{_MONTH})(?!\w)"
+        rf"|(?:\d{{1,2}}\.?\s+)?(?P<{p}m>{_MONTH})\.?,?\s*(?:\d{{1,2}},\s*)?(?:(?P<{p}my>{_YEAR})|['’‘](?P<{p}sy>\d{{2}}))(?!\d)"
         rf"|(?P<{p}y>{_YEAR})(?!\d))"
     )
 
 
-_DASH = r"(?:[–—−‑‐‒-]{1,2}|to|until|till)"
+_DASH = r"(?:[–—−‑‐‒-]{1,2}|[→➔~/]|to|until|till|through|ile|['’]?\s?(?:den|dan|ten|tan)(?:\s+itibaren)?(?=\s))"
 # "Mart 2024 – halen", "2019 – 2024", "Jan 2017 – May 2021", "03/2022 – 05/2024", "Haziran – Eylül 2026"
 _RANGE = re.compile(
     rf"(?<![\w/])(?:{_point('s')}|(?P<sonly>{_MONTH})\.?)\s*{_DASH}\s*(?:(?P<now>{_NOW})|{_point('e')})(?!\w)",
@@ -64,9 +73,21 @@ _RANGE = re.compile(
 )
 # Bitişi yazılmamış süren iş: "Ocak 2024'ten beri", "Since January 2024".
 _SINCE = re.compile(
-    rf"(?<![\w/])(?:since\s+{_point('a')}(?!\w)|{_point('b')}['’]?\s?(?:ten|tan|den|dan)\s+(?:beri|bu\s+yana)(?!\w))",
+    rf"(?<![\w/])(?:since\s+{_point('a')}(?!\w)|{_point('b')}['’]?\s?(?:ten|tan|den|dan)\s+(?:beri|bu\s+yana|itibaren)(?!\w))",
     re.IGNORECASE,
 )
+# Kısa yıl biçimi: "2021-22". "2021-12" yukarıdaki yıl-ay biçimidir; "2021-22 sezonunda…" düz yazıdır.
+_SHORT_YEARS = re.compile(r"(?:^|[|,;·(]\s*)(?P<y1>20\d{2})\s*[–—-]\s*(?P<y2>1[3-9]|[2-4]\d)\s*(?=$|[|,;·)])")
+# Satır sonunda kalmış aralık ("Ocak 2023 –"): dar sütunda bitiş alt satıra düşer, altında tarih yoksa iş sürüyor.
+_OPEN = re.compile(rf"(?<![\w/]){_point('o')}\s*[–—−‑‐‒-]$", re.IGNORECASE)
+_END_LINE = re.compile(rf"^(?:(?:{_NOW})|{_point('x')})(?!\w)", re.IGNORECASE)
+# Tek tarihli kısa iş: "Yaz Stajı | Haziran 2023 (2 ay)", "Summer 2024". Aralık olmadığı için eskiden bir önceki işin
+# devamı sayılıyor, yetkinlikleri o işin süresini alıyordu. Tarih satırın başında veya sonunda, ayraçla ayrılmış olmalı.
+_SINGLE = re.compile(
+    rf"(?:^|[|,;·(–—-]\s*){_point('d')}(?:\s*\(?\s*(?P<count>\d{{1,2}})\s*(?:ay|months?|mos?)(?!\w))?\s*\)?\s*(?:$|[|,;·–—-])",
+    re.IGNORECASE,
+)
+_SINGLE_MAX_REST = 70
 # "Since 2020 we use Python…" gibi düz yazı yeni iş başlatmasın: tarih dışında satırda en fazla bu kadar metin olabilir.
 _SINCE_MAX_REST = 50
 
@@ -117,10 +138,21 @@ def jobs(text: str, today: date) -> list[Job]:
             continue
         current: tuple[int, frozenset[int]] | None = None  # (başlangıç, aylar)
         prev: int | None = None  # bir önceki boş olmayan satır (iş başlığı adayı); ilk satır bölüm başlığı
-        for start, _end, content in _split(text[begin:finish]):
-            if not content:
+        lines = [ln for ln in _split(text[begin:finish]) if ln[2]]
+        wrapped = False  # satır, üstteki aralığın alt satıra düşmüş bitişi
+        for i, (start, end, content) in enumerate(lines):
+            if wrapped:
+                wrapped = False
                 continue
+            # `_split` satır sonundaki "-" işaretini de siler; açık aralık ham satırda aranır.
+            raw = text[begin + start : begin + end].strip()
+            if _OPEN.search(raw):
+                tail = _END_LINE.match(lines[i + 1][2]) if i + 1 < len(lines) else None
+                wrapped = tail is not None
+                content = f"{raw} {tail.group() if tail else 'halen'}"
             found = _find_range(content, today)
+            if found is None and not _BULLET.match(text[begin + start : finish]):
+                found = _single_date(content)
             if found:
                 at, months = found
                 head = prev if prev is not None and not content[:at].strip(" ·|,–-") else start
@@ -188,6 +220,24 @@ def current_date() -> date:
 # --- Yardımcılar --------------------------------------------------------------------------------------------------
 
 
+_BULLET = re.compile(r"[ \t]*[•·*-]")
+
+
+def _single_date(content: str) -> tuple[int, frozenset[int]] | None:
+    """Tek tarihli iş: yazılan ay sayısı, yazılmamışsa mevsimde 3, ayda 1 ay. Sadece yıl ("2023") iş başlatmaz."""
+    m = _SINGLE.search(content)
+    if m is None or len(content) - (m.end() - m.start()) > _SINGLE_MAX_REST:
+        return None
+    point = _read(m, "d")
+    if point is None or point[1] is None or not 1 <= point[1] <= 12:
+        return None
+    name = (m["dm"] or m["dfm"] or "").replace("İ", "i").replace("I", "ı").lower()
+    count = int(m["count"]) if m["count"] else 3 if name in _SEASONS else 1
+    first = point[0] * 12 + point[1]
+    at = m.start() + len(m.group()) - len(m.group().lstrip(" |,;·(–—-"))
+    return at, frozenset(range(first, first + count))
+
+
 def _split(text: str) -> list[tuple[int, int, str]]:
     out, pos = [], 0
     for raw in text.splitlines(keepends=True):
@@ -208,6 +258,10 @@ def _read(m: re.Match[str], p: str) -> tuple[int, int | None] | None:
     for year, month in ((f"{p}dy", f"{p}dm"), (f"{p}ny", f"{p}nm"), (f"{p}iy", f"{p}im")):
         if g[year]:
             return int(g[year]), int(g[month])
+    if g[f"{p}ty"]:
+        return 2000 + int(g[f"{p}ty"]), int(g[f"{p}tm"])
+    if g[f"{p}fy"]:
+        return int(g[f"{p}fy"]), _month(g[f"{p}fm"])
     if g[f"{p}my"]:
         return int(g[f"{p}my"]), _month(g[f"{p}m"])
     if g[f"{p}sy"]:
@@ -221,6 +275,10 @@ def _find_range(content: str, today: date) -> tuple[int, frozenset[int]] | None:
     m = _RANGE.search(content)
     if m:
         months = _months(m, today)
+        return (m.start(), months) if months else None
+    m = _SHORT_YEARS.search(content)
+    if m:
+        months = _span((int(m["y1"]), None), (2000 + int(m["y2"]), None))
         return (m.start(), months) if months else None
     m = _SINCE.search(content)
     if m and len(content) - (m.end() - m.start()) <= _SINCE_MAX_REST:
