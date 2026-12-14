@@ -185,6 +185,8 @@ function startUpdater() {
     }
   };
   autoUpdater.logger = { info: write("INFO"), warn: write("WARN"), error: write("ERROR"), debug: () => {} };
+  // Web installer (nsis-web) kullanılmıyor; tam NSIS kurulum dosyası indirilir.
+  autoUpdater.disableWebInstaller = true;
   autoUpdater.checkForUpdatesAndNotify().catch((err) => write("ERROR")(err?.message ?? String(err)));
 }
 
