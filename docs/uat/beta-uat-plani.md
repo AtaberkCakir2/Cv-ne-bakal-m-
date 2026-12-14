@@ -1,6 +1,6 @@
 # Beta / UAT planı (T-078)
 
-Bu plan T-082'nin (beta yürütme, 28.12.2026 – 10.01.2027) nasıl yapılacağını tanımlar. Yöntem, TÜBİTAK taslağındaki kullanılabilirlik çalışmasıyla ([2209a-basvuru-taslagi.md §2.6](../tubitak/2209a-basvuru-taslagi.md)) ve karar #21 ile aynıdır. Böylece beta verisi iki yerde de kullanılabilir.
+Bu plan T-082'nin (beta yürütme, 28.12.2026 – 10.01.2027) nasıl yapılacağını tanımlar. Yöntem, TÜBİTAK taslağındaki kullanılabilirlik çalışmasıyla ([2209a-basvuru-taslagi.md §2.6](../tubitak/2209a-basvuru-taslagi.md)) ve karar #21 ile aynıdır. Etik kurul başvurusu yapılmadığı için (karar #47) sonuçlar T-082'nin çıkış ölçütü ve bitirme raporu için kullanılır, bilimsel yayında kullanılmaz.
 
 | | |
 |---|---|
@@ -14,7 +14,7 @@ Bu plan T-082'nin (beta yürütme, 28.12.2026 – 10.01.2027) nasıl yapılacağ
 
 | Tarih | İş | Sorumlu |
 |---|---|---|
-| 01.12 – 15.12 | Etik kurul onayı veya muafiyet yazısı (TÜBİTAK taslağı B1 #5). Gelmezse beta yalnızca hata bulma testi olarak yürür, SUS sonuçları araştırmada kullanılmaz | Burak |
+| 15.12 | Etik kurul başvurusu yapılmıyor (karar #47): beta ürün kullanılabilirlik ve hata bulma testidir, SUS sonuçları bilimsel yayında kullanılmaz | Ekip |
 | 15.12 – 21.12 | Katılımcı duyurusu (§2), kayıt formu, onam formu ve anketin son hali | Anıl |
 | 27.12 | Prova: ekipten biri tüm senaryoları production'da baştan sona dener. Senaryo metinlerindeki belirsizlikler düzeltilir | Anıl, Burak |
 | 28.12 – 10.01 | Beta oturumları (§4), her gün hata triyajı (§6) | Anıl |
@@ -35,7 +35,7 @@ Duyuru metni:
 
 ## 3. Onam
 
-Oturumdan önce katılımcı, aydınlatma metnini ve bilgilendirilmiş onam formunu okur ve onaylar (TÜBİTAK taslağı Ek 1, Burak ve Anıl). Formda şunlar açıkça yazar:
+Oturumdan önce katılımcı, beta onam metnini ([formlar.md](formlar.md) B) okur ve onaylar. Etik kurul başvurusu yapılmadığı için (karar #47) TÜBİTAK Ek 1 taslağı yerine bu kısa metin kullanılır. Formda şunlar açıkça yazar:
 
 - Özgeçmiş kaydedilmez. Alınan veriler yalnızca anonim anket yanıtları ve görev süreleridir.
 - Katılım gönüllüdür; katılımcı istediği an bırakabilir.
@@ -138,7 +138,6 @@ Serbest metin cevaplarında kişisel bilgi varsa rapora alınmadan silinir.
 
 | Konu | Kim karar verir | Ne zamana |
 |---|---|---|
-| Etik kurul onayı mı muafiyet mi | Burak (danışmanla) | 15.12 |
 | Kayıt ve anket formu aracı | Ekip | 15.12 |
 | Oturumların yüz yüze mi çevrim içi mi yapılacağı | Ekip | 21.12 |
 | `iletisim@cvnebakalim.com` gelen kutusunu kimin okuyacağı (beta ve hypercare) | Ekip, go-live #47 | 21.12 |
