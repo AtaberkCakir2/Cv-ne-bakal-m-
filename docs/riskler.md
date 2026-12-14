@@ -12,6 +12,7 @@ Skor = Olasılık × Etki (1–5). Seviye: ≥ 15 Yüksek, 8–14 Orta, < 8 Dü�
 - **Önlem:** Asenkron kuyruk + ilerleme ekranı; q4 quantize 8B model; keep_alive; num_ctx sınırı; aynı CV için önbellek; prompt kısaltma.
 - **Gerçekleşirse (B planı):** PC'deki GTX 1650 (4 GB) ile Ollama'da kısmi GPU hızlandırması; daha küçük model (3-4B) yedeği; son çare demo günü için saatlik GPU kiralama.
 - **Erken uyarı:** Analiz p95 > 120 sn
+- **Gözlem (14.12.2026, Anıl):** Masaüstü bilgisayarda (Ollama `llama3.1:8b`, %100 CPU) `main` 15096ef ile iki sentetik CV (`ai/eval/dataset/synthetic/` syn-004, syn-005) web arayüzünden uçtan uca analiz edildi. İkisi de `done` oldu, ama iki denemede de çıkarım (90 sn sınırı, `ai/pipeline/analyze.py` `EXTRACT_MAX_SECONDS`) ve öneri adımları `LLM_TIMEOUT` verdi; sonuç kural tabanlı yedekle üretildi, LLM'in eklediği yetkinlikler ve kaynak önerileri sonuca girmedi (worker logu `analysis_result_dropped`). Toplam süre 145 ve 160 sn; ikinci denemede model sıcaktı. Yani `done` durumu LLM'in çalıştığını göstermez: production PC'de ve sunum provasında worker logundaki `extraction_llm_error` / `recommendation_llm_error` alanlarına bakılmalı. Erken uyarı eşiği bu bilgisayarda aşıldı.
 
 ### R-02 · İlan sitelerinin scraping'i engellemesi veya kullanım koşullarının yasaklaması
 
