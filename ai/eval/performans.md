@@ -1,0 +1,73 @@
+# Analiz süresi ve LLM ayarları (T-056)
+
+Hedef (T-056 kabul kriteri): analiz süresi p95 < 120 sn (CPU) / < 30 sn (GPU). Analiz bütçesi 165 sn
+(`pipeline/analyze.py`), işçinin sınırı 180 sn.
+
+Ölçüm betiği: `python eval/scripts/llm_olcum.py [--cpu] [--soguk]` (ai/ içinden; veritabanı gerekmez, golden testin
+10 sentetik CV'si ve sahte pozisyon verisi). Öneri çağrısının gerçekçi aday sayısıyla ölçümü ayrıca yapıldı (aşağıda).
+
+## Ölçümler (04–05.12.2026, llama3.1:8b Q4_K_M, Ollama 0.40.19)
+
+Geliştirici dizüstü: RTX 4060 8 GB; CPU ölçümünde `num_gpu=0`. Production PC'de ölçülmedi (aşağıdaki "Kalan").
+
+| | GPU | CPU (dizüstü) | CPU (Anıl, #176, gerçek DB) |
+|---|---|---|---|
+| Analiz (10 CV) ortalama / en çok | 8,4 / 15,3 sn | 62,2 / 78,3 sn | 147,6 sn (1 CV) |
+| Çıkarım çağrısı | 5,9 sn | 48,6 sn (en çok 72,6) | 78,5 sn |
+| Öneri çağrısı | 2,1 sn | 17,9 sn (sahte veri, 2 aday) | 68 sn → zaman aşımı |
+
+Çıkarım çağrısı (10 CV): girdi 746–891 token, çıktı 214–413 token. CPU'da girdi ~85 token/sn, çıktı **~7 token/sn**:
+çıkarım süresinin ~%80'i çıktı üretimi. Model yükleme (dosya önbellekteyken) 3–4 sn.
+
+Öneri çağrısı, gerçekçi veri (5 eksik yetkinlik × 8 aday, sahte kaynaklar): girdi **1903 token**. Model yetkinlik
+başına 3 seçim istenince bazen 3, bazen 15 gerekçe yazıyor: 116 token (18 sn) ile **741 token (110 sn)** arası.
+Anıl'ın ölçümündeki 68 sn'lik zaman aşımı bununla açıklanıyor.
+
+## Yapılan değişiklikler
+
+| Değişiklik | Neden | Etki (CPU, dizüstü) |
+|---|---|---|
+| `keep_alive` 30 dk (`OLLAMA_KEEP_ALIVE`) | Ollama varsayılanı 5 dk: 5 dk'dan seyrek analizde model her seferinde yeniden yüklenir | Yükleme 3–4 sn (diskten soğuk yüklemede daha fazla) |
+| `num_ctx` iki çağrıda ortak (`extraction.llm.NUM_CTX` = 8192) | Farklı `num_ctx` modeli her çağrıda yeniden yükletir | Ölçüldü: çıkarım 4096 + öneri 8192 → analiz 62 → 79 sn (+17 sn) |
+| `num_ctx` 8192'de kaldı | 5 sayfalık yoğun CV ~6–7 bin token; pencere aşılırsa Ollama sistem prompt'unu sessizce keser | — |
+| `num_predict` (çıkarım 1024, öneri 512) | Durmadan üreten yanıt zaman aşımına kadar beklemesin (yarım JSON → v1 / kurallı öneri) | Normal yanıtta etkisiz (en uzun çıkarım 428 token) |
+| Öneri: LLM yetkinlik başına **1** seçim + gerekçe (`LLM_PICKS_PER_SKILL`), kalan 2 kaynak kurallı | Çıktı uzunluğu sınırlanır: en fazla 5 gerekçe | Çıktı 116–741 → ~211 token, ~32 sn |
+| Öneri: LLM'e yetkinlik başına 5 aday (`CANDIDATES_PER_SKILL`, önce 8) | Girdi kısalır; kurallı sıralamanın ilk 5'i yeterli | Girdi 1903 → 1342 token, 32 → 16 sn |
+
+Öneri çağrısı gerçekçi veride: 65 sn (8 aday, 1 seçim) → **48 sn** (5 aday, 1 seçim); eski ayarla 18–128 sn.
+
+## Çıkarım prompt'undan `years` çıkarıldı (`skill_extraction:v3`)
+
+LLM'in döndürdüğü `years` (deneyim yılı) sonuca, sözleşmeye ve veritabanına girmiyordu; değerlendirme betikleri de
+puanlamıyor. Şemadan ve prompt'tan çıkarılınca (10 CV, GPU):
+
+- çıktı 277 → **203 token** ortalama (en çok 413 → 296; **%27 kısa**) → CPU'da analiz başına ~10 sn, en kötü ~16 sn az;
+- yetkinlik listesi aynı (208'in 206'sı ortak);
+- seviye doğruluğu T-019 taslak altın etiketlerine göre bozulmadı: %38,9 → %40,5 (tahmin edilen seviyelerde %54,9 → %60,5).
+
+05.12.2026'da v3'e geçildi (Burak'ın kararı; v2 dosyası değişmedi, T-044). Gerçek modelle golden test
+(`CAREERAI_OLLAMA_TEST=1`) geçti. Yıl artık sadece v1'in metinden okuduğu değerdir.
+
+T-055 değerlendirmesi v3 ile yeniden koşuldu (10.12.2026, bu dal + main: seviye süre kuralı ve ad maskeleme dahil,
+50 sentetik CV, GPU): F1 0,88 (v2 ile aynı), seviye doğruluğu %72, 50 CV'nin hepsinde LLM yanıt verdi; çıkarım p50 /
+p95 3,5 / 5,2 sn, PDF'ten çıkarım sonuna kadar 4,3 / 6,8 sn. Ayrıntı `ai/eval/report.md` (`burak/degerlendirme-raporu`).
+Gerçek modelle golden test artık LLM hata verince düşüyor (önce v1 sonucuyla geçiyordu, Ollama kapalıyken de).
+
+## Sonuç önbelleği (kabul kriteri: aynı CV hash + pozisyon)
+
+`analyses.cv_sha256` bunun için var (önbellek anahtarı, `docs/veritabani.md`). Kontrol yükleme anında backend'de
+yapılmalı (Anıl): aynı kullanıcı, aynı `cv_sha256` + `target_role_id`, durumu `done`, silinmemiş, aynı `model_name` ve
+`prompt_version` olan analiz varsa ve pozisyonun ilan istatistiği o analizden sonra yenilenmediyse, kuyruğa iş
+koymadan sonuç kopyalanır. Notlar:
+
+- Sadece aynı kullanıcı: başka kullanıcının analizini kopyalamak, CV'nin o kullanıcıya da ait olduğunu varsaymak olur.
+- Mevcut yetkinlikler (`analysis_skills.kind = present`) kullanıcı rızasıyla saklanıyor (`docs/veritabani.md`); saklanmamışsa
+  önbellekten dönülemez, analiz yeniden çalışır.
+- İlan istatistiği her gece yenileniyor; eski analizin `demand_ratio` ve `postings_analyzed` değerleri bayatlar.
+  Önbellek ömrü en fazla son istatistik yenilemesine kadar olmalı.
+
+## Kalan
+
+- **Production PC'de ölçüm** (Ataberk/Burak): `python eval/scripts/llm_olcum.py --cpu --soguk` ve gerçek veritabanıyla
+  bir analiz; p95 < 120 sn sağlanmazsa: `LLM_SKILLS` 5 → 3, daha küçük model (karar #26).
+- Sonuç önbelleği (Anıl, backend).

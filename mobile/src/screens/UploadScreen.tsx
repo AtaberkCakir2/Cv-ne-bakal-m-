@@ -192,9 +192,6 @@ function uploadErrorMessage(error: unknown, response: Response): string {
     return response.status === 413 ? "Dosya en fazla 5 MB olabilir." : `CV en fazla ${MAX_CV_PAGES} sayfa olabilir.`;
   }
   if (problem?.code === "PDF_UNREADABLE") return "PDF okunamadı. Dosya bozuk ya da şifreli olabilir.";
-  if (problem?.code === "CONSENT_WITHDRAWN") {
-    return "CV analizi için açık rızan geri alınmış. Web uygulamasında Profil → Verilerim bölümünden yeniden verebilirsin.";
-  }
   return problemMessage(error);
 }
 

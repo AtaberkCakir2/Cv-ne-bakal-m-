@@ -158,10 +158,19 @@ def lines_to_text(words: list[Word]) -> str:
 
 _SPACES = re.compile(r"[ \t ]+")
 _BLANK_LINES = re.compile(r"\n{3,}")
+# Satır sonunda bölünmüş kelime ("Postgre\u00ad" + "SQL"): gizli tire satır sonuyla birlikte kalkar.
+_SOFT_BREAK = re.compile("\u00ad[ \\t]*\\r?\\n[ \\t]*")
+
+
+def _visible(c: str) -> bool:
+    """Görünmeyen karakter değilse True. Sıfır genişlikli boşluk vb. (Cf) ve denetim karakterleri (Cc) kelimeyi böler:
+    "Doc\u2060ker" yetkinlik, "ad\u200b@x.com" e-posta olarak bulunmaz."""
+    return c in "\n\r\t" or unicodedata.category(c) not in ("Cf", "Cc")
 
 
 def normalize(text: str) -> str:
-    """Bağlı harfleri (ﬁ), birleşik noktalı İ'yi ve gizli tireleri düzeltir; boşlukları sadeleştirir."""
-    text = unicodedata.normalize("NFKC", text).replace("­", "")
+    """Bağlı harfleri (ﬁ), birleşik noktalı İ'yi ve görünmeyen karakterleri düzeltir; boşlukları sadeleştirir."""
+    text = _SOFT_BREAK.sub("", unicodedata.normalize("NFKC", text))
     text = "\n".join(_SPACES.sub(" ", line).strip() for line in text.splitlines())
+    text = "".join(filter(_visible, text))
     return _BLANK_LINES.sub("\n\n", text).strip()
