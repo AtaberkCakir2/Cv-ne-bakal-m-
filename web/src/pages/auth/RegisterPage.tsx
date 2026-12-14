@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import { api, fieldErrors, problemMessage } from "../../api/client";
 import { CONSENT_VERSION, CONSENTS, type ConsentType } from "../../auth/consents";
+import { LEGAL_URL } from "../../config";
 import {
   confirmError,
   emailError,
@@ -131,13 +132,24 @@ export function RegisterPage() {
             <Checkbox
               key={c.type}
               label={c.label}
+              hint={
+                <a href={c.url} target="_blank" rel="noopener noreferrer">
+                  Metni oku
+                </a>
+              }
               checked={accepted[c.type]}
               onChange={(e) => setAccepted((a) => ({ ...a, [c.type]: e.target.checked }))}
               error={errors[c.type]}
               required
             />
           ))}
-          <p className="field__hint">Metinlerin son hali yayından önce eklenecek (T-065).</p>
+          <p className="field__hint">
+            Ayrıntılar{" "}
+            <a href={`${LEGAL_URL}/gizlilik/`} target="_blank" rel="noopener noreferrer">
+              gizlilik politikasında
+            </a>
+            .
+          </p>
         </fieldset>
         <Alert tone="info">CV dosyan saklanmaz; analizden sonra sadece çıkan yetkinlikler hesabında kalır.</Alert>
         <Button type="submit" block loading={pending}>

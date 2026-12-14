@@ -209,7 +209,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** —
 - **Çıktı:** /users/me endpoint'leri
 - **Kabul kriteri:** Profil güncelleme, hedef pozisyon; rıza kaydı (sürümlü); verilerimi indir (JSON); hesabımı sil (anında anonimleştirme, 30 gün içinde kalıcı silme).
-- **Not:** 29.10.2026: `GET/PATCH /users/me` (hedef pozisyon dahil), `GET/POST /users/me/consents` (sürümlü, eski sürüm silinmez), `GET /users/me/export` (profil, onaylar, oturumlar, analizler, işlem kayıtları), `DELETE /users/me` (şifre tekrar istenir; e-posta/ad/şifre hemen anonimleşir, oturumlar kapanır) ve `scripts/purge_deleted_users.py` (30 günü geçen hesap ve analizleri kalıcı siler; Celery beat T-039'a bağlanana kadar cron). 04.11.2026: `DELETE /users/me/consents/acik_riza` eklendi (#33'teki `withdrawn_at` ile; kayıt silinmez, denetim kaydına yazılır, aynı sürüm yeniden onaylanabilir). **T-048'e bağlı:** geçerli açık rıza yoksa yeni analiz başlatılmamalı (açık rıza metni taslağı, branch `anil/kvkk-metinleri`; danışman kararına göre).
+- **Not:** 29.10.2026: `GET/PATCH /users/me` (hedef pozisyon dahil), `GET/POST /users/me/consents` (sürümlü, eski sürüm silinmez), `GET /users/me/export` (profil, onaylar, oturumlar, analizler, işlem kayıtları), `DELETE /users/me` (şifre tekrar istenir; e-posta/ad/şifre hemen anonimleşir, oturumlar kapanır) ve `scripts/purge_deleted_users.py` (30 günü geçen hesap ve analizleri kalıcı siler; Celery beat T-039'a bağlanana kadar cron). 04.11.2026: `DELETE /users/me/consents/acik_riza` eklendi (#33'teki `withdrawn_at` ile; kayıt silinmez, denetim kaydına yazılır, aynı sürüm yeniden onaylanabilir). **T-048'e bağlı:** geçerli açık rıza yoksa yeni analiz başlatılmamalı (açık rıza metni taslağı, branch `anil/kvkk-metinleri`; danışman kararına göre). 06.12.2026: karar #45 ile açık rıza istenmiyor, bu kontrol kaldırıldı.
 
 ### T-053 · Sonuç panosu
 
@@ -237,24 +237,23 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-059 · Electron masaüstü uygulaması
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 30.11.2026 – 13.12.2026 · **Öncelik:** P0 · **Efor:** 14 saat · **Alan:** Web / Masaüstü
 - **Bağımlılık:** T-053
 - **Destek:** —
 - **Çıktı:** Kurulum dosyaları
 - **Kabul kriteri:** Web arayüzünü sarmalar; contextIsolation açık, nodeIntegration kapalı; electron-builder ile Windows (NSIS) ve macOS (dmg); electron-updater + GitHub Releases ile otomatik güncelleme.
-- **Devam notu (17.11.2026):** Yapılan: `web/desktop/` (Electron 44, app://careerai protokolü, güvenli webPreferences, CSP, dış bağlantılar sistem tarayıcısında, izinler kapalı, electron-updater); Windows NSIS kurulum dosyası üretildi ve paketli uygulama `--smoke` ile denendi. Simge (`web/desktop/resources/icon.png`) ve backend varsayılan `CORS_ORIGINS`'e `app://careerai` eklendi (testli, #84). Görünen ad Cv'ne Bakalım! (#99): kurulum dosyası `CvneBakalim-Setup-<sürüm>.exe`, `userData` eski adla (`%APPDATA%\CareerAI`) sabit. · Sıradaki adım: macOS dmg'yi bir Mac'te üretmek; ilk sürümü `npm run release:win` ile `cvnebakalim-surumler`'e yayınlamak (karar #36; sadece o repoya `contents: write` yetkili süreli token, `GH_TOKEN` ortam değişkeninde); production `.env.prod`'da `CORS_ORIGINS`'e `app://careerai` (Ataberk). · Açık sorular / engeller: Mac erişimi; kod imzalama yok (uyarılar README'de). · Branch: (yeni iş için açılacak)
-- **Devam notu (06.12.2026):** Yapılan: macOS engeli kalktı; Ataberk'in `desktop.yml` iş akışı (#212) Windows NSIS ve macOS dmg/zip üretip `--smoke` ile açıyor. 06.12'de Windows derlemesi başarılı (run 47641889470, `CvneBakalim-Setup-0.1.0.exe`). Beta (28.12) için sürüm 0.9.0'a çekildi; beta sırasında 0.9.0 → 0.9.1 ile otomatik güncelleme denenecek (go-live #29). · Sıradaki adım: Anıl'a `cvnebakalim-surumler` reposunda yazma yetkisi (Ataberk) → `desktop.yml`'yi `platform=hepsi` ile çalıştır → yapıtlardan taslak sürüm `v0.9.0` (exe, dmg, zip, `latest.yml`, `latest-mac.yml`, SHA256SUMS) → Anıl onaylayınca yayımla. · Engel (Ataberk): sürüm deposunda yazma yetkisi; `desktop.yml` yapıtlarına `latest*.yml` ve `*.blockmap` eklenmeli (yoksa otomatik güncelleme çalışmaz); production API 530. · Branch: anil/masaustu-beta
+- **Not:** 10.12.2026: `web/desktop/` (Electron 44, `app://careerai`, contextIsolation açık, nodeIntegration kapalı, sandbox, CSP, Fuses); `desktop.yml` ile Windows NSIS exe ve macOS x64/arm64 dmg+zip derlenip `--smoke` ile denendi; sürümler karar #36 ile `cvnebakalim-surumler`'de (v0.9.0 06.12, v0.9.1 09.12). **Windows otomatik güncelleme doğrulandı** (09.12, 0.9.0 → 0.9.1: fark indirmesi, kapanışta kurulum, yeniden açılışta güncel). `disableWebInstaller = true` #254'te. **Bilinen sınırlama:** macOS'ta otomatik güncelleme denenemedi (Mac erişimi yok). Uygulama imzasız olduğu için macOS (Squirrel.Mac) güncellemeyi büyük olasılıkla kurmaz; macOS kullanıcıları yeni sürümü `.dmg` ile elle kurar (`docs/kurulum/masaustu-kurulum.md`, oturum ve ayarlar korunur). Kod imzalama bütçede yok; v1.1'de Mac erişimi olursa yeniden denenir. Go-live #29 (v1.0.0 → v1.0.1) T-089 ile.
 
 ### T-065 · KVKK aydınlatma metni, açık rıza, gizlilik politikası, kullanım koşulları
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 30.11.2026 – 06.12.2026 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Güvenlik & KVKK
 - **Bağımlılık:** T-030 (Burak)
 - **Destek:** Burak
 - **Çıktı:** Yasal metinler (web sayfası)
 - **Kabul kriteri:** Danışman/hukuk birimi kontrolü; uygulama içi onay; consents tablosuna sürüm kaydı; gizlilik politikası URL'si (mağazalar için zorunlu); VERBİS yükümlülüğü değerlendirildi.
-- **Devam notu (07.11.2026):** Yapılan: dört metnin taslağı + hesap silme sayfası `docs/yasal/`; metinler karar #30'a göre güncellendi (barındırma Türkiye'deki ekip bilgisayarı, Cloudflare = yurt dışı aktarım, yedek en fazla 35 gün); saklama temizliği (süresi dolan token'lar, 180 günden eski audit_logs) günlük işe eklendi (29.11.2026); Cloudflare Pages için statik site üreticisi `web/yasal-site/build.mjs` (`npm run build:yasal`); kayıt ekranı onay sürümü `2026-12-taslak`; Profil ekranında verileri indirme, açık rızayı geri alma ve hesap silme (`web/src/pages/ProfilePage.tsx`). · Sıradaki adım: README'deki açık noktaları danışmana götürmek (veri sorumlusu, hukuki sebep, yurt dışı aktarım dayanağı, VERBİS); Pages projesini Ataberk'le kurmak. · Açık sorular / engeller: disk şifrelemesi teyidi; e-posta servisi seçilmedi. · Branch: anil/kvkk-metinleri
+- **Not:** 06.12.2026: metinler karar #45 ile danışman/hukuk kontrolü olmadan kesinleşti (kabul kriterindeki kontrol Anıl'ın kararıyla yapılmadı; kabul edilen riskler kararda). Sürüm `2026-12`, TASLAK satırları kalktı; sayfalar `https://cvnebakalim.com/aydinlatma/`, `/gizlilik/`, `/kullanim-kosullari/`, `/hesap-silme/` (`web/yasal-site/build.mjs`). Kayıtta açık rıza istenmiyor (sözleşmenin ifası); analizdeki açık rıza kontrolü kaldırıldı, Profil'deki açık rıza ver/geri al düğmeleri kalktı, onay listesi duruyor. Kayıt ekranında metin bağlantıları (`VITE_LEGAL_URL`). VERBİS: muaf sayıldı. Yayından önce: `kvkk@cvnebakalim.com` yönlendirmesi (Ataberk), mobil kayıt ekranından açık rızanın kalkması (Burak), `tests/e2e/kritik-akis.spec.ts` açık rıza adımı (Ataberk).
 
 ### T-069 · API entegrasyon testleri
 
@@ -287,7 +286,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Ataberk, Burak
 - **Çıktı:** UAT planı
 - **Kabul kriteri:** 20-30 öğrenci beta kullanıcısı; test senaryoları; geri bildirim formu + SUS anketi; hata bildirme kanalı.
-- **Devam notu (06.12.2026):** Yapılan: UAT planı `docs/uat/beta-uat-plani.md`; web'de her sayfada "Hata bildir" bağlantısı (`web/src/support.ts`); forma kopyalanacak kayıt formu, gözlemci kaydı ve duyuru/davet/kapanış e-postaları `docs/uat/formlar.md` (onam ve anket TÜBİTAK Ek 1 ve Ek 2). · Sıradaki adım: ekip form aracını seçince formları açmak, 15.12'ye kadar duyuruyu yaymak; 21.12'de Play kapalı testçileri bu listeden. · Açık sorular / engeller: etik kurul onayı/muafiyet (Burak), form aracı ve `iletisim@` gelen kutusunu kimin okuyacağı (ekip). · Branch: anil/beta-formlar
+- **Devam notu (10.12.2026):** Yapılan: UAT planı `docs/uat/beta-uat-plani.md` (10.12'de karar #46'ya uyduruldu: Play kapalı testi çıkarıldı, ortam web + Windows + macOS, mobil sadece gözlemci bilgisayarında emülatörde ve ölçüme katılmaz); web'de her sayfada "Hata bildir" bağlantısı (`web/src/support.ts`); forma kopyalanacak kayıt formu, gözlemci kaydı ve duyuru/davet/kapanış e-postaları `docs/uat/formlar.md` (onam ve anket TÜBİTAK Ek 1 ve Ek 2). · Sıradaki adım: ekip form aracını seçince formları açmak, 15.12'ye kadar duyuruyu yaymak, 21.12'de kayıt sayısına bakmak (15'in altındaysa duyuruyu tekrarlamak). · Açık sorular / engeller: etik kurul onayı/muafiyet (Burak), form aracı ve `iletisim@` gelen kutusunu kimin okuyacağı (ekip). · Branch: anil/uat-plan-karar46
 
 ### T-080 · API dokümantasyonu ve README'ler
 
@@ -311,7 +310,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Beta raporu
 - **Kabul kriteri:** 2 hafta; günlük hata triyajı. Çıkış kriteri: kritik (P0) hata = 0, SUS ≥ 70, analiz başarı oranı ≥ %95.
-- **Devam notu (06.12.2026):** Yapılan: ölçüm betiği `backend/scripts/beta_olcum.py` (SUS ortalaması + %95 GA ve Bangor 2008 aralığı, eksik maddeli anketleri dışarıda bırakır; gözlemci kaydından G1–G6 sonuç dağılımı ve medyan süre; `--analiz BAS BIT` ile production'da done/(done+failed)); testleri `backend/tests/test_beta_olcum.py`, `backend/tests/auth/test_beta_olcum_db.py`. · Sıradaki adım: #221 birleşince formların CSV başlıklarıyla betiği bir kez sahte satırla dene; beta başlayınca günlük triyaj (plan §6). · Açık sorular / engeller: T-078 (#221) ve T-075 (Ataberk) bitmeli. · Branch: anil/beta-hazirlik
+- **Devam notu (08.12.2026):** Yapılan: ölçüm betiği `backend/scripts/beta_olcum.py` (SUS ortalaması + %95 GA ve Bangor 2008 aralığı, eksik maddeli anketleri dışarıda bırakır; gözlemci kaydından G1–G6 sonuç dağılımı ve medyan süre; `--analiz BAS BIT` ile production'da done/(done+failed)); testleri `backend/tests/test_beta_olcum.py`, `backend/tests/auth/test_beta_olcum_db.py`. 08.12'de formların (docs/uat/formlar.md, plan §8) başlıklarıyla sahte CSV'lerle denendi, SUS elle hesapla aynı; Türkçe Excel'in noktalı virgüllü CSV'si artık tanınıyor. · Sıradaki adım: beta başlayınca (28.12) günlük triyaj (plan §6), bitince (10.01) betikle ölçüm ve beta raporu. · Açık sorular / engeller: T-075 (Ataberk) bitmeli. · Branch: anil/beta-olcum-csv
 
 ### T-084 · Beta hata düzeltmeleri — Backend ve istemciler
 
@@ -321,7 +320,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** —
 - **Çıktı:** Kapanmış issue'lar
 - **Kabul kriteri:** API, web, Electron ve mobil hataları; regresyon testi.
-- **Devam notu (06.12.2026):** Yapılan: beta öncesi regresyon tabanı (06.12.2026, main + bu dal): backend 257 test geçti, kapsam %97,8 (ruff, mypy temiz); web `eslint`, `tsc -b` ve `vite build` temiz. Beta sırasındaki her düzeltmeden sonra aynı tur tekrarlanır. · Sıradaki adım: beta başlayınca (28.12) P0/P1 issue'ları düzelt, her düzeltmeye test ekle. · Açık sorular / engeller: T-082 başlamadan iş yok. · Branch: anil/beta-hazirlik
+- **Devam notu (13.12.2026):** Yapılan: beta öncesi regresyon tabanı yenilendi (13.12.2026, main d922de2): backend 259 test geçti, atlanan yok, kapsam %97,8 (ruff, ruff format, mypy temiz); web `eslint`, `tsc -b`, `vite build`, kontrast denetimi (60 çift AA) ve yasal sayfa derlemesi temiz; Electron duman testi (`npm run smoke`) OK. İlk taban 06.12.2026'da 257 testti. Beta sırasındaki her düzeltmeden sonra aynı tur tekrarlanır. · Sıradaki adım: beta başlayınca (28.12) P0/P1 issue'ları düzelt, her düzeltmeye test ekle. · Açık sorular / engeller: T-082 başlamadan iş yok. · Branch: anil/regresyon-1312
 
 ### T-089 · Masaüstü dağıtım
 
@@ -376,13 +375,14 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-099 · Final sunumu ve canlı demo
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 25.01.2027 – 31.01.2027 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Dokümantasyon
 - **Bağımlılık:** T-098 (Burak)
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Sunum dosyası
 - **Kabul kriteri:** Jüri sunumu; canlı demo + yedek video; herkesin kendi modülünü anlattığı bölümler.
 - **Not:** Tarih bölüm takvimine göre güncellenmeli.
+- **Devam notu (14.12.2026):** Yapılan: demo akışı, A/B/C planları, demo öncesi LLM kontrolü (analiz `done` olsa da `LLM_TIMEOUT` olabilir, R-01), yedek video farkları ve prova listesi `docs/sunum/final-demo.md`. · Sıradaki adım: T-098 netleşince sunum metni ve slaytlar; production'da analiz işçisi açılınca LLM kontrolü ve süre ölçümü. · Açık sorular / engeller: sunum tarihi (bölüm takvimi), R-01 (Burak). · Branch: anil/final-demo-plani
 
 ### T-100 · Proje retrospektifi ve v1.1 yol haritası
 

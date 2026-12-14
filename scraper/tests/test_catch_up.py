@@ -160,6 +160,7 @@ class _FakeLock:
 class _FakeReport:
     ok = True
     inserted = 3
+    expired = 1
     stats_rows = 7
 
     def summary(self) -> str:
@@ -198,7 +199,7 @@ def test_nightly_skips_when_tonight_already_collected(nightly_env: dict[str, Any
 def test_nightly_runs_when_last_collection_is_before_slot(nightly_env: dict[str, Any]) -> None:
     nightly_env["last"] = tasks.nightly_slot(datetime.now(UTC)) - timedelta(minutes=1)
 
-    assert tasks.nightly() == {"inserted": 3, "stats_rows": 7, "ok": True}
+    assert tasks.nightly() == {"inserted": 3, "expired": 1, "stats_rows": 7, "ok": True}
     assert nightly_env["runs"] == 1
     assert nightly_env["lock"].released
 
