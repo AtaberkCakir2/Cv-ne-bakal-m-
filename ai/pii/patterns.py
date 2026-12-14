@@ -23,6 +23,13 @@ class Span:
 
 
 EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+[ \t]?[@＠][ \t]?[\w-]+(?:\.[\w-]+)+")
+# Noktasının çevresi açılmış adres (harf aralıklı yazı, OCR): "elif . kaya @ example . com", "elif@example. com".
+# Cümle sonu nokta adrese karışmasın diye bilinen bir uzantıyla bitmeli; ad tarafında nokta iki yandan açık olmalı.
+EMAIL_SPACED = re.compile(
+    r"(?<![\w.+-])[\w+-]+(?:(?:\.|[ \t]\.[ \t])[\w+-]+)*[ \t]?[@＠][ \t]?[\w-]+(?:[ \t]?\.[ \t]?[\w-]+)*?"
+    r"[ \t]?\.[ \t]?(?:com|net|org|edu|gov|io)(?:[ \t]?\.[ \t]?tr)?(?![\w-])",
+    re.IGNORECASE,
+)
 # Bot'lardan saklanmış e-posta: "ad [at] gmail [dot] com", "ad(at)gmail(dot)com", "ad at gmail dot com". Ayraçsız
 # "at" sadece ardından "dot" da gelirse sayılır ("Intern at Acme" e-posta değildir).
 _AT_WRAPPED = r"[ \t]*[\[({<][ \t]*(?:at|@)[ \t]*[\])}>][ \t]*"
@@ -74,6 +81,14 @@ ID_LABELED = re.compile(
     re.IGNORECASE,
 )
 
+# Öğrenci, sicil, sigorta ve vergi numarası: "Öğrenci No: 190401023", "SGK No: …", "SSN: 123-45-6789".
+ID_LABELED_OTHER = re.compile(
+    r"(?<![\w])(?:(?:öğrenci|okul|sicil|vergi(?:\s+kimlik)?|sgk|ssk|sigorta|student|tax|employee|social\s+security)"
+    r"\s*(?:no|numarası|numaram|id|number)|ssn)\.?[ \t]*[:：]?[ \t]*([A-Z0-9][A-Z0-9 ./-]{3,18}[A-Z0-9])(?![\w])",
+    re.IGNORECASE,
+)
+_ID_OTHER_MIN_DIGITS = 5
+
 IBAN = re.compile(r"\bTR\s?\d{2}(?:\s?\d{4}){5}\s?\d{2}\b", re.IGNORECASE)
 # Yurt dışı IBAN: iki büyük harf ülke kodu, iki kontrol hanesi, dörder karakterlik gruplar (en az 12 hane).
 IBAN_FOREIGN = re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,3})?\b")
@@ -85,6 +100,12 @@ HANDLE_LABELED = re.compile(
     r"(?<![\w])(?:linkedin|github|gitlab|bitbucket|kaggle|medium|twitter|instagram|telegram|behance|dribbble"
     r"|leetcode|hackerrank|stack\s*overflow|youtube)[ \t]*[:：][ \t]*(@?(?:in/)?[\w][\w.-]{1,38}/?)"
     r"(?=[ \t]*(?:$|[·•|;\t]|[ \t]{3}))",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+# Sohbet hesabı; değerinde ":" ve "#" olabilir: "Skype: live:ad.soyad_1", "Discord: ad#1234".
+CHAT_HANDLE = re.compile(
+    r"(?<![\w])(?:skype|discord|signal|facebook|steam)[ \t]*[:：][ \t]*(@?[\w][\w.:#-]{2,40})(?=[ \t]*(?:$|[·•|;,\t]))",
     re.IGNORECASE | re.MULTILINE,
 )
 
@@ -122,6 +143,21 @@ BIRTH_LABELED = re.compile(
     r"(?![\w])\s*[:\-–]?\s*[^\n·|•;]*",
     re.IGNORECASE,
 )
+# Doğum yılı ve yeri; kısa yazılmış tarih ("Doğum: 12/03/01") da etiketle tanınır.
+BIRTH_FIELD = re.compile(
+    r"(?<![\w])(?:doğum(?:[ \t]+(?:yılı|günü|yeri))?|year\s+of\s+birth|birth\s+year|birthday"
+    r"|place\s+of\s+birth|birth\s*place)[ \t]*[:：][ \t]*[^\n·|•;]+",
+    re.IGNORECASE,
+)
+# İşle ilgisi olmayan özel bilgiler (KVKK md. 6: din, sağlık; ayrıca medeni hal, cinsiyet, askerlik, uyruk, yaş).
+# Etiket kalır, değer maskelenir.
+PERSONAL_LABELED = re.compile(
+    r"(?<![\w])(?:medeni\s+(?:hali?|durumu?)|uyruğ?[uk]u?|cinsiyeti?|askerlik(?:\s+(?:durumu|hizmeti))?|kan\s+grubu|dini?"
+    r"|yaşı?|engel(?:lilik)?\s+durumu|marital\s+status|nationality|citizenship|gender|sex|religion|blood\s+(?:type|group)"
+    r"|military\s+(?:service|status)|age|disability)[ \t]*[:：][ \t]*([^\n·|•;,\t]{1,40})",
+    re.IGNORECASE,
+)
+AGE = re.compile(r"(?<![\w-])[1-6]\d[ \t]+(?:yaşında(?:yım)?|years?[ \t]+old)(?![\w])", re.IGNORECASE)
 FULL_DATE = re.compile(rf"(?<!\d)(?:{_DATE}|{_DATE_WORDS})(?!\d)", re.IGNORECASE)
 
 ADDRESS_LABELED = re.compile(r"(?:^|(?<=\s))(?:adres|ev adresi|address)\s*:\s*[^\n]+", re.IGNORECASE | re.MULTILINE)
@@ -172,6 +208,7 @@ def find_structured(text: str) -> list[Span]:
     """Yapısı belli verilerin yerleri. Çakışanlar `pii.mask` içinde birleştirilir."""
     spans: list[Span] = []
     spans += [Span(m.start(), m.end(), Kind.EMAIL) for m in EMAIL.finditer(text)]
+    spans += [Span(m.start(), m.end(), Kind.EMAIL) for m in EMAIL_SPACED.finditer(text)]
     spans += [Span(m.start(), m.end(), Kind.EMAIL) for m in EMAIL_OBFUSCATED.finditer(text)]
     spans += [Span(m.start(), m.end(), Kind.IBAN) for m in IBAN.finditer(text)]
     spans += [
@@ -219,6 +256,17 @@ def find_structured(text: str) -> list[Span]:
         Span(m.start(), m.start() + len(m.group().rstrip()), Kind.BIRTH_DATE) for m in BIRTH_LABELED.finditer(text)
     ]
     spans += [Span(m.start(), m.end(), Kind.BIRTH_DATE) for m in FULL_DATE.finditer(text)]
+    spans += [Span(m.start(), m.start() + len(m.group().rstrip()), Kind.BIRTH_DATE) for m in BIRTH_FIELD.finditer(text)]
+    spans += [
+        Span(m.start(1), m.start(1) + len(m.group(1).rstrip()), Kind.PERSONAL) for m in PERSONAL_LABELED.finditer(text)
+    ]
+    spans += [Span(m.start(), m.end(), Kind.PERSONAL) for m in AGE.finditer(text)]
+    spans += [
+        Span(m.start(1), m.end(1), Kind.ID_NUMBER)
+        for m in ID_LABELED_OTHER.finditer(text)
+        if sum(c.isdigit() for c in m.group(1)) >= _ID_OTHER_MIN_DIGITS
+    ]
+    spans += [Span(m.start(1), m.end(1), Kind.URL) for m in CHAT_HANDLE.finditer(text)]
     spans += [Span(m.start(), m.end(), Kind.ADDRESS) for m in ADDRESS_LABELED.finditer(text)]
     spans += _address_fields(text)
     return spans

@@ -16,12 +16,13 @@ import os
 import shutil
 import subprocess  # noqa: S404 — sabit argümanlarla, kabuk olmadan çalışır
 import time
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
+from dataclasses import replace
 
 import pymupdf
 
 from parsing.errors import PdfError, Reason
-from parsing.extract import ParseResult, extract_text
+from parsing.extract import MIN_TEXT_CHARS, ParseResult, extract_text
 from parsing.layout import normalize
 
 DPI = 300
@@ -31,6 +32,8 @@ PAGE_TIMEOUT_SECONDS = 120
 MAX_PAGE_SIDE_PX = 5000
 # Boş sayfada Tesseract birkaç gürültü karakteri dönebilir; bu kadar harf yoksa metin çıkmamış sayılır.
 MIN_LETTERS = 20
+# Sayfanın en az bu kadarını tek görsel kaplıyorsa taranmış sayfadır (fotoğraf veya logo değil).
+SCANNED_IMAGE_SHARE = 0.5
 
 logger = logging.getLogger(__name__)
 
@@ -45,38 +48,77 @@ def extract_with_ocr(data: bytes, *, budget_s: float | None = None) -> ParseResu
     result = extract_text(data)  # boyut, sayfa sayısı ve şifre denetimleri burada
     if result.needs_ocr:
         text = ocr_pdf(data, budget_s=budget_s)
-        if len(text) > len(result.text):
+        if len(text) > len(result.text) or (result.garbled and len(text) >= MIN_TEXT_CHARS):
             result = ParseResult(text=text, page_count=result.page_count, backend="tesseract", multi_column_pages=0)
+    elif scanned := _scanned_pages(data, result.page_texts):
+        result = _fill_scanned(data, result, scanned, budget_s)
     if sum(c.isalpha() for c in result.text) < MIN_LETTERS:
         raise PdfError(Reason.NO_TEXT)
     return result
 
 
+def _scanned_pages(data: bytes, texts: tuple[str, ...]) -> list[int]:
+    """Metni olmayan ama büyük ölçüde görselle kaplı sayfalar (metinli CV'ye eklenmiş taranmış sayfa)."""
+    empty = [i for i, t in enumerate(texts) if sum(c.isalpha() for c in t) < MIN_LETTERS]
+    if not empty:
+        return []
+    with pymupdf.open(stream=data, filetype="pdf") as doc:
+        return [i for i in empty if _image_share(doc[i]) >= SCANNED_IMAGE_SHARE]
+
+
+def _image_share(page: pymupdf.Page) -> float:
+    area = abs(page.rect.get_area())
+    if not area:  # bozuk (boyutsuz) sayfa
+        return 0.0
+    return max(
+        (abs((pymupdf.Rect(i["bbox"]) & page.rect).get_area()) / area for i in page.get_image_info()), default=0.0
+    )
+
+
+def _fill_scanned(data: bytes, result: ParseResult, scanned: list[int], budget_s: float | None) -> ParseResult:
+    """Taranmış sayfaların OCR metnini yerine koyar. OCR çalışamazsa diğer sayfaların metniyle devam edilir."""
+    try:
+        read = _ocr_pages(data, budget_s=budget_s, only=scanned)
+    except OcrError:
+        logger.warning("taranmış sayfalar okunamadı: %d / %d", len(scanned), result.page_count)
+        return result
+    texts = [read.get(i, text) for i, text in enumerate(result.page_texts)]
+    return replace(result, text=normalize("\n\n".join(texts)), page_texts=tuple(texts))
+
+
 def ocr_pdf(data: bytes, *, budget_s: float | None = None) -> str:
-    """Tüm sayfaları sırayla OCR'dan geçirir. Sayfa başına zaman aşımı `PAGE_TIMEOUT_SECONDS` ile bütçeden kalan sürenin
-    küçüğüdür; bütçe biterse `OcrError` (işçinin 180 sn sınırına OCR yüzünden takılmasın)."""
+    """Tüm sayfaların OCR metni; kurallar `_ocr_pages`'te."""
+    return normalize("\n\n".join(_ocr_pages(data, budget_s=budget_s).values()))
+
+
+def _ocr_pages(data: bytes, *, budget_s: float | None, only: Sequence[int] | None = None) -> dict[int, str]:
+    """Sayfaları (`only`: sadece bu numaralar) sırayla OCR'dan geçirir: sayfa numarası → metin. Sayfa başına zaman
+    aşımı `PAGE_TIMEOUT_SECONDS` ile bütçeden kalan sürenin küçüğüdür; bütçe biterse `OcrError` (işçinin 180 sn sınırına
+    OCR yüzünden takılmasın)."""
     command = _command()
     deadline = None if budget_s is None else time.monotonic() + budget_s
-    texts = []
-    for page in _render_pages(data):
+    texts: dict[int, str] = {}
+    for number, page in _render_pages(data, only):
         timeout = float(PAGE_TIMEOUT_SECONDS)
         if deadline is not None:
             timeout = min(timeout, deadline - time.monotonic())
             if timeout <= 0:
                 raise OcrError("OCR için ayrılan süre doldu")
-        texts.append(_run(command, page, timeout))
-    return normalize("\n\n".join(texts))
+        texts[number] = _run(command, page, timeout)
+    return texts
 
 
-def _render_pages(data: bytes) -> Iterator[bytes]:
+def _render_pages(data: bytes, only: Sequence[int] | None = None) -> Iterator[tuple[int, bytes]]:
     try:
         with pymupdf.open(stream=data, filetype="pdf") as doc:
-            for page in doc.pages():
+            for number, page in enumerate(doc.pages()):
+                if only is not None and number not in only:
+                    continue
                 longest = max(page.rect.width, page.rect.height)
                 if longest <= 0:  # bozuk (boyutsuz) sayfa: görüntüsü yok, atlanır
                     continue
                 dpi = min(DPI, int(MAX_PAGE_SIDE_PX * 72 / longest))
-                yield page.get_pixmap(dpi=dpi, colorspace=pymupdf.csGRAY).tobytes("png")
+                yield number, page.get_pixmap(dpi=dpi, colorspace=pymupdf.csGRAY).tobytes("png")
     except pymupdf.FileDataError as exc:
         raise PdfError(Reason.CORRUPT) from exc
 
