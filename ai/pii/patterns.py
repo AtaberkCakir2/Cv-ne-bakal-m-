@@ -23,6 +23,13 @@ class Span:
 
 
 EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+[ \t]?[@＠][ \t]?[\w-]+(?:\.[\w-]+)+")
+# Noktasının çevresi açılmış adres (harf aralıklı yazı, OCR): "elif . kaya @ example . com", "elif@example. com".
+# Cümle sonu nokta adrese karışmasın diye bilinen bir uzantıyla bitmeli; ad tarafında nokta iki yandan açık olmalı.
+EMAIL_SPACED = re.compile(
+    r"(?<![\w.+-])[\w+-]+(?:(?:\.|[ \t]\.[ \t])[\w+-]+)*[ \t]?[@＠][ \t]?[\w-]+(?:[ \t]?\.[ \t]?[\w-]+)*?"
+    r"[ \t]?\.[ \t]?(?:com|net|org|edu|gov|io)(?:[ \t]?\.[ \t]?tr)?(?![\w-])",
+    re.IGNORECASE,
+)
 # Bot'lardan saklanmış e-posta: "ad [at] gmail [dot] com", "ad(at)gmail(dot)com", "ad at gmail dot com". Ayraçsız
 # "at" sadece ardından "dot" da gelirse sayılır ("Intern at Acme" e-posta değildir).
 _AT_WRAPPED = r"[ \t]*[\[({<][ \t]*(?:at|@)[ \t]*[\])}>][ \t]*"
@@ -201,6 +208,7 @@ def find_structured(text: str) -> list[Span]:
     """Yapısı belli verilerin yerleri. Çakışanlar `pii.mask` içinde birleştirilir."""
     spans: list[Span] = []
     spans += [Span(m.start(), m.end(), Kind.EMAIL) for m in EMAIL.finditer(text)]
+    spans += [Span(m.start(), m.end(), Kind.EMAIL) for m in EMAIL_SPACED.finditer(text)]
     spans += [Span(m.start(), m.end(), Kind.EMAIL) for m in EMAIL_OBFUSCATED.finditer(text)]
     spans += [Span(m.start(), m.end(), Kind.IBAN) for m in IBAN.finditer(text)]
     spans += [
