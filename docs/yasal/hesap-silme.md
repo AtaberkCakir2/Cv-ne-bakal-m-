@@ -8,7 +8,7 @@ Web, masaüstü veya Android uygulamasında giriş yapın ve **Profil → Hesab�
 
 ## Uygulamaya giremiyorsanız
 
-Hesabınıza kayıtlı e-posta adresinizden kvkk@cvnebakalim.com adresine "Hesabımı silin" konulu bir e-posta gönderin. Talebin kayıtlı adresten geldiğini doğruladıktan sonra hesabınızı en geç 7 gün içinde kapatırız; aşağıdaki süreler hesabın kapatıldığı tarihten itibaren işler. Şifrenizi veya CV'nizi e-postaya eklemeyin.
+Giriş sayfasındaki **Şifremi unuttum** adımıyla şifrenizi yenileyin, sonra yukarıdaki adımı izleyin. Silme talepleri yalnızca uygulama üzerinden alınır; aşağıdaki süreler hesabın silindiği tarihten itibaren işler.
 
 ## Neler silinir, ne zaman?
 
