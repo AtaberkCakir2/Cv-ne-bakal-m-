@@ -140,7 +140,7 @@
           "language": "en",
           "level": "intermediate",
           "is_free": true,
-          "reason": "İncelenen 200 ML Engineer ilanının %40'ı scikit-learn istiyor. İngilizce, orta seviyede, ücretsiz ve yaklaşık 2 saat süren bir kaynak; scikit-learn için iyi bir başlangıç.",
+          "reason": "İncelenen 200 ML Engineer ilanının %40'ı scikit-learn istiyor. İngilizce, orta seviyede, ücretsiz ve yaklaşık 2 saat süren bir kaynak; scikit-learn temelini attıktan sonra uygun.",
           "duration_min": 120
         }
       ]
@@ -169,7 +169,7 @@
           "language": "en",
           "level": "intermediate",
           "is_free": true,
-          "reason": "İncelenen 200 ML Engineer ilanının %30'u AWS istiyor. İngilizce, orta seviyede, ücretsiz ve yaklaşık 2 saat süren bir kaynak; AWS için iyi bir başlangıç.",
+          "reason": "İncelenen 200 ML Engineer ilanının %30'u AWS istiyor. İngilizce, orta seviyede, ücretsiz ve yaklaşık 2 saat süren bir kaynak; AWS temelini attıktan sonra uygun.",
           "duration_min": 120
         }
       ]
