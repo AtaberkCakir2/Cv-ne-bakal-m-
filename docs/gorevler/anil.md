@@ -237,14 +237,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-059 · Electron masaüstü uygulaması
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 30.11.2026 – 13.12.2026 · **Öncelik:** P0 · **Efor:** 14 saat · **Alan:** Web / Masaüstü
 - **Bağımlılık:** T-053
 - **Destek:** —
 - **Çıktı:** Kurulum dosyaları
 - **Kabul kriteri:** Web arayüzünü sarmalar; contextIsolation açık, nodeIntegration kapalı; electron-builder ile Windows (NSIS) ve macOS (dmg); electron-updater + GitHub Releases ile otomatik güncelleme.
-- **Devam notu (17.11.2026):** Yapılan: `web/desktop/` (Electron 44, app://careerai protokolü, güvenli webPreferences, CSP, dış bağlantılar sistem tarayıcısında, izinler kapalı, electron-updater); Windows NSIS kurulum dosyası üretildi ve paketli uygulama `--smoke` ile denendi. Simge (`web/desktop/resources/icon.png`) ve backend varsayılan `CORS_ORIGINS`'e `app://careerai` eklendi (testli, #84). Görünen ad Cv'ne Bakalım! (#99): kurulum dosyası `CvneBakalim-Setup-<sürüm>.exe`, `userData` eski adla (`%APPDATA%\CareerAI`) sabit. · Sıradaki adım: macOS dmg'yi bir Mac'te üretmek; ilk sürümü `npm run release:win` ile `cvnebakalim-surumler`'e yayınlamak (karar #36; sadece o repoya `contents: write` yetkili süreli token, `GH_TOKEN` ortam değişkeninde); production `.env.prod`'da `CORS_ORIGINS`'e `app://careerai` (Ataberk). · Açık sorular / engeller: Mac erişimi; kod imzalama yok (uyarılar README'de). · Branch: (yeni iş için açılacak)
-- **Devam notu (07.12.2026):** Yapılan: `v0.9.0` 06.12.2026'da `cvnebakalim-surumler`'de "latest" olarak yayımlandı (Windows exe, macOS x64/arm64 dmg+zip, `latest.yml`, `latest-mac.yml`, blockmap'ler, SHA256SUMS; indirmeler ve `cvnebakalim.com/kurulum/` 200 döndü). Otomatik güncelleme denemesi için `web/desktop/package.json` sürümü 0.9.1 (branch `anil/masaustu-0.9.1`). · Sıradaki adım: bu PR birleşince `desktop.yml`'yi `platform=hepsi` ile çalıştır → yapıtlardan taslak `v0.9.1` → Anıl onaylayınca yayımla → 0.9.0 kurulu Windows/macOS'ta uygulamanın 0.9.1'e kendiliğinden güncellendiğini doğrula (go-live #29). · Açık sorular / engeller: production API (Ataberk, T-057). · Branch: anil/masaustu-0.9.1
+- **Not:** 10.12.2026: `web/desktop/` (Electron 44, `app://careerai`, contextIsolation açık, nodeIntegration kapalı, sandbox, CSP, Fuses); `desktop.yml` ile Windows NSIS exe ve macOS x64/arm64 dmg+zip derlenip `--smoke` ile denendi; sürümler karar #36 ile `cvnebakalim-surumler`'de (v0.9.0 06.12, v0.9.1 09.12). **Windows otomatik güncelleme doğrulandı** (09.12, 0.9.0 → 0.9.1: fark indirmesi, kapanışta kurulum, yeniden açılışta güncel). `disableWebInstaller = true` #254'te. **Bilinen sınırlama:** macOS'ta otomatik güncelleme denenemedi (Mac erişimi yok). Uygulama imzasız olduğu için macOS (Squirrel.Mac) güncellemeyi büyük olasılıkla kurmaz; macOS kullanıcıları yeni sürümü `.dmg` ile elle kurar (`docs/kurulum/masaustu-kurulum.md`, oturum ve ayarlar korunur). Kod imzalama bütçede yok; v1.1'de Mac erişimi olursa yeniden denenir. Go-live #29 (v1.0.0 → v1.0.1) T-089 ile.
 
 ### T-065 · KVKK aydınlatma metni, açık rıza, gizlilik politikası, kullanım koşulları
 
