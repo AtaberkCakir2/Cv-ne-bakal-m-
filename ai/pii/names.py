@@ -29,14 +29,15 @@ from pii.taxonomy import skill_words
 Lang = Literal["tr", "en"]
 NameDetector = Callable[[str, Lang], list[tuple[int, int]]]
 
-_UPPER = "A-ZÇĞİÖŞÜÂÎÛ"
-_LOWER = "a-zçğıöşüâîû"
+# Türkçe + Batı Avrupa aksanlı harfler ("Fernández", "François", "Müller").
+_UPPER = "A-ZÇĞİÖŞÜÂÎÛÁÉÍÓÚÑÀÈÌÒÙÄËÏÊÔ"
+_LOWER = "a-zçğıöşüâîûáéíóúñàèìòùäëïêôß"
 _WORD = rf"[{_UPPER}][{_LOWER}]+(?:-[{_UPPER}][{_LOWER}]+)?"
-_CAPS_WORD = rf"[{_UPPER}]{{2,}}"
+_CAPS_WORD = rf"(?:[{_UPPER}]['’])?[{_UPPER}]{{2,}}(?:-[{_UPPER}]{{2,}})?"  # "KAYA", "O'NEILL", "KARACA-USLU"
 _NAME_TOKEN = rf"(?:{_WORD}|{_CAPS_WORD})"
 _SP = r"[ \t]+"  # ad kelimeleri arasında boşluk; satır sonu adı bitirir (alt satırdaki unvan ada katılmaz)
 # Unvandan veya ilk addan sonraki soyadı ortada büyük harf ya da önek taşıyabilir: "McDonald", "DeVito", "O'Brien".
-# Sadece bu konumlarda: başlık satırı kuralına girerse "GitHub Actions" gibi satırlar ad sayılır.
+# Sadece bu konumlarda (başlık satırında da ilk kelimeden sonra): ilk kelime olursa "GitHub Actions" ad sayılır.
 _SURNAME = rf"(?:[{_UPPER}]['’])?[{_UPPER}][{_LOWER}]+(?:[{_UPPER}][{_UPPER}{_LOWER}]*)?(?:-[{_UPPER}][{_LOWER}]+)?"
 _SURNAME_TOKEN = rf"(?:{_SURNAME}|{_CAPS_WORD})"
 
@@ -67,7 +68,10 @@ HONORIFIC_BRANDS = frozenset(
         "Mr. Clean", "Mr. Rooter", "Mr. Electric", "Mr. Bean",
     }
 )  # fmt: skip
-HEADER_LINE = re.compile(rf"^[ \t]*{_NAME_TOKEN}(?:{_SP}{_NAME_TOKEN}){{1,3}}[ \t]*$")
+HEADER_LINE = re.compile(rf"^[ \t]*{_NAME_TOKEN}(?:{_SP}{_SURNAME_TOKEN}){{1,3}}[ \t]*$")
+# Ad satırı unvan/şehirle bölünmüş olabilir: "Ad Soyad · Backend Developer", "Ad Soyad | İstanbul". Satırın tamamı
+# ad değilse ilk parçası denenir.
+HEADER_SEPARATOR = re.compile(r"[ \t]+[·|•—–-][ \t]+|\t")
 # İlk satırlarda ad olmayan başlıklar
 NOT_A_NAME = re.compile(
     r"^\s*(?:özgeçmiş|ozgecmis|cv|curriculum\s+vitae|resume|résumé|kişisel\s+bilgiler|personal\s+information)\s*$",
@@ -188,13 +192,14 @@ def _header_name(text: str, skip: frozenset[str]) -> list[Span]:
             seen += 1
             if seen > HEADER_LINES:
                 break
-            if (
-                not NOT_A_NAME.match(content)
-                and HEADER_LINE.match(content)
-                and _is_header_name(content.split(), skip, first_line=seen == 1)
-            ):
-                start = offset + line.index(content)
-                return [Span(start, start + len(content), Kind.NAME)]
+            for candidate in dict.fromkeys([content, HEADER_SEPARATOR.split(content, maxsplit=1)[0].strip()]):
+                if (
+                    not NOT_A_NAME.match(candidate)
+                    and HEADER_LINE.match(candidate)
+                    and _is_header_name(candidate.split(), skip, first_line=seen == 1)
+                ):
+                    start = offset + line.index(candidate)
+                    return [Span(start, start + len(candidate), Kind.NAME)]
         offset += len(line)
     return []
 

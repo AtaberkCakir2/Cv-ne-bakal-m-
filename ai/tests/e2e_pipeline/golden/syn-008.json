@@ -152,7 +152,7 @@
           "language": "en",
           "level": "intermediate",
           "is_free": true,
-          "reason": "İncelenen 200 Data Scientist ilanının %30'u TensorFlow istiyor. İngilizce, orta seviyede, ücretsiz ve yaklaşık 2 saat süren bir kaynak; TensorFlow için iyi bir başlangıç.",
+          "reason": "İncelenen 200 Data Scientist ilanının %30'u TensorFlow istiyor. İngilizce, orta seviyede, ücretsiz ve yaklaşık 2 saat süren bir kaynak; TensorFlow temelini attıktan sonra uygun.",
           "duration_min": 120
         }
       ]
