@@ -62,7 +62,7 @@ def test_range_months(range_text: str, months: int) -> None:
 
 
 def test_unreadable_or_reversed_range_is_not_a_job() -> None:
-    assert jobs("Deneyim\nİş\n2024 – 2019\nYaz 2025\n", TODAY) == []
+    assert jobs("Deneyim\nİş\n2024 – 2019\nBir süre\n", TODAY) == []
 
 
 @pytest.mark.parametrize(
