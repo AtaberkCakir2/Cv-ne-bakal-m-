@@ -17,7 +17,7 @@ ruff check . && ruff format --check .
 mypy . --exclude '^eval/tests/'   # CI ile aynı (.github/workflows/ci.yml); yeni modüller kendiliğinden girer
 ```
 
-Testler gerçek CV kullanmaz; PDF'ler test sırasında bellekte üretilir. `pytest --cov` kapsamayı ölçer ve %70'in altında hata verir (T-054, `pyproject.toml`; CI bu komutla çalışır, düz `pytest` ve tek dosya çalıştırma eşiğe takılmaz); 21.11.2026'da %96,6 (torch ve veritabanı testleri dahil değil: `TEST_DATABASE_URL`, `CAREERAI_EMBEDDING_TEST`).
+Testler gerçek CV kullanmaz; PDF'ler test sırasında bellekte üretilir. `pytest --cov` kapsamayı ölçer ve %70'in altında hata verir (T-054, `pyproject.toml`; CI bu komutla çalışır, düz `pytest` ve tek dosya çalıştırma eşiğe takılmaz); 10.12.2026'da %97,8 (torch ve veritabanı testleri dahil değil: `TEST_DATABASE_URL`, `CAREERAI_EMBEDDING_TEST`).
 
 ## Modüller
 
@@ -26,10 +26,12 @@ Testler gerçek CV kullanmaz; PDF'ler test sırasında bellekte üretilir. `pyte
 | `parsing/` | PDF → metin (T-020) | ✅ |
 | `ocr/` | Taranmış CV için OCR (T-029) | Hazır; analiz akışına bağlı, 5 CV'de karakter doğruluğu %97,6–98,7 |
 | `pii/` | Kişisel veri maskeleme (T-030) | ✅ |
-| `extraction/` | Yetkinlik çıkarımı (T-031 v1 sözlük + kural; T-032 LLM) | v1 ✅, v2 devam ediyor |
-| `prompts/` | Versiyonlu LLM prompt'ları (T-044) | Devam ediyor |
+| `extraction/` | Yetkinlik çıkarımı (T-031 v1 sözlük + kural; T-032 LLM; seviye süre/yer kuralı) | ✅ |
+| `prompts/` | Versiyonlu LLM prompt'ları (T-044) | ✅ (`skill_extraction:v3`, `recommendation:v1`) |
 | `embedding/` | Yetkinlik ve ilan vektörleri, pgvector (T-041) | ✅ |
 | `matching/` | Uyum skoru ve eksik yetkinlikler (T-042) | ✅ |
+| `recommendation/` | Eğitim kaynağı önerisi (T-043) | ✅ |
+| `pipeline/` | Analiz zinciri (T-057), golden test (T-058) | ✅ |
 | `eval/` | Etiketli değerlendirme seti ve araçları (T-019) | Devam ediyor |
 | `eval/benchmark/` | Yerel LLM benchmark'ı (T-018): Llama 3.1 8B seçildi, karar #26 | ✅ |
 
@@ -50,7 +52,7 @@ out.stats  # loglanabilir: sayfa, dil, maskelenen alan sayıları, adım sürele
 - **Gizlilik:** PDF ve ham metin sadece fonksiyonun içinde bellekte; yazılmaz, loglanmaz, sonuçta yok. LLM'e maskelenmiş metin, öneri adımına sadece yetkinlik adları gider. Hata mesajları sadece kod taşır.
 - **Süre:** analiz işçisinin sınırı 180 sn; zincir 165 sn bütçeyle çalışır. Çıkarım en fazla 90 sn bekler (yavaş makinede öneriye de süre kalsın; #155 incelemesinde production PC'de çıkarım 145 sn sürüp zaman aşımına düşüyordu), LLM çağrılarının zaman aşımı kalan süreye göre kısalır; 20 sn'den az kaldıysa LLM atlanır. LLM düşerse çıkarım v1 sözlük sonucuyla, öneri kurallı sıralamayla devam eder; analiz yine tamamlanır (`stats` hata kodunu taşır).
 - **Taranmış PDF:** metin 200 karakterden azsa Tesseract OCR devreye girer (`extract_with_ocr`, T-029; `stats.ocr`, `stats.ocr_s`). OCR'dan sonra da metin yoksa `NO_TEXT_FOUND`, Tesseract çalışamazsa `INTERNAL`.
-- **`model.prompt_version`:** iki prompt tek alanda, `"skill_extraction:v1,recommendation:v1"` (karar önerisi #38).
+- **`model.prompt_version`:** iki prompt tek alanda, ör. `"skill_extraction:v3,recommendation:v1"` (karar önerisi #38).
 - **Deneme (21.11.2026):** 3 TR sentetik CV (`eval/dataset/cv_specs`, syn-005…007), gerçek Ollama (Llama 3.1 8B, bu bilgisayar), sahte veritabanı: CV başına 10–28 sn (çıkarım 7–16 sn, öneri 0–2,4 sn), LLM hatası yok; ad, e-posta, telefon maskelendi.
 
 #### Golden test (T-058)
@@ -125,16 +127,17 @@ mask_text(text, "en")  # sadece metin, sadece kurallar; scraper/etl/pipeline.py 
 
 | Tür | Etiket | Nasıl |
 |---|---|---|
-| E-posta | `[E-POSTA]` | düzenli ifade |
-| Telefon | `[TELEFON]` | +90/0090/0 önekli 10 hane (cep ve sabit), parantez/nokta/tire; yurt dışı `+` numaralar |
-| TCKN | `[TCKN]` | 11 haneli her sayı (sağlama kontrolü yapılmaz: kaçırmaktansa fazla maskele) |
-| IBAN | `[IBAN]` | TR IBAN |
-| Bağlantı | `[BAĞLANTI]` | http/www ve küçük harfli alan adları; "Node.js", "ASP.NET", "socket.io" dokunulmaz |
+| E-posta | `[E-POSTA]` | düzenli ifade; @ çevresinde boşluk, tam genişlikli ＠ ve bot'lardan saklanmış biçim ("ad [at] gmail [dot] com", "ad at gmail dot com") |
+| Telefon | `[TELEFON]` | +90/0090/0 önekli 10 hane (cep ve sabit), parantez/nokta/tire; yurt dışı `+` ve `00` önekli numaralar; "Tel:", "Phone:", "Mobile:", "Cep:" etiketinden sonraki her numara (yıl aralığı hariç) |
+| TCKN | `[TCKN]` | 11 haneli her sayı (sağlama kontrolü yapılmaz: kaçırmaktansa fazla maskele); "TC Kimlik No:" etiketinden sonra boşluklu yazılmış 11 hane |
+| Kimlik no | `[KİMLİK NO]` | "Passport No:", "Pasaport:", "Ehliyet:" etiketinden sonraki numara |
+| IBAN | `[IBAN]` | TR IBAN; yurt dışı IBAN (ülke kodu + dörder karakter, en az 12 hane) |
+| Bağlantı | `[BAĞLANTI]` | http/www ve küçük harfli alan adları; "Node.js", "ASP.NET", "socket.io" dokunulmaz; etiketli kullanıcı adı ("GitHub: @ad", "LinkedIn: in/ad"; virgüllü liste kullanıcı adı sayılmaz) |
 | Doğum tarihi | `[DOĞUM TARİHİ]` | "Doğum Tarihi:", "D.T.", "Date of birth" sonrası; ayrıca yılı 1950–2012 olan her tam tarih |
-| Adres | `[ADRES]` | "Adres:" etiketi; Mah./Sok./Cad./Bulvarı/Street… ipucu ancak yanında kapı numarası, il veya posta kodu varsa ("Acme Street Labs" adres değil); posta kodu + il |
+| Adres | `[ADRES]` | "Adres:" etiketi; Mah./Sok./Cad./Bulvarı/Street… ipucu ancak yanında kapı numarası, il veya posta kodu varsa ("Acme Street Labs" adres değil); posta kodu + il veya il + posta kodu ("İzmir 35040"); ABD eyalet + ZIP ve Birleşik Krallık posta kodu; Mahallesi/Sokak/Caddesi tek başına yeter |
 | Ad soyad | `[AD SOYAD]` | kurallar (etiketli alan, belgenin ilk satırları, unvanlı adlar, bilinen ilk adla başlayan grup) + yerel BERTurk NER; bulunan adın kelimeleri metnin her yerinde (ör. "Mert'in"). Taksonomi ve unvan kelimeleri (Python, Backend, Developer, Kıdemli…) ad sayılmaz ve yayılmaz |
 
-- **Kabul kriteri:** telefon, e-posta, TCKN %100. Testler 12 telefon biçimi × 6 bağlam, 4 e-posta × 6 bağlam ve 500 rastgele TCKN × 4 bağlamla bunu doğrular; ayrıca yetkinlik metninin bozulmadığını (`KEEP` örnekleri) ve sentetik CV'lerde ad/iletişim kalmadığını (PDF → metin → maske) test eder.
+- **Kabul kriteri:** telefon, e-posta, TCKN %100. Testler 12 telefon biçimi × 6 bağlam, 4 e-posta × 6 bağlam ve 500 rastgele TCKN × 4 bağlamla bunu doğrular; `test_contact_formats.py` yurt dışı ve saklanmış biçimleri (22 vaka) ve bunlara benzeyen teknik metni (8 vaka); ayrıca yetkinlik metninin bozulmadığını (`KEEP` örnekleri) ve sentetik CV'lerde ad/iletişim kalmadığını (PDF → metin → maske) test eder.
 - **Ad tespiti: kurallar + NER (karar #24).** `pii/ner.py` yerel `akdeniz27/bert-base-turkish-cased-ner` modelini (MIT, sürüm sabit) kullanır. Modelin parçaladığı kelimeler ("Post" + "##man") tam kelimeye genişletilir; yetkinlik taksonomisindeki kelimeler (`scraper/taxonomy/skills.csv`, başka yol için `CAREERAI_TAXONOMY`) ad sayılmaz. Uzun metin satır sınırlarından 1000 karakterlik parçalara bölünür.
   - Ölçüm (58 öğelik sentetik set, 63 ad kelimesi): kurallar %44 → kurallar + NER + filtre %100, gerçek yanlış pozitif 3. ~420 MB disk, ~760 MB bellek, CV başına ~170 ms (CPU).
   - Kurulum isteğe bağlı: `pip install -e ".[ner]"` (sunucuda torch'un CPU sürümü). Kurulu değilse `default_detector()` None döner ve sadece kurallar çalışır; CI bu şekilde çalışır, gerçek model testi atlanır.
@@ -147,12 +150,13 @@ from extraction.llm import extract_skills_v2
 
 result = extract_skills_v2(masked_text, "tr")  # OLLAMA_URL, OLLAMA_MODEL ortam değişkenleri; yoksa yerel llama3.1:8b
 result.present_skills()  # sözleşmedeki present_skills (verified dahil)
-result.model  # {"name": "llama3.1:8b", "prompt_version": "v2"}
+result.model  # {"name": "llama3.1:8b", "prompt_version": "v3"}
 result.llm_error  # None, "LLM_TIMEOUT" veya "INTERNAL"; hata olursa sonuç v1'dir
 ```
 
 - İstek: JSON şeması (`format`), `temperature` 0,1, prompt `prompts/skill_extraction` (T-044). Zaman aşımı 150 sn.
-- **v1 temeldir.** LLM'in taksonomiye eşlenen yetkinliği sadece v1'de de varsa kullanılır ve v1'in bilinmeyen seviye/yılını tamamlar. v1'de olmayan taksonomi yetkinliği alınmaz: ya v1 kuralı onu bilerek eledi (istek cümlesi, ders satırı) ya da metinde yok.
+- Ollama ayarları (T-056, `eval/performans.md`): `num_ctx` 8192 (5 sayfalık CV sığsın; öneri çağrısıyla aynı, yoksa model her çağrıda yeniden yüklenir), `num_predict` 1024, `keep_alive` 30 dk (`OLLAMA_KEEP_ALIVE` ile değişir; `-1` hep bellekte).
+- **v1 temeldir.** LLM'in taksonomiye eşlenen yetkinliği sadece v1'de de varsa kullanılır ve v1'in bilinmeyen seviyesini tamamlar (prompt v3'ten beri LLM'den yıl istenmez; yıl v1'in metinden okuduğu değerdir, T-056). v1'de olmayan taksonomi yetkinliği alınmaz: ya v1 kuralı onu bilerek eledi (istek cümlesi, ders satırı) ya da metinde yok.
 - **Halüsinasyon filtresi:** taksonomide olmayan yetkinlik `verified: false` ile eklenir, ama sadece adı CV metninde geçiyorsa. Metinde olmayan ad atılır.
 - Model yanıtı ve CV metni loglanmaz; hata ayrıntısı da istisnaya taşınmaz.
 - **Deneme (10.11.2026, 10 TR sentetik CV, llama3.1:8b, geliştirici bilgisayarında GPU):** hata 0; CV başına ~6–9 sn (ilk çağrı model yüklemesiyle 46 sn); v1'in seviyesi bilinmeyen 44 yetkinliğine LLM seviye verdi; 12 doğrulanmamış ad eklendi (ör. Room, DVC, Plastic SCM, "Manuel test"). LLM'in verdiği seviyelerin doğruluğu ölçülmedi: T-019 altın standardı bekleniyor.
@@ -163,7 +167,7 @@ result.llm_error  # None, "LLM_TIMEOUT" veya "INTERNAL"; hata olursa sonuç v1'd
 from prompts import get_prompt, model_info
 
 prompt = get_prompt("skill_extraction")  # CURRENT'taki sürüm; ("skill_extraction", "v1") ile sabitlenebilir
-model = model_info("llama3.1:8b", prompt)  # {"name": "llama3.1:8b", "prompt_version": "v2"}
+model = model_info("llama3.1:8b", prompt)  # {"name": "llama3.1:8b", "prompt_version": "v3"}
 ```
 
 - Her prompt `prompts/<ad>/<sürüm>.txt` dosyasıdır. Yayımlanmış dosya değiştirilmez: yeni sürüm aç, `CURRENT`'ı güncelle, özetini `tests/prompts/test_library.py` içine ekle.
@@ -207,10 +211,10 @@ rec.missing_skills()  # contracts: missing_skills, resources dolu
 rec.model  # {"name": ..., "prompt_version": ...} (prompts/recommendation)
 ```
 
-- **Aday:** eksik yetkinliğin `resources` kayıtları (`is_alive`). Kurallı sıra: Türkçe, başlangıç, ücretsiz, kısa süre önce; LLM'e yetkinlik başına en çok 8 aday gösterilir.
+- **Aday:** eksik yetkinliğin `resources` kayıtları (`is_alive`). Kurallı sıra: Türkçe, başlangıç, ücretsiz, kısa süre önce; LLM'e yetkinlik başına en çok 5 aday gösterilir (`CANDIDATES_PER_SKILL`, T-056).
 - **LLM sadece numara seçer** (Ollama, JSON şeması): seçilen `resource_id` o yetkinliğe gösterilen adaylardan değilse atılır. Başlık, link, sağlayıcı, seviye her zaman veritabanındaki kayıttan gelir; LLM'in yazdığı hiçbir şey link olamaz (karar #10). LLM'e link gösterilmez, CV metni gitmez (sadece pozisyon adı, eksik ve mevcut yetkinlik adları, kaynak bilgisi).
 - **Gerekçe** = koddan üretilen ilan istatistiği ("İncelenen 150 Backend Developer ilanının %62'si PostgreSQL istiyor.", ek ses uyumuna göre) + LLM'in tek cümlesi. LLM gerekçesi boşsa, link/adres veya yüzde içeriyorsa ya da 240 karakteri aşıyorsa kurallı gerekçe yazılır.
-- **LLM çalışmazsa** veya az seçerse boşluklar kurallı sırayla dolar (`llm_error` hata kodunu taşır); öneri her durumda çıkar. Yetkinlik başına 3 kaynak (`PER_SKILL`); LLM sadece ilk 5 eksik yetkinliğin gerekçesini yazar (`LLM_SKILLS`, CPU süresi için), kalanlar kurallı.
+- **LLM çalışmazsa** veya az seçerse boşluklar kurallı sırayla dolar (`llm_error` hata kodunu taşır); öneri her durumda çıkar. Yetkinlik başına 3 kaynak (`PER_SKILL`); LLM sadece ilk 5 eksik yetkinlik için ve her birinde 1 kaynak seçip gerekçe yazar (`LLM_SKILLS`, `LLM_PICKS_PER_SKILL`; CPU süresi için, T-056), kalanlar kurallı.
 - **Deneme (17.11.2026):** `scraper/taxonomy/resources.csv` adayları, 5 eksik yetkinlik (Docker, PostgreSQL, Kubernetes, Redis, Linux), Llama 3.1 8B (bu bilgisayar, CPU): 9/9 seçim geçerli, 9 gerekçenin 9'u LLM'den, uydurma/atılan seçim 0. Süre 7,8 sn (model bellekteyken; ilk çağrıda modelin yüklenmesiyle 85 sn).
 
 ### `embedding` — yetkinlik ve ilan vektörleri (T-041)
@@ -245,6 +249,7 @@ to_present_skills(skills)  # contracts/analysis_result.schema.json → present_s
 ```
 
 - **Sözlük:** `scraper/taxonomy/skills.csv` (başka yol için `CAREERAI_TAXONOMY`). İlan ETL'i (`scraper/etl/skills.py`) de aynı `Matcher`'ı kullanır; kural değişikliği iki tarafı etkiler. Kurallar: kelime sınırı ("Java" ≠ "JavaScript"), "C++"/"Node.js"/".NET", harf duyarlı adlar ("Go", "SOLID"), Türkçe harf katlama, çakışmada uzun ad ("Spring Boot" > "Spring"). LLM gerektirmez; LLM çalışmazsa yedek yoldur.
+- **Yazım çeşitleri** (`tests/extraction/test_cv_formats.py`): bölüm başlıkları tek listede (`extraction/headings.py`; çıkarım ve süre hesabı ortak kullanır), yokluk bildiren yan cümle ("Kubernetes bilmiyorum") alınmaz, seviye "4/5", "★★★☆☆", "Python \| İleri" biçiminde de okunur; tarih aralığında "2024-03", "01.03.2024", "Mart '24", "Ocak 2024'ten beri" geçerli. 13.12.2026 ölçümü (44 metinli CV, LLM'siz v1 + süre): seviye doğruluğu %76,2 → %79,2, F1 0,873 (değişmedi).
 - **CV kuralları** (`eval/etiketleme-kilavuzu.md` ile aynı): istek cümlesi ("ileride Go öğrenmek istiyorum", "Next.js öğreniyorum") ve ders listesi ("Dersler: Kriptografi") alınmaz; "DevOps: Docker, …" başlığı yetkinlik sayılmaz; konuşulan dil sadece Diller bölümünde veya seviyesiyle ("İngilizce: B2") alınır.
 - **Seviye:** adın hemen yanındaki ipucu: "Python (ileri düzey)", "Java — orta", "ileri düzey SQL", CEFR (A1–A2 beginner, B1–B2 intermediate, C1–C2/ana dil advanced). Yoksa `unknown`.
 - **Deneyim yılı:** ipucundan ("(4 yıl)") veya aynı cümle parçasındaki "N yıl/yıllık/yıldır/years"; "2022 – 2026" gibi tarih aralıkları sayılmaz.

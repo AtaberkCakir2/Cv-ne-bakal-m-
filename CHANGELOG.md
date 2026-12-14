@@ -2,12 +2,18 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yakındır; sürümler [SemVer](https://semver.org/lang/tr/) ile numaralanır. Bağımlılık güncellemeleri (Dependabot) listelenmez.
 
-> **TASLAK (T-092):** Bu bölüm 24.10.2026 – 06.12.2026 arasında `main`'e birleşen PR başlıklarından üretildi. Kod dondurmada (13–15.01.2027) son PR'lar eklenir, başlık `## [1.0.0] - 2027-01-18` olur ve sürüm notu `docs/surum/v1.0.0.md`'den alınır.
+> **TASLAK (T-092):** Bu bölüm 24.10.2026 – 10.12.2026 arasında `main`'e birleşen PR başlıklarından üretildi. Kod dondurmada (13–15.01.2027) son PR'lar eklenir, başlık `## [1.0.0] - 2027-01-18` olur ve sürüm notu `docs/surum/v1.0.0.md`'den alınır.
 
 ## [Yayımlanmadı]
 
-### Yeni özellikler (78)
+### Yeni özellikler (84)
 
+- scraper: 10 aydan eski ilan pasife alınır; link kontrolü YouTube hatasında durmaz ([#249](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/249))
+- ai: seviye deneyim süresi ve yerinden kodla hesaplanır ([#235](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/235))
+- beta ölçüm betiği; T-082, T-084 başladı, mağaza görevleri iptal ([#226](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/226))
+- web: sonuç panosunda sorumluluk reddi, yeni masaüstü simgesi ([#220](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/220))
+- web: yasal sayfaların başlığına logo ([#210](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/210))
+- yasal metinler kesinleşti, açık rıza zorunluluğu kalktı (T-065, karar #45) ([#209](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/209))
 - model kartı ve sonuç ekranında sorumluluk reddi (T-081) ([#218](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/218))
 - infra: logodan mobil, masaüstü ve mağaza simgeleri ([#213](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/213))
 - tanıtım sayfası: başlıkta logo, hedef kitle metni, alt bilgi bağlantıları ([#207](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/207))
@@ -87,8 +93,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 - web: tıklanabilir wireframe prototipi (T-021) ([#5](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/5))
 - T-019 değerlendirme veri seti altyapısı ([#3](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/3))
 
-### Hata düzeltmeleri (29)
+### Hata düzeltmeleri (33)
 
+- backend: kuyruk dolu 503'ü başarısız analiz satırı bırakmasın ([#251](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/251))
+- backend: beta ölçüm betiği noktalı virgüllü CSV'yi tanısın (T-082) ([#248](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/248))
+- web: oturum yenileme TypeScript 5.9 ile derlensin ([#247](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/247))
+- ai: soyadı yetkinlik kelimesi olan adlar da maskelenir ([#236](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/236))
 - ai: OCR inceleme notları (sıfır boyutlu sayfa, OCR süresi bütçeden; karar #44 Geçerli) ([#206](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/206))
 - api: OpenAPI anlık görüntüsü FastAPI 0.165.1'e göre güncellendi ([#204](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/204))
 - desktop: tar 7.x açıkları için tar 8'e override ([#202](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/202))
@@ -119,24 +129,31 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 - backend: Windows'ta localhost yerine 127.0.0.1, httpx logu susturuldu ([#12](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/12))
 - ai/eval ruff ve mypy uyarıları ([#7](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/7))
 
-### Testler (5)
+### Testler (7)
 
+- gerçek analizle yük testi ve worker-ai'lı deploy/rollback provası (T-072, T-091) ([#250](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/250))
+- e2e: açık rıza kutusu varsa işaretlenir (#209 öncesi ve sonrası) ([#230](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/230))
 - ai: eval testindeki mypy hatası düzeltildi ([#223](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/223))
 - ai: uçtan uca zincir golden testi, 10 sentetik CV (T-058) ([#160](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/160))
 - ai: kapsam ölçümü ve %70 alt sınırı (T-054) ([#157](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/157))
 - T-072 yük testi (k6) ve API ölçümü ([#113](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/113))
 - E2E kritik akış (Playwright) ve gece çalışan CI (T-071) ([#96](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/96))
 
-### CI ve altyapı (5)
+### CI ve altyapı (6)
 
+- masaüstü yapıtlarına otomatik güncelleme dosyaları; go-live özeti karar #46 ([#229](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/229))
 - masaüstü kurulum dosyalarını derleyen workflow (#141) ([#212](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/212))
 - ai testleri kapsam ölçümüyle (pytest --cov, %70 alt sınır) ([#164](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/164))
 - ai mypy tüm modüller, taksonomi değişince ai testleri, mobil Node 22 ([#159](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/159))
 - backend: DB bağımlılıkları + ruff/mypy sürümleri sabitlendi ([#17](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/17))
 - T-008 GitHub Actions CI pipeline ([#16](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/16))
 
-### Bakım (15)
+### Bakım (19)
 
+- desktop: sürüm 0.9.1, otomatik güncelleme denemesi (T-059, go-live #29) ([#239](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/239))
+- ci: Dependabot'ta Expo'nun belirlediği mobil paketler ve web'de TS 6 yok sayılır ([#237](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/237))
+- desktop: beta için sürüm 0.9.0 (T-059) ([#228](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/228))
+- web: React 19 (react, react-dom, tipler) ([#178](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/178))
 - mobile: bağımlılıklar Expo SDK 58'e hizalandı ([#219](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/219))
 - web: eslint 10 ve @eslint/js 10 (Dependabot #192 + #194) ([#197](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/197))
 - backup: restic 0.20.0, Trivy istisnaları kaldırıldı ([#149](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/149))
@@ -153,8 +170,10 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 - Ataberk/db modeller ([#15](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/15))
 - Anil/gorev listeleri ([#1](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/1))
 
-### Belgeler (37)
+### Belgeler (39)
 
+- CHANGELOG, v1.0.0 sürüm notu, karar #46 (mağaza yok), go-live güncellemesi ([#227](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/227))
+- uat: beta kayıt formu, gözlemci kaydı ve duyuru metinleri (T-078) ([#221](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/221))
 - www yönlendirmesi, B2 yaşam döngüsü, go-live #2 ve #51 testleri ([#215](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/215))
 - dönem başı görevlerinin durumu güncellendi (Anıl) ([#196](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/196))
 - T-044 tamamlandı (model ve prompt sürümü her analizde kaydediliyor) ([#179](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/179))
