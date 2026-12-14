@@ -131,10 +131,11 @@ mask_text(text, "en")  # sadece metin, sadece kurallar; scraper/etl/pipeline.py 
 | E-posta | `[E-POSTA]` | düzenli ifade; @ çevresinde boşluk, tam genişlikli ＠, noktalarının çevresi açılmış adres ("ad . soyad @ site . com") ve bot'lardan saklanmış biçim ("ad [at] gmail [dot] com", "ad at gmail dot com") |
 | Telefon | `[TELEFON]` | +90/0090/0 önekli 10 hane (cep ve sabit), parantez/nokta/tire; yurt dışı `+` ve `00` önekli numaralar; "Tel:", "Phone:", "Mobile:", "Cep:" etiketinden sonraki her numara (yıl aralığı hariç) |
 | TCKN | `[TCKN]` | 11 haneli her sayı (sağlama kontrolü yapılmaz: kaçırmaktansa fazla maskele); "TC Kimlik No:" etiketinden sonra boşluklu yazılmış 11 hane |
-| Kimlik no | `[KİMLİK NO]` | "Passport No:", "Pasaport:", "Ehliyet:" etiketinden sonraki numara |
+| Kimlik no | `[KİMLİK NO]` | "Passport No:", "Pasaport:", "Ehliyet:", "Öğrenci No:", "Sicil No:", "SGK No:", "Vergi No:", "SSN:" etiketinden sonraki numara |
 | IBAN | `[IBAN]` | TR IBAN; yurt dışı IBAN (ülke kodu + dörder karakter, en az 12 hane) |
-| Bağlantı | `[BAĞLANTI]` | http/www ve küçük harfli alan adları; "Node.js", "ASP.NET", "socket.io" dokunulmaz; etiketli kullanıcı adı ("GitHub: @ad", "LinkedIn: in/ad"; virgüllü liste kullanıcı adı sayılmaz) |
-| Doğum tarihi | `[DOĞUM TARİHİ]` | "Doğum Tarihi:", "D.T.", "Date of birth" sonrası; ayrıca yılı 1950–2012 olan her tam tarih |
+| Bağlantı | `[BAĞLANTI]` | http/www ve küçük harfli alan adları; "Node.js", "ASP.NET", "socket.io" dokunulmaz; etiketli kullanıcı adı ("GitHub: @ad", "LinkedIn: in/ad"; virgüllü liste kullanıcı adı sayılmaz); Skype, Discord, Facebook hesabı |
+| Doğum tarihi | `[DOĞUM TARİHİ]` | "Doğum Tarihi:", "D.T.", "Date of birth" sonrası; "Doğum Yılı:", "Doğum Yeri:", "Doğum:"; ayrıca yılı 1950–2012 olan her tam tarih |
+| Özel bilgi | `[KİŞİSEL BİLGİ]` | etiketli alanın değeri: medeni hal, cinsiyet, askerlik, uyruk, yaş, din, kan grubu, engellilik ("Medeni Hali: …", "Nationality: …"); "24 yaşında", "24 years old" |
 | Adres | `[ADRES]` | "Adres:" etiketi; Mah./Sok./Cad./Bulvarı/Street… ipucu ancak yanında kapı numarası, il veya posta kodu varsa ("Acme Street Labs" adres değil); posta kodu + il veya il + posta kodu ("İzmir 35040"); ABD eyalet + ZIP ve Birleşik Krallık posta kodu; Mahallesi/Sokak/Caddesi tek başına yeter |
 | Ad soyad | `[AD SOYAD]` | kurallar (etiketli alan, belgenin ilk satırları, unvanlı adlar, bilinen ilk adla başlayan grup) + yerel BERTurk NER; bulunan adın kelimeleri metnin her yerinde (ör. "Mert'in"). Taksonomi ve unvan kelimeleri (Python, Backend, Developer, Kıdemli…) ad sayılmaz ve yayılmaz |
 
@@ -160,6 +161,7 @@ result.llm_error  # None, "LLM_TIMEOUT" veya "INTERNAL"; hata olursa sonuç v1'd
 - **v1 temeldir.** LLM'in taksonomiye eşlenen yetkinliği sadece v1'de de varsa kullanılır ve v1'in bilinmeyen seviyesini tamamlar (prompt v3'ten beri LLM'den yıl istenmez; yıl v1'in metinden okuduğu değerdir, T-056). v1'de olmayan taksonomi yetkinliği alınmaz: ya v1 kuralı onu bilerek eledi (istek cümlesi, ders satırı) ya da metinde yok.
 - **Halüsinasyon filtresi:** taksonomide olmayan yetkinlik `verified: false` ile eklenir, ama sadece adı CV metninde geçiyorsa. Metinde olmayan ad atılır.
 - Model yanıtı ve CV metni loglanmaz; hata ayrıntısı da istisnaya taşınmaz.
+- **Doğrulanmamış adların süzgeci (14.12.2026, `extraction/unverified.py`):** metinde geçse de şehir, tarih, firma, okul, unvan, bölüm başlığı ve yarım cümle yetkinlik sayılmaz; sadece "öğrenmek istiyorum/bilmiyorum" cümlesinde veya ders listesinde geçen ad da alınmaz (önceden bu kural yalnız taksonomidekilere uygulanıyordu). "Python 3.11", "REST APIs", "Basic AWS" taksonomideki ada bağlanır. En çok 15 ad (`MAX_UNVERIFIED`). Çıktı sınırına takılıp kesilen yanıtta tamamlanmış öğeler kullanılır. Gerçek modelle 15 sentetik CV'de süzgeç gerçek bir yetkinliği atmadı.
 - **Deneme (10.11.2026, 10 TR sentetik CV, llama3.1:8b, geliştirici bilgisayarında GPU):** hata 0; CV başına ~6–9 sn (ilk çağrı model yüklemesiyle 46 sn); v1'in seviyesi bilinmeyen 44 yetkinliğine LLM seviye verdi; 12 doğrulanmamış ad eklendi (ör. Room, DVC, Plastic SCM, "Manuel test"). LLM'in verdiği seviyelerin doğruluğu ölçülmedi: T-019 altın standardı bekleniyor.
 
 ### `prompts` — versiyonlu LLM prompt'ları (T-044)

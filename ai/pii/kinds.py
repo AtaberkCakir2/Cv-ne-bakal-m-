@@ -16,6 +16,7 @@ class Kind(StrEnum):
     BIRTH_DATE = "birth_date"
     ADDRESS = "address"
     NAME = "name"
+    PERSONAL = "personal"
 
 
 PLACEHOLDERS: dict[Kind, str] = {
@@ -28,6 +29,7 @@ PLACEHOLDERS: dict[Kind, str] = {
     Kind.BIRTH_DATE: "[DOĞUM TARİHİ]",
     Kind.ADDRESS: "[ADRES]",
     Kind.NAME: "[AD SOYAD]",
+    Kind.PERSONAL: "[KİŞİSEL BİLGİ]",
 }
 
 # Çakışan iki bulguda hangisinin etiketi kullanılır (büyük olan kazanır).
@@ -39,6 +41,7 @@ PRIORITY: dict[Kind, int] = {
     Kind.TCKN: 4,
     Kind.ID_NUMBER: 4,
     Kind.BIRTH_DATE: 3,
+    Kind.PERSONAL: 3,
     Kind.NAME: 2,
     Kind.ADDRESS: 1,
 }
