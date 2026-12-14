@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from extraction.extract import Level
+from extraction.headings import heading_kind
 from extraction.taxonomy import Matcher
 
 ADVANCED_MONTHS = 36
@@ -37,61 +38,41 @@ _MONTHS = {
     "dec": 12,
 }  # fmt: skip
 _MONTH = "|".join(sorted(map(re.escape, _MONTHS), key=len, reverse=True))
-_NOW = r"halen|günümüz|devam\s+ediyor|şu\s+an|present|current(?:ly)?|now|today"
+_NOW = (
+    r"halen|hâlâ|hala|günümüz|bugün|devam(?:\s+ediyor|\s+etmekte)?|sürüyor|şu\s+an|şimdi|present|current(?:ly)?|now|today"
+    r"|ongoing|(?:to\s+)?date"
+)
+_YEAR = r"(?:19|20)\d{2}"
+
+
+def _point(p: str) -> str:
+    """Tarih: "01.03.2024", "03/2024", "2024-03", "Mart 2024", "Mart '24", "March, 2024", "2024". `p`: grup öneki."""
+    return (
+        rf"(?:\d{{1,2}}[./-](?P<{p}dm>\d{{1,2}})[./-](?P<{p}dy>{_YEAR})"
+        rf"|(?P<{p}nm>\d{{1,2}})[./](?P<{p}ny>{_YEAR})"
+        rf"|(?P<{p}iy>{_YEAR})[-/.](?P<{p}im>0[1-9]|1[0-2])(?:-\d{{2}})?(?!\d)"
+        rf"|(?P<{p}m>{_MONTH})\.?,?\s*(?:(?P<{p}my>{_YEAR})|['’‘](?P<{p}sy>\d{{2}}))(?!\d)"
+        rf"|(?P<{p}y>{_YEAR})(?!\d))"
+    )
+
+
+_DASH = r"(?:[–—−‑‐‒-]{1,2}|to|until|till)"
 # "Mart 2024 – halen", "2019 – 2024", "Jan 2017 – May 2021", "03/2022 – 05/2024", "Haziran – Eylül 2026"
 _RANGE = re.compile(
-    r"(?<![\w/])(?:"
-    rf"(?:(?P<sm>{_MONTH})\.?\s+)?(?P<sy>(?:19|20)\d{{2}})"
-    r"|(?P<snum>\d{1,2})[./](?P<snumy>(?:19|20)\d{2})"
-    rf"|(?P<sonly>{_MONTH})"
-    r")\s*(?:–|—|-|to)\s*(?:"
-    rf"(?P<now>{_NOW})"
-    rf"|(?:(?P<em>{_MONTH})\.?\s+)?(?P<ey>(?:19|20)\d{{2}})"
-    r"|(?P<enum>\d{1,2})[./](?P<enumy>(?:19|20)\d{2})"
-    r")(?!\w)",
+    rf"(?<![\w/])(?:{_point('s')}|(?P<sonly>{_MONTH})\.?)\s*{_DASH}\s*(?:(?P<now>{_NOW})|{_point('e')})(?!\w)",
     re.IGNORECASE,
 )
+# Bitişi yazılmamış süren iş: "Ocak 2024'ten beri", "Since January 2024".
+_SINCE = re.compile(
+    rf"(?<![\w/])(?:since\s+{_point('a')}(?!\w)|{_point('b')}['’]?\s?(?:ten|tan|den|dan)\s+(?:beri|bu\s+yana)(?!\w))",
+    re.IGNORECASE,
+)
+# "Since 2020 we use Python…" gibi düz yazı yeni iş başlatmasın: tarih dışında satırda en fazla bu kadar metin olabilir.
+_SINCE_MAX_REST = 50
 
-# Bölüm başlıkları (kısa, tarihsiz satır). Deneyim: iş ve staj. Proje ve eğitim: kılavuzda "sadece okul/kişisel
-# projede geçiyor" → beginner. Diğer: yetenek listesi, diller, özet… (seviye ipucu vermez).
-_HEADERS: list[tuple[str, re.Pattern[str]]] = [
-    (
-        "experience",
-        re.compile(
-            r"^(?:iş\s+ve\s+staj\s+|iş\s+|profesyonel\s+|mesleki\s+|çalışma\s+|staj\s+)?"
-            r"(?:deneyim(?:i|im|ler|leri|lerim)?|tecrübe(?:si|m|ler|leri|lerim)?|staj(?:lar|ları|larım)?"
-            r"|(?:work\s+|professional\s+)?experience|employment(?:\s+history)?|internships?)(?:\s+ve\s+\w+)?$",
-            re.IGNORECASE,
-        ),
-    ),
-    (
-        "project",
-        re.compile(
-            r"^(?:(?:kişisel\s+|okul\s+|personal\s+|selected\s+|academic\s+)?(?:projeler|projects?)(?:\s+(?:ve|and)\s+\w+)?"
-            r"|gönüllü\s+\w+|volunteer\w*(?:\s+\w+)?|activities|etkinlikler|hackathon(?:lar|s)?)$",
-            re.IGNORECASE,
-        ),
-    ),
-    (
-        "education",
-        re.compile(
-            r"^(?:eğitim(?:ler)?|education|training|kurslar|courses|dersler|relevant\s+coursework|sertifikalar"
-            r"|certifications?|sertifikalar\s+ve\s+\w+)$",
-            re.IGNORECASE,
-        ),
-    ),
-    (
-        "other",
-        re.compile(
-            r"^(?:teknik\s+)?(?:yetenekler|yetkinlikler|beceriler|teknik|teknolojiler|araçlar|skills|technical\s+skills"
-            r"|tools|technologies|diller|yabancı\s+diller|languages|referanslar|references|hakkımda|profil|özet"
-            r"|summary|profile|about(?:\s+me)?|ödüller|awards|yayınlar|publications|hobiler|interests|ilgi\s+alanları"
-            r"|other|diğer|yönetim|iletişim|contact)$",
-            re.IGNORECASE,
-        ),
-    ),
-]
-_MAX_HEADER = 40
+# Bölüm türleri. Deneyim: iş ve staj. Proje ve eğitim (dersler dahil): kılavuzda "sadece okul/kişisel projede geçiyor"
+# → beginner. Diğer: yetenek listesi, diller, özet… (seviye ipucu vermez).
+_SECTION_KIND = {"experience": "experience", "project": "project", "education": "education", "courses": "education"}
 
 
 @dataclass(frozen=True)
@@ -114,14 +95,15 @@ def sections(text: str) -> list[tuple[str, int, int]]:
     """(tür, başlangıç, bitiş): başlıkla başlayan bölümler. İlk başlıktan önceki kısım "other"."""
     out: list[tuple[str, int, int]] = []
     kind, begin = "other", 0
+    after_blank = True
+    in_courses = False
     for start, _end, content in _split(text):
-        if not content or len(content) > _MAX_HEADER or _RANGE.search(content):
-            continue
-        name = content.rstrip(":").strip()
-        found = next((k for k, rx in _HEADERS if rx.match(name)), None)
+        found = heading_kind(content, in_courses=in_courses and not after_blank)
+        after_blank = not content
         if found is not None:
             out.append((kind, begin, start))
-            kind, begin = found, start
+            kind, begin = _SECTION_KIND.get(found, "other"), start
+            in_courses = found == "courses"
     out.append((kind, begin, len(text)))
     return [s for s in out if s[2] > s[1]]
 
@@ -138,10 +120,10 @@ def jobs(text: str, today: date) -> list[Job]:
         for start, _end, content in _split(text[begin:finish]):
             if not content:
                 continue
-            m = _RANGE.search(content)
-            months = _months(m, today) if m else None
-            if m and months:
-                head = prev if prev is not None and not content[: m.start()].strip(" ·|,–-") else start
+            found = _find_range(content, today)
+            if found:
+                at, months = found
+                head = prev if prev is not None and not content[:at].strip(" ·|,–-") else start
                 if current is not None:
                     out.append(Job(begin + current[0], begin + head, current[1]))
                 current = (head, months)
@@ -214,27 +196,52 @@ def _split(text: str) -> list[tuple[int, int, str]]:
     return out
 
 
-def _month(name: str | None) -> int | None:
-    return _MONTHS.get(name.lower().rstrip(".")) if name else None
+def _month(name: str) -> int | None:
+    """ "HAZİRAN", "ARALIK" Türkçe, "APRIL" İngilizce küçültülür ("İ".lower() iki karakterdir, "I" → "ı")."""
+    dotted = name.replace("İ", "i")
+    return _MONTHS.get(dotted.replace("I", "ı").lower()) or _MONTHS.get(dotted.lower())
+
+
+def _read(m: re.Match[str], p: str) -> tuple[int, int | None] | None:
+    """`_point(p)` gruplarından (yıl, ay); sadece yıl yazılmışsa ay None."""
+    g = m.groupdict()
+    for year, month in ((f"{p}dy", f"{p}dm"), (f"{p}ny", f"{p}nm"), (f"{p}iy", f"{p}im")):
+        if g[year]:
+            return int(g[year]), int(g[month])
+    if g[f"{p}my"]:
+        return int(g[f"{p}my"]), _month(g[f"{p}m"])
+    if g[f"{p}sy"]:
+        short = int(g[f"{p}sy"])
+        return (2000 if short < 70 else 1900) + short, _month(g[f"{p}m"])
+    return (int(g[f"{p}y"]), None) if g[f"{p}y"] else None
+
+
+def _find_range(content: str, today: date) -> tuple[int, frozenset[int]] | None:
+    """Satırdaki ilk tarih aralığı: (satırdaki yeri, aylar)."""
+    m = _RANGE.search(content)
+    if m:
+        months = _months(m, today)
+        return (m.start(), months) if months else None
+    m = _SINCE.search(content)
+    if m and len(content) - (m.end() - m.start()) <= _SINCE_MAX_REST:
+        start = _read(m, "a") or _read(m, "b")
+        months = _span(start, (today.year, today.month)) if start else None
+        return (m.start(), months) if months else None
+    return None
 
 
 def _months(m: re.Match[str], today: date) -> frozenset[int] | None:
+    end = (today.year, today.month) if m["now"] else _read(m, "e")
+    if end is None:
+        return None
+    # "Haziran – Eylül 2026": başlangıç yılı bitişle aynı
+    start = (end[0], _month(m["sonly"])) if m["sonly"] else _read(m, "s")
+    return _span(start, end) if start else None
+
+
+def _span(start: tuple[int, int | None], end: tuple[int, int | None]) -> frozenset[int] | None:
     """Aralıktaki aylar (iki uç dahil). Sadece yıl yazılmışsa yıl başından yıl başına sayılır: "2019 – 2024" 5 yıl."""
-    g = m.groupdict()
-    em: int | None
-    sm: int | None
-    if g["now"]:
-        ey, em = today.year, today.month
-    elif g["ey"]:
-        ey, em = int(g["ey"]), _month(g["em"])
-    else:
-        ey, em = int(g["enumy"]), int(g["enum"])
-    if g["sy"]:
-        sy, sm = int(g["sy"]), _month(g["sm"])
-    elif g["snumy"]:
-        sy, sm = int(g["snumy"]), int(g["snum"])
-    else:  # "Haziran – Eylül 2026": başlangıç yılı bitişle aynı
-        sy, sm = ey, _month(g["sonly"])
+    (sy, sm), (ey, em) = start, end
     if not all(1 <= x <= 12 for x in (sm, em) if x is not None):
         return None
     first = sy * 12 + (sm or 1)
