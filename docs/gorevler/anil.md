@@ -287,7 +287,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Ataberk, Burak
 - **Çıktı:** UAT planı
 - **Kabul kriteri:** 20-30 öğrenci beta kullanıcısı; test senaryoları; geri bildirim formu + SUS anketi; hata bildirme kanalı.
-- **Devam notu (06.12.2026):** Yapılan: UAT planı `docs/uat/beta-uat-plani.md`; web'de her sayfada "Hata bildir" bağlantısı (`web/src/support.ts`); forma kopyalanacak kayıt formu, gözlemci kaydı ve duyuru/davet/kapanış e-postaları `docs/uat/formlar.md` (onam ve anket TÜBİTAK Ek 1 ve Ek 2). · Sıradaki adım: ekip form aracını seçince formları açmak, 15.12'ye kadar duyuruyu yaymak; 21.12'de Play kapalı testçileri bu listeden. · Açık sorular / engeller: etik kurul onayı/muafiyet (Burak), form aracı ve `iletisim@` gelen kutusunu kimin okuyacağı (ekip). · Branch: anil/beta-formlar
+- **Devam notu (10.12.2026):** Yapılan: UAT planı `docs/uat/beta-uat-plani.md` (10.12'de karar #46'ya uyduruldu: Play kapalı testi çıkarıldı, ortam web + Windows + macOS, mobil sadece gözlemci bilgisayarında emülatörde ve ölçüme katılmaz); web'de her sayfada "Hata bildir" bağlantısı (`web/src/support.ts`); forma kopyalanacak kayıt formu, gözlemci kaydı ve duyuru/davet/kapanış e-postaları `docs/uat/formlar.md` (onam ve anket TÜBİTAK Ek 1 ve Ek 2). · Sıradaki adım: ekip form aracını seçince formları açmak, 15.12'ye kadar duyuruyu yaymak, 21.12'de kayıt sayısına bakmak (15'in altındaysa duyuruyu tekrarlamak). · Açık sorular / engeller: etik kurul onayı/muafiyet (Burak), form aracı ve `iletisim@` gelen kutusunu kimin okuyacağı (ekip). · Branch: anil/uat-plan-karar46
 
 ### T-080 · API dokümantasyonu ve README'ler
 
@@ -321,7 +321,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** —
 - **Çıktı:** Kapanmış issue'lar
 - **Kabul kriteri:** API, web, Electron ve mobil hataları; regresyon testi.
-- **Devam notu (06.12.2026):** Yapılan: beta öncesi regresyon tabanı (06.12.2026, main + bu dal): backend 257 test geçti, kapsam %97,8 (ruff, mypy temiz); web `eslint`, `tsc -b` ve `vite build` temiz. Beta sırasındaki her düzeltmeden sonra aynı tur tekrarlanır. · Sıradaki adım: beta başlayınca (28.12) P0/P1 issue'ları düzelt, her düzeltmeye test ekle. · Açık sorular / engeller: T-082 başlamadan iş yok. · Branch: anil/beta-hazirlik
+- **Devam notu (13.12.2026):** Yapılan: beta öncesi regresyon tabanı yenilendi (13.12.2026, main d922de2): backend 259 test geçti, atlanan yok, kapsam %97,8 (ruff, ruff format, mypy temiz); web `eslint`, `tsc -b`, `vite build`, kontrast denetimi (60 çift AA) ve yasal sayfa derlemesi temiz; Electron duman testi (`npm run smoke`) OK. İlk taban 06.12.2026'da 257 testti. Beta sırasındaki her düzeltmeden sonra aynı tur tekrarlanır. · Sıradaki adım: beta başlayınca (28.12) P0/P1 issue'ları düzelt, her düzeltmeye test ekle. · Açık sorular / engeller: T-082 başlamadan iş yok. · Branch: anil/regresyon-1312
 
 ### T-089 · Masaüstü dağıtım
 
@@ -376,13 +376,14 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-099 · Final sunumu ve canlı demo
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 25.01.2027 – 31.01.2027 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Dokümantasyon
 - **Bağımlılık:** T-098 (Burak)
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Sunum dosyası
 - **Kabul kriteri:** Jüri sunumu; canlı demo + yedek video; herkesin kendi modülünü anlattığı bölümler.
 - **Not:** Tarih bölüm takvimine göre güncellenmeli.
+- **Devam notu (14.12.2026):** Yapılan: demo akışı, A/B/C planları, demo öncesi LLM kontrolü (analiz `done` olsa da `LLM_TIMEOUT` olabilir, R-01), yedek video farkları ve prova listesi `docs/sunum/final-demo.md`. · Sıradaki adım: T-098 netleşince sunum metni ve slaytlar; production'da analiz işçisi açılınca LLM kontrolü ve süre ölçümü. · Açık sorular / engeller: sunum tarihi (bölüm takvimi), R-01 (Burak). · Branch: anil/final-demo-plani
 
 ### T-100 · Proje retrospektifi ve v1.1 yol haritası
 
