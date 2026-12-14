@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from extraction.headings import heading_kind
 from pii.kinds import PLACEHOLDERS, PRIORITY, Kind
 from pii.names import Lang, NameDetector, find_names
 from pii.patterns import Span, find_structured
@@ -40,7 +41,8 @@ _NEUTRAL = ""
 
 def mask(text: str, lang: Lang = "tr", *, detector: NameDetector | None = None) -> MaskResult:
     scan, kept = _protect(text)
-    return _apply(text, _merge(_outside(text, find_structured(scan) + find_names(scan, lang, detector), kept)))
+    names = _without_headings(text, find_names(scan, lang, detector))
+    return _apply(text, _merge(_outside(text, find_structured(scan) + names, kept)))
 
 
 def mask_text(text: str, lang: Lang = "tr") -> str:
@@ -54,6 +56,23 @@ def mask_posting(text: str, lang: Lang = "tr", *, detector: NameDetector | None 
     structured = [s for s in find_structured(scan) if s.kind in POSTING_KINDS]
     names = find_names(scan, lang, detector, header=False)
     return _apply(text, _merge(_outside(text, structured + names, kept))).text
+
+
+def _without_headings(text: str, names: list[Span]) -> list[Span]:
+    """Bölüm başlığı ("YETENEKLER") ad değildir: NER tek başına büyük harfli satırı ad sanabiliyor, maskelenirse çıkarım
+    o bölümü tanımaz. Adın satırlara taşan kısmı da başlıkta kesilir."""
+    out: list[Span] = []
+    for span in names:
+        pos = span.start
+        for line in text[span.start : span.end].splitlines(keepends=True):
+            begin, end = pos, pos + len(line)
+            pos = end
+            line_start = text.rfind("\n", 0, begin) + 1
+            line_end = text.find("\n", begin)
+            whole = text[line_start : line_end if line_end >= 0 else len(text)]
+            if line.strip() and heading_kind(whole) is None:
+                out.append(Span(begin, begin + len(line.rstrip("\r\n")), span.kind))
+    return out
 
 
 def _protect(text: str) -> tuple[str, list[tuple[int, int]]]:
