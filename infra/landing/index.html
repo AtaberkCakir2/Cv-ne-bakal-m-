@@ -17,7 +17,7 @@
     <nav aria-label="Sayfa içi">
       <a href="#nasil">Nasıl çalışır</a>
       <a href="#indir">İndir</a>
-      <span class="btn btn--small btn--soon" aria-disabled="true">Uygulama yakında</span>
+      <a class="btn btn--small" href="#indir">Masaüstü beta</a>
     </nav>
   </header>
 
@@ -77,7 +77,7 @@
     <section id="indir" class="section download">
       <div>
         <h2>İndir</h2>
-        <p>Uygulama şu an son testlerden geçiyor; yayına girince bağlantılar burada olacak. Web sürümü tarayıcıda çalışır, masaüstü ve Android uygulamaları aynı hesabı kullanır.</p>
+        <p>Masaüstü uygulamasının beta sürümü Windows ve macOS için indirilebilir. Web sürümü tarayıcıda çalışacak ve yakında açılacak; ikisi de aynı hesabı kullanır.</p>
         <ul class="platforms">
           <li>
             <span class="platform">Web</span>
@@ -85,18 +85,14 @@
           </li>
           <li>
             <span class="platform">Windows</span>
-            <span class="muted">Yakında</span>
+            <a href="https://github.com/AtaberkCakir2/cvnebakalim-surumler/releases/latest">Beta sürümünü indir (.exe)</a>
           </li>
           <li>
             <span class="platform">macOS</span>
-            <span class="muted">Yakında</span>
-          </li>
-          <li>
-            <span class="platform">Android</span>
-            <span class="muted">Google Play'de yakında</span>
+            <a href="https://github.com/AtaberkCakir2/cvnebakalim-surumler/releases/latest">Beta sürümünü indir (.dmg)</a>
           </li>
         </ul>
-        <p class="note">Masaüstü kurulum dosyaları yayına girince GitHub'daki sürüm sayfasından dağıtılacak. Kurulum adımları ve ilk açılışta çıkan güvenlik uyarısı için <a href="kurulum/">kurulum rehberine</a> bak. iOS sürümü sonraki sürümde.</p>
+        <p class="note">Kurulum dosyaları GitHub'daki resmi sürüm sayfasından dağıtılır; macOS'ta Apple çipli (M1 ve sonrası) bilgisayarlar için <code>arm64</code>, Intel işlemciler için <code>x64</code> dosyasını seç. Kurulum adımları ve ilk açılışta çıkan güvenlik uyarısı için <a href="kurulum/">kurulum rehberine</a> bak. Mobil uygulama şimdilik mağazalarda yayınlanmıyor.</p>
       </div>
       <figure class="phone">
         <img src="img/telefon.png" width="780" height="1688" loading="lazy" alt="Telefonda analiz sonucu: uyum puanı, CV'de bulunan yetkinlikler ve eksik yetkinliklerin talep oranları.">
@@ -119,7 +115,7 @@
       </details>
       <details>
         <summary>Masaüstü uygulamasını açarken neden uyarı çıkıyor?</summary>
-        <p>Uygulama ücretli bir kod imzalama sertifikasıyla imzalanmadığı için Windows ve macOS ilk açılışta "tanınmayan uygulama" uyarısı verir; bu virüs olduğu anlamına gelmez. Kurulum dosyası yayına girince onu sadece bu sayfadaki bağlantıdan indir ve <a href="kurulum/">kurulum rehberindeki</a> adımları izle.</p>
+        <p>Uygulama ücretli bir kod imzalama sertifikasıyla imzalanmadığı için Windows ve macOS ilk açılışta "tanınmayan uygulama" uyarısı verir; bu virüs olduğu anlamına gelmez. Kurulum dosyasını sadece bu sayfadaki bağlantıdan (GitHub'daki resmi sürüm sayfası) indir ve <a href="kurulum/">kurulum rehberindeki</a> adımları izle.</p>
       </details>
       <details>
         <summary>Verilerimi nasıl silerim?</summary>
