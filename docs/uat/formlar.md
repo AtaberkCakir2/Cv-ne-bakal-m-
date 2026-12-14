@@ -51,7 +51,23 @@ Pozisyon seçenekleri (5. soru) katılımcıyı yönlendirmek içindir; uygulama
 
 ## B. Bilgilendirilmiş onam formu
 
-Metin TÜBİTAK Ek 1'dir: [ek1-bilgilendirilmis-onam-formu.md](../tubitak/ek1-bilgilendirilmis-onam-formu.md) (Burak + Anıl; danışman ve etik kurul onayından sonra kesinleşir). Beta için ayrı bir onam metni yazılmaz; çevrim içi formda o metin olduğu gibi verilir, sonuna tek zorunlu onay kutusu ve katılımcı kodu alanı eklenir. Anket de Ek 2'dir: [ek2-anket.md](../tubitak/ek2-anket.md).
+Etik kurul başvurusu yapılmadığı için (karar #47) TÜBİTAK Ek 1 taslağı kullanılmaz; kayıt formunun ikinci sayfasında aşağıdaki metin verilir. Anket TÜBİTAK Ek 2'dir: [ek2-anket.md](../tubitak/ek2-anket.md).
+
+> **Cv'ne Bakalım! beta testi: bilgilendirme ve onay**
+>
+> Bu test, Cv'ne Bakalım! bitirme projesinin kullanılabilirliğini ölçmek ve hatalarını bulmak için yapılır. Bilimsel bir araştırma değildir; sonuçlar yalnızca uygulamayı geliştirmek ve bitirme raporunda özet olarak kullanılır.
+>
+> - **Ne yapacaksın:** 30–40 dakikalık bir oturumda uygulamada birkaç görevi yapacak ve kısa bir anket dolduracaksın. Ekran, ses veya görüntü kaydı yapılmaz.
+> - **Ne kaydedilir:** Yalnızca anonim anket yanıtların ve görevlerin tamamlanıp tamamlanmadığı ile süresi. Bunlar adınla veya e-postanla eşleştirilmez; bir katılımcı koduyla tutulur.
+> - **CV'n:** Hiçbir yerde kaydedilmez. İstersen kendi CV'n yerine sana verdiğimiz örnek CV'yi kullanabilirsin.
+> - **Hesabın:** Uygulamada açtığın hesabı Profil sayfasından istediğin an silebilirsin; beta bitince silmen için hatırlatma gönderiyoruz.
+> - **E-postan:** Yalnızca oturum gününü bildirmek için kullanılır, beta bitince (en geç 10.01.2027) silinir.
+> - **Gönüllülük:** Katılım gönüllüdür, ücret ya da not karşılığı yoktur. İstediğin an bırakabilirsin; bırakırsan yanıtların kullanılmaz.
+> - **Veri sorumlusu ve iletişim:** Ataberk Çakır, Burak Doğan ve Anıl Akyıl (proje ekibi), `iletisim@cvnebakalim.com`. KVKK m. 11'deki haklarını bu adrese yazarak kullanabilirsin.
+>
+> ☐ Yukarıdakileri okudum, beta testine gönüllü katılıyorum ve e-postamın oturum bildirimi için kullanılmasına açık rıza veriyorum. *(zorunlu)*
+
+Formun sunucusu yurt dışındaysa (ör. Google Forms) metne "Kayıt formu `[araç]` üzerinden toplanır; bu nedenle e-posta adresin yurt dışındaki sunucularda tutulur" cümlesi eklenir; form aracı seçilince bu satır kesinleşir.
 
 ---
 
