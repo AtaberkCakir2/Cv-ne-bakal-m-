@@ -375,13 +375,14 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-099 · Final sunumu ve canlı demo
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 25.01.2027 – 31.01.2027 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Dokümantasyon
 - **Bağımlılık:** T-098 (Burak)
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Sunum dosyası
 - **Kabul kriteri:** Jüri sunumu; canlı demo + yedek video; herkesin kendi modülünü anlattığı bölümler.
 - **Not:** Tarih bölüm takvimine göre güncellenmeli.
+- **Devam notu (14.12.2026):** Yapılan: demo akışı, A/B/C planları, demo öncesi LLM kontrolü (analiz `done` olsa da `LLM_TIMEOUT` olabilir, R-01), yedek video farkları ve prova listesi `docs/sunum/final-demo.md`. · Sıradaki adım: T-098 netleşince sunum metni ve slaytlar; production'da analiz işçisi açılınca LLM kontrolü ve süre ölçümü. · Açık sorular / engeller: sunum tarihi (bölüm takvimi), R-01 (Burak). · Branch: anil/final-demo-plani
 
 ### T-100 · Proje retrospektifi ve v1.1 yol haritası
 
