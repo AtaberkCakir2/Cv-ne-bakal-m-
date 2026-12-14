@@ -14,6 +14,7 @@ import pytest
 from extraction.llm import NUM_CTX, LlmError
 from matching import Missing
 from recommendation import Resource, load_candidates, percent_suffix, rank_key, recommend, stat_sentence
+from recommendation.recommend import rule_reason
 
 REPO = Path(__file__).resolve().parents[3]
 
@@ -252,3 +253,60 @@ def test_candidates_are_read_from_resources(db: Any) -> None:
     assert [r.resource_id for r in got["Docker"]] == [10, 11]  # ölü link gelmez
     assert got["Docker"][1].duration_min is None and got["Docker"][0].language == "tr"
     assert load_candidates(db, []) == {}
+
+
+@pytest.mark.parametrize(
+    ("rid", "reason"),
+    [
+        (4, "Türkçe anlatımıyla kolay takip edilir."),  # kaynak İngilizce
+        (2, "İNGİLİZCE ama çok anlaşılır."),  # kaynak Türkçe
+        (3, "Ücretsiz olduğu için hemen başlayabilirsin."),  # ücretli
+        (2, "Ücretli ama değer."),  # ücretsiz
+        (1, "Docker'ı sıfırdan öğretir."),  # ileri seviye
+        (2, "İleri düzey konuları işler."),  # başlangıç
+        (4, "Sadece 5 saat sürüyor."),  # 30 dakika
+    ],
+)
+def test_reason_that_contradicts_the_record_is_replaced(rid: int, reason: str) -> None:
+    rec = run(llm([{"skill": "Docker", "resource_id": rid, "reason": reason}]))
+    first = rec.picks["Docker"][0]
+    assert first.resource.resource_id == rid and first.by == "rule" and reason not in first.reason
+    assert rec.rejected == 1
+
+
+@pytest.mark.parametrize(
+    ("rid", "reason"),
+    [
+        (2, "Türkçe ve ücretsiz, başlangıç seviyesi için uygun."),
+        (4, "İngilizce ama 30 dakika sürüyor, hemen bitirirsin."),
+        (1, "İleri seviye konuları derinlemesine işler."),
+    ],
+)
+def test_reason_that_matches_the_record_is_kept(rid: int, reason: str) -> None:
+    first = run(llm([{"skill": "Docker", "resource_id": rid, "reason": reason}])).picks["Docker"][0]
+    assert first.by == "llm" and first.reason.endswith(reason)
+
+
+def test_language_skill_is_not_a_language_claim() -> None:
+    """ "İngilizce" yetkinliğinin Türkçe kaynağında "İngilizce" demek çelişki değildir."""
+    reason = "İngilizce konuşma pratiği kazandırır."
+    rec = recommend(
+        [Missing("İngilizce", 0.4, 1, 0.5)],
+        {"İngilizce": [res(30, "İngilizce", lang="tr")]},
+        role_name="Backend Developer",
+        postings_analyzed=150,
+        transport=llm([{"skill": "İngilizce", "resource_id": 30, "reason": reason}]),
+    )
+    assert rec.picks["İngilizce"][0].by == "llm"
+
+
+@pytest.mark.parametrize(
+    ("level", "use"),
+    [
+        ("beginner", "Docker için iyi bir başlangıç."),
+        ("intermediate", "Docker temelini attıktan sonra uygun."),
+        ("advanced", "Docker bilgisini derinleştirmek için uygun."),
+    ],
+)
+def test_rule_reason_fits_the_level(level: str, use: str) -> None:
+    assert rule_reason(res(1, "Docker", level=level)).endswith(use)
