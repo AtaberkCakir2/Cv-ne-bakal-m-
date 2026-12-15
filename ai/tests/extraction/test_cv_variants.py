@@ -204,3 +204,26 @@ def test_very_long_line_is_processed_quickly() -> None:
     start = time.perf_counter()
     extract_skills("YETENEKLER\n" + "İleri: Python, " * 1500, "tr")
     assert time.perf_counter() - start < 5
+
+
+WRAPPED_CV = """DENEYİM
+Oyun Geliştirici — Örnek Stüdyo
+Mart 2022 – Mart 2025
+• Mobil oyunlarda performans
+optimizasyonu yaptım; ekip liderliği ve kod incelemesi sorumluluğu üstlendim.
+"""
+
+
+def test_wrapped_and_inflected_skills_in_experience() -> None:
+    # Değerlendirme setinde kaçırılanlar (15.12): satır sonunda bölünen ad, Türkçe ekli ad (T-083 hazırlığı).
+    found = {s.skill for s in extract_skills(WRAPPED_CV, "tr")}
+    assert {"Performans Optimizasyonu", "Liderlik", "Kod İnceleme"} <= found
+    ev = evidence(WRAPPED_CV, default_matcher(), TODAY)
+    assert evidence_level(ev["performance-optimization"]) == "advanced"  # 3 yıllık işte geçiyor
+
+
+def test_british_spelling_in_english_cv() -> None:
+    found = {
+        s.skill for s in extract_skills("SKILLS\nStrong in performance optimisation and data visualisation\n", "en")
+    }
+    assert "Performans Optimizasyonu" in found
