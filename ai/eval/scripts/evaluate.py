@@ -132,10 +132,11 @@ def analyze(
     model: str | None,
     prompt: str | None = None,
     detector: Any = None,
+    llm_timeout: float | None = None,
     clock: Callable[[], float] = time.perf_counter,
 ) -> dict[str, Any]:
     """`pipeline.analyze_cv` 1-3. adımları; ham metin bu fonksiyondan çıkmaz."""
-    from extraction.llm import extract_skills_v2
+    from extraction.llm import extract_skills_v2, ollama_transport
     from parsing import extract_text
     from pii import mask
     from pipeline import guess_lang
@@ -159,13 +160,18 @@ def analyze(
     t2 = clock()
     from prompts import get_prompt
 
-    result = extract_skills_v2(masked.text, lang, model=model, prompt=get_prompt("skill_extraction", prompt))
+    # llm_timeout: yavaş makineyi taklit eder (go-live #32); süre dolunca yanıtın tamamlanmış kısmı kullanılır.
+    transport = ollama_transport(timeout=llm_timeout) if llm_timeout else None
+    result = extract_skills_v2(
+        masked.text, lang, transport=transport, model=model, prompt=get_prompt("skill_extraction", prompt)
+    )
     t3 = clock()
     return {
         "status": "ok" if result.llm_error is None else "llm_fallback",
         "lang": lang,
         "ocr": scanned,
         "llm_error": result.llm_error,
+        "llm_partial": result.llm_partial,
         "model": result.model,
         "parse_s": round(t1 - t0, 2),
         "mask_s": round(t2 - t1, 2),
@@ -178,7 +184,16 @@ def analyze(
     }
 
 
-def run(dataset: Path, tag: str, *, model: str | None, prompt: str | None = None, limit: int | None, ner: bool) -> Path:
+def run(
+    dataset: Path,
+    tag: str,
+    *,
+    model: str | None,
+    prompt: str | None = None,
+    limit: int | None,
+    ner: bool,
+    llm_timeout: float | None = None,
+) -> Path:
     from pii.ner import default_detector
 
     detector = default_detector() if ner else None
@@ -193,7 +208,7 @@ def run(dataset: Path, tag: str, *, model: str | None, prompt: str | None = None
         record = {
             "cv_id": row["cv_id"],
             "ner": detector is not None,
-            **analyze(pdf.read_bytes(), model=model, prompt=prompt, detector=detector),
+            **analyze(pdf.read_bytes(), model=model, prompt=prompt, detector=detector, llm_timeout=llm_timeout),
         }
         with out.open("a", encoding="utf-8") as f:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
@@ -279,7 +294,7 @@ def report(dataset: Path, tag: str, top: int = 15) -> str:
     ok = [records[cv] for cv in text_ids]
     lines += [
         "",
-        "**Gecikme (sn, metinli PDF'ler; analiz işçisinin sınırı 180 sn, çıkarımın payı 90 sn):**",
+        "**Gecikme (sn, metinli PDF'ler; analiz bütçesi 110 sn, çıkarımın payı 55 sn):**",
         "",
         "| Adım | p50 | p95 | en fazla |",
         "|---|---|---|---|",
@@ -305,6 +320,10 @@ def report(dataset: Path, tag: str, top: int = 15) -> str:
     if fallbacks:
         lines.append("")
         lines.append("LLM düşüp v1'e dönülen CV: " + ", ".join(f"{k} × {v}" for k, v in fallbacks.items()))
+    partial = sum(1 for r in ok if r.get("llm_partial"))
+    if partial:
+        lines.append("")
+        lines.append(f"LLM yanıtı süre dolunca kesilen, tamamlanmış kısmı kullanılan CV: {partial}")
 
     fn = Counter(n for cv in text_ids for n in scores[cv].fn_names)
     fp = Counter(n for cv in text_ids for n in scores[cv].fp_names)
@@ -339,11 +358,26 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--prompt", help="skill_extraction sürümü (ör. v3); varsayılan: prompts.CURRENT")
     r.add_argument("--limit", type=int)
     r.add_argument("--no-ner", action="store_true", help="ad tespitinde BERTurk'ü kullanma (sadece kurallar)")
+    r.add_argument(
+        "--llm-timeout",
+        type=float,
+        help="çıkarım çağrısının süresi (sn); yavaş makineyi taklit eder, süre dolunca yarım yanıt kullanılır",
+    )
     p = sub.add_parser("report", help="sonuç dosyasını gold'a göre puanlar")
     p.add_argument("--tag", required=True)
     args = parser.parse_args(argv)
     if args.cmd == "run":
-        print(run(args.dataset, args.tag, model=args.model, prompt=args.prompt, limit=args.limit, ner=not args.no_ner))
+        print(
+            run(
+                args.dataset,
+                args.tag,
+                model=args.model,
+                prompt=args.prompt,
+                limit=args.limit,
+                ner=not args.no_ner,
+                llm_timeout=args.llm_timeout,
+            )
+        )
     else:
         print(report(args.dataset, args.tag), end="")
     return 0
