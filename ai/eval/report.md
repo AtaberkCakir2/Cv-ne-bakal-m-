@@ -1,22 +1,23 @@
 # Model değerlendirme raporu (T-055)
 
-> **Durum: 10.12.2026 ölçümü**, main'e girecek kodla (main + T-056: prompt `skill_extraction` v3, OCR, seviye süre
-> kuralı #235, ad maskeleme #236). Gold: 46 CV Claude etiketi (karar #43), 4 CV Burak'ın kontrolünden geçti; Ataberk ve
+> **Durum: 15.12.2026 ölçümü**, `main`'deki kodla (prompt `skill_extraction` v3, OCR, seviye süre kuralı #235, ad
+> maskeleme #236, T-056 #258, sıra dışı PDF'ler #276, çıkarım kuralları #277, maskeleme ve doğrulanmamış yetkinlik
+> süzgeci #278). Gold: 46 CV Claude etiketi (karar #43), 4 CV Burak'ın kontrolünden geçti; Ataberk ve
 > Anıl'ın kontrolü (kişi başı 3–4 CV) bitince `report` aynı komutla tekrarlanır. Öneri alakalılığı ve production
 > gecikmesi henüz ölçülmedi (aşağıda "Eksikler"). Önceki ölçümler (27.11 v2, 05.12 v3 + OCR, 06.12 seviye) karşılaştırma
 > için tablolarda duruyor.
 
 ## Özet
 
-| Ölçüt | Hedef (T-055) | 10.12 (son) | 05.12 (v3 + OCR) | 27.11 (v2, OCR yok) | |
-|---|---|---|---|---|---|
-| Yetkinlik çıkarımı F1, 50 CV | ≥ 0,80 | **0,88** | 0,88 | 0,83 | ✓ |
-| Yetkinlik çıkarımı F1, metinli 44 PDF | ≥ 0,80 | **0,88** | 0,88 | 0,88 | ✓ |
-| Yetkinlik çıkarımı F1, taranmış 6 PDF (OCR) | — | **0,87** | 0,87 | 0 (okunamıyordu) | |
-| Seviye doğruluğu | — | **%72** (süre/yer kuralı) | %36 | %35 | aşağıda |
-| Maskeleme sonrası açıkta kalan ad / iletişim (50 CV) | 0 | **0 / 0** | 1 ad (syn-038) | — | aşağıda |
-| Öneri alakalılığı (3 değerlendirici, 1–5) | ≥ 4,0 | ölçülmedi | | | form hazır: [`relevance/`](relevance/README.md) |
-| Gecikme p50 / p95, çıkarım adımı (GPU) | analiz < 180 sn | **3,5 / 5,0 sn** | 3,7 / 5,6 sn | 4,7 / 7,7 sn | production ayrıca ölçülecek |
+| Ölçüt | Hedef (T-055) | 15.12 (son) | 10.12 | 05.12 (v3 + OCR) | 27.11 (v2, OCR yok) | |
+|---|---|---|---|---|---|---|
+| Yetkinlik çıkarımı F1, 50 CV | ≥ 0,80 | **0,89** | 0,88 | 0,88 | 0,83 | ✓ |
+| Yetkinlik çıkarımı F1, metinli 44 PDF | ≥ 0,80 | **0,89** | 0,88 | 0,88 | 0,88 | ✓ |
+| Yetkinlik çıkarımı F1, taranmış 6 PDF (OCR) | — | **0,88** | 0,87 | 0,87 | 0 (okunamıyordu) | |
+| Seviye doğruluğu | — | **%74** | %72 (süre/yer kuralı) | %36 | %35 | aşağıda |
+| Maskeleme sonrası açıkta kalan ad / iletişim (50 CV) | 0 | **0 / 0** | 0 / 0 | 1 ad (syn-038) | — | aşağıda |
+| Öneri alakalılığı (3 değerlendirici, 1–5) | ≥ 4,0 | ölçülmedi | | | | form hazır: [`relevance/`](relevance/README.md) |
+| Gecikme p50 / p95, çıkarım adımı (GPU) | analiz < 180 sn | **3,5 / 5,3 sn** | 3,5 / 5,0 sn | 3,7 / 5,6 sn | 4,7 / 7,7 sn | production ayrıca ölçülecek |
 
 ## Kurulum
 
@@ -24,13 +25,13 @@
 |---|---|
 | Zincir | Üretimdeki `pipeline.analyze_cv`'nin ilk üç adımı aynen: PDF → `parsing.extract_text` (metin yoksa `ocr.extract_with_ocr`, Tesseract `tur+eng`) → `pii.mask` (BERTurk ad tespitiyle) → `extraction.llm.extract_skills_v2` (v1 sözlük + LLM birleşimi) |
 | Model | `llama3.1:8b` (46e0c10c039e, q4_K_M; karar #26), prompt `skill_extraction` v3 (v2'den farkı: `years` istenmiyor, T-056), JSON şeması zorunlu, temperature 0.1, seed 42 |
-| Ollama | 0.40.21 (yerel kurulum; production'daki sabit sürüm 0.40.13, #45) |
+| Ollama | 0.40.22 (yerel kurulum; production'daki sabit sürüm 0.40.13, #45) |
 | OCR | Tesseract 5.4, 300 DPI gri sayfa görüntüsü (karar #44) |
 | Donanım | i7-13700H, 32 GB RAM, RTX 4060 Laptop 8 GB (model tamamı GPU'da) |
 | Veri | `eval/dataset`: 50 sentetik CV (karar #20), 25 Türkçe / 25 İngilizce, 21'i çok sütunlu, 6'sı taranmış |
 | Gold | `eval/dataset/gold/*.json`, 823 yetkinlik; 46 CV Claude etiketi (karar #43), 4 CV Burak'ın kontrolünden geçti (syn-004, 009, 016, 019: +1 yetkinlik, 2 seviye düzeltmesi); Ataberk ve Anıl'ın kontrolü sürüyor |
-| Komut | `python eval/scripts/evaluate.py run --tag 2026-12-10-llama3.1-8b-v3` ve `... report --tag ...` (ai/ klasöründe; main + `burak/cikarim-performans`, T-056) |
-| Ham sonuç | [`results/2026-12-10-llama3.1-8b-v3.jsonl`](results/2026-12-10-llama3.1-8b-v3.jsonl) (50 CV'nin hepsinde LLM yanıt verdi), önceki: [`results/2026-12-05-llama3.1-8b-v3-ocr.jsonl`](results/2026-12-05-llama3.1-8b-v3-ocr.jsonl), [`results/2026-11-27-llama3.1-8b.jsonl`](results/2026-11-27-llama3.1-8b.jsonl). Sadece çıkarılan adlar, seviyeler, süreler; CV metni yok |
+| Komut | `python eval/scripts/evaluate.py run --tag 2026-12-15-llama3.1-8b-v3` ve `... report --tag ...` (ai/ klasöründe, 15.12 `main` kodu) |
+| Ham sonuç | [`results/2026-12-15-llama3.1-8b-v3.jsonl`](results/2026-12-15-llama3.1-8b-v3.jsonl) (50 CV'nin hepsinde LLM yanıt verdi), önceki: [`results/2026-12-10-llama3.1-8b-v3.jsonl`](results/2026-12-10-llama3.1-8b-v3.jsonl), [`results/2026-12-05-llama3.1-8b-v3-ocr.jsonl`](results/2026-12-05-llama3.1-8b-v3-ocr.jsonl), [`results/2026-11-27-llama3.1-8b.jsonl`](results/2026-11-27-llama3.1-8b.jsonl). Sadece çıkarılan adlar, seviyeler, süreler; CV metni yok |
 
 **Puanlama:** yetkinlik adı büyük/küçük harf ve gold'daki `?` işareti (taksonomi dışı) yok sayılarak karşılaştırılır.
 Mikro ortalama: 50 CV'deki bütün yetkinlikler tek havuzda sayılır. "Taksonomi içi" satırı sadece gold'da `?`
@@ -40,20 +41,25 @@ olmayan ve modelin taksonomiye doğruladığı (`verified`) yetkinlikleri sayar;
 
 | Kapsam | CV | Kesinlik | Duyarlılık | F1 | Doğru | Fazla | Eksik |
 |---|---|---|---|---|---|---|---|
-| Tüm CV'ler | 50 | 0,87 | 0,90 | **0,88** | 739 | 112 | 84 |
-| Metinli PDF'ler | 44 | 0,87 | 0,90 | **0,88** | 649 | 98 | 72 |
-| Taranmış PDF'ler (OCR) | 6 | 0,87 | 0,88 | **0,87** | 90 | 14 | 12 |
-| Metinli, sadece taksonomi içi | 44 | 0,92 | 0,94 | **0,93** | 597 | 50 | 39 |
+| Tüm CV'ler | 50 | 0,87 | 0,90 | **0,89** | 740 | 107 | 83 |
+| Metinli PDF'ler | 44 | 0,87 | 0,90 | **0,89** | 650 | 94 | 71 |
+| Taranmış PDF'ler (OCR) | 6 | 0,87 | 0,88 | **0,88** | 90 | 13 | 12 |
+| Metinli, sadece taksonomi içi | 44 | 0,92 | 0,94 | **0,93** | 597 | 49 | 39 |
 
 | Grup (metinli PDF'ler) | CV | Kesinlik | Duyarlılık | F1 |
 |---|---|---|---|---|
 | Türkçe | 22 | 0,90 | 0,88 | 0,89 |
-| İngilizce | 22 | 0,83 | 0,93 | 0,88 |
-| Tek sütun | 25 | 0,88 | 0,92 | 0,90 |
-| Çok sütun | 19 | 0,85 | 0,88 | 0,86 |
+| İngilizce | 22 | 0,84 | 0,93 | 0,88 |
+| Tek sütun | 25 | 0,89 | 0,92 | 0,90 |
+| Çok sütun | 19 | 0,85 | 0,88 | 0,87 |
 | Yeni mezun | 15 | 0,91 | 0,93 | 0,92 |
-| Stajyer | 14 | 0,86 | 0,93 | 0,89 |
+| Stajyer | 14 | 0,86 | 0,93 | 0,90 |
 | Deneyimli | 15 | 0,84 | 0,86 | 0,85 |
+
+15.12'de (#276–#278 birleştikten sonra) doğru 739 → 740, fazla 112 → 107, eksik 84 → 83; F1 0,88 → 0,89. Fazladaki
+azalma küçük ve CV'lere dağılmış (ör. syn-041'de "ISTQB Advanced Test Manager" artık fazla değil, syn-048'de SOAR
+artık bulunuyor); hangi değişikliğin ne kadar etkilediği ayrı ayrı ölçülmedi, LLM'in küçük oynamaları da payda. Gold
+aynı (10.12).
 
 10.12 sayıları 05.12'den sadece gold düzeltmeleri (Burak'ın kontrolü: syn-009'a Gözlemlenebilirlik eklendi) ve
 LLM'in küçük oynamalarıyla farklı (doğru 739 aynı, fazla 115 → 112). 05.12'de metinli 44 PDF'te doğru / fazla / eksik
@@ -103,15 +109,16 @@ sürümü %65 vermişti ([`results/2026-12-06-llama3.1-8b-v3-sure.jsonl`](result
 | Gold beginner → model advanced (fazla yüksek) | 16 | 14 |
 | Gold'da seviyesi yok → model advanced | 15 | 15 |
 
-| Gold \ Model (10.12, son) | beginner | intermediate | advanced | unknown |
+| Gold \ Model (15.12, son) | beginner | intermediate | advanced | unknown |
 |---|---|---|---|---|
-| beginner | 142 | 22 | 16 | 53 |
-| intermediate | 4 | 97 | 16 | 7 |
-| advanced | 3 | 6 | 109 | 9 |
-| unknown | 9 | 21 | 22 | 113 |
+| beginner | 144 | 20 | 14 | 55 |
+| intermediate | 1 | 105 | 13 | 6 |
+| advanced | 2 | 5 | 112 | 8 |
+| unknown | 9 | 21 | 15 | 120 |
 
 10.12 ölçümü (main + T-056 kodu, Burak'ın gold düzeltmeleriyle) aynı sonucu verdi: seviye doğruluğu %72 (484 yetkinliğin 348'i),
-unknown 69, gold beginner → advanced 16.
+unknown 69, gold beginner → advanced 16. 15.12'de (#277'nin başlık, tarih ve seviye yazımı kurallarıyla) %74 (485'in 361'i),
+gold beginner → advanced 14, gold'da seviyesi olmayana advanced 22 → 15.
 
 - En büyük kazanç "sadece projede → beginner" kuralından (gold beginner'da doğru 42 → 142) ve süre hesabından
   (advanced 83 → 111, intermediate 51 → 94). Fazla yüksek seviye artmadı; v4 denemesinin (aşağıda) aksine.
@@ -159,6 +166,19 @@ Geliştirme makinesinde (GPU), saniye:
 
 Maskelemedeki en fazla 7,7 sn ilk CV'de BERTurk modelinin yüklenmesidir.
 
+15.12 ölçümü (son; `main` kodu, aynı makine):
+
+| Adım | p50 | p95 | en fazla |
+|---|---|---|---|
+| PDF → metin (metinli 44) | 0,2 | 0,2 | 0,3 |
+| Maskeleme (BERTurk dahil) | 0,6 | 0,9 | 7,2 |
+| Çıkarım (v1 + LLM + süre kuralı) | 3,5 | 5,3 | 12,3 |
+| Toplam (1–3), metinli 44 | 4,4 | 6,2 | 19,8 |
+| Toplam (1–3), taranmış 6 (OCR dahil) | 5,6 | 7,0 | 7,0 |
+
+En fazla değerler (çıkarım 12,3, toplam 19,8 sn) ilk CV'de: BERTurk ve LLM modelinin belleğe yüklenmesi. p50/p95
+10.12 ile aynı düzeyde; #276–#278 ölçülebilir süre eklemedi.
+
 06.12 ölçümü (aynı makine, yanında başka iş yok; süre kuralı dahil):
 
 | Adım | p50 | p95 | en fazla |
@@ -181,7 +201,7 @@ Maskelemedeki en fazla 7,7 sn ilk CV'de BERTurk modelinin yüklenmesidir.
 ## Maskeleme
 
 50 CV'nin maskelenmiş metninde CV sahibinin adının herhangi bir kelimesi ve başlıktaki iletişim bilgileri (e-posta,
-telefon) arandı (10.12, main'deki `pii` kodu; büyük/küçük harf ve Türkçe karakter farkı yok sayılarak, kelime
+telefon) arandı (15.12, main'deki `pii` kodu, #278 dahil; büyük/küçük harf ve Türkçe karakter farkı yok sayılarak, kelime
 sınırıyla). BERTurk ad tespiti açıkken de kapalıyken (sadece kurallar) de **açıkta kalan ad 0, iletişim bilgisi 0**.
 
 06.12'ye kadar 1 CV'de ad açıkta kalıyordu: syn-038'de "Bulut" soyadı taksonomide de bir kelime olduğu ("bulut
@@ -193,8 +213,8 @@ adlarda kurallar daha çok BERTurk'e dayanır.
 
 ## Eksikler (T-055 bitmeden)
 
-1. **Gold kontrolü (T-019, karar #43):** Burak'ın 4 CV'si bitti (10.12 ölçümüne dahil); Ataberk ve Anıl 3–4'er CV
-   kontrol edecek. Bitince `evaluate.py report --tag 2026-12-10-llama3.1-8b-v3` tekrar çalıştırılır; `run` tekrarı
+1. **Gold kontrolü (T-019, karar #43):** Burak'ın 4 CV'si bitti (10.12 ve 15.12 ölçümlerine dahil); Ataberk ve Anıl 3–4'er CV
+   kontrol edecek. Bitince `evaluate.py report --tag 2026-12-15-llama3.1-8b-v3` tekrar çalıştırılır; `run` tekrarı
    gerekmez, çünkü model çıktısı değişmez.
 2. **Öneri alakalılığı:** 3 değerlendirici, 1–5 ölçeği, hedef ≥ 4,0. Form ve hesaplama betiği hazır
    ([`relevance/README.md`](relevance/README.md), `scripts/relevance.py`): 10 CV prova ortamında analiz edilir,
