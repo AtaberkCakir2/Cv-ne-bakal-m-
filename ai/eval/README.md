@@ -5,7 +5,8 @@ Yetkinlik çıkarımının doğruluğunu ölçmek için elle etiketlenmiş "alt�
 ## Hedef (kabul kriteri)
 
 - **50 sentetik CV:** 25 TR + 25 EN · 10 pozisyon × 5 · tek ve çok sütunlu · en az **5 taranmış** (görüntü) PDF · yeni mezun / stajyer / deneyimli dengeli.
-- **Etiketleme:** her CV en az **1 kişi**; **20 CV** ikinci bir kişi tarafından da bağımsız etiketlenir. İkili etiketlerdeki anlaşmazlıkları **3. kişi** çözer → `gold/` dosyası.
+- **Etiketleme (karar #43, 22.11.2026):** 50 CV'nin hepsini **Claude** etiketler (`labels/<cv_id>/claude.json`); gold başlangıçta bu etikettir. Ekipten her kişi kendi atamasından **3–4 CV'yi kontrol eder** ve düzeltilmiş hâlini gold'a kendi adıyla yazar (aşağıda "Kontrol"). Raporlarda (T-055, T-081) etiketlerin yapay zekayla üretildiği ve kaç CV'nin kontrol edildiği yazılır.
+- ~~Her CV en az 1 kişi; 20 CV ikinci kişi tarafından da bağımsız etiketlenir; anlaşmazlıkları 3. kişi çözer.~~ Karar #43 ile kaldırıldı. Aşağıdaki çift etiket maddeleri ve atama tablosu, kontrol edilecek CV'leri seçmek için duruyor.
 - **Çift etiketlenen 20 CV dengeli seçilir:** en az 8 TR + 8 EN, en az 6 çok sütunlu, en az 2 taranmış, üç deneyim düzeyinden de.
 - Çift etiketli alt kümede etiketleyiciler arası **F1 ≥ 0,85**.
 - İlk **10 Türkçe CV** önceliklidir (T-018 benchmark'ı).
@@ -20,12 +21,12 @@ Plan: #30'da Ataberk'le kararlaştırıldı (29.10.2026). Görev durumu: `docs/g
 |---|---|---|
 | CV tanım dosyaları (kaynak) | `dataset/cv_specs/<cv_id>.json` | Evet |
 | Sentetik CV PDF'leri | `dataset/synthetic/<cv_id>.pdf` (`generate_cvs.py` üretir; elle düzenlenmez) | Evet |
-| İlk 3 örnek CV (sadece metin, PDF'i yok) | `dataset/synthetic/syn-001..003.md` | Evet |
+| İlk 3 örnek CV (sadece metin, PDF'i yok; veri setine sayılmaz) | `examples/synthetic/syn-001..003.md` | Evet |
 | Şablon girdisi (pozisyon × yetkinlik × eş anlamlı) | `dataset/template_input.json` (Ataberk, `scraper/`'dan) | Evet |
 | CV listesi (kimlik içermez) | `dataset/manifest.csv` | Evet |
 | Etiketler | `dataset/labels/<cv_id>/<etiketleyici>.json` | Evet |
 | Altın standart (anlaşmazlık çözülmüş) | `dataset/gold/<cv_id>.json` | Evet |
-| Geçici yetkinlik listesi | `dataset/skills_provisional.json` | Evet |
+| Yetkinlik listesi | `scraper/taxonomy/skills.csv` (Ataberk, T-017); `dataset/skills_provisional.json` sadece testlerde | Evet |
 
 **Kişisel veri yok:** CV'lerdeki ad, okul, şirket ve iletişim bilgileri uydurmadır; her CV repoya girmeden önce gerçek bir kişiye ait bilgi içermediği elle kontrol edilir. CV üretiminde bir ÜYZ aracı kullanılırsa adı ve sürümü TÜBİTAK beyanına yazılır.
 
@@ -34,10 +35,22 @@ Plan: #30'da Ataberk'le kararlaştırıldı (29.10.2026). Görev durumu: `docs/g
 1. **CV üret.** Her CV için `dataset/cv_specs/<cv_id>.json` tanımı yazılır (iskelet `template_input.json`'daki pozisyon × yetkinlik listesinden; proje ve deneyim metinlerini insan yazar). Yetkinlikler metinde açık liste olarak, proje açıklaması içinde ve kısaltma/yazım farklılıklarıyla ("JS", "k8s", "Postgres", yazım hatası, TR-EN karışık) geçer. PDF ve manifest satırı `generate_cvs.py` ile üretilir (aşağıda); `scanned: true` olan CV görüntüye çevrilip yeniden PDF yapılır.
    - **Şablonun yetkinlik listesi cevap anahtarı değildir.** Etiketler metinde gerçekten geçene göre, sıfırdan ve elle verilir; bir eşleyicinin (ör. `scraper/etl/skills.py`) çıktısı ön etiket olarak kullanılmaz. Aksi halde TÜBİTAK İP3'teki yöntem karşılaştırması geçersizleşir.
 2. **Manifest'e satır ekle** (`dataset/manifest.csv`). Sütunlar aşağıda.
-3. **Etiketle.** Her CV'yi bir kişi [etiketleme-kilavuzu.md](etiketleme-kilavuzu.md)'ye göre etiketler. Çift etiket için seçilen 20 CV'yi ikinci kişi de, birinci kişinin etiketine bakmadan etiketler; her biri kendi dosyasını yazar.
+3. **Etiketle.** *(Karar #43'tan beri etiketleri Claude veriyor; bu adım kontrol edilecek CV'ler ve ileride eklenecek insan etiketleri için.)* Her CV'yi bir kişi [etiketleme-kilavuzu.md](etiketleme-kilavuzu.md)'ye göre etiketler. Çift etiket için seçilen 20 CV'yi ikinci kişi de, birinci kişinin etiketine bakmadan etiketler; her biri kendi dosyasını yazar.
 4. **Uyumu ölç:** `python ai/eval/scripts/agreement.py` → çift etiketli CV'lerde anlaşmazlık listesi ve genel uyum skoru.
 5. **Gold'u yaz:** `agreement.py --write-gold` çift etiketli CV'ler için anlaşılan kısımlarla bir taslak üretir; üçüncü kişi sadece `"_karar_bekleyen"` listesini çözer. Tek etiketli CV'lerde etiket olduğu gibi gold'a kopyalanır.
 6. **Kontrol:** `python ai/eval/scripts/check_labels.py` hata vermemeli.
+
+### Kontrol (karar #43)
+
+Claude etiketinin kalitesini görmek için her kişi kendi atamasındaki (aşağıdaki tablo, 1. etiketleyici sütunu) **3–4 CV**'yi kontrol eder; tercihen biri Türkçe, biri İngilizce, biri çok sütunlu veya taranmış olsun.
+
+1. CV'yi `dataset/synthetic/<cv_id>.pdf`'ten oku, [etiketleme-kilavuzu.md](etiketleme-kilavuzu.md)'yi aç.
+   Nereye özellikle bakılacağı için (model ile gold'un ayrıldığı yetkinlikler ve CV'de geçtikleri satırlar):
+   `python eval/scripts/kontrol_listesi.py <cv_id>... --tag 2026-12-05-llama3.1-8b-v3-ocr --out eval/kontrol/<adın>.md`
+   (ai/ klasöründe). Liste CV'yi okumanın yerine geçmez: ikisinin de kaçırdığı yetkinlik listede çıkmaz.
+2. `dataset/gold/<cv_id>.json`'da eksik yetkinliği ekle, yanlış olanı sil, seviyeyi/yılı düzelt.
+3. `"adjudicator"` alanına kendi adını yaz, `"notes"`'a kaç ekleme/silme/seviye düzeltmesi yaptığını yaz (ör. `"kontrol: +2 −1 seviye 3"`). `labels/<cv_id>/claude.json`'a dokunma: kontrolde ne düzeltildiği bu ikisinin farkından ölçülür.
+4. `python ai/eval/scripts/check_labels.py` hata vermemeli.
 
 ### Etiketleyici atama
 
@@ -108,7 +121,7 @@ python ai/eval/scripts/generate_cvs.py --only syn-014
 }
 ```
 
-- `skill`: `skills_provisional.json`'daki `canonical_name` ile **birebir** aynı. Listede olmayan yetkinlik için kılavuzdaki kurala bak.
+- `skill`: taksonomideki (`scraper/taxonomy/skills.csv`) `canonical_name` ile **birebir** aynı. Listede olmayan yetkinlik için kılavuzdaki kurala bak.
 - `level`: `beginner`, `intermediate`, `advanced`, `unknown` — `contracts/analysis_result.schema.json` ile aynı değerler.
 - `years`: CV'de açıkça yazıyorsa sayı, yoksa `null`.
 
@@ -123,6 +136,8 @@ python ai/eval/scripts/generate_cvs.py --only syn-014
 
 Etiketleyiciler arası F1 0,85'in altındaysa kılavuz yetersiz demektir; kılavuz güncellenip etiketleme tekrar gözden geçirilir. Modelden bunu beklemek de anlamsız olur (hedef F1 ≥ 0,80).
 
+**Model değerlendirmesi (T-055):** `evaluate.py run --tag <ad>` CV'leri üretimdeki çıkarım zincirinden geçirir (Ollama gerekir), `evaluate.py report --tag <ad>` gold'a göre kesinlik/duyarlılık/F1, seviye doğruluğu ve gecikmeyi basar. Sonuçlar [`results/`](results/), rapor [`report.md`](report.md).
+
 ## Uçtan uca duman testi (T-096)
 
 Deploy'dan sonra ve canlıya çıkış günü, API'nin bütün akışını tek komutla dener: hazır mı → pozisyonlar → kayıt →
@@ -136,6 +151,6 @@ Her çalıştırma `duman+<zaman>@example.com` adıyla yeni bir hesap açar ve s
 token ekrana yazılmaz. Çıktı adım/süre tablosudur; çıkış kodu 0 = geçti. Web, masaüstü ve Android denemeleri ayrıca
 elle yapılır (T-096 kabul kriteri).
 
-## Taksonomi gelince
+## Taksonomi değişince
 
-Ataberk'in taksonomisi (T-017) hazır olduğunda `skills_provisional.json` yerine o kullanılır. `check_labels.py --skills <yeni-dosya>` ile etiketler yeniden doğrulanır; adı değişen yetkinlikler toplu güncellenir.
+`check_labels.py` ve `agreement.py` varsayılan olarak Ataberk'in taksonomisini (T-017, `scraper/taxonomy/skills.csv`) kullanır; ilk 82 yetkinlikli geçici liste (`skills_provisional.json`) sadece örnek etiketlerin testlerinde kalır. Taksonomi değişince `check_labels.py` etiketleri yeniden doğrular; adı değişen yetkinlikler toplu güncellenir.
