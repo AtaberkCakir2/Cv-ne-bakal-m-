@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pypdf import PdfWriter
 from pypdf.errors import DependencyError
+from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import get_current_user
 from app.api.routers.analyses import get_analysis_service
@@ -49,7 +50,7 @@ class FakeRepository:
     def list_owned(self, user_id: uuid.UUID, limit: int, offset: int) -> tuple[list[Any], int]:
         raise AssertionError
 
-    def soft_delete(self, analysis_id: uuid.UUID, user_id: uuid.UUID) -> bool:
+    def delete_owned(self, analysis_id: uuid.UUID, user_id: uuid.UUID) -> bool:
         raise AssertionError
 
     def skill_names(self, skill_ids: set[int]) -> dict[int, str]:
@@ -224,3 +225,17 @@ def test_unknown_analysis_is_404(client: TestClient) -> None:
     assert response.status_code == 404
     assert response.json()["detail"] == "Analiz bulunamadı."
     assert client.get(f"{URL}/uuid-degil").status_code == 422
+
+
+def test_upload_after_concurrent_account_delete_is_401(
+    client: TestClient, repository: FakeRepository, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Hesap yükleme sürerken silindiyse FK ihlali 500 değil 401 döner (#214)."""
+
+    def gone(*args: object) -> uuid.UUID:
+        raise IntegrityError("INSERT", {}, Exception("fk_analyses_user_id_users"))
+
+    monkeypatch.setattr(repository, "add", gone)
+    response = upload(client, make_pdf(1))
+    assert response.status_code == 401
+    assert response.headers["content-type"].startswith(PROBLEM)
