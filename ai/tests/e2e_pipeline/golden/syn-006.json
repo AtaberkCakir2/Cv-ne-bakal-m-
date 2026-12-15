@@ -31,6 +31,18 @@
       "verified": true
     },
     {
+      "skill": "Takım Çalışması",
+      "level": "unknown",
+      "confidence": 0.6,
+      "verified": true
+    },
+    {
+      "skill": "Kod İnceleme",
+      "level": "unknown",
+      "confidence": 0.6,
+      "verified": true
+    },
+    {
       "skill": "NestJS",
       "level": "intermediate",
       "confidence": 0.85,

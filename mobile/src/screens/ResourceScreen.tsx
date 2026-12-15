@@ -1,8 +1,9 @@
-import { Linking, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { isWebUrl, LANGUAGE, LEVEL, PROVIDER } from "../analysis/format";
 import type { ScreenProps } from "../navigation";
 import { Body, Button, Screen, Title } from "../ui";
+import { openLink } from "../ui/openLink";
 import { useColors } from "../ui/theme";
 
 /** T-062: kaynak detayı (web'deki ResourceDetail penceresinin karşılığı). Bağlantı tarayıcıda açılır. */
@@ -35,7 +36,7 @@ export function ResourceScreen({ route, navigation }: ScreenProps<"Resource">) {
         </Body>
       )}
       {isWebUrl(resource.url) && (
-        <Button title="Kaynağa git (tarayıcıda açılır)" onPress={() => void Linking.openURL(resource.url)} />
+        <Button title="Kaynağa git (tarayıcıda açılır)" onPress={() => openLink(resource.url)} />
       )}
       <Button variant="secondary" title="Geri" onPress={() => navigation.goBack()} />
     </Screen>

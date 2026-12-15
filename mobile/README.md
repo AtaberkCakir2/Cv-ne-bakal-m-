@@ -13,6 +13,8 @@ npm start            # Expo Go ile telefonda QR kodu, veya `a` ile Android emül
 Denetimler: `npm run typecheck`, `npm run lint`, `npm test`. Testler (`tests/`) saf kuralları (form, CV dosyası,
 yüzde ve talep metinleri) Node'un kendi test koşucusuyla sınar, ek paket gerekmez (Node ≥ 22.18). Web ile aynı olması
 gereken kurallar (iyelik eki, onay sürümü, şifre sınırları) web'in dosyasıyla karşılaştırılır.
+Ağ zaman aşımı, analiz yoklaması, renk kontrastı ve CV yükleme gövdesi de sınanır; yükleme gövdesi Expo'nun kendi
+dönüştürücüsünden geçirilir (Expo'nun `fetch`'i React Native'in `{uri}` dosya parçasını göndermez).
 
 API adresi `EXPO_PUBLIC_API_URL` ile verilir (`mobile/.env.local`, commit'lenmez). Verilmezse Android emülatöründe
 `http://10.0.2.2:8000`, iOS simülatöründe `http://127.0.0.1:8000`. Gerçek telefonda bilgisayarın yerel ağ adresi
