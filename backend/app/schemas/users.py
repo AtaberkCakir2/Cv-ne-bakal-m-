@@ -112,7 +112,7 @@ class ExportAnalysis(BaseModel):
     match_score: Decimal | None
     postings_analyzed: int | None
     completed_at: datetime | None
-    deleted_at: datetime | None  # silindiyse: 30 gün sonra kalıcı silinir
+    deleted_at: datetime | None  # silme anında kalıcı (#214); dışa aktarımda hep boş, alan uyumluluk için duruyor
     duration_ms: int | None
     error_code: str | None
     model_name: str | None

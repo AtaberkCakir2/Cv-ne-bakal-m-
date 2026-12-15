@@ -45,7 +45,7 @@ audit_logs (denetim kaydı; user_id kullanıcı silinince NULL)
 | role | enum(user, admin) | DEFAULT user | Yetki rolü |
 | target_role_id | int | FK → roles.id | Hedef pozisyon |
 | is_verified | boolean | DEFAULT false | E-posta doğrulandı mı |
-| deleted_at | timestamptz | NULL | Soft delete; 30 gün sonra kalıcı silme işi |
+| deleted_at | timestamptz | NULL | Eski soft delete sütunu; silme artık anında ve kalıcı (#214, karar #49), yeni kayıtlarda boş kalır |
 
 ### `refresh_tokens`
 
@@ -224,7 +224,7 @@ CREATE UNIQUE INDEX ON role_skill_stats (role_id, skill_id);
 | duration_ms | int |  | Performans takibi |
 | error_code | enum(PDF_UNREADABLE, PDF_TOO_LARGE, NO_TEXT_FOUND, LLM_TIMEOUT, INTERNAL) | NULL | `contracts/analysis_result.schema.json` ile aynı değerler. `error.message` API'de koddan üretilir; ham hata metni (CV parçası içerebilir) saklanmaz |
 | completed_at | timestamptz |  |  |
-| deleted_at | timestamptz | NULL | Soft delete; 30 gün sonra kalıcı silinir |
+| deleted_at | timestamptz | NULL | Eski soft delete sütunu; silme artık anında ve kalıcı (#214, karar #49), yeni kayıtlarda boş kalır |
 
 ### `analysis_skills`
 

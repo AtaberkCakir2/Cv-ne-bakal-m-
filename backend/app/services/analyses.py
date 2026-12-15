@@ -3,7 +3,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.db.enums import AnalysisStatus
 from app.db.models import Analysis, Resource
@@ -16,6 +16,10 @@ logger = logging.getLogger(__name__)
 
 class UnknownRole(Exception):
     pass
+
+
+class AccountGone(Exception):
+    """Hesap, yükleme sürerken eşzamanlı bir silme isteğiyle kalıcı silindi (#214)."""
 
 
 class AnalysisNotFinished(Exception):
@@ -42,7 +46,10 @@ class AnalysisService:
         cv = validate_cv(content, content_type)
         if not self.repository.role_exists(target_role_id):
             raise UnknownRole
-        analysis_id = self.repository.add(user_id, target_role_id, cv.sha256, cv.pages)
+        try:
+            analysis_id = self.repository.add(user_id, target_role_id, cv.sha256, cv.pages)
+        except IntegrityError:  # kullanıcı satırı arada silindi: FK ihlali 500 değil 401 olsun
+            raise AccountGone from None
         try:
             self.queue.enqueue(analysis_id, cv.content)
         except QueueUnavailable:
@@ -77,7 +84,7 @@ class AnalysisService:
 
     def delete(self, analysis_id: uuid.UUID, user_id: uuid.UUID) -> bool:
         """Başkasının analizi veya zaten silinmiş analiz için False (404)."""
-        return self.repository.soft_delete(analysis_id, user_id)
+        return self.repository.delete_owned(analysis_id, user_id)
 
     def give_feedback(self, analysis_id: uuid.UUID, user_id: uuid.UUID, rating: int, comment: str | None) -> bool:
         """Başkasının veya silinmiş analiz için False (404); bitmemiş analizde AnalysisNotFinished (409)."""
