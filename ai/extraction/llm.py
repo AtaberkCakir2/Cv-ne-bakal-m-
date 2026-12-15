@@ -53,7 +53,7 @@ from pydantic import BaseModel, BeforeValidator, ValidationError
 from extraction.experience import evidence, evidence_level
 from extraction.extract import ExtractedSkill, Level, extract_skills
 from extraction.taxonomy import Lang, Matcher, Skill, default_matcher, fold
-from extraction.unverified import claimed, looks_like_skill
+from extraction.unverified import CREDENTIAL, claimed, looks_like_skill
 from prompts import ModelInfo, Prompt, get_prompt, model_info
 
 DEFAULT_URL = "http://127.0.0.1:11434"
@@ -118,6 +118,7 @@ _NAME_TAIL = re.compile(
 )
 _NAME_LEVEL = re.compile(r"^(?:temel|orta|ileri|basic|intermediate|advanced)\s+(?:düzey\s+|seviye\s+)?", re.IGNORECASE)
 _SPLIT = re.compile(r"\s*(?:/|&|,|\+| ve | and )\s*")
+_CAMEL = re.compile(r"(?<=[a-z])(?=[A-Z])")  # "ScrumMaster" → "Scrum Master"
 
 LlmErrorCode = Literal["LLM_TIMEOUT", "INTERNAL"]
 Transport = Callable[[dict[str, Any]], dict[str, Any]]
@@ -361,10 +362,17 @@ def apply_evidence_levels(
 
 
 def _to_taxonomy(name: str, matcher: Matcher) -> list[Skill] | None:
-    """Adın tamamı bir taksonomi adı/eş anlamlısıysa o yetkinlik; "Git & GitHub" gibi birleşikler parçalanır."""
+    """Adın tamamı bir taksonomi adı/eş anlamlısıysa o yetkinlik; "Git & GitHub" gibi birleşikler parçalanır.
+    Sertifika adı tek bir yetkinlik içeriyorsa o yetkinlik: "AWS Certified Developer" → AWS, "Certified ScrumMaster"
+    → Scrum (etiketleme kılavuzu)."""
     whole = _exact(name, matcher) or _exact(_NAME_TAIL.sub("", _NAME_LEVEL.sub("", name)), matcher)
     if whole is not None:
         return [whole]
+    if CREDENTIAL.search(fold(name, "tr")):
+        spaced = _CAMEL.sub(" ", name)
+        named = {m.skill.slug: m.skill for m in matcher.mentions(spaced, "en")}
+        if len(named) == 1:
+            return list(named.values())
     parts = [p for p in _SPLIT.split(name) if p.strip()]
     if len(parts) > 1:
         found = [_exact(p, matcher) for p in parts]

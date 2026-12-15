@@ -7,6 +7,12 @@
   "match_score": 91.6,
   "present_skills": [
     {
+      "skill": "Test Otomasyonu",
+      "level": "beginner",
+      "confidence": 0.7,
+      "verified": true
+    },
+    {
       "skill": "Yazılım Testi",
       "level": "unknown",
       "confidence": 0.6,
@@ -55,12 +61,6 @@
       "verified": true
     },
     {
-      "skill": "Test Otomasyonu",
-      "level": "beginner",
-      "confidence": 0.6,
-      "verified": true
-    },
-    {
       "skill": "Cypress",
       "level": "beginner",
       "confidence": 0.85,
@@ -70,6 +70,12 @@
       "skill": "JavaScript",
       "level": "beginner",
       "confidence": 0.95,
+      "verified": true
+    },
+    {
+      "skill": "Uçtan Uca Test",
+      "level": "beginner",
+      "confidence": 0.6,
       "verified": true
     },
     {

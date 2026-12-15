@@ -1,0 +1,77 @@
+"""Eşleştirici kuralları (`extraction.taxonomy.Matcher`): satır kayması, İngiliz yazımı, Türkçe ekler.
+
+Küçük, elle yazılmış bir taksonomiyle; gerçek taksonomiye bağlı değil. İlan ETL'i (scraper) aynı eşleştiriciyi kullanır.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from extraction.taxonomy import Lang, Matcher, Skill
+
+
+def skill(name: str, *synonyms: str, case_sensitive: bool = False) -> Skill:
+    return Skill(name, name.lower().replace(" ", "-"), "test", synonyms, case_sensitive)
+
+
+MATCHER = Matcher(
+    [
+        skill("Performans Optimizasyonu", "performance optimization"),
+        skill("Liderlik", "leadership"),
+        skill("Kod İnceleme", "code review"),
+        skill("Kotlin"),
+        skill("Git"),
+        skill("Java"),
+        skill("İletişim", "communication"),
+        skill("Vue 3"),
+        skill("Go", case_sensitive=True),
+        skill("Docker"),
+        skill("Docker Compose"),
+    ]
+)
+
+
+def found(text: str, lang: Lang = "tr") -> list[tuple[str, str]]:
+    return [(m.skill.canonical_name, text[m.start : m.end]) for m in MATCHER.mentions(text, lang)]
+
+
+def test_multiword_name_split_by_line_break() -> None:
+    assert found("performans\noptimizasyonu üzerine") == [("Performans Optimizasyonu", "performans\noptimizasyonu")]
+
+
+def test_paragraph_break_does_not_join_words() -> None:
+    assert found("Docker\n\nCompose") == [("Docker", "Docker")]
+
+
+def test_british_spelling() -> None:
+    assert found("Strong in performance optimisation", "en") == [
+        ("Performans Optimizasyonu", "performance optimisation")
+    ]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Ekip liderliği", ("Liderlik", "liderliği")),  # k → ğ
+        ("kod incelemesine önem veririm", ("Kod İnceleme", "kod incelemesine")),
+        ("Kotlinde yazdım", ("Kotlin", "Kotlinde")),
+        ("Kotlin'de yazdım", ("Kotlin", "Kotlin")),
+    ],
+)
+def test_turkish_inflection(text: str, expected: tuple[str, str]) -> None:
+    assert found(text) == [expected]
+
+
+@pytest.mark.parametrize("text", ["gitti", "Javadoc", "liderliğ", "Vue 3'te", "Gonca"])
+def test_no_false_inflection(text: str) -> None:
+    # Kısa ad (Git) ve sayı/simgeyle biten ad (Vue 3) ek almaz; ek listesinde olmayan devam ("doc") eşleşmez;
+    # yumuşamış kök ünlü olmadan geçmez; harf duyarlı ad (Go) eklenmez.
+    assert [name for name, _ in found(text)] in ([], ["Vue 3"])
+
+
+def test_service_communication_is_not_a_soft_skill() -> None:
+    assert found("servisler arası iletişimde RabbitMQ") == []
+
+
+def test_inflection_only_in_turkish_text() -> None:
+    assert found("Kotlinde", "en") == []
