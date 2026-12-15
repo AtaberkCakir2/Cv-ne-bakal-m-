@@ -123,6 +123,19 @@ python ai/eval/scripts/generate_cvs.py --only syn-014
 
 Etiketleyiciler arası F1 0,85'in altındaysa kılavuz yetersiz demektir; kılavuz güncellenip etiketleme tekrar gözden geçirilir. Modelden bunu beklemek de anlamsız olur (hedef F1 ≥ 0,80).
 
+## Uçtan uca duman testi (T-096)
+
+Deploy'dan sonra ve canlıya çıkış günü, API'nin bütün akışını tek komutla dener: hazır mı → pozisyonlar → kayıt →
+giriş → sentetik CV yükleme → sonuç (en fazla 180 sn) → kaynak bağlantıları → analizi silme → hesabı silme.
+
+```bash
+python ai/eval/scripts/duman_testi.py --base https://api.cvnebakalim.com
+```
+
+Her çalıştırma `duman+<zaman>@example.com` adıyla yeni bir hesap açar ve sonunda siler (adım düşse de). Şifre ve
+token ekrana yazılmaz. Çıktı adım/süre tablosudur; çıkış kodu 0 = geçti. Web, masaüstü ve Android denemeleri ayrıca
+elle yapılır (T-096 kabul kriteri).
+
 ## Taksonomi gelince
 
 Ataberk'in taksonomisi (T-017) hazır olduğunda `skills_provisional.json` yerine o kullanılır. `check_labels.py --skills <yeni-dosya>` ile etiketler yeniden doğrulanır; adı değişen yetkinlikler toplu güncellenir.
