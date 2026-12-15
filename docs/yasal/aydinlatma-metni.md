@@ -7,7 +7,6 @@ Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. ma
 ## 1. Veri sorumlusu
 
 Ataberk Çakır, Burak Doğan ve Anıl Akyıl (Cv'ne Bakalım! proje ekibi), birlikte veri sorumlusu olarak.
-E-posta: kvkk@cvnebakalim.com
 
 Cv'ne Bakalım!, İstanbul Nişantaşı Üniversitesi Bilgisayar Mühendisliği Bölümü bitirme projesi olarak geliştirilen ücretsiz bir hizmettir. Üniversite veri sorumlusu değildir.
 
@@ -91,4 +90,4 @@ haklarına sahipsiniz.
 
 Uygulama içinden de: **Profil → Verilerim** bölümünden verilerinizi indirebilir, **Geçmiş** sayfasından analizlerinizi, **Profil → Hesabını sil** ile hesabınızı silebilirsiniz.
 
-**Başvuru:** Talebinizi kayıtlı e-posta adresinizden kvkk@cvnebakalim.com adresine iletebilirsiniz. Başvurunuzda adınız soyadınız, tebligat adresiniz veya e-posta adresiniz ve talep konunuz bulunmalıdır. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır (işlemin ayrıca bir maliyet gerektirmesi halinde Kurul'un belirlediği tarife uygulanabilir). Başvurunuzun reddedilmesi, cevabı yetersiz bulmanız veya süresinde cevap verilmemesi halinde, cevabı öğrendiğiniz tarihten itibaren 30 gün, her halde başvuru tarihinden itibaren 60 gün içinde Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz (KVKK md. 14).
+**Başvuru:** Başvurular yalnızca uygulama üzerinden alınır: hesabınıza giriş yaparak yukarıdaki adımları kullanabilirsiniz. Hesabınıza giremiyorsanız giriş sayfasındaki **Şifremi unuttum** adımıyla şifrenizi yenileyip aynı adımları izleyin. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır (işlemin ayrıca bir maliyet gerektirmesi halinde Kurul'un belirlediği tarife uygulanabilir). Başvurunuzun reddedilmesi, cevabı yetersiz bulmanız veya süresinde cevap verilmemesi halinde, cevabı öğrendiğiniz tarihten itibaren 30 gün, her halde başvuru tarihinden itibaren 60 gün içinde Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz (KVKK md. 14).
