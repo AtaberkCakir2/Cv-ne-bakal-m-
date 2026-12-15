@@ -24,7 +24,8 @@ WORKDIR /srv
 # 1) torch'un CPU sürümü (CUDA'lı sürüm ~2 GB fazla; işçide GPU yok, LLM Ollama'da). Sürüm ai/pyproject.toml ile aynı.
 RUN pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 
-# 2) Bağımlılıklar: kod değişince bu katman yeniden kurulmaz. Editable kurulum paket klasörlerini kurulum anında
+# 2) Bağımlılıklar: kod değişince bu katman yeniden kurulmaz. torch'un kurduğu setuptools 78.1.0 (içindeki wheel ve
+#    jaraco.context ile) Trivy'de yüksek açık verir; son adımda güncellenir. Editable kurulum paket klasörlerini kurulum anında
 #    eşler; o yüzden ai'nin bütün paketleri (pyproject.toml'daki include listesi) boş olarak açılır.
 COPY backend/pyproject.toml backend/
 COPY ai/pyproject.toml ai/
@@ -33,7 +34,8 @@ RUN mkdir -p backend/app \
     && for p in parsing ocr pii extraction prompts embedding matching recommendation pipeline; do \
          mkdir -p "ai/$p" && touch "ai/$p/__init__.py"; \
        done \
-    && pip install -e backend -e "ai[ner,embedding]"
+    && pip install -e backend -e "ai[ner,embedding]" \
+    && pip install --no-cache-dir --upgrade "setuptools>=78.1.1"
 
 # 3) Modeller (NER: pii/ner.py, revizyon sabit; embedding: embedding/model.py). Çalışırken HF_HUB_OFFLINE=1.
 #    NER deposunda aynı ağırlığın üç biçimi var (~420 MB'lık bin/h5/safetensors); transformers sadece safetensors'u
