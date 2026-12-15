@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, AppState, StyleSheet, Text, View } from "react-native";
 
 import { formatElapsed } from "../analysis/cvFile";
+import { startPolling } from "../analysis/poller";
 import { ResultView } from "../analysis/ResultView";
 import { api, problemMessage, unwrap, type Problem } from "../api/client";
 import type { components } from "../api/schema";
@@ -37,51 +38,41 @@ export function AnalysisScreen({ navigation, route }: ScreenProps<"Analysis">) {
   const [loadError, setLoadError] = useState<{ notFound: boolean; message: string }>();
 
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
     let active = true;
-    let foreground = AppState.currentState === "active";
 
-    async function poll() {
-      timer = undefined;
+    /** Sonuç beklenmeye devam edilecekse true. */
+    async function poll(): Promise<boolean> {
       try {
         const data = unwrap(await api.GET("/api/v1/analyses/{analysis_id}", { params: { path: { analysis_id: id } } }));
-        if (!active) return;
+        if (!active) return false;
         setAnalysis(data);
         setLoadError(undefined);
-        if (data.status === "done" || data.status === "failed") return;
+        return data.status !== "done" && data.status !== "failed";
       } catch (error) {
-        if (!active) return;
+        if (!active) return false;
         const status = (error as Partial<Problem>).status;
         // Kalıcı hata (yok/silinmiş) yoklamayı bitirir; geçici hata eldeki veriyi silmez, sonraki yoklama düzeltir.
         if (status === 404 || status === 422) {
           setLoadError({ notFound: true, message: "Bu analiz yok ya da silinmiş." });
-          return;
+          return false;
         }
         setLoadError({ notFound: false, message: problemMessage(error) });
+        return true;
       }
-      if (active && foreground) timer = setTimeout(() => void poll(), POLL_MS);
     }
 
-    const sub = AppState.addEventListener("change", (state) => {
-      const wasForeground = foreground;
-      foreground = state === "active";
-      if (foreground && !wasForeground && timer === undefined) void poll();
-      if (!foreground && timer !== undefined) {
-        clearTimeout(timer);
-        timer = undefined;
-      }
-    });
-    void poll();
+    const polling = startPolling(poll, POLL_MS, AppState.currentState === "active");
+    const sub = AppState.addEventListener("change", (state) => polling.setForeground(state === "active"));
     return () => {
       active = false;
-      if (timer !== undefined) clearTimeout(timer);
+      polling.stop();
       sub.remove();
     };
   }, [id]);
 
   const again = () => navigation.popTo("Upload");
 
-  if (!analysis) {
+  if (!analysis || loadError?.notFound) {
     if (!loadError) return <Loading label="Analiz yükleniyor" />;
     return (
       <Screen>
@@ -115,10 +106,10 @@ export function AnalysisScreen({ navigation, route }: ScreenProps<"Analysis">) {
       </Screen>
     );
   }
-  return <Waiting data={analysis} />;
+  return <Waiting data={analysis} offline={loadError !== undefined} />;
 }
 
-function Waiting({ data }: { data: Analysis }) {
+function Waiting({ data, offline }: { data: Analysis; offline: boolean }) {
   const c = useColors();
   const elapsed = useElapsedSeconds(data.created_at);
   const current = STEPS.findIndex((s) => s.status === data.status);
@@ -145,11 +136,14 @@ function Waiting({ data }: { data: Analysis }) {
                 ]}
               />
               <Text style={{ color: done || now ? c.text : c.muted, fontWeight: now ? "700" : "400" }}>{step.label}</Text>
-              {now && <ActivityIndicator color={c.primary} accessibilityLabel="" />}
+              {now && <ActivityIndicator color={c.primary} importantForAccessibility="no" />}
             </View>
           );
         })}
       </View>
+      {offline && (
+        <Alert tone="warning">Sunucuya ulaşılamıyor. Bağlantı gelince durum kendiliğinden yenilenir.</Alert>
+      )}
       <Text importantForAccessibility="no" style={{ color: c.muted }}>
         Geçen süre: {formatElapsed(elapsed)}
       </Text>

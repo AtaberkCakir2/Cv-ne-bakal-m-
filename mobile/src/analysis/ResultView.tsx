@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { api, problemMessage, unwrap } from "../api/client";
 import type { components } from "../api/schema";
 import { Alert, Body, Button, Chip, Field, RatioBar, Section, Title } from "../ui";
+import { openLink } from "../ui/openLink";
 import { useColors } from "../ui/theme";
 import { demandText, formatDate, LEVEL, LOW_DATA_POSTINGS, percentOf, PROVIDER, resourceMeta } from "./format";
 
@@ -179,12 +180,14 @@ function FeedbackSection({ analysisId, saved }: { analysisId: string; saved?: { 
                 key={n}
                 accessibilityRole="radio"
                 accessibilityLabel={`${n} yıldız`}
-                accessibilityState={{ selected: rating === n, disabled: pending }}
+                accessibilityState={{ checked: rating === n, disabled: pending }}
                 disabled={pending}
                 onPress={() => setRating(n)}
                 style={styles.star}
               >
-                <Text style={{ fontSize: 30, color: rating && n <= rating ? c.warning : c.border }}>★</Text>
+                <Text style={{ fontSize: 30, color: rating && n <= rating ? c.warning : c.muted }}>
+                  {rating && n <= rating ? "★" : "☆"}
+                </Text>
               </Pressable>
             ))}
           </View>
@@ -225,7 +228,7 @@ const YOUTUBE_LINKS = [
 function SourceAttribution({ youtube }: { youtube: boolean }) {
   const c = useColors();
   const link = (l: { name: string; url: string }) => (
-    <Text key={l.name} accessibilityRole="link" style={{ color: c.primary }} onPress={() => void Linking.openURL(l.url)}>
+    <Text key={l.name} accessibilityRole="link" style={{ color: c.primary }} onPress={() => openLink(l.url)}>
       {l.name}
     </Text>
   );

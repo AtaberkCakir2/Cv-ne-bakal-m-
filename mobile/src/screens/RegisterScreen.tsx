@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Linking } from "react-native";
 
 import { api, fieldErrors, problemMessage } from "../api/client";
 import { CONSENT_VERSION, CONSENTS, type ConsentType } from "../auth/consents";
@@ -7,6 +6,7 @@ import { LEGAL_URL } from "../config";
 import { confirmError, emailError, hasErrors, passwordError, PASSWORD_MIN, type Errors } from "../auth/validation";
 import type { ScreenProps } from "../navigation";
 import { Alert, Body, Button, Checkbox, Field, Screen, Title } from "../ui";
+import { openLink } from "../ui/openLink";
 
 type FieldName = "full_name" | "email" | "password" | "confirm" | ConsentType;
 
@@ -130,13 +130,13 @@ export function RegisterScreen({ navigation }: ScreenProps<"Register">) {
           checked={accepted[c.type]}
           onChange={(value) => setAccepted((a) => ({ ...a, [c.type]: value }))}
           error={errors[c.type]}
-          link={{ title: "Metni oku", onPress: () => void Linking.openURL(c.url) }}
+          link={{ title: "Metni oku", onPress: () => openLink(c.url) }}
         />
       ))}
       <Button
         variant="link"
         title="Ayrıntılar gizlilik politikasında"
-        onPress={() => void Linking.openURL(`${LEGAL_URL}/gizlilik/`)}
+        onPress={() => openLink(`${LEGAL_URL}/gizlilik/`)}
       />
       <Alert tone="info">CV dosyan saklanmaz; analizden sonra sadece çıkan yetkinlikler hesabında kalır.</Alert>
       <Button title="Kayıt ol" onPress={() => void submit()} loading={pending} />

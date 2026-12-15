@@ -45,4 +45,4 @@ bash tests/e2e/ortam.sh down
 
 ## Metin değişince
 
-İddialar gerçek davranışla aynı kalmalı: dosya sınırları (`backend/app/core/uploads.py`), saatlik analiz sınırı, pozisyon sayısı (`scraper/taxonomy/roles.csv`), indirme adresleri (karar #36, `AtaberkCakir2/cvnebakalim-surumler`). Android bağlantısı Play'de yayına girince (T-095) eklenir. ESCO atıf cümlesi alt bilgide kalmalı (`scraper/taxonomy/README.md`).
+İddialar gerçek davranışla aynı kalmalı: dosya sınırları (`backend/app/core/uploads.py`), saatlik analiz sınırı, pozisyon sayısı (`scraper/taxonomy/roles.csv`), indirme adresleri (karar #36, `AtaberkCakir2/cvnebakalim-surumler`). Mobil uygulama mağazaya çıkmadığı için (karar #46) Android/iOS bağlantısı yok. ESCO atıf cümlesi alt bilgide kalmalı (`scraper/taxonomy/README.md`).
