@@ -6,12 +6,13 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.core.config import get_settings
 from app.db.enums import AnalysisStatus, SkillCategory, SkillKind, TokenPurpose
 from app.db.models import Analysis, AnalysisSkill, AuditLog, Consent, RefreshToken, Role, Skill, User, UserToken
-from app.services.users import anonymized_email, purge_deleted_users, purge_expired_records
+from app.services.users import ProfileChanges, UserError, UserService, purge_deleted_users, purge_expired_records
 from tests.auth.test_auth_flow import API, CONSENTS, EMAIL, PASSWORD, bearer, login, register
 
 
@@ -188,7 +189,7 @@ def test_delete_requires_password(client: TestClient) -> None:
     assert client.get(f"{API}/users/me", headers=headers).status_code == 200
 
 
-def test_delete_anonymizes_immediately_and_ends_sessions(
+def test_delete_removes_account_immediately_and_ends_sessions(
     client: TestClient, db_sessionmaker: sessionmaker[Session]
 ) -> None:
     register(client)
@@ -200,25 +201,25 @@ def test_delete_anonymizes_immediately_and_ends_sessions(
     assert client.post(f"{API}/auth/refresh", json={"refresh_token": tokens["refresh_token"]}).status_code == 401
     assert client.post(f"{API}/auth/login", json={"email": EMAIL, "password": PASSWORD}).status_code == 401
     with db_sessionmaker() as s:
-        user = s.scalars(select(User)).one()
-        assert user.deleted_at is not None
-        assert user.email == anonymized_email(user.id) and user.full_name is None
-        assert all(t.revoked_at is not None for t in s.scalars(select(RefreshToken)))
-        assert s.scalar(select(AuditLog.action).where(AuditLog.action == "account.delete")) == "account.delete"
+        assert s.scalars(select(User)).all() == []
+        assert s.scalars(select(RefreshToken)).all() == [] and s.scalars(select(Consent)).all() == []
+        log = s.scalar(select(AuditLog).where(AuditLog.action == "account.delete"))
+        assert log is not None and log.user_id is None  # kayıt kalır, kişi bağı yok
+        assert s.scalars(select(AuditLog).where(AuditLog.user_id.is_not(None))).all() == []  # eski kayıtlar SET NULL
     # E-posta serbest kaldı: aynı adresle yeniden kayıt olunabilir.
     register(client)
 
 
-def test_purge_removes_only_accounts_deleted_over_30_days_ago(
+def test_purge_removes_accounts_left_by_the_old_30_day_rule(
     client: TestClient, db_sessionmaker: sessionmaker[Session]
 ) -> None:
+    # #214'ten önce silinen hesaplar deleted_at dolu bekliyordu; günlük iş onları bekletmeden siler.
     register(client, email="eski@example.com")
     register(client, email="yeni@example.com")
     now = datetime.now(UTC)
     with db_sessionmaker() as s:
         users = {u.email: u for u in s.scalars(select(User))}
-        users["eski@example.com"].deleted_at = now - timedelta(days=31)
-        users["yeni@example.com"].deleted_at = now - timedelta(days=29)
+        users["eski@example.com"].deleted_at = now - timedelta(days=1)
         old_id = users["eski@example.com"].id
         s.add(AuditLog(user_id=old_id, action="login"))
         s.commit()
@@ -310,9 +311,9 @@ def test_after_delete_nothing_identifying_remains_and_old_token_cannot_write(
     new = {"consents": [{"consent_type": "kvkk_aydinlatma", "version": "2027-01"}]}
     assert client.post(f"{API}/users/me/consents", headers=headers, json=new).status_code == 401
     with db_sessionmaker() as s:
-        assert all(t.user_agent is None for t in s.scalars(select(RefreshToken)))
-        assert all(a.deleted_at is not None for a in s.scalars(select(Analysis)))
-        assert len(s.scalars(select(Consent)).all()) == 3  # yeni rıza eklenmedi
+        assert s.scalars(select(RefreshToken)).all() == []
+        assert s.scalars(select(Analysis)).all() == []
+        assert s.scalars(select(Consent)).all() == []  # yeni rıza eklenmedi, eskiler CASCADE ile gitti
 
 
 def test_wrong_password_on_delete_is_audited(client: TestClient, db_sessionmaker: sessionmaker[Session]) -> None:
@@ -322,14 +323,30 @@ def test_wrong_password_on_delete_is_audited(client: TestClient, db_sessionmaker
         assert s.scalar(select(AuditLog.action).where(AuditLog.action == "account.delete_failed"))
 
 
-def test_purge_cascades_to_analyses_and_sessions(
+def test_delete_cascades_to_analyses_and_sessions(
     client: TestClient, role: Role, db_sessionmaker: sessionmaker[Session]
 ) -> None:
     headers = signed_in(client)
     add_analysis(db_sessionmaker, EMAIL, role)
     client.request("DELETE", f"{API}/users/me", headers=headers, json={"password": PASSWORD})
     with db_sessionmaker() as s:
-        assert purge_deleted_users(s, datetime.now(UTC) + timedelta(days=31)) == 1
+        assert purge_deleted_users(s) == 0  # bekleyen bir şey kalmadı
     with db_sessionmaker() as s:
         assert s.scalars(select(User)).all() == []
         assert s.scalars(select(Analysis)).all() == [] and s.scalars(select(RefreshToken)).all() == []
+
+
+def test_write_after_concurrent_account_delete_is_401(
+    client: TestClient, db_sessionmaker: sessionmaker[Session]
+) -> None:
+    """İstek kullanıcıyı yükledikten sonra hesap başka bir istekle silinirse yazma 401 döner, 500 değil (#214)."""
+    register(client)
+    with db_sessionmaker() as s:
+        user = s.scalars(select(User)).one()
+        with db_sessionmaker() as other:
+            other.execute(delete(User).where(User.id == user.id))
+            other.commit()
+        changes = ProfileChanges(full_name="Yeni Ad", target_role_id=None, fields=frozenset({"full_name"}))
+        with pytest.raises(UserError) as exc:
+            UserService(s, get_settings()).update_profile(user, changes)
+    assert exc.value.status == 401

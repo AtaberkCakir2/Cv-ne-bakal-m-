@@ -1,6 +1,8 @@
-"""Silineli 30 günü geçmiş hesapları kalıcı siler (T-049; docs/go-live.md, "Rutin operasyonlar", günlük).
+"""Saklama süresi dolan kayıtları siler (T-049; docs/go-live.md, "Rutin operasyonlar", günlük).
 
-Ayrıca saklama süresi dolan kayıtları siler (T-065): süresi dolmuş oturum/bağlantı token'ları ve
+Hesap ve analiz silme anında kalıcıdır (#214); eski 30 gün kuralından kalan silinmiş satırlar da hemen silinir.
+
+Ayrıca (T-065): süresi dolmuş oturum/bağlantı token'ları ve
 180 günden eski işlem kayıtları (audit_logs).
 
 Kullanım (backend/ klasöründe):

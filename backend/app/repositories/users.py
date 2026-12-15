@@ -56,8 +56,8 @@ class UserRepository:
         )
 
     def list_analyses(self, user_id: uuid.UUID) -> list[Analysis]:
-        """Kullanıcının analizleri, bağlı kayıtlarıyla (dışa aktarma için). Silinmiş ama henüz kalıcı silinmemiş
-        analizler de dahil: o süre boyunca hâlâ işlenen veridir (KVKK md. 11)."""
+        """Kullanıcının analizleri, bağlı kayıtlarıyla (dışa aktarma için). Silme anında kalıcı olduğundan (#214)
+        burada silinmiş analiz yoktur."""
         return list(
             self.session.scalars(
                 select(Analysis)

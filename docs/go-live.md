@@ -136,7 +136,7 @@ Sorumlusu Anıl olan maddeler, Ataberk'in tablosuyla aynı amaçla. Kutular işa
 | 28 Electron kurulumu | Kısmen | Windows: kurulum dosyası (0.1.0, 121 MB) 19.11'de geliştirme bilgisayarında sessiz kurulumla (kullanıcı kapsamı) kurulup kaldırıldı: kurulum 12 sn, kısayollar ve kayıt girdisi oluştu, kurulu uygulama `--smoke` ile açıldı, kaldırma 11 sn ve iz bırakmadı. Kaldırınca oturum klasörünün kalması bulgusu #125'te düzeltildi. Eksik: temiz Windows 10/11 makinesi ve sihirbazın elle tıklanarak denenmesi; macOS (Mac erişimi yok, CI ile derleme önerisi #141) |
 | 29 Otomatik güncelleme | **Engelli** | Repo özel olduğu için Releases dosyaları token'sız indirilemiyor; yayın yeri önerisi karar #36. Karar çıkmadan v1.0.0 → v1.0.1 testi yapılamaz |
 | 41 ★ Play kapalı testi | Başlamadı | 21.12.2026'da en az 12 testçiyle başlamalı (T-076); testçiler beta listesinden (`docs/uat/beta-uat-plani.md`) |
-| 47 Destek e-postası, hata bildirme | Kısmen | Web ve masaüstünde "Hata bildir" bağlantısı `iletisim@cvnebakalim.com` adresine e-posta açıyor (#124). Adresin posta alıp almadığı ve gelen kutusunu kimin okuyacağı belirlenmedi. 14.12: `cvnebakalim.com` için MX kaydı yok (1.1.1.1 ve 8.8.8.8), yani `iletisim@` ve yasal sayfalardaki `kvkk@` adreslerine posta ulaşmaz; Cloudflare Email Routing ile yönlendirme gerekli (Ataberk, T-065 notu) |
+| 47 Destek e-postası, hata bildirme | Kısmen | 15.12: e-posta kurulmaz (karar #48); destek e-postası kısmı iptal. Hata bildirme GitHub Issues'a (https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/issues) yönlenir. Kalan (Anıl): web ve masaüstündeki "Hata bildir" bağlantısı hâlâ `iletisim@cvnebakalim.com` adresine e-posta açıyor (#124; MX kaydı yok, posta ulaşmaz), yasal metinlerdeki `kvkk@` başvuru adresi. Tanıtım sayfası güncellendi (Ataberk) |
 
 ### Kuru çalıştırma (24.11.2026, Ataberk, T-091)
 
@@ -233,7 +233,7 @@ Sorumlusu Anıl olan maddelerde kuru çalıştırmadan sonra değişenler. Kutul
 | Yedekten geri yükleme testi | Prova projesine (`careerai-staging`) son yedeği yükle | Aylık | Test raporu | Ataberk |
 | Eğitim kaynağı link kontrolü | HTTP HEAD ile tüm linkler | Haftalık | Ölü link oranı < %2 | Ataberk |
 | Bağımlılık ve imaj güvenlik taraması | Dependabot, Trivy | Haftalık | Kritik açık = 0 | Ataberk |
-| Silinmiş hesapların kalıcı silinmesi ve saklama temizliği | deleted_at > 30 gün olan kayıtlar; süresi dolmuş oturum/bağlantı token'ları; 180 günden eski audit_logs (`backend/scripts/purge_deleted_users.py`) | Günlük | audit_logs kaydı; betiğin çıktısındaki sayılar | Anıl |
+| Silinmiş hesapların kalıcı silinmesi ve saklama temizliği | Hesap ve analiz silme anında yapılır (#214); günlük iş eski kurala göre bekleyen (deleted_at dolu) kayıtları, süresi dolmuş oturum/bağlantı token'larını ve 180 günden eski audit_logs kayıtlarını siler (`backend/scripts/purge_deleted_users.py`) | Günlük | audit_logs kaydı; betiğin çıktısındaki sayılar | Anıl |
 | Model kalite izleme | Düşük puanlı analizlerin incelenmesi, golden test | Haftalık | Ortalama puan ≥ 4,0 | Burak |
 | İşletim sistemi güvenlik güncellemeleri | Windows Update (etkin saatler dışında) + Docker Desktop güncellemesi, aylık planlı yeniden başlatma; sunum haftası ertelenir | Aylık | Kesinti penceresi duyurusu | Ataberk |
 | SSL sertifika ve tünel | Cloudflare edge sertifikası otomatik; tünel bağlantısı dış izleyiciyle | Otomatik | Cloudflare uyarı e-postası | Ataberk |
