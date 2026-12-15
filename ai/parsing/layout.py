@@ -151,17 +151,72 @@ def lines_to_text(words: list[Word]) -> str:
         top = min(w.top for w in line)
         if prev_bottom is not None and top - prev_bottom > line_height * 0.8:
             out.append("")  # paragraf/bölüm arası
-        out.append(" ".join(w.text for w in line))
+        out.append(_join(line))
         prev_bottom = max(w.bottom for w in line)
     return "\n".join(out)
 
 
+# Harf aralığı açılmış yazı ("D E N E Y İ M"): art arda en az bu kadar tek harflik kelime.
+MIN_SPACED_LETTERS = 4
+WORD_GAP_RATIO = 1.5  # harf arasının bu katından geniş boşluk kelime arasıdır
+
+
+def _join(line: list[Word]) -> str:
+    """Satırdaki kelimeleri birleştirir. Harf aralığı açılmış başlık ve adlar kelimeye çevrilir: yoksa bölüm başlığı
+    tanınmaz, ad maskelenmez, tek harfler yetkinlik (R, C) sanılır."""
+    parts: list[str] = []
+    i = 0
+    while i < len(line):
+        end = i
+        while end < len(line) and len(line[end].text) == 1 and line[end].text.isalpha():
+            end += 1
+        if end - i < MIN_SPACED_LETTERS:
+            end = max(end, i + 1)
+            parts += [w.text for w in line[i:end]]
+        else:
+            run = line[i:end]
+            # Harfler farklı genişlikte; merkez uzaklığı yerine kutular arası boşluk kullanılır.
+            gaps = [b.x0 - a.x1 for a, b in zip(run, run[1:], strict=False)]
+            limit = max(statistics.median_low(gaps), 0.5) * WORD_GAP_RATIO
+            word = run[0].text
+            for gap, w in zip(gaps, run[1:], strict=True):
+                if gap > limit:
+                    parts.append(word)
+                    word = ""
+                word += w.text
+            parts.append(word)
+        i = end
+    return " ".join(parts)
+
+
 _SPACES = re.compile(r"[ \t ]+")
 _BLANK_LINES = re.compile(r"\n{3,}")
+# NFKC bunları harfe çevirir ("Java™" → "JavaTM") ve ad tanınmaz.
+_MARKS = str.maketrans({"™": None, "℠": None, "®": None, "©": None, "♯": "#"})
+# Eşlemesi bozuk fontta kütüphanelerin harf yerine koyduğu işaret: pdfplumber "(cid:12)", PyMuPDF U+FFFD.
+_UNMAPPED = re.compile(r"\(cid:\d+\)|\ufffd")
+# Satır içinde kalan gizli tire sayfada görünen tiredir: bazı fontlarda "-" metne böyle çıkar ("01/2023 - 06/2024").
+# Harften sonra boşluk geliyorsa bölünme artığıdır, atılır.
+_VISIBLE_HYPHEN = re.compile("(?<![^\\W\\d_])\u00ad|\u00ad(?=\\w)")
+# Satır sonunda bölünmüş kelime ("Postgre\u00ad" + "SQL"): gizli tire satır sonuyla birlikte kalkar.
+_SOFT_BREAK = re.compile("\u00ad[ \\t]*\\r?\\n[ \\t]*")
+
+
+def _visible(c: str) -> bool:
+    """Görünmeyen karakter değilse True. Sıfır genişlikli boşluk vb. (Cf) ve denetim karakterleri (Cc) kelimeyi böler:
+    "Doc\u2060ker" yetkinlik, "ad\u200b@x.com" e-posta olarak bulunmaz."""
+    return c in "\n\r\t" or unicodedata.category(c) not in ("Cf", "Cc")
+
+
+def unmapped(text: str) -> int:
+    """Harfe çevrilemeyen karakter sayısı."""
+    return len(_UNMAPPED.findall(text))
 
 
 def normalize(text: str) -> str:
-    """Bağlı harfleri (ﬁ), birleşik noktalı İ'yi ve gizli tireleri düzeltir; boşlukları sadeleştirir."""
-    text = unicodedata.normalize("NFKC", text).replace("­", "")
+    """Bağlı harfleri (ﬁ), birleşik noktalı İ'yi ve görünmeyen karakterleri düzeltir; boşlukları sadeleştirir."""
+    text = _SOFT_BREAK.sub("", unicodedata.normalize("NFKC", _UNMAPPED.sub("", text).translate(_MARKS)))
+    text = _VISIBLE_HYPHEN.sub("-", text)
     text = "\n".join(_SPACES.sub(" ", line).strip() for line in text.splitlines())
+    text = "".join(filter(_visible, text))
     return _BLANK_LINES.sub("\n\n", text).strip()

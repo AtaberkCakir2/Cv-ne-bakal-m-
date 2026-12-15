@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { Alert as NativeAlert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { formatDate } from "../analysis/format";
 import { api, problemMessage, unwrap } from "../api/client";
 import type { components } from "../api/schema";
-import { CONSENT_NAMES, CONSENT_VERSION } from "../auth/consents";
+import { CONSENT_NAMES } from "../auth/consents";
 import { clearSession, pendingRefresh } from "../auth/session";
 import { setSignOutNotice } from "../auth/useSession";
 import { Alert, Body, Button, Field, Loading, Screen, Section } from "../ui";
@@ -17,13 +17,14 @@ type Consent = components["schemas"]["ConsentOut"];
 const MAX_NAME = 120;
 
 /**
- * T-062: profil (web/src/pages/ProfilePage.tsx): hesap bilgileri ve hedef pozisyon, onaylar (açık rızayı geri alma /
- * yeniden verme) ve hesap silme (KVKK md. 11). Verileri JSON olarak indirme web uygulamasında.
+ * T-062: profil (web/src/pages/ProfilePage.tsx): hesap bilgileri ve hedef pozisyon, onay kayıtları (karar #45'ten beri
+ * açık rıza istenmiyor; eski hesaplarda kaydı görünür) ve hesap silme (KVKK md. 11). Verileri JSON olarak indirme web uygulamasında.
  */
 export function ProfileScreen() {
   const [profile, setProfile] = useState<Profile>();
   const [roles, setRoles] = useState<Role[]>();
   const [error, setError] = useState<string>();
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -37,12 +38,19 @@ export function ProfileScreen() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   if (error) {
     return (
       <Screen>
         <Alert tone="error">{error}</Alert>
+        <Button
+          title="Tekrar dene"
+          onPress={() => {
+            setError(undefined);
+            setAttempt((n) => n + 1);
+          }}
+        />
       </Screen>
     );
   }
@@ -111,7 +119,7 @@ function AccountSection({ profile, roles, onSaved }: { profile: Profile; roles: 
             <Pressable
               key={r.id ?? "none"}
               accessibilityRole="radio"
-              accessibilityState={{ selected }}
+              accessibilityState={{ checked: selected }}
               onPress={() => {
                 setRoleId(r.id);
                 setSaved(false);
@@ -133,8 +141,6 @@ function AccountSection({ profile, roles, onSaved }: { profile: Profile; roles: 
 function ConsentsSection() {
   const [consents, setConsents] = useState<Consent[]>();
   const [error, setError] = useState<string>();
-  const [notice, setNotice] = useState<string>();
-  const [pending, setPending] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -154,44 +160,6 @@ function ConsentsSection() {
     const prev = latest.get(c.consent_type);
     if (!prev || Date.parse(c.accepted_at) >= Date.parse(prev.accepted_at)) latest.set(c.consent_type, c);
   }
-  const explicit = latest.get("acik_riza");
-  const explicitActive = explicit != null && explicit.withdrawn_at == null;
-
-  async function change(give: boolean) {
-    setNotice(undefined);
-    setError(undefined);
-    setPending(true);
-    try {
-      const data = give
-        ? unwrap(
-            await api.POST("/api/v1/users/me/consents", {
-              body: { consents: [{ consent_type: "acik_riza", version: CONSENT_VERSION }] },
-            }),
-          )
-        : unwrap(
-            await api.DELETE("/api/v1/users/me/consents/{consent_type}", {
-              params: { path: { consent_type: "acik_riza" } },
-            }),
-          );
-      setConsents(data);
-      setNotice(give ? "Açık rızan kaydedildi; yeniden analiz başlatabilirsin." : "Açık rızan geri alındı.");
-    } catch (e) {
-      setError(problemMessage(e));
-    } finally {
-      setPending(false);
-    }
-  }
-
-  function confirmWithdraw() {
-    NativeAlert.alert(
-      "Açık rızan geri alınsın mı?",
-      "Geri alırsan yeni CV analizi başlatamazsın. Önceki analizlerin silinmez; istersen Geçmiş'ten silebilirsin. Rızanı daha sonra buradan yeniden verebilirsin.",
-      [
-        { text: "Vazgeç", style: "cancel" },
-        { text: "Geri al", style: "destructive", onPress: () => void change(false) },
-      ],
-    );
-  }
 
   return (
     <Section title="Onaylarım">
@@ -203,18 +171,6 @@ function ConsentsSection() {
           {c.withdrawn_at ? ` · ${formatDate(c.withdrawn_at)} tarihinde geri alındı` : ""}
         </Body>
       ))}
-      {notice && <Alert tone="success">{notice}</Alert>}
-      {consents &&
-        (explicitActive ? (
-          <Button variant="secondary" title="Açık rızamı geri al" onPress={confirmWithdraw} loading={pending} />
-        ) : (
-          <>
-            <Body muted>
-              Açık rıza metninin {CONSENT_VERSION} sürümünü onaylamış olursun; CV'ndeki yetkinlikler analiz için işlenir.
-            </Body>
-            <Button title="Açık rıza ver" onPress={() => void change(true)} loading={pending} />
-          </>
-        ))}
       <Body muted>
         Aydınlatma metni ve kullanım koşulları hizmetin kendisi için gerekli; onlardan çıkmak için hesabını silebilirsin.
         Verilerini indirmek için web uygulamasında Profil → Verilerim.

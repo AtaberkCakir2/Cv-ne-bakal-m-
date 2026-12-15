@@ -77,6 +77,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole={variant === "link" ? "link" : "button"}
+      accessibilityLabel={title} // işlem sürerken yazının yerini gösterge alır; ad yine okunur
       accessibilityState={{ disabled: off, busy: loading }}
       disabled={off}
       onPress={onPress}
@@ -88,7 +89,7 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={filled ? onFill : c.primary} accessibilityLabel="İşleniyor" />
+        <ActivityIndicator color={filled ? onFill : c.primary} importantForAccessibility="no" />
       ) : (
         <Text style={[styles.buttonText, { color: filled ? onFill : c.primary }]}>{title}</Text>
       )}
@@ -127,7 +128,7 @@ export function RatioBar({ ratio, label }: { ratio: number; label: string }) {
   const c = useColors();
   const pct = Math.round(Math.min(1, Math.max(0, ratio)) * 100);
   return (
-    <View accessible accessibilityLabel={label} style={[styles.bar, { backgroundColor: c.border }]}>
+    <View accessible accessibilityRole="image" accessibilityLabel={label} style={[styles.bar, { backgroundColor: c.border }]}>
       <View style={[styles.barFill, { width: `${pct}%`, backgroundColor: c.primary }]} />
     </View>
   );
@@ -151,7 +152,11 @@ export function Field({ label, error, hint, style, ref, ...rest }: FieldProps) {
         {...rest}
       />
       {hint && !error && <Text style={{ color: c.muted }}>{hint}</Text>}
-      {error && <Text style={{ color: c.error }}>{error}</Text>}
+      {error && (
+        <Text accessibilityLiveRegion="polite" style={{ color: c.error }}>
+          {error}
+        </Text>
+      )}
     </View>
   );
 }

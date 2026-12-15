@@ -601,6 +601,7 @@ export interface components {
         Body_create_analysis_api_v1_analyses_post: {
             /**
              * File
+             * Format: binary
              * @description CV (PDF, en fazla 5 MB ve 5 sayfa)
              */
             file: string;
@@ -659,7 +660,7 @@ export interface components {
          * @example {
          *       "consents": [
          *         {
-         *           "consent_type": "acik_riza",
+         *           "consent_type": "kullanim_kosullari",
          *           "version": "2027-01"
          *         }
          *       ]
@@ -983,10 +984,6 @@ export interface components {
          *           "version": "2026-12"
          *         },
          *         {
-         *           "consent_type": "acik_riza",
-         *           "version": "2026-12"
-         *         },
-         *         {
          *           "consent_type": "kullanim_kosullari",
          *           "version": "2026-12"
          *         }
@@ -1008,7 +1005,7 @@ export interface components {
             full_name?: string | null;
             /**
              * Consents
-             * @description Üç onay da zorunlu: kvkk_aydinlatma, acik_riza, kullanim_kosullari
+             * @description Zorunlu: kvkk_aydinlatma, kullanim_kosullari. acik_riza istenmez (karar #45); gelirse kaydedilir.
              */
             consents: components["schemas"]["ConsentIn"][];
         };
@@ -2026,15 +2023,6 @@ export interface operations {
             };
             /** @description Giriş gerekli */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Açık rıza geri alınmış */
-            403: {
                 headers: {
                     [name: string]: unknown;
                 };

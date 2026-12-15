@@ -314,6 +314,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Çıktı:** Yük testi raporu
 - **Kabul kriteri:** 20 eşzamanlı kullanıcı, 30 dk. Hedef: API p95 < 300 ms (analiz hariç), hata oranı < %1, RAM < %85. Kuyruk birikme süresi ölçüldü; worker sayısı buna göre ayarlandı.
 - **Not:** 18.11.2026: k6 betiği ve çalıştırıcı hazır (`tests/yuk/`). API kısmı ölçüldü (E2E ortamı, örnek analiz): 20 kullanıcı 30 dk, p95 49,5 ms, hata %0, RAM en yüksek %14,7 (`tests/yuk/README.md`). Kalan: T-057 (Burak) gelince gerçek analizle kuyruk bekleme süresini ölçüp worker/kuyruk sınırlarını ayarlamak.
+- **Not (06.12.2026):** worker-ai production compose'a eklendi (`ataberk/worker-ai`), provada gerçek analiz ölçüldü: tek analiz 100–161 sn (`infra/pc/deploy.md` "Analiz işçisi"). Eşzamanlılık 1 ile saatte ~25–35 analiz; kuyruk sınırı 8 (`analysis_queue_limit`) dolarsa son gelen ~15–20 dk bekler. Kalan: production'da 20 kullanıcıyla analiz dahil k6 turu; LLM süreleri Burak'ın bütçe düzeltmesinden sonra.
 - **Not (08.12.2026):** Gerçek analizle iki tur (`tests/yuk/prova.sh`, prova ortamı, production kopyası, 20 kullanıcı 30 dk): API p95 80/88 ms, hata %0, RAM en çok %37. worker-ai eşzamanlılığı 1: 11 analiz bitti, kuyrukta bekleme p95 1.461 sn; 2: 22 analiz, p95 642 sn. İşleme her analizde ~160 sn (165 sn bütçe; çıkarım LLM'i 90 sn'de zaman aşımına düşüyor, go-live #32 Değil, Burak). Karar: eşzamanlılık 1 kalır (2'de Ollama paylaşılır, öneri LLM'i de düşer). Bulunan: kuyruk dolu 503'leri `failed/INTERNAL` satırı bırakıyor (Anıl'a), k6 yoklama döngüsünde 401 (düzeltildi). Ayrıntı `tests/yuk/README.md`.
 
 ### T-075 · Production ortamı kurulumu
@@ -372,7 +373,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-091 · Go-live provası
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 04.01.2027 – 10.01.2027 · **Öncelik:** P0 · **Efor:** 4 saat · **Alan:** Go-Live
 - **Bağımlılık:** T-075, T-088
 - **Destek:** Burak, Anıl
@@ -382,11 +383,12 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Not (24.11.2026, kuru çalıştırma):** Listenin tamamı production'a karşı yürütüldü (`docs/go-live.md` "Kuru çalıştırma"): 50 maddeden Uygun 16, Kısmen 20, Değil 8, ölçülemedi/zamanı değil 6 (#34 karar #39 ile yeniden yazıldı). Kritik açıklar: #25 ve #30 (analiz işçisi production'da yok, T-057), #36 (yasal sayfalar, #71), #41 (Play testi 21.12'de). Ocak'ta v1.0.0 adayıyla bu tablo yeniden doldurulur.
 - **Not (21.11.2026, B planı):** `make prod-local` + yeni `make prod-local-web` / `prod-local-down` ile yerel demo ~1 dk'da hazır, production verisiyle tarayıcıda denendi (`infra/pc/deploy.md` §6). Düzeltilen: B planında CORS kapalıydı, yerel web derleme komutu yoktu. Kalan: analiz akışı T-057'den sonra. 05.12.2026: telefondan internet paylaşımıyla tünel denendi, iki yönde de kesinti yok (`infra/pc/deploy.md` §6).
 - **Not (28.11.2026):** Kuru çalıştırma güncellendi (`docs/go-live.md`): #3 SSL Labs A+, #21 tünel durdurma testi, #18 yavaş sorgu (prova ortamında tek oturum, karar #40) Uygun; #48 iptal (karar #41). #44 runbook ekip onayı (Burak, Anıl) Uygun. Özet: 49 madde, Uygun 20 · Kısmen 17 · Değil 7 · Ölçülemedi 5. Kalan (Ataberk): #2 başka cihazdan port taraması, #51 telefon paylaşımıyla tünel, #1 BitLocker (canlıdan hemen önce); Ocak'ta v1.0.0 adayıyla deploy + rollback ve kuru çalıştırma tekrarı.
+- **Not (08.12.2026, worker-ai ile prova):** Prova ortamında production kopyasıyla: production'daki `eb04a84` → `03bb8cf` + worker-ai (#231 compose'u) deploy 116 sn; B planı düzeninde (127.0.0.1:8100) uçtan uca analiz `done` 159 sn; önceki sürüme dönüş 59 sn, veri ve uçlar doğru. Bulunan: `deploy.sh` ve `compose.yml` çalışma klasöründen okunduğu için servis listesi değişen sürüme (ilk web/worker-ai deploy'undan öncesine) dönüş şu anki betikle durur (imaj yok, değişiklik yok); önce `git checkout <eski>` gerekir (`docs/runbook/operasyon.md` 2. bölüm, go-live #49). Kalan: #231 birleşip production deploy'u; Ocak'ta v1.0.0 adayıyla deploy + rollback ve kuru çalıştırma tekrarı; #2 port taraması ve #1 BitLocker (kullanıcı).
+- **Not (15.12.2026, kapanış):** Kabul kriteri karşılandı: deploy + rollback provası production kopyasıyla iki kez (21.11: 146 sn; 08.12: worker-ai ile deploy 116 sn, dönüş 59 sn), kuru çalıştırma (24.11, 12.12'ye kadar güncellendi: Uygun 23 · Kısmen 17 · Değil 3 · Ölçülemedi 3, `docs/go-live.md`), B planı (21.11 yerel demo, 05.12 telefon paylaşımıyla tünel, 08.12 yerel demoda uçtan uca analiz 159 sn). Devredilenler: worker-ai'ın production'a alınması #231'de (Trivy için Burak'ın `ai/Dockerfile` setuptools düzeltmesi bekleniyor; go-live #25, #30); v1.0.0 adayıyla deploy + rollback ve kuru çalıştırma tekrarı T-094'ün ön adımı; #1 BitLocker canlıdan hemen önce (Ataberk).
 
 ---
 
 ## Sprint 6
-- **Not (08.12.2026, worker-ai ile prova):** Prova ortamında production kopyasıyla: production'daki `eb04a84` → `03bb8cf` + worker-ai (#231 compose'u) deploy 116 sn; B planı düzeninde (127.0.0.1:8100) uçtan uca analiz `done` 159 sn; önceki sürüme dönüş 59 sn, veri ve uçlar doğru. Bulunan: `deploy.sh` ve `compose.yml` çalışma klasöründen okunduğu için servis listesi değişen sürüme (ilk web/worker-ai deploy'undan öncesine) dönüş şu anki betikle durur (imaj yok, değişiklik yok); önce `git checkout <eski>` gerekir (`docs/runbook/operasyon.md` 2. bölüm, go-live #49). Kalan: #231 birleşip production deploy'u; Ocak'ta v1.0.0 adayıyla deploy + rollback ve kuru çalıştırma tekrarı; #2 port taraması ve #1 BitLocker (kullanıcı).
 
 ### T-094 · Production deploy (v1.0.0)
 
@@ -396,6 +398,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Burak, Anıl
 - **Çıktı:** Canlı sistem
 - **Kabul kriteri:** v1.0.0 etiketi; PC'de `bash infra/pc/deploy.sh v1.0.0` (`infra/pc/deploy.md` §4; migration betiğin içinde); smoke test alan adı üzerinden; DNS/tünel/SSL kontrolü; başarısızlıkta 15 dk içinde rollback.
+- **Not (15.12.2026):** Ön adım (T-091'den devredildi): deploy'dan birkaç gün önce v1.0.0 adayıyla prova ortamında production kopyasıyla deploy + rollback (`tests/yuk/prova.sh`, `docs/runbook/operasyon.md` 2. bölüm) ve `docs/go-live.md` kuru çalıştırma tablosunun yeniden doldurulması.
 
 ### T-097 · Hypercare (2 hafta yakın izleme)
 
