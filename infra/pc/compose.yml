@@ -214,6 +214,8 @@ services:
     volumes:
       - backup-state:/state
       - restic-cache:/root/.cache/restic
+      # deploy.sh'in dökümleri: 7 günden eskiler her gece silinir (backup.sh). ~ compose'da kullanıcı klasörüdür.
+      - ${BACKUP_DIR:-~/careerai-yedek}:/deploy-dumps
     mem_limit: 512m
     logging: *logging
     restart: unless-stopped

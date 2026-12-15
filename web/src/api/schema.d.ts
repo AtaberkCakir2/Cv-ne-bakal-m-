@@ -204,8 +204,7 @@ export interface paths {
         post?: never;
         /**
          * Hesabımı sil
-         * @description Şifre tekrar istenir. Kişisel bilgiler hemen anonimleştirilir, oturumlar kapanır; hesap 30 gün sonra kalıcı
-         *     olarak silinir.
+         * @description Şifre tekrar istenir. Hesap, analizler, onaylar ve oturumlar hemen kalıcı olarak silinir; geri alınamaz.
          */
         delete: operations["delete_me_api_v1_users_me_delete"];
         options?: never;
@@ -322,7 +321,7 @@ export interface paths {
         post?: never;
         /**
          * Analizi sil
-         * @description Analiz hemen listeden ve sonuçtan kalkar, 30 gün içinde kalıcı silinir. Başkasının analizi de 404 döner.
+         * @description Analiz hemen kalıcı olarak silinir. Başkasının analizi de 404 döner.
          */
         delete: operations["delete_analysis_api_v1_analyses__analysis_id__delete"];
         options?: never;

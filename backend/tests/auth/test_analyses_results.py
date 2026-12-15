@@ -320,7 +320,7 @@ def test_result_of_another_user_is_404(client: TestClient, sessions: sessionmake
         assert saved is not None and saved.deleted_at is None
 
 
-def test_delete_hides_the_analysis_and_keeps_it_for_purge(
+def test_delete_removes_the_analysis_immediately(
     client: TestClient, sessions: sessionmaker[Session], role: int
 ) -> None:
     me, headers = user(client, "sil@example.com")
@@ -334,8 +334,7 @@ def test_delete_hides_the_analysis_and_keeps_it_for_purge(
     assert client.get(URL, headers=headers).json() == {"items": [], "total": 0}
     assert client.delete(f"{URL}/{analysis_id}", headers=headers).status_code == 404
     with sessions() as session:
-        saved = session.get(Analysis, analysis_id)
-        assert saved is not None and saved.deleted_at is not None  # 30 gün sonra purge_deleted_users.py siler
+        assert session.get(Analysis, analysis_id) is None  # bekletme yok, kalıcı silindi (#214)
 
 
 def test_delete_needs_login(client: TestClient) -> None:
