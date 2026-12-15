@@ -141,7 +141,8 @@ Etiketleyiciler arası F1 0,85'in altındaysa kılavuz yetersiz demektir; kılav
 ## Uçtan uca duman testi (T-096)
 
 Deploy'dan sonra ve canlıya çıkış günü, API'nin bütün akışını tek komutla dener: hazır mı → pozisyonlar → kayıt →
-giriş → sentetik CV yükleme → sonuç (en fazla 180 sn) → kaynak bağlantıları → analizi silme → hesabı silme.
+giriş → sentetik CV yükleme → sonuç (kuyruk dahil en fazla 360 sn, `--timeout`) → kaynak bağlantıları → analizi
+silme → hesabı silme.
 
 ```bash
 python ai/eval/scripts/duman_testi.py --base https://api.cvnebakalim.com

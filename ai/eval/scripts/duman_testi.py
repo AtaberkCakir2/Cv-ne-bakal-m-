@@ -35,7 +35,8 @@ from _common import DEFAULT_DATASET, use_utf8_stdout  # noqa: E402
 DEFAULT_PDF = DEFAULT_DATASET / "synthetic" / "syn-004.pdf"
 CONSENT_VERSION = "2026-12"  # karar #45; mobil ve web ile aynı
 REQUIRED_CONSENTS = ("kvkk_aydinlatma", "kullanim_kosullari")
-ANALYSIS_TIMEOUT_S = 180  # analiz işçisinin sınırı (T-056)
+# Kuyrukta bekleme + işçinin 180 sn sınırı (production: analiz başına ~160 sn, #291 incelemesi).
+ANALYSIS_TIMEOUT_S = 360
 POLL_S = 3.0
 HTTP_TIMEOUT_S = 30
 
