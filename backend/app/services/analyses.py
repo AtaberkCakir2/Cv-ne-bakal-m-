@@ -37,8 +37,11 @@ class AnalysisService:
         self.repository = repository
         self.queue = queue
 
-    def create(self, user_id: uuid.UUID, content: bytes, content_type: str | None, target_role_id: int) -> uuid.UUID:
-        """CV'yi doğrular, kaydı oluşturur ve kuyruğa verir.
+    def create(
+        self, user_id: uuid.UUID, content: bytes, content_type: str | None, target_role_id: int
+    ) -> tuple[uuid.UUID, bool]:
+        """CV'yi doğrular, kaydı oluşturur ve kuyruğa verir. Aynı CV ve pozisyon için geçerli bir sonuç varsa kuyruğa
+        iş koymadan onu kopyalar (sonuç önbelleği). İkinci değer: sonuç önbellekten geldi (analiz zaten `done`).
 
         CvRejected, UnknownRole veya QueueUnavailable fırlatır. Açık rıza aranmaz: hukuki sebep sözleşmenin ifası
         (karar #45).
@@ -47,6 +50,9 @@ class AnalysisService:
         if not self.repository.role_exists(target_role_id):
             raise UnknownRole
         try:
+            cached = self.repository.copy_cached(user_id, target_role_id, cv.sha256, cv.pages)
+            if cached is not None:
+                return cached, True
             analysis_id = self.repository.add(user_id, target_role_id, cv.sha256, cv.pages)
         except IntegrityError:  # kullanıcı satırı arada silindi: FK ihlali 500 değil 401 olsun
             raise AccountGone from None
@@ -59,7 +65,7 @@ class AnalysisService:
             except SQLAlchemyError as exc:  # kullanıcı yine 503 alsın; satırı askı kontrolü kapatır
                 logger.warning("analysis_discard_error: %s", type(exc).__name__)
             raise
-        return analysis_id
+        return analysis_id, False
 
     def get(self, analysis_id: uuid.UUID, user_id: uuid.UUID, stale_after: timedelta) -> Analysis | None:
         analysis = self.repository.get_owned(analysis_id, user_id)
