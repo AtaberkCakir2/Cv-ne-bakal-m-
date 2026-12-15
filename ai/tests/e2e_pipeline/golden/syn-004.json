@@ -49,6 +49,12 @@
       "verified": true
     },
     {
+      "skill": "Unit Testing",
+      "level": "unknown",
+      "confidence": 0.6,
+      "verified": true
+    },
+    {
       "skill": "JUnit",
       "level": "unknown",
       "confidence": 0.6,
