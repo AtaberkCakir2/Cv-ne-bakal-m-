@@ -8,7 +8,7 @@ Windows'ta systemd/cron olmadığı için yedek, production compose'unda (`infra
 |---|---|
 | `Dockerfile` | restic 0.20.0 + Postgres 16 istemcisi; `deploy.sh` yerelde derler (`careerai/backup:local`) |
 | `scheduler.sh` | Konteynerin ana süreci: 10 dakikada bir son başarılı yedeğe bakar, 02:00'den sonra yedek yoksa `backup.sh`'ı çalıştırır; başarısızsa 30 dk sonra yeniden dener |
-| `backup.sh` | Döküm diske yazılmadan restic'e akar; eski yedekleri siler; başarıda `/state/last-success`, haftalık kontrolde `/state/last-check` yazar |
+| `backup.sh` | Döküm diske yazılmadan restic'e akar; eski yedekleri siler; `deploy.sh`'in PC'de bıraktığı 7 günden eski dökümleri (`~/careerai-yedek` → `/deploy-dumps`) siler; başarıda `/state/last-success`, haftalık kontrolde `/state/last-check` yazar |
 | `restore-test.sh [ortam] [snapshot]` | PC'de (Git Bash) yedeği geçici bir Postgres kapsayıcısına yükler, satır sayılarını canlıyla karşılaştırır. Canlı veritabanına yazmaz |
 | `migration-test.sh [ortam] [snapshot]` | Yedeğin kopyasında migration geri alma testi: bir adım geri + ileri (satır sayıları korunmalı), sonra base'e kadar tek tek geri ve head'e. Production konteynerlerine dokunmaz (`make backup-migration-test`) |
 
