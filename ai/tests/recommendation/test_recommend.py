@@ -4,15 +4,17 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from extraction.llm import LlmError
+from extraction.llm import NUM_CTX, LlmError
 from matching import Missing
 from recommendation import Resource, load_candidates, percent_suffix, rank_key, recommend, stat_sentence
+from recommendation.recommend import rule_reason
 
 REPO = Path(__file__).resolve().parents[3]
 
@@ -73,6 +75,24 @@ def test_percent_suffix_follows_turkish_vowel_harmony(n: int, suffix: str) -> No
     assert percent_suffix(n) == suffix
 
 
+@pytest.fixture
+def three_llm_picks(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Birden çok LLM seçiminin doğrulama kuralları (varsayılan yetkinlik başına 1 seçim)."""
+    monkeypatch.setattr(sys.modules["recommendation.recommend"], "LLM_PICKS_PER_SKILL", 3)
+
+
+def test_llm_writes_one_pick_per_skill_and_rules_fill_the_rest() -> None:
+    """T-056: LLM'den yetkinlik başına 1 seçim istenir (çıktı en fazla 5 gerekçe); fazlası atılır, kalanı kurallı."""
+    picks = [{"skill": "Docker", "resource_id": i, "reason": "İyi bir kaynak."} for i in (4, 2)]
+    t = llm(picks)
+    rec = run(t, per_skill=3)
+    assert "en fazla 1 kaynak" in t.calls[0]["messages"][1]["content"]
+    # 2'nin LLM gerekçesi atıldı (yetkinlik başına 1); 2 ve 5 kurallı sırayla gelir (Türkçe kaynaklar önde).
+    assert [(p.resource.resource_id, p.by) for p in rec.picks["Docker"]] == [(4, "llm"), (2, "rule"), (5, "rule")]
+    assert rec.rejected == 1
+
+
+@pytest.mark.usefixtures("three_llm_picks")
 def test_llm_picks_only_from_candidates_and_writes_reason() -> None:
     t = llm(
         [
@@ -113,6 +133,7 @@ def test_bad_reasons_fall_back_to_rule_reason(reason: Any) -> None:
     assert "Türkçe, başlangıç seviyesinde, ücretsiz" in rec.picks["Docker"][0].reason
 
 
+@pytest.mark.usefixtures("three_llm_picks")
 def test_duplicates_and_too_many_picks_are_dropped() -> None:
     picks = [{"skill": "Docker", "resource_id": i, "reason": "İyi bir kaynak."} for i in (1, 1, 2, 3, 4)]
     rec = run(llm(picks), per_skill=3)
@@ -153,6 +174,17 @@ def test_llm_sees_only_names_and_resources_and_limited_skills() -> None:
     assert "PostgreSQL" not in user  # llm_skills=1: sadece ilk yetkinlik
     assert "https://" not in user  # LLM'e link gösterilmez
     assert body["format"]["required"] == ["picks"] and body["stream"] is False
+
+
+def test_request_shares_context_and_keep_alive_with_extraction(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Aynı num_ctx ve keep_alive: çıkarımdan sonra model yeniden yüklenmez (T-056)."""
+    monkeypatch.delenv("OLLAMA_KEEP_ALIVE", raising=False)
+    t = llm([])
+    run(t)
+    body = t.calls[0]
+    assert body["options"]["num_ctx"] == NUM_CTX
+    assert body["keep_alive"] == "30m"
+    assert 0 < body["options"]["num_predict"] <= 1024
 
 
 def test_no_llm_call_without_candidates_or_when_disabled() -> None:
@@ -221,3 +253,82 @@ def test_candidates_are_read_from_resources(db: Any) -> None:
     assert [r.resource_id for r in got["Docker"]] == [10, 11]  # ölü link gelmez
     assert got["Docker"][1].duration_min is None and got["Docker"][0].language == "tr"
     assert load_candidates(db, []) == {}
+
+
+@pytest.mark.parametrize(
+    ("rid", "reason"),
+    [
+        (4, "Türkçe anlatımıyla kolay takip edilir."),  # kaynak İngilizce
+        (2, "İNGİLİZCE ama çok anlaşılır."),  # kaynak Türkçe
+        (3, "Ücretsiz olduğu için hemen başlayabilirsin."),  # ücretli
+        (2, "Ücretli ama değer."),  # ücretsiz
+        (1, "Docker'ı sıfırdan öğretir."),  # ileri seviye
+        (2, "İleri düzey konuları işler."),  # başlangıç
+        (4, "Sadece 5 saat sürüyor."),  # 30 dakika
+    ],
+)
+def test_reason_that_contradicts_the_record_is_replaced(rid: int, reason: str) -> None:
+    rec = run(llm([{"skill": "Docker", "resource_id": rid, "reason": reason}]))
+    first = rec.picks["Docker"][0]
+    assert first.resource.resource_id == rid and first.by == "rule" and reason not in first.reason
+    assert rec.rejected == 1
+
+
+@pytest.mark.parametrize(
+    ("rid", "reason"),
+    [
+        (2, "Türkçe ve ücretsiz, başlangıç seviyesi için uygun."),
+        (4, "İngilizce ama 30 dakika sürüyor, hemen bitirirsin."),
+        (1, "İleri seviye konuları derinlemesine işler."),
+    ],
+)
+def test_reason_that_matches_the_record_is_kept(rid: int, reason: str) -> None:
+    first = run(llm([{"skill": "Docker", "resource_id": rid, "reason": reason}])).picks["Docker"][0]
+    assert first.by == "llm" and first.reason.endswith(reason)
+
+
+def test_language_skill_is_not_a_language_claim() -> None:
+    """ "İngilizce" yetkinliğinin Türkçe kaynağında "İngilizce" demek çelişki değildir."""
+    reason = "İngilizce konuşma pratiği kazandırır."
+    rec = recommend(
+        [Missing("İngilizce", 0.4, 1, 0.5)],
+        {"İngilizce": [res(30, "İngilizce", lang="tr")]},
+        role_name="Backend Developer",
+        postings_analyzed=150,
+        transport=llm([{"skill": "İngilizce", "resource_id": 30, "reason": reason}]),
+    )
+    assert rec.picks["İngilizce"][0].by == "llm"
+
+
+@pytest.mark.parametrize(
+    ("level", "use"),
+    [
+        ("beginner", "Docker için iyi bir başlangıç."),
+        ("intermediate", "Docker temelini attıktan sonra uygun."),
+        ("advanced", "Docker bilgisini derinleştirmek için uygun."),
+    ],
+)
+def test_rule_reason_fits_the_level(level: str, use: str) -> None:
+    assert rule_reason(res(1, "Docker", level=level)).endswith(use)
+
+
+@pytest.mark.parametrize(
+    "reason",
+    [
+        "This course gives you the basics of containers.",
+        "Контейнеры для начинающих.",
+        "容器入门课程",
+        "Kaydol: t.me/kanal adresinden ulaş.",
+        "Soruların için @egitmen hesabına yaz.",
+    ],
+)
+def test_foreign_language_and_short_links_are_replaced(reason: str) -> None:
+    first = run(llm([{"skill": "Docker", "resource_id": 2, "reason": reason}])).picks["Docker"][0]
+    assert first.resource.resource_id == 2 and first.by == "rule"
+
+
+@pytest.mark.parametrize(
+    "reason", ["CI/CD ve Node.js bilgini Docker ile birleştirir.", "Docker for Beginners serisi adım adım anlatır."]
+)
+def test_technical_terms_are_not_links_or_english(reason: str) -> None:
+    assert run(llm([{"skill": "Docker", "resource_id": 2, "reason": reason}])).picks["Docker"][0].by == "llm"

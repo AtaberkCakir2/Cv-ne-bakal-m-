@@ -64,7 +64,7 @@ function Waiting({ data }: { data: Analysis }) {
   return (
     <Card title="CV'n analiz ediliyor" headingLevel={1} className="narrow-card">
       <p className="muted">
-        Hedef pozisyon: <strong>{data.target_role.name}</strong>. Bu işlem genelde 1-2 dakika sürer; sayfayı
+        Hedef pozisyon: <strong>{data.target_role.name}</strong>. Bu işlem birkaç dakika sürebilir; sayfayı
         kapatabilirsin, sonuç Geçmiş'te olur.
       </p>
       {/* Durum değişince ekran okuyucu okusun (metin değişir); süre sayacı bu bölgenin dışında. */}

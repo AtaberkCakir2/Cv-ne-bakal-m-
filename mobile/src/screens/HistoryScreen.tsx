@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert as NativeAlert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 
 import { formatDate } from "../analysis/format";
+import { appendPage } from "../analysis/historyRules";
 import { api, problemMessage, unwrap } from "../api/client";
 import type { components } from "../api/schema";
 import type { ScreenProps } from "../navigation";
@@ -28,10 +29,15 @@ export function HistoryScreen({ navigation }: ScreenProps<"History">) {
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
+  // Liste baştan yüklenince artar: o sırada yolda olan "daha fazla" yanıtı yeni listeye eklenmez.
+  const version = useRef(0);
+
   const load = useCallback(async (offset: number) => {
+    const started = offset === 0 ? ++version.current : version.current;
     const page = unwrap(await api.GET("/api/v1/analyses", { params: { query: { limit: PAGE, offset } } }));
+    if (started !== version.current) return;
     setTotal(page.total);
-    setItems((old) => (offset === 0 ? page.items : [...(old ?? []), ...page.items]));
+    setItems((old) => (offset === 0 ? page.items : appendPage(old ?? [], page.items)));
   }, []);
 
   const refresh = useCallback(async () => {

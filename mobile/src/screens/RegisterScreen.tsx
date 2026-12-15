@@ -1,17 +1,18 @@
 import { useState } from "react";
-import { Linking } from "react-native";
 
 import { api, fieldErrors, problemMessage } from "../api/client";
 import { CONSENT_VERSION, CONSENTS, type ConsentType } from "../auth/consents";
+import { LEGAL_URL } from "../config";
 import { confirmError, emailError, hasErrors, passwordError, PASSWORD_MIN, type Errors } from "../auth/validation";
 import type { ScreenProps } from "../navigation";
 import { Alert, Body, Button, Checkbox, Field, Screen, Title } from "../ui";
+import { openLink } from "../ui/openLink";
 
 type FieldName = "full_name" | "email" | "password" | "confirm" | ConsentType;
 
 /**
- * T-061: kayıt + KVKK onayları (web/src/pages/auth/RegisterPage.tsx ile aynı kurallar). Üç onay da zorunlu; her
- * onayın metni tarayıcıda açılabilir. Onaylar sürümüyle birlikte backend'e gider (consents tablosu).
+ * T-061: kayıt + KVKK onayları (web/src/pages/auth/RegisterPage.tsx ile aynı kurallar). Aydınlatma ve kullanım
+ * koşulları zorunlu, açık rıza istenmez (karar #45); her onayın metni tarayıcıda açılabilir. Onaylar sürümüyle birlikte backend'e gider (consents tablosu).
  */
 export function RegisterScreen({ navigation }: ScreenProps<"Register">) {
   const [fullName, setFullName] = useState("");
@@ -129,9 +130,14 @@ export function RegisterScreen({ navigation }: ScreenProps<"Register">) {
           checked={accepted[c.type]}
           onChange={(value) => setAccepted((a) => ({ ...a, [c.type]: value }))}
           error={errors[c.type]}
-          link={{ title: "Metni oku", onPress: () => void Linking.openURL(c.url) }}
+          link={{ title: "Metni oku", onPress: () => openLink(c.url) }}
         />
       ))}
+      <Button
+        variant="link"
+        title="Ayrıntılar gizlilik politikasında"
+        onPress={() => openLink(`${LEGAL_URL}/gizlilik/`)}
+      />
       <Alert tone="info">CV dosyan saklanmaz; analizden sonra sadece çıkan yetkinlikler hesabında kalır.</Alert>
       <Button title="Kayıt ol" onPress={() => void submit()} loading={pending} />
       <Button variant="link" title="Zaten hesabın var mı? Giriş yap" onPress={() => navigation.navigate("Login")} />

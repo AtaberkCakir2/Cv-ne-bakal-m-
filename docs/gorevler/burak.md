@@ -194,7 +194,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Anıl
 - **Çıktı:** Mobil akış (1/2)
 - **Kabul kriteri:** Giriş/kayıt, KVKK onayı, CV seçme (expo-document-picker), analiz bekleme ekranı. Android cihazda test.
-- **Devam notu (22.11.2026):** Yapılan: `mobile/src/screens/` (Login, Register + üç KVKK onayı ve metin bağlantıları, Upload: pozisyon seçimi + `expo-document-picker` + yükleme, Analysis: 3 sn yoklama, arka planda durur, hata kodu ipuçları, bitince özet), `App.tsx` React Navigation (oturuma göre ekranlar, çıkış), `src/ui/` ortak bileşenler ve açık/koyu tema. Kurallar ve metinler web ile aynı. typecheck, lint ve `expo export --platform android` temiz. 22.11: main (T-060, #156) birleştirildi; #156 incelemesindeki not düzeltildi: yeni refresh token güvenli depoya yazılamazsa eski token silinir (`src/auth/tokenStore.ts`), oturum o açılışta bellekte sürer, sonraki açılışta yeniden giriş istenir. PR #161 incelemesi: seçilen PDF'in önbellek kopyası yükleme bitince, başka dosya seçilince ve ekrandan çıkınca silinir (`discardCvCopy`, `src/analysis/cvFile.ts`; `expo-file-system` eklendi). · Sıradaki adım: Android cihazda (Expo Go veya `eas build --profile preview` APK) yerel backend'e karşı uçtan uca deneme: kayıt → giriş → PDF seç → yükle → bekleme → sonuç/hata; önbellek kopyasının yüklemeden sonra silindiğini ve hatalı yüklemeden sonra dosyanın yeniden seçilebildiğini, özellikle dosya yüklemesinin (FormData `{uri,name,type}` + openapi-fetch + 401 yenileme kopyası) cihazda çalıştığını doğrula. Sorun yoksa durum Tamamlandı. · Açık sorular / engeller: yasal metin adresleri (`cvnebakalim.com/aydinlatma/` …) site yayına girince açılır. · Branch: burak/mobil-ekranlar-1
+- **Devam notu (14.12.2026):** Yapılan: ekranların tamamı `main`'de (#161 ve sonrası; kayıtta açık rıza yok, karar #45). #269 (`burak/mobil-dayaniklilik`) CV yüklemesini Expo SDK 58'in `fetch`'iyle uyumlu yapıyor (`src/analysis/uploadForm.ts`; eski `{uri,name,type}` parçası reddediliyordu), zaman aşımı, ağ hatası ve hata ekranını ekliyor; testleri `npm test`. · Sıradaki adım: #269 birleşince Android emülatöründe (karar #46) uçtan uca deneme: kayıt → giriş → PDF seç → yükle → bekleme → sonuç/hata; yüklemeden sonra önbellek kopyasının silindiğini ve 401'den sonra yüklemenin yenilendiğini doğrula. Sorun yoksa durum Tamamlandı. · Açık sorular / engeller: #269'a Anıl'ın onayı; bu bilgisayarda Android SDK/emülatör kurulu değil. · Branch: burak/mobil-dayaniklilik
 
 ---
 
@@ -202,12 +202,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-056 · Çıkarım performans optimizasyonu
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 14.12.2026 – 20.12.2026 · **Öncelik:** P0 · **Efor:** 10 saat · **Alan:** AI / NLP
 - **Bağımlılık:** T-055
 - **Destek:** Ataberk
 - **Çıktı:** Performans notu
 - **Kabul kriteri:** Modeli bellekte tutma (keep_alive), num_ctx sınırlama, prompt kısaltma, aynı CV hash + pozisyon için sonuç önbelleği. Hedef analiz süresi p95 < 120 sn (CPU) / < 30 sn (GPU).
+- **Devam notu (10.12.2026):** Yapılan (kod kısmı bitti, PR'a hazır): `keep_alive` 30 dk (`OLLAMA_KEEP_ALIVE`), `num_ctx` iki çağrıda ortak 8192, `num_predict` çıkarım 1024 / öneri 512; öneri LLM'i yetkinlik başına 1 seçim + gerekçe, aday 8 → 5 (öneri CPU'da 18–128 → 48 sn); çıkarım prompt'u `skill_extraction:v3` (`years` yok, çıktı %27 kısa). Ölçüm ve gerekçeler `ai/eval/performans.md`, betik `ai/eval/scripts/llm_olcum.py`. 10.12: main (seviye süre kuralı #235, ad maskeleme #236) birleştirildi; 50 CV'de F1 0,88, seviye %72, LLM 50/50 yanıt verdi. Gerçek modelle golden test artık LLM hatasında düşüyor (önce Ollama kapalıyken de geçiyordu). `burak/sizma-testi` (#234) ile `ai/extraction/llm.py` ve testinin import listesinde küçük çakışma: ikinci birleşen dalda iki taraf da korunur. · Sıradaki adım: (1) production PC'de `python eval/scripts/llm_olcum.py --cpu --soguk` + gerçek veritabanıyla bir analiz, p95 < 120 sn kontrolü (Ataberk'le); (2) sonuç önbelleği backend'de (Anıl; öneri `performans.md`'de); ikisi bitince durum Tamamlandı. · Açık sorular / engeller: production PC ölçümü Ataberk'e, önbellek Anıl'ın klasörüne bağlı. · Branch: burak/cikarim-performans
 
 ### T-062 · Mobil ekranlar — sonuç panosu, kaynaklar, profil
 
@@ -215,9 +216,11 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Tarih:** 14.12.2026 – 20.12.2026 · **Öncelik:** P0 · **Efor:** 12 saat · **Alan:** Mobil
 - **Bağımlılık:** T-061, T-048 (Anıl)
 - **Destek:** Anıl
-- **Çıktı:** Android AAB
+- **Çıktı:** Android emülatöründe (Expo) uçtan uca çalışan uygulama (karar #46)
 - **Kabul kriteri:** Sonuç panosu, kaynak detayı, geçmiş analizler, profil ve hesap silme; Android AAB üretimi (EAS Build).
-- **Devam notu (27.11.2026):** Yapılan: `mobile/src/analysis/ResultView.tsx` (uyum puanı, bulunanlar, talep oranlı eksikler, kaynaklar, geri bildirim, ilan/YouTube atfı), `screens/ResourceScreen.tsx` (kaynak detayı, tarayıcıda açma), `HistoryScreen.tsx` (20'şer sayfalama, aşağı çekip yenileme, onaylı silme), `ProfileScreen.tsx` (ad ve hedef pozisyon, onaylar + açık rızayı geri alma/verme, şifreyle hesap silme → giriş ekranına bilgiyle dönüş). Metinler ve kurallar web ile aynı; typecheck, lint, `expo-doctor` (20/20) ve `expo export --platform android` temiz. 27.11: main (T-061 #161, T-048) birleştirildi; API tipleri güncel (`gen:api` fark yok), typecheck/lint/export yine temiz. İlan kaynağı atfı (go-live #40) `ResultView`'da. · Sıradaki adım: (1) T-061 ile birlikte Android cihazda uçtan uca deneme; (2) AAB: Expo hesabıyla `npx eas-cli login`, `eas init` (proje kimliği `app.json`'a yazılır, commit'lenir), `npx eas-cli build -p android --profile production` → AAB indirilir; sonra durum Tamamlandı. · Açık sorular / engeller: Expo hesabı ekipçe açılmalı (kimin hesabı, Play Console ile aynı mı); verileri indirme mobilde yok, web'e yönlendiriliyor (gerekirse expo-sharing ile eklenir). · Branch: burak/mobil-ekranlar-2
+- **Not (06.12.2026):** Karar #46 (Burak onayladı): mobil uygulama mağazaya çıkmıyor; kabul kriterindeki "Android AAB üretimi (EAS Build)" maddesi kalktı, yerine uygulamanın Android emülatöründe (Expo) uçtan uca çalıştırılması gelir. Expo hesabı ve `eas init` gerekmez.
+- **Not (06.12.2026):** Karar #45'e uyum (`burak/mobil-acik-riza`, #209'dan sonra birleşir): kayıtta açık rıza istenmiyor, profildeki açık rıza ver/geri al düğmeleri ve `CONSENT_WITHDRAWN` ipucu kalktı, onay sürümü `2026-12`, API tipleri #209'un şemasından.
+- **Devam notu (14.12.2026):** Yapılan: sonuç panosu (`src/analysis/ResultView.tsx`), kaynak detayı, geçmiş (sayfalama, silme), profil ve hesap silme `main`'de; #269 bu ekranların hata ve yükleme durumlarını iyileştiriyor. · Sıradaki adım: T-061 ile aynı emülatör denemesinde sonuç → kaynak → geçmiş → profil → hesap silme akışı; sorun yoksa durum Tamamlandı (AAB ve Expo hesabı gerekmez, karar #46). · Açık sorular / engeller: emülatör kurulumu; verileri indirme mobilde yok, web'e yönlendiriliyor. · Branch: burak/mobil-dayaniklilik
 
 ### T-074 · Prompt injection koruması ve çıktı doğrulama
 
@@ -241,12 +244,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-073 · Temel sızma testi
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 21.12.2026 – 27.12.2026 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Güvenlik & KVKK
 - **Bağımlılık:** T-064 (Ataberk)
 - **Destek:** Ataberk
 - **Çıktı:** Sızma testi raporu
 - **Kabul kriteri:** OWASP ZAP baseline; manuel: başkasının analizine erişim (IDOR), kötü amaçlı PDF yükleme, aşırı büyük dosya, JWT manipülasyonu, CV içine gömülü prompt injection.
+- **Not (06.12.2026):** Rapor `ai/eval/sizma-testi.md`; kötü amaçlı PDF testleri `ai/tests/parsing/test_malicious_pdf.py`. Düzeltilen 3 bulgu: sıkıştırma bombası ve kelime yığını (PyMuPDF ön ölçümü, `MAX_CONTENT_BYTES` 10 MB / `MAX_TEXT_CHARS` 50 bin → `PDF_TOO_LARGE`), LLM penceresini aşan metin (`MAX_LLM_CHARS` 16 bin, ölçüldü 5.664 token). IDOR ve JWT backend testleriyle karşılanıyor (raporda liste). **OWASP ZAP baseline Ataberk'e devredildi** (Burak'ın dizüstünde Docker yok; komut ve hedefler raporun "Kalan" bölümünde); bulgular rapora eklenir.
 
 ### T-081 · Model kartı ve sınırlılıklar
 
@@ -273,7 +277,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-077 · iOS TestFlight (v1.1 hazırlığı)
 
-- **Durum:** Yapılacak
+- **Durum:** İptal (karar #46: mobil uygulama mağazaya çıkmıyor, bilgisayarda çalıştırılarak gösteriliyor)
 - **Tarih:** 04.01.2027 – 10.01.2027 · **Öncelik:** P2 · **Efor:** 6 saat · **Alan:** Mobil
 - **Bağımlılık:** T-062
 - **Destek:** Anıl
@@ -288,6 +292,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** —
 - **Çıktı:** prompt v-next + eval sonucu
 - **Kabul kriteri:** Kullanıcı puanları düşük analizler incelendi; eşik ve prompt güncellendi; değerlendirme yeniden koşturuldu (F1 düşmedi).
+- **Not (06.12.2026):** Hazırlık: geri bildirim dışa aktarma sorgusu (`ai/eval/feedback/export.sql`, salt okunur, kimlik/hash almaz) ve rapor betiği (`ai/eval/scripts/geri_bildirim.py`: puan dağılımı, pozisyon/prompt kırılımı, düşük puanla sık geçen eksik yetkinlik/kaynak/sağlayıcı, maskelenmiş yorumlar). Beta (T-082) geri bildirimi gelince: Ataberk sorguyu çalıştırır, rapor üretilir, ayarlar yapılır. Adımlar: `ai/eval/feedback/README.md`.
 
 ---
 
@@ -311,3 +316,4 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Ataberk, Anıl
 - **Çıktı:** Smoke test kaydı
 - **Kabul kriteri:** Gerçek hesapla: kayıt → CV yükle → sonuç → kaynak → hesap sil. Web, Windows, macOS, Android ayrı ayrı.
+- **Not (06.12.2026):** Karar #46: Android denemesi mağaza sürümüyle değil, Android emülatöründe (Expo) canlı backend'e karşı yapılır.

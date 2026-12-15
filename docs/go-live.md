@@ -136,13 +136,13 @@ Sorumlusu Anıl olan maddeler, Ataberk'in tablosuyla aynı amaçla. Kutular işa
 | 28 Electron kurulumu | Kısmen | Windows: kurulum dosyası (0.1.0, 121 MB) 19.11'de geliştirme bilgisayarında sessiz kurulumla (kullanıcı kapsamı) kurulup kaldırıldı: kurulum 12 sn, kısayollar ve kayıt girdisi oluştu, kurulu uygulama `--smoke` ile açıldı, kaldırma 11 sn ve iz bırakmadı. Kaldırınca oturum klasörünün kalması bulgusu #125'te düzeltildi. Eksik: temiz Windows 10/11 makinesi ve sihirbazın elle tıklanarak denenmesi; macOS (Mac erişimi yok, CI ile derleme önerisi #141) |
 | 29 Otomatik güncelleme | **Engelli** | Repo özel olduğu için Releases dosyaları token'sız indirilemiyor; yayın yeri önerisi karar #36. Karar çıkmadan v1.0.0 → v1.0.1 testi yapılamaz |
 | 41 ★ Play kapalı testi | Başlamadı | 21.12.2026'da en az 12 testçiyle başlamalı (T-076); testçiler beta listesinden (`docs/uat/beta-uat-plani.md`) |
-| 47 Destek e-postası, hata bildirme | Kısmen | Web ve masaüstünde "Hata bildir" bağlantısı `iletisim@cvnebakalim.com` adresine e-posta açıyor (#124). Adresin posta alıp almadığı ve gelen kutusunu kimin okuyacağı belirlenmedi |
+| 47 Destek e-postası, hata bildirme | Kısmen | Web ve masaüstünde "Hata bildir" bağlantısı `iletisim@cvnebakalim.com` adresine e-posta açıyor (#124). Adresin posta alıp almadığı ve gelen kutusunu kimin okuyacağı belirlenmedi. 14.12: `cvnebakalim.com` için MX kaydı yok (1.1.1.1 ve 8.8.8.8), yani `iletisim@` ve yasal sayfalardaki `kvkk@` adreslerine posta ulaşmaz; Cloudflare Email Routing ile yönlendirme gerekli (Ataberk, T-065 notu) |
 
 ### Kuru çalıştırma (24.11.2026, Ataberk, T-091)
 
 Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk olan maddeler ölçüldü; diğerlerinde repodaki ve production'daki kanıt kontrol edildi, sahibinin ön kontrolü varsa ona atıf yapıldı. Kutular **işaretlenmedi**. ★ = kritik.
 
-**Özet:** 46 madde (#20, #22, #48 ve karar #46 ile #41–#43 iptal, sayılmaz). **Uygun 23 · Kısmen 17 · Değil 3 · Ölçülemedi / henüz zamanı değil 3** (27.11: #3 ve #21 Kısmen → Uygun; 28.11: #18 Ölçülemedi → Uygun, #44 Kısmen → Uygun, #48 iptal; 03.12: #36 Değil → Kısmen, #46 Değil → Uygun; 05.12: #2 Kısmen → Uygun; 06.12: #41, #42, #43 iptal (karar #46, mobil uygulama mağazaya çıkmıyor), #52 Değil → Uygun (Anıl'ın 06.12 güncellemesi)). Kritik maddelerden 2'si **Değil**: #25 ve #30. İkisi de analiz işçisinin production'da olmamasından kaynaklanıyor (T-057; işçi imajı `ai/Dockerfile` #176 ile main'de, production'a alınması bekleniyor).
+**Özet:** 46 madde (#20, #22, #48 ve karar #46 ile #41–#43 iptal, sayılmaz). **Uygun 23 · Kısmen 17 · Değil 3 · Ölçülemedi / henüz zamanı değil 3** (27.11: #3 ve #21 Kısmen → Uygun; 28.11: #18 Ölçülemedi → Uygun, #44 Kısmen → Uygun, #48 iptal; 03.12: #36 Değil → Kısmen, #46 Değil → Uygun; 05.12: #2 Kısmen → Uygun; 06.12: #41, #42, #43 iptal (karar #46, mobil uygulama mağazaya çıkmıyor), #52 Değil → Uygun (Anıl'ın 06.12 güncellemesi); 12.12: tablo satırları #25, #29, #41–#43, #52 güncel duruma getirildi, sayılar değişmedi). Kritik maddelerden 2'si **Değil**: #25 ve #30. İkisi de analiz işçisinin production'da olmamasından kaynaklanıyor (T-057; işçi imajı `ai/Dockerfile` #176 ile main'de, production'a alınması bekleniyor).
 
 | Madde | Sorumlu | Durum | Kanıt / eksik (24.11.2026) |
 |---|---|---|---|
@@ -153,7 +153,7 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 | 5 Bellek limiti, restart | Ataberk | Uygun | 15 serviste `mem_limit`, `restart: unless-stopped` ve json-file log rotasyonu var |
 | 6 Disk ≥ 40 GB | Ataberk | Uygun | C: 56,2 GB boş (20.11: 67,5 GB; aradaki fark deploy imajları ve vektör imajı) |
 | 51 ★ Sunum düzeni, B planı | Ataberk | Kısmen | B planı 21.11'de denendi (yerel demo ~1 dk). 05.12: telefondan internet paylaşımıyla tünel denendi: kablo çıkarılıp hotspot'a geçilince kesinti olmadı (QUIC bağlantıları yeni ağa taşındı, API 1 dk boyunca 200), kabloya dönüşte 4 bağlantıdan 3'ü ~22 sn'de yeniden kuruldu, istekler aralıksız 200 (`infra/pc/deploy.md` §6). 08.12: B planı düzeninde (127.0.0.1:8100) worker-ai ile uçtan uca analiz prova ortamında denendi: `done`, 159 sn, CORS doğru. Kalan tek iş: sunum haftası Windows güncellemesi ertelemesi (o hafta) |
-| 52 Tanıtım/yasal sayfalar Pages'te | Anıl | Değil | Kök ve `www` için DNS kaydı yok; Pages projesi #71 birleşince açılacak (`infra/landing/README.md`) |
+| 52 Tanıtım/yasal sayfalar Pages'te | Anıl | Uygun | 06.12: Cloudflare Pages'te yayında; 12.12'de `https://cvnebakalim.com/` 200, `www` kök adrese 301 |
 | 7 ★ Repoda sır yok | Ataberk | Uygun | gitleaks tüm geçmiş temiz (23.11 haftalık tarama ve 24.11 `main` push'u); GitHub secret scanning açık uyarı 0 |
 | 8 ★ Kritik/yüksek açık yok | Ataberk | Uygun | 23.11 haftalık taramada pip-audit (backend, ai, scraper), npm audit (web, mobile) ve Trivy (api, worker-data, backup) yeşil. Dependabot'ta 2 orta seviye uyarı (`minimatch`: `mobile/`, `web/desktop/`), kritik/yüksek yok |
 | 9 ★ IDOR | Anıl | Kısmen | Otomatik testler var (Anıl'ın ön kontrolü); production'da iki hesapla elle deneme yok |
@@ -170,11 +170,11 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 | 21 ★ Grafana, 12 kural, dış prob | Ataberk | Uygun | 12 kural yüklü; iç ve dış prob `probe_success=1`. Tünel testi (27.11.2026): `cloudflared` 22:49:38'de durduruldu → alan adı 530, dış prob ~1 dk içinde 0, `DisErisimYok` 22:50:19'da beklemede, 5 dk sonra tetiklendi; iç prob 1 kaldı (yanlışlıkla `ApiHazirDegil` çıkmadı). Tünel 22:59:57'de açıldı → 7 sn'de 200, alarm 55 sn'de kapandı. Kesinti toplam ~10 dk (bilerek) |
 | 23 Grafana panosu | Ataberk | Kısmen | `careerai.json` panosu yüklü (CPU, RAM, disk, kuyruk). Analiz süresi paneli analiz işçisi gelene kadar boş |
 | 24 Loglarda kişisel veri yok | Ataberk | Uygun (örneklem) | Son 72 saatin api ve worker-data loglarında e-posta biçiminde metin 0 satır |
-| 25 ★ Uçtan uca akış production'da | Burak | **Değil** | Production'da analiz işçisi yok: `ai/Dockerfile` (Burak) ve backend'in `analyze_cv`'ye bağlanması (`AiAnalyzer`, Anıl) bekleniyor; sonra `infra/pc/compose.yml`'e `worker-ai` eklenecek (Ataberk) |
+| 25 ★ Uçtan uca akış production'da | Burak | **Değil** | Production'da analiz işçisi yok. 12.12: işçi imajı `ai/Dockerfile` (#176) ve backend bağlantısı (`AiAnalyzer`, `backend/app/services/analyzer.py`) main'de; 08.12'de prova ortamında `worker-ai` ile uçtan uca analiz `done` (#51). Kalan: `infra/pc/compose.yml`'e `worker-ai` eklenip production'a alınması (T-057, Ataberk) |
 | 26 ★ Doğrulama/sıfırlama e-postaları | Anıl | Ölçülmedi | Anıl'ın ön kontrolündeki durum değişmedi |
 | 27 Hata ekranları | Anıl | Uygun (yerel) | Anıl'ın ön kontrolü; production'da analiz hatası ekranları T-057 sonrası |
 | 28 Electron kurulumu | Anıl | Kısmen | Anıl'ın ön kontrolü: temiz Windows ve macOS eksik |
-| 29 Otomatik güncelleme | Anıl | Kısmen | Yayın deposu açıldı (`cvnebakalim-surumler`, public); v1.0.0 → v1.0.1 testi yapılmadı |
+| 29 Otomatik güncelleme | Anıl | Kısmen | Yayın deposu açıldı (`cvnebakalim-surumler`, public). 09.12: Windows'ta 0.9.0 → 0.9.1 doğrulandı (fark indirmesi, kapanışta kurulum, yeniden açılışta güncel; T-059). macOS'ta denenemedi (Mac erişimi yok; imzasız uygulamada güncelleme elle `.dmg` ile, `docs/kurulum/masaustu-kurulum.md`). v1.0.0 → v1.0.1 testi yapılmadı |
 | 30 ★ F1 ≥ 0,80, öneri puanı ≥ 4,0 | Burak | **Değil** | `ai/eval/report.md` yok; ölçüm raporu bekleniyor |
 | 31 ★ Uydurma link yok | Burak | Kısmen | Golden testler birleşti (#160); production'da 100 analiz örneklemi analiz olmadığı için yapılamaz |
 | 32 Analiz p95 < 120 sn | Burak | **Değil** | 08.12.2026 (T-072, prova ortamı, production kopyası): işleme süresi her analizde ~160 sn = zincirin 165 sn bütçesi. Tek analizde yük yokken: çıkarım LLM'i 90 sn sınırında zaman aşımı (v1 sözlük sonucu), öneri LLM'i 58 sn, toplam 149 sn. Ollama GTX 1650'de %64 CPU. Yükte kuyrukta bekleme ayrıca 8–25 dk (`tests/yuk/README.md`). LLM bütçesi/model düzeltmesi Burak'ta |
@@ -186,9 +186,9 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 | 38 ★ Hesap silme, dışa aktarma | Anıl | Kısmen | E2E testinde hesap silme var (#166 ile React Router 7 sonrası düzeltildi); production'da test hesabıyla deneme yok |
 | 39 Veri ihlali prosedürü | Burak | Uygun | `docs/runbook/operasyon.md` §6: ilk adımlar ≤ 1 saat, KVK Kurulu'na ≤ 72 saat |
 | 40 İlan kaynaklarının koşulları | Ataberk | Uygun | Production'daki 6 kaynak (Hacker News, Himalayas, Remote OK, Remotive, Jobicy, Arbeitnow) `scraper/kaynak-uygunluk.md`'de ✅. Arbeitnow ve Jobicy kaynak atfı istiyor: web'de `SourceAttribution.tsx` var; mobilde de olmalı (Burak) |
-| 41 ★ Play kapalı testi | Anıl | **Değil** (zamanı gelmedi) | 21.12.2026'da başlayacak (T-076) |
-| 42 Play formları | Anıl | Henüz zamanı değil | Gizlilik URL'si #36'ya bağlı |
-| 43 Mağaza görselleri | Anıl | Henüz zamanı değil | — |
+| 41 ★ Play kapalı testi | Anıl | **İptal (karar #46)** | Mobil uygulama mağazaya çıkmıyor; T-076 iptal |
+| 42 Play formları | Anıl | **İptal (karar #46)** | — |
+| 43 Mağaza görselleri | Anıl | **İptal (karar #46)** | — |
 | 44 Runbook güncel, herkes okudu | Ataberk | Uygun | `docs/runbook/operasyon.md` ve `felaket-kurtarma.md` güncel; Burak ve Anıl okuduklarını 28.11.2026'da ekip kanalında onayladı |
 | 45 README, API, mimari, model kartı | Anıl | Kısmen | README, `docs/mimari.md` ve ADR'ler (T-079) var; model kartı yok (Burak) |
 | 46 Kullanıcı rehberi / SSS | Anıl | Uygun | 03.12: tanıtım sayfası `https://cvnebakalim.com/` yayında; SSS'de imzasız kurulum uyarısı maddesi ve `/kurulum/` rehberine bağlantı var |
@@ -204,11 +204,12 @@ Sorumlusu Anıl olan maddelerde kuru çalıştırmadan sonra değişenler. Kutul
 
 | Madde | Durum | Kanıt / eksik |
 |---|---|---|
-| 52 Tanıtım/yasal sayfalar Pages'te | Uygun (taslak bandı hariç) | 06.12'de `api.cvnebakalim.com/api/v1/health` 530 dönerken (PC/tünel kapalı) `cvnebakalim.com/kurulum/`, `/gizlilik/` ve `/hesap-silme/` 200 döndü. Sayfalardaki "Taslak" bandı #209 birleşip Pages yeniden yayımlayınca kalkar |
+| 52 Tanıtım/yasal sayfalar Pages'te | Uygun | 06.12'de `api.cvnebakalim.com/api/v1/health` 530 dönerken (PC/tünel kapalı) `cvnebakalim.com/kurulum/`, `/gizlilik/` ve `/hesap-silme/` 200 döndü. 14.12'de API yine 530 iken kök, `/aydinlatma/`, `/gizlilik/`, `/kullanim-kosullari/`, `/hesap-silme/` ve `/kurulum/` 200 döndü; "Taslak" bandı kalktı (#209) |
 | 45 README, API, mimari, model kartı | Kısmen → Uygun'a yakın | Model kartı birleşti (`docs/model-card.md`, #218). README ve API listesinin son hali T-092'de (kod dondurma) bir kez daha karşılaştırılacak |
 | 28 Electron kurulumu | Kısmen | macOS kurulum dosyası artık CI'da derleniyor (`.github/workflows/desktop.yml`, #212: Windows NSIS + macOS dmg/zip, `--smoke` testi, SHA256SUMS). Temiz Windows ve macOS'ta kurulum denemesi yok |
 | 29 Otomatik güncelleme | Kısmen | Karar #36 ile sürüm deposu (`cvnebakalim-surumler`) public; ilk yayın v1.0.0-rc ile, v1.0.0 → v1.0.1 testi ondan sonra |
 | 41, 42, 43 Play Store | İptal | Karar #46: mobil uygulama mağazaya çıkmıyor, bilgisayarda çalıştırılarak gösteriliyor |
+| 9, 10, 11, 12, 38 Production denemeleri | Kısmen (araç hazır, 15.12) | `backend/scripts/canli_dogrulama.py` production API'sinde iki test hesabıyla (`CANLI_A_*`, `CANLI_B_*` ortam değişkenleri) IDOR'u, kötü dosya setini (PDF olmayan, imzasız, bozuk, şifreli, 6 sayfa, 5 MB üstü), giriş sınırını (429 + Retry-After), güvenlik başlıklarını, CORS'u (`app://careerai`, `https://app.cvnebakalim.com`, izinsiz origin) ve veri dışa aktarımını dener; hesap silmez. Production API açılınca (T-057) çalıştırılıp bu satırlar güncellenecek. securityheaders.com ve hesap silmenin elle denemesi ayrıca |
 
 ## Hizmet seviyesi hedefleri (SLO)
 

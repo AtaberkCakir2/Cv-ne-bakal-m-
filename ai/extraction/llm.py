@@ -12,6 +12,8 @@ Birleştirme kuralları:
   v1'de olmayan taksonomi yetkinliği alınmaz: ya v1 kuralı onu bilerek eledi ("Go öğrenmek istiyorum"), ya metinde yok.
 - Taksonomide olmayan yetkinlik `verified=False` (doğrulanmamış) eklenir, ama sadece adı metinde geçiyorsa
   (halüsinasyon filtresi: metinde olmayan ad atılır).
+- Doğrulanmamış ad yetkinliğe benzemeli (`extraction.unverified`): şehir, tarih, firma, unvan, başlık, yarım cümle ve
+  sadece istek/yokluk cümlesinde ya da ders listesinde geçen ad atılır. En çok `MAX_UNVERIFIED` tane tutulur.
 - LLM çalışmazsa (zaman aşımı, bozuk yanıt) v1 sonucu döner; `llm_error` hata kodunu taşır.
 - Seviye sırası: CV'de yazılı ifade (v1: "Python (ileri düzey)") > deneyim süresi ve yeri (kodla,
   `extraction.experience`: ≥ 3 yıl iş → advanced, 1–3 yıl → intermediate, sadece proje/eğitimde → beginner) > LLM'in
@@ -35,6 +37,7 @@ Prompt ve modelin metni/çıktısı loglanmaz; sadece sayılar loglanabilir.
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
@@ -50,6 +53,7 @@ from pydantic import BaseModel, BeforeValidator, ValidationError
 from extraction.experience import evidence, evidence_level
 from extraction.extract import ExtractedSkill, Level, extract_skills
 from extraction.taxonomy import Lang, Matcher, Skill, default_matcher, fold
+from extraction.unverified import claimed, looks_like_skill
 from prompts import ModelInfo, Prompt, get_prompt, model_info
 
 DEFAULT_URL = "http://127.0.0.1:11434"
@@ -58,8 +62,24 @@ TEMPERATURE = 0.1
 SEED = 42  # tekrarlanabilirlik; ikinci denemede SEED + 1
 # Analiz işçisi kapanırken 200 sn bekliyor (docker-compose worker-analysis); tek çağrı bunun altında kalmalı.
 TIMEOUT_SECONDS = 150
+# Bağlam penceresi (T-056 ölçümü): tek sayfalık CV + prompt ~800 token, ama 5 sayfalık yoğun CV ~6–7 bin token
+# olabilir; pencere aşılırsa Ollama girdinin başını (sistem prompt'unu) sessizce keser. Öneri çağrısı da aynı değeri
+# kullanır (recommendation.recommend): farklı num_ctx her çağrıda modeli yeniden yükletir.
 NUM_CTX = 8192
+# LLM'e giden CV metninin üst sınırı (T-073). Pencere aşılırsa Ollama baştan keser ve sistem prompt'u (enjeksiyon
+# koruması dahil) sessizce düşer. Ölçüldü (llama3.1:8b, sentetik Türkçe CV'ler): 16 bin karakter + sistem prompt'u
+# 5.664 token (~2,8 karakter/token); 1024 token çıktıyla 8192'ye sığar. Kesilen kısım LLM'e gitmez ama v1 (sözlük)
+# metnin tamamını okur.
+MAX_LLM_CHARS = 16_000
+# Çıktı sınırı: ölçülen en uzun çıkarım yanıtı 413 token. Model takılıp durmadan üretirse zaman aşımına kadar
+# beklenmez; yarım JSON şemaya uymaz ve v1 sonucuna düşülür.
+NUM_PREDICT = 1024
+# Model çağrılar arasında bellekte kalsın: CPU'da yeniden yükleme her analize eklenir (T-056). Ollama varsayılanı 5 dk.
+# `OLLAMA_KEEP_ALIVE` ile değiştirilir (ör. "-1" hep bellekte, "0" hemen boşalt).
+DEFAULT_KEEP_ALIVE = "30m"
 LEVELS: tuple[Level, ...] = ("beginner", "intermediate", "advanced", "unknown")
+# `years` istenmez (prompt skill_extraction:v3, T-056): sonuca girmiyordu ve CPU'da çıktının ~%27'siydi. Yıl, v1'in
+# metinden okuduğu değerdir; yanıtta yine de `years` gelirse (eski prompt) okunur.
 SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -70,9 +90,8 @@ SCHEMA: dict[str, Any] = {
                 "properties": {
                     "skill": {"type": "string"},
                     "level": {"type": "string", "enum": list(LEVELS)},
-                    "years": {"type": ["integer", "null"]},
                 },
-                "required": ["skill", "level", "years"],
+                "required": ["skill", "level"],
             },
         }
     },
@@ -85,12 +104,19 @@ _MAX_CONFIDENCE = 0.99
 _UNVERIFIED_CONFIDENCE = 0.3
 _MAX_NAME_LEN = 60
 _MAX_YEARS = 50
+MAX_UNVERIFIED = 15  # sonuç listesini doğrulanmamış adlar doldurmasın
 ATTEMPTS = 2  # bozuk yanıtta toplam deneme (T-074)
 _DATA_OPEN, _DATA_CLOSE = "<cv>", "</cv>"
 # Metnin veri bloğundan çıkmasını sağlayabilecek diziler: etiket taklidi ve sohbet şablonu belirteçleri.
 _BREAKOUT = re.compile(r"<\s*/?\s*cv\s*>|<\|[^|<>]{0,40}\|>", re.IGNORECASE)
 # Görünmez karakterler (NFKC bunları silmez): taklidin arasına konup filtreyi atlatmasın (#158 incelemesi).
 _INVISIBLE = re.compile("[\u00ad\u200b-\u200f\u2060-\u2064\ufeff]")
+# Adın sonundaki sürüm, ek ve tür sözü: "Python 3.11", "REST API'leri", "REST APIs", "Go programlama dili".
+_NAME_TAIL = re.compile(
+    r"(?:\s+v?\d+(?:\.\d+)*(?:\+|\.x)?|['’][^\W\d_]+|(?<=\bAPI)s|\s+(?:programlama\s+dili|programming\s+language|framework(?:ü)?))$",
+    re.IGNORECASE,
+)
+_NAME_LEVEL = re.compile(r"^(?:temel|orta|ileri|basic|intermediate|advanced)\s+(?:düzey\s+|seviye\s+)?", re.IGNORECASE)
 _SPLIT = re.compile(r"\s*(?:/|&|,|\+| ve | and )\s*")
 
 LlmErrorCode = Literal["LLM_TIMEOUT", "INTERNAL"]
@@ -137,6 +163,12 @@ class ExtractionResult:
         ]
 
 
+def keep_alive() -> str | int:
+    """Ollama `keep_alive`: "30m" gibi süre ya da saniye (-1: hep bellekte, 0: hemen boşalt)."""
+    value = os.environ.get("OLLAMA_KEEP_ALIVE", "").strip() or DEFAULT_KEEP_ALIVE
+    return int(value) if value.lstrip("-").isdigit() else value
+
+
 def ollama_transport(url: str | None = None, timeout: float = TIMEOUT_SECONDS) -> Transport:
     base = (url or os.environ.get("OLLAMA_URL") or DEFAULT_URL).rstrip("/")
     if not base.startswith(("http://", "https://")):
@@ -155,7 +187,8 @@ def ollama_transport(url: str | None = None, timeout: float = TIMEOUT_SECONDS) -
             # Yanıt gövdesi ve hata ayrıntısı loglanmaz: içinde CV parçası olabilir.
             code: LlmErrorCode = "LLM_TIMEOUT" if isinstance(e.reason, TimeoutError) else "INTERNAL"
             raise LlmError(code) from None
-        except (OSError, ValueError):
+        except (OSError, ValueError, http.client.HTTPException):
+            # HTTPException: bağlantı yanıtın ortasında koptu (IncompleteRead) vb.; v1 yedeğine düşülür.
             raise LlmError("INTERNAL") from None
         return data
 
@@ -201,8 +234,13 @@ class LlmResponse(BaseModel):
 
 
 def as_data(text: str) -> str:
-    """CV metnini veri bloğuna koyar; bloğu kapatabilecek etiket ve sohbet belirteçleri silinir (T-074)."""
-    return f"{_DATA_OPEN}\n{_BREAKOUT.sub(' ', _INVISIBLE.sub('', text))}\n{_DATA_CLOSE}"
+    """CV metnini veri bloğuna koyar; bloğu kapatabilecek etiket ve sohbet belirteçleri silinir (T-074).
+    `MAX_LLM_CHARS`'tan uzun metin kelime sınırından kesilir (T-073)."""
+    clean = _BREAKOUT.sub(" ", _INVISIBLE.sub("", text))
+    if len(clean) > MAX_LLM_CHARS:
+        cut = clean.rfind(" ", 0, MAX_LLM_CHARS)
+        clean = clean[: cut if cut > 0 else MAX_LLM_CHARS]
+    return f"{_DATA_OPEN}\n{clean}\n{_DATA_CLOSE}"
 
 
 def llm_skills(text: str, transport: Transport, *, model: str, prompt: Prompt) -> list[LlmSkill]:
@@ -216,15 +254,26 @@ def llm_skills(text: str, transport: Transport, *, model: str, prompt: Prompt) -
         "messages": [{"role": "system", "content": prompt.text}, {"role": "user", "content": as_data(text)}],
         "stream": False,
         "format": SCHEMA,
-        "options": {"temperature": TEMPERATURE, "seed": SEED, "num_ctx": NUM_CTX},
+        "keep_alive": keep_alive(),
+        "options": {"temperature": TEMPERATURE, "seed": SEED, "num_ctx": NUM_CTX, "num_predict": NUM_PREDICT},
     }
     for attempt in range(ATTEMPTS):
         response = transport({**body, "options": {**body["options"], "seed": SEED + attempt}})
         try:
-            return LlmResponse.model_validate_json(response["message"]["content"]).items()
+            content = response["message"]["content"]
+            if response.get("done_reason") == "length":
+                content = _close_list(content)
+            return LlmResponse.model_validate_json(content).items()
         except (KeyError, TypeError, ValueError):  # ValidationError da ValueError'dır
             continue
     raise LlmError("INTERNAL")
+
+
+def _close_list(content: str) -> str:
+    """Çıktı sınırına (`NUM_PREDICT`) takılıp yarıda kesilen yanıt: tamamlanmış öğeler kalır, son yarım öğe atılır.
+    Aynı uzun yanıtı ikinci kez beklemekten (CPU'da ~2 dk) ve sonra v1'e düşmekten iyidir."""
+    end = content.rfind("}")
+    return content[: end + 1] + "]}" if end >= 0 and not content.rstrip().endswith("]}") else content
 
 
 def merge(text: str, v1: list[ExtractedSkill], llm: list[LlmSkill], matcher: Matcher) -> tuple[list[MergedSkill], int]:
@@ -239,8 +288,16 @@ def merge(text: str, v1: list[ExtractedSkill], llm: list[LlmSkill], matcher: Mat
         skills = _to_taxonomy(item.name, matcher)
         if skills is None:
             key = fold(item.name, "tr")
-            if key in unverified or not _appears(key, folded_text) or "[" in item.name:
-                rejected += key not in unverified
+            if key in unverified:
+                continue
+            if (
+                "[" in item.name
+                or len(unverified) >= MAX_UNVERIFIED
+                or not _appears(key, folded_text)
+                or not looks_like_skill(item.name)
+                or not claimed(text, key)
+            ):
+                rejected += 1
                 continue
             unverified[key] = MergedSkill(
                 item.name, None, item.level, item.years, _UNVERIFIED_CONFIDENCE, verified=False, source="llm"
@@ -305,7 +362,7 @@ def apply_evidence_levels(
 
 def _to_taxonomy(name: str, matcher: Matcher) -> list[Skill] | None:
     """Adın tamamı bir taksonomi adı/eş anlamlısıysa o yetkinlik; "Git & GitHub" gibi birleşikler parçalanır."""
-    whole = _exact(name, matcher)
+    whole = _exact(name, matcher) or _exact(_NAME_TAIL.sub("", _NAME_LEVEL.sub("", name)), matcher)
     if whole is not None:
         return [whole]
     parts = [p for p in _SPLIT.split(name) if p.strip()]
