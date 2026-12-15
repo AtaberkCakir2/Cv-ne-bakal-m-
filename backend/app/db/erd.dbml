@@ -6,7 +6,8 @@
 // - PK: kullanıcıya ait / dışarıya id'si açılan kişisel tablolar uuid; katalog ve yüksek hacimli
 //   tablolar identity (contracts/ içindeki job_posting.id ve resource_id integer olduğu için).
 // - Her tabloda created_at / updated_at (audit_logs sadece created_at: değiştirilemez kayıt).
-// - Soft delete: users ve analyses deleted_at (30 gün sonra kalıcı silme işi). Katalog tabloları is_active.
+// - Silme anında ve kalıcı (#214); users ve analyses deleted_at sadece eski kurala göre bekleyen satırlar için
+//   (günlük iş hemen siler). Katalog tabloları is_active.
 // - CV dosyası ve ham CV metni hiçbir tabloda yok; sadece cv_sha256 ve cv_pages.
 // - role_skill_stats tablo değil materialized view (3NF); tanımı docs/veritabani.md içinde.
 
@@ -122,7 +123,7 @@ Table users {
   is_verified boolean [not null, default: false]
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]
-  deleted_at timestamptz [note: 'Soft delete; 30 gün sonra kalıcı silinir']
+  deleted_at timestamptz [note: 'Eski kural (#214 öncesi); dolu satırı günlük iş hemen siler']
 }
 
 Table refresh_tokens {
@@ -313,7 +314,7 @@ Table analyses {
   completed_at timestamptz
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]
-  deleted_at timestamptz [note: 'Soft delete; 30 gün sonra kalıcı silinir']
+  deleted_at timestamptz [note: 'Eski kural (#214 öncesi); dolu satırı günlük iş hemen siler']
 
   indexes {
     (user_id, created_at)

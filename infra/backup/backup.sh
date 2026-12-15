@@ -32,6 +32,13 @@ restic backup --quiet --host careerai-pc --tag "$TAG" --tag postgres \
 log "Eski yedekler temizleniyor (7 günlük + 4 haftalık)"
 restic forget --quiet --tag "$TAG" --group-by host,tags --keep-daily 7 --keep-weekly 4 --prune
 
+# deploy.sh'in PC'de bıraktığı dökümler (compose.yml: ~/careerai-yedek → /deploy-dumps). Deploy seyrekleşince
+# kendiliğinden silinmezlerdi; silinen hesapların verisi yasal metinlerdeki süreden uzun kalmasın (#214).
+if [[ -d /deploy-dumps ]]; then
+  find /deploy-dumps -maxdepth 1 -name 'deploy-*.dump' -mmin +$(( ${DUMP_KEEP_DAYS:-7} * 1440 )) -print -delete \
+    | sed 's/^/Eski deploy dökümü silindi: /' || log "Deploy dökümleri temizlenemedi"
+fi
+
 # Haftada bir depodaki verinin %10'u okunup doğrulanır; bozulma geri yükleme gününe kalmasın.
 # Sabit gün yerine son kontrolün tarihine bakılır: PC o gün kapalıysa kontrol atlanmaz, sonraki yedekte yapılır.
 mkdir -p "$STATE_DIR"

@@ -75,7 +75,7 @@ git fetch --tags origin
 bash infra/pc/deploy.sh v1.0.0
 ```
 
-Betik sırayla: imajları çeker → postgres/redis/ollama'yı başlatır → veri tabanı dökümü alır (`~/careerai-yedek`, son 5) → `alembic upgrade head` (sahip rolle) → uygulama ve izleme rollerini kurar → servisleri yeniler → `/health/ready` ile kontrol eder → Ollama modelini pipeline'ın ayarlarıyla belleğe alır (ilk analiz soğuk yüklemeye takılmasın). Bir adım başarısız olursa önceki imajlara döner ve hata koduyla çıkar. Migration geri alınmaz; gerekirse döküm `pg_restore` ile yüklenir.
+Betik sırayla: imajları çeker → postgres/redis/ollama'yı başlatır → veri tabanı dökümü alır (`~/careerai-yedek`; en fazla son 5 ve 7 gün, eskileri gece `backup` konteyneri de siler) → `alembic upgrade head` (sahip rolle) → uygulama ve izleme rollerini kurar → servisleri yeniler → `/health/ready` ile kontrol eder → Ollama modelini pipeline'ın ayarlarıyla belleğe alır (ilk analiz soğuk yüklemeye takılmasın). Bir adım başarısız olursa önceki imajlara döner ve hata koduyla çıkar. Migration geri alınmaz; gerekirse döküm `pg_restore` ile yüklenir.
 
 İlk kurulumda modeli bir kez indirin: `make prod-model` (~5 GB). Yedek deposunu bir kez oluşturun: `make backup-init` (`infra/backup/README.md`).
 
