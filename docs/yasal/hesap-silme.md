@@ -14,9 +14,9 @@ Giriş sayfasındaki **Şifremi unuttum** adımıyla şifrenizi yenileyin, sonra
 
 | Veri | Ne olur |
 |---|---|
-| Hesap bilgileri (e-posta, ad soyad, hedef pozisyon), analiz sonuçları, geri bildirimler, onay kayıtları, oturumlar | Silme isteğinizle hesabınız hemen kapatılır ve kişisel bilgileri anonimleştirilir; 30 gün sonra kalıcı olarak silinir. |
-| İşlem kayıtları (giriş, analiz başlatma gibi) | Hesabınızla bağı kalıcı silmede koparılır; kayıtlar 180 gün sonra silinir. |
-| Şifreli yedekler | Silinen veriler en geç 65 gün içinde yedeklerden de çıkar. |
+| Hesap bilgileri (e-posta, ad soyad, hedef pozisyon), analiz sonuçları, geri bildirimler, onay kayıtları, oturumlar | Silme isteğinizle hemen kalıcı olarak silinir. |
+| İşlem kayıtları (giriş, analiz başlatma gibi) | Hesabınızla bağı silme anında koparılır; kayıtlar 180 gün sonra silinir. |
+| Şifreli yedekler | Silinen veriler en geç 40 gün içinde yedeklerden de çıkar. |
 | CV dosyası ve metni | Zaten hiçbir zaman saklanmaz. |
 
 Ayrıntılar: [Gizlilik Politikası](gizlilik-politikasi.md) ve [Aydınlatma Metni](aydinlatma-metni.md).

@@ -40,11 +40,11 @@ Mobil ve masaüstü uygulamalar aynı bilgileri cihazın güvenli depolamasında
 
 ## Ne kadar saklıyoruz?
 
-Hesabınız açık olduğu sürece. Hesabınızı veya bir analizi sildiğinizde veriler 30 gün sonra kalıcı olarak silinir; şifreli yedeklerden silindiği tarihten itibaren en geç 65 gün içinde çıkar. İşlem kayıtları 180 gün tutulur.
+Hesabınız açık olduğu sürece. Hesabınızı veya bir analizi sildiğinizde veriler hemen kalıcı olarak silinir; şifreli yedeklerden silindiği tarihten itibaren en geç 40 gün içinde çıkar. İşlem kayıtları 180 gün tutulur.
 
 ## Hesabınızı ve verilerinizi silme
 
-Uygulamada **Profil → Hesabını sil**. Ayrıntılar ve uygulamaya giremiyorsanız izleyeceğiniz adım: [Hesap silme](hesap-silme.md). Hesap bilgileri, analizler ve onay kayıtları 30 gün içinde, işlem kayıtları 180 gün içinde, yedekler en geç 65 gün içinde silinir; süreler hesabın kapatıldığı tarihten itibaren işler. Tablo halinde: [Aydınlatma Metni, bölüm 5](aydinlatma-metni.md#5-ne-kadar-süre-saklıyoruz).
+Uygulamada **Profil → Hesabını sil**. Ayrıntılar ve uygulamaya giremiyorsanız izleyeceğiniz adım: [Hesap silme](hesap-silme.md). Hesap bilgileri, analizler ve onay kayıtları hemen, işlem kayıtları 180 gün içinde, yedekler en geç 40 gün içinde silinir; süreler hesabın silindiği tarihten itibaren işler. Tablo halinde: [Aydınlatma Metni, bölüm 5](aydinlatma-metni.md#5-ne-kadar-süre-saklıyoruz).
 
 ## Güvenlik
 
