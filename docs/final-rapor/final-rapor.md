@@ -219,7 +219,7 @@ Analiz işçisi, arka ucun kuyruğundan iş alan ayrı bir Docker imajı olarak 
 paketleri, isim varlığı tanıma ve vektör modelleri derleme sırasında indirilip sabitlenmekte, işçi ağdan model
 indirmeden ve yetkisiz bir kullanıcıyla çalışmaktadır. İmaj boyutu 6,1 GB'tır. [DOLDUR: canlı ortamdaki durum (Ataberk).]
 
-Modülde 879 birim ve entegrasyon testi bulunmaktadır (15.12.2026). Bunlara ek olarak, 10 sentetik özgeçmişin
+Modülde 957 birim ve entegrasyon testi bulunmaktadır (16.12.2026). Bunlara ek olarak, 10 sentetik özgeçmişin
 hattan uçtan uca geçirildiği ve beklenen yetkinlik ile hata kodlarının kontrol edildiği uçtan uca (golden) testler,
 istenirse gerçek dil modeliyle de çalıştırılabilmektedir. Tüm testler, kod stili ve tip denetimi her değişiklik
 isteğinde otomatik olarak çalışmaktadır.
@@ -253,31 +253,31 @@ deneme sonucu (T-061, T-062).]
 
 # 5. DEĞERLENDİRME SONUÇLARI
 
-<!-- Kaynak: ai/eval/report.md (T-055, 15.12.2026 ölçümü: llama3.1:8b, prompt v3, OCR açık, main kodu #276–#278 dahil). Gold ekip kontrolü (T-019) bitince report tekrar çalıştırılıp sayılar teyit edilecek. -->
+<!-- Kaynak: ai/eval/report.md (T-055, 16.12.2026 ölçümü: llama3.1:8b, prompt v3, OCR açık, main kodu #276–#278 ve #290 dahil, akışlı yanıt #293). Gold ekip kontrolü (T-019) bitince report tekrar çalıştırılıp sayılar teyit edilecek. -->
 
 ## 5.1. Yetkinlik Çıkarımı
 
-Yetkinlik çıkarımının sonuçları Tablo X'te verilmiştir. 50 özgeçmişin tamamında F1 0,89 ile hedefin (0,80)
-üzerindedir. Hattın kullandığı taksonomi içi yetkinliklerde F1 0,93'e çıkmaktadır.
+Yetkinlik çıkarımının sonuçları Tablo X'te verilmiştir. 50 özgeçmişin tamamında F1 0,90 ile hedefin (0,80)
+üzerindedir. Hattın kullandığı taksonomi içi yetkinliklerde F1 0,94'e çıkmaktadır.
 
-**Tablo X. Yetkinlik çıkarımı sonuçları (50 sentetik özgeçmiş, 823 gold yetkinlik, 15.12.2026)**
+**Tablo X. Yetkinlik çıkarımı sonuçları (50 sentetik özgeçmiş, 823 gold yetkinlik, 16.12.2026)**
 
 | Kapsam | Özgeçmiş | Kesinlik | Duyarlılık | F1 |
 |---|---|---|---|---|
-| Tüm özgeçmişler | 50 | 0,87 | 0,90 | 0,89 |
-| Metinli PDF'ler | 44 | 0,87 | 0,90 | 0,89 |
-| Taranmış PDF'ler (OCR) | 6 | 0,87 | 0,88 | 0,88 |
-| Metinli, sadece taksonomi içi | 44 | 0,92 | 0,94 | 0,93 |
+| Tüm özgeçmişler | 50 | 0,88 | 0,91 | 0,90 |
+| Metinli PDF'ler | 44 | 0,88 | 0,92 | 0,90 |
+| Taranmış PDF'ler (OCR) | 6 | 0,88 | 0,89 | 0,89 |
+| Metinli, sadece taksonomi içi | 44 | 0,92 | 0,95 | 0,94 |
 
 OCR hatta bağlanmadan önceki ölçümde (27.11.2026) 6 taranmış özgeçmişten yetkinlik çıkmıyordu ve 50 özgeçmişte F1
-0,83'tü. OCR'la bu belgelerde F1 0,88'e ulaşmış, metinli belgelerle aynı düzeye gelmiştir; ancak sentetik taramalar
+0,83'tü. OCR'la bu belgelerde F1 0,89'a ulaşmış, metinli belgelerle aynı düzeye gelmiştir; ancak sentetik taramalar
 temizdir, gerçek ve düşük kaliteli taramalarda sonuç daha düşük olabilir. Sözlük ve dil modelinin birleştirilmesi,
-yalnızca dil modelinin kullanıldığı ön kıyasa göre duyarlılığı 0,70'ten 0,90'a çıkarmıştır (referanslar farklı olduğu için
+yalnızca dil modelinin kullanıldığı ön kıyasa göre duyarlılığı 0,70'ten 0,91'e çıkarmıştır (referanslar farklı olduğu için
 karşılaştırma yaklaşıktır).
 
-Gruplara göre F1 değerleri Türkçe 0,89, İngilizce 0,88; tek sütunlu 0,90, çok sütunlu 0,87; yeni mezun 0,92, stajyer
-0,90, deneyimli 0,85'tir. Çok sütunlu tasarımlarda ve deneyimli profillerde düşüş, yetkinliklerin cümle içinde
-anlatılmasından ve düzen okuma hatalarından kaynaklanmaktadır. İngilizce özgeçmişlerde kesinlik (0,84) Türkçeye
+Gruplara göre F1 değerleri Türkçe 0,90, İngilizce 0,89; tek sütunlu 0,91, çok sütunlu 0,88; yeni mezun 0,93, stajyer
+0,90, deneyimli 0,87'dir. Çok sütunlu tasarımlarda ve deneyimli profillerde düşüş, yetkinliklerin cümle içinde
+anlatılmasından ve düzen okuma hatalarından kaynaklanmaktadır. İngilizce özgeçmişlerde kesinlik (0,85) Türkçeye
 (0,90) göre düşüktür.
 
 Seviye doğruluğu (gold seviyesi belli 484 yetkinlikte) seviyenin dil modelinden alındığı ölçümde %36 idi; hataların
@@ -286,7 +286,9 @@ Seviyenin kanıtını modelin seçtiği bir denemede doğruluk %43'e çıkmış,
 deneyimi" demiş, bunların yalnızca 12'si doğru çıkmış ve gold'da başlangıç olan 51 yetkinliğe ileri seviye verilmiştir.
 Süre ve yer kodla hesaplandığında (Bölüm 3.2.3) seviye doğruluğu **%72**'ye çıkmış, F1 değişmemiş (0,88) ve fazla
 yüksek seviye artmamıştır (gold'da başlangıç olana ileri: 16). Başlık, tarih ve seviye yazımlarına yönelik sonraki
-kurallarla (15.12.2026) seviye doğruluğu %74'e, F1 0,89'a çıkmıştır (gold'da başlangıç olana ileri: 14). Seviye uyum puanını etkilememekte, sonuç
+kurallarla (15.12.2026) seviye doğruluğu %74'e, F1 0,89'a çıkmıştır (gold'da başlangıç olana ileri: 14). Satıra
+bölünmüş ve Türkçe ek almış yetkinlik adlarının, İngiliz yazımının ve sertifika adlarının eşlenmesiyle (16.12.2026) F1
+0,90'a, taksonomi içi F1 0,94'e çıkmış, seviye doğruluğu %74'te kalmıştır. Seviye uyum puanını etkilememekte, sonuç
 ekranındaki sorumluluk reddinde seviyelerin hatalı olabileceği belirtilmektedir.
 Dil modelinden deneyim yılının istenmemesi (prompt v3) çıktıyı %27 kısaltmış ve çıkarım adımını hızlandırmıştır
 (p50 4,7 → 3,7 sn); metinli belgelerde doğru, fazla ve eksik yetkinlik sayıları v2 ile birebir aynı kalmış, seviye
@@ -330,7 +332,18 @@ kısaltılmıştır: yetkinlik çıkarımında deneyim yılı istenmemiş (çık
 yetkinlik başına bir seçim ve beş aday verilmiştir (gerçekçi veride öneri çağrısı 18–128 saniyeden 48 saniyeye
 inmiştir). İki çağrıda farklı bağlam penceresi kullanılmasının modeli her analizde yeniden yüklettiği ve analizi 17
 saniye uzattığı ölçülmüş, pencere ortak tutulmuştur. Değerlendirme setinin 50 özgeçmişinde (grafik işlemci) yetkinlik
-çıkarımı adımı p50 3,5, p95 5,3 saniye, PDF'ten çıkarımın sonuna kadar p50 4,4, p95 6,2 saniye (15.12.2026); taranmış belgelerde OCR sayfa başına 1,6–3,3 saniye eklemektedir. [DOLDUR: üretim bilgisayarında p50 / p95 (hedef p95 < 120 sn).]
+çıkarımı adımı p50 3,6, p95 5,5 saniye, PDF'ten çıkarımın sonuna kadar p50 4,7, p95 6,8 saniye (16.12.2026); taranmış
+belgelerde OCR sayfa başına 1,6–3,3 saniye eklemektedir.
+
+Üretim bilgisayarında (GTX 1650, 4 GB) model grafik belleğine sığmamakta, katmanların yalnızca üçte biri grafik
+işlemcide çalışmakta ve çıktı saniyede ~5 token üretilmektedir. Prova ortamında analiz her seferinde ~160 saniye
+sürmüş, iki dil modeli çağrısı da süre sınırına takılmış ve modelin o ana kadar ürettiği yanıt tamamen atılmıştır. Bu
+nedenle dil modelinin yanıtı akış olarak okunacak biçimde değiştirilmiştir: süre dolduğunda o ana kadar tamamlanmış
+yetkinlikler ve kaynak seçimleri kullanılmakta, yarım kalan öğe atılmaktadır. Böylece analizin süre bütçesi 165'ten
+110 saniyeye indirilebilmiş, hedef (p95 < 120 sn) tasarım gereği sağlanmıştır. Yanıtın yaklaşık üçte birinin
+alınabildiği durum değerlendirme setinde taklit edildiğinde F1 0,89, dil modelinin hiç yanıt veremediği durumda 0,88
+ölçülmüştür (tam yanıtla 0,90); kayıp taksonomi dışı adlarda ve belirlenemeyen seviyelerdedir. [DOLDUR: üretim
+bilgisayarında değişiklik sonrası p50 / p95.]
 
 ## 5.5. Güvenlik
 
@@ -350,8 +363,8 @@ arka uç testleriyle doğrulanmaktadır. [DOLDUR: OWASP ZAP baseline sonucu.]
 [DOLDUR: genel sonuç (ortak).]
 
 Yapay zekâ analiz hattında, yerel olarak çalışan 8 milyar parametreli bir dil modeli sözlük tabanlı çıkarım ve
-taksonomi doğrulamasıyla birleştirildiğinde, 50 sentetik özgeçmişte yetkinlik çıkarımı F1 0,89 ile hedefin (0,80)
-üzerinde ölçülmüştür; Türkçe (0,89) ve İngilizce (0,88) özgeçmişler arasında belirgin fark yoktur. Kişisel veriler dil
+taksonomi doğrulamasıyla birleştirildiğinde, 50 sentetik özgeçmişte yetkinlik çıkarımı F1 0,90 ile hedefin (0,80)
+üzerinde ölçülmüştür; Türkçe (0,90) ve İngilizce (0,89) özgeçmişler arasında belirgin fark yoktur. Kişisel veriler dil
 modeline gitmeden maskelenmiş, değerlendirme setinde maskelemeden sonra açıkta kalan ad ve iletişim bilgisi
 bulunmamıştır. Öneri bağlantıları yalnızca doğrulanmış kaynak havuzundan alındığı için uydurma bağlantı üretilmemiştir.
 Böylece kişisel veriyi dışarı göndermeden ve dış bir yapay zekâ servisine bağlı kalmadan özgeçmiş analizi
