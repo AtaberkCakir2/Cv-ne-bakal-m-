@@ -1,4 +1,4 @@
-# CD (T-036, sahibi: Ataberk, karar #30). main'de CI yeşil olunca api, worker-data ve web imajlarını GHCR'a gönderir.
+# CD (T-036, sahibi: Ataberk, karar #30). main'de CI yeşil olunca api, worker-data, web ve worker-ai imajlarını GHCR'a gönderir.
 # Deploy CI'dan yapılmaz: production Ataberk'in PC'sinde, PC'ye dışarıdan erişim açılmaz. Sürüm PC'de
 # `bash infra/pc/deploy.sh vX.Y.Z` ile alınır (infra/pc/deploy.md). Elle çalıştırma (Run workflow) seçilen dalın
 # imajlarını derler.
@@ -43,6 +43,8 @@ jobs:
           - { name: worker-data, context: ., file: scraper/Dockerfile }
           # Web arayüzü (karar #42); api adresi Dockerfile'daki varsayılan (https://api.cvnebakalim.com).
           - { name: web, context: web, file: infra/pc/web/Dockerfile }
+          # Analiz işçisi (T-057, #176). ~2,5 GB (torch CPU + iki model): GHCR'da daha az sürüm tutulur.
+          - { name: worker-ai, context: ., file: ai/Dockerfile, keep: 5 }
     steps:
       - uses: actions/checkout@v7
         with:
@@ -66,11 +68,11 @@ jobs:
           provenance: false
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
-      # GHCR depolaması kotalı (özel repo): son 20 sürüm tutulur. Sürüm etiketi (vX.Y.Z) basılınca o commit'in
+      # GHCR depolaması kotalı (özel repo): son 20 sürüm tutulur (worker-ai 5). Sürüm etiketi (vX.Y.Z) basılınca o commit'in
       # imajı PC'de hemen deploy edilir (infra/pc/deploy.md). Eski bir commit gerekiyorsa o commit'e dal açılıp Run workflow çalıştırılır.
       - uses: actions/delete-package-versions@v5
         with:
           package-name: careerai-${{ matrix.name }}
           package-type: container
-          min-versions-to-keep: 20
+          min-versions-to-keep: ${{ matrix.keep || 20 }}
 
