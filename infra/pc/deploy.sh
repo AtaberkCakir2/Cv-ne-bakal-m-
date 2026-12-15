@@ -12,7 +12,7 @@ set -euo pipefail
 REF="${1:?Kullanım: deploy.sh <etiket-veya-commit> [production|staging]}"
 ENV_NAME="${2:-production}"
 IMAGE_PREFIX="${IMAGE_PREFIX:-ghcr.io/ataberkcakir2/careerai}"
-SERVICES=(api worker-data web)
+SERVICES=(api worker-data web worker-ai)
 
 case "$ENV_NAME" in
   production) PROJECT=careerai-prod; ENV_FILE=.env.prod ;;
@@ -131,6 +131,18 @@ setup_stats() {
     <<<"SET client_min_messages = warning; CREATE EXTENSION IF NOT EXISTS pg_stat_statements;"
 }
 
+# Modeli belleğe alır (compose.yml'de OLLAMA_KEEP_ALIVE=-1: sonra bellekte kalır); ilk analiz soğuk yüklemeyle LLM
+# bütçesini aşmasın. İstek worker-ai'dan, pipeline'ın ayarlarıyla gider: model OLLAMA_MODEL, num_ctx 8192
+# (ai/extraction/llm.py NUM_CTX). Bağlam farklı olursa Ollama modeli ilk analizde yeniden yükler (`ollama run` 4096 açar).
+# Boş istem sadece modeli yükler. Başarısızsa deploy geri alınmaz, uyarılır.
+warm_ollama() {
+  compose exec -T worker-ai python -c "
+import json, os, urllib.request
+body = {'model': os.environ['OLLAMA_MODEL'], 'prompt': '', 'options': {'num_ctx': 8192}}
+req = urllib.request.Request(os.environ['OLLAMA_URL'] + '/api/generate', json.dumps(body).encode(), {'Content-Type': 'application/json'})
+urllib.request.urlopen(req, timeout=300).read()"     || echo "Uyarı: Ollama modeli ısıtılamadı (model indirili mi? make prod-model)" >&2
+}
+
 # `if roll_out` içinde `set -e` çalışmaz: her adım && ile bağlı, yoksa hatalı migration başarı sayılır.
 roll_out() {
   compose up -d --no-build --wait postgres redis ollama \
@@ -160,6 +172,7 @@ docker volume create careerai-ollama-models >/dev/null  # iki ortamın ortak mod
 compose build --quiet  # yerelde derlenen servisler (backup); profilde kapalıysa bir şey yapmaz
 use_images new
 if roll_out; then
+  warm_ollama
   prune_images
   echo "Deploy tamam: $REF → $PROJECT"
   exit 0

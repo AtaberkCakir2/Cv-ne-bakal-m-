@@ -209,6 +209,7 @@ Sorumlusu Anıl olan maddelerde kuru çalıştırmadan sonra değişenler. Kutul
 | 28 Electron kurulumu | Kısmen | macOS kurulum dosyası artık CI'da derleniyor (`.github/workflows/desktop.yml`, #212: Windows NSIS + macOS dmg/zip, `--smoke` testi, SHA256SUMS). Temiz Windows ve macOS'ta kurulum denemesi yok |
 | 29 Otomatik güncelleme | Kısmen | Karar #36 ile sürüm deposu (`cvnebakalim-surumler`) public; ilk yayın v1.0.0-rc ile, v1.0.0 → v1.0.1 testi ondan sonra |
 | 41, 42, 43 Play Store | İptal | Karar #46: mobil uygulama mağazaya çıkmıyor, bilgisayarda çalıştırılarak gösteriliyor |
+| 9, 10, 11, 12, 38 Production denemeleri | Kısmen (araç hazır, 15.12) | `backend/scripts/canli_dogrulama.py` production API'sinde iki test hesabıyla (`CANLI_A_*`, `CANLI_B_*` ortam değişkenleri) IDOR'u, kötü dosya setini (PDF olmayan, imzasız, bozuk, şifreli, 6 sayfa, 5 MB üstü), giriş sınırını (429 + Retry-After), güvenlik başlıklarını, CORS'u (`app://careerai`, `https://app.cvnebakalim.com`, izinsiz origin) ve veri dışa aktarımını dener; hesap silmez. Production API açılınca (T-057) çalıştırılıp bu satırlar güncellenecek. securityheaders.com ve hesap silmenin elle denemesi ayrıca |
 
 ## Hizmet seviyesi hedefleri (SLO)
 
