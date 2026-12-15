@@ -76,7 +76,7 @@ almaktadır.
 PDF önce pdfplumber ile kelime ve koordinatlarıyla okunmakta, sayfadaki kelimeler arasındaki dikey boşluklardan sütunlar
 bulunarak çok sütunlu tasarımlar okuma sırasına dizilmektedir. pdfplumber hata verirse veya çok az metin çıkarırsa
 PyMuPDF denenmektedir. Metin 200 karakterin altında kalırsa belge taranmış kabul edilmekte, sayfalar 300 DPI
-görüntüye çevrilerek Tesseract'a (Türkçe ve İngilizce dil paketleri) verilmektedir. Görüntüler de diske yazılmamakta,
+görüntüye çevrilerek Tesseract'a (Smith, 2007; Türkçe ve İngilizce dil paketleri) verilmektedir. Görüntüler de diske yazılmamakta,
 Tesseract'a standart girdiden aktarılmaktadır. Dosya en çok 5 MB ve 5 sayfa olabilir; şifreli, bozuk veya PDF olmayan
 dosyalar kullanıcıya anlaşılır bir hata koduyla reddedilmektedir. Sızma testinde bulunan kaynak tüketme saldırılarına
 karşı açılmış içerik boyutu ve metin uzunluğu ayrıca sınırlandırılmıştır (bkz. 5.5).
@@ -85,8 +85,8 @@ karşı açılmış içerik boyutu ve metin uzunluğu ayrıca sınırlandırılm
 
 Dil modeline gitmeden önce özgeçmiş metnindeki ad-soyad, e-posta, telefon, T.C. kimlik numarası, IBAN, adres, doğum
 tarihi ve kişisel bağlantılar etiketlerle (örneğin `[AD SOYAD]`) değiştirilmektedir. Yapısal alanlar düzenli
-ifadelerle, kişi adları Türkçe için eğitilmiş açık kaynak bir isim varlığı tanıma modeliyle
-(`akdeniz27/bert-base-turkish-cased-ner`) bulunmaktadır. Yetkinlik adlarının yanlışlıkla kişi adı sayılmaması için
+ifadelerle, kişi adları BERTurk'ten (Schweter, 2020) Türkçe isim varlığı tanıma için ince ayarlanmış açık kaynak bir
+modelle (`bert-base-turkish-cased-ner`; Akdeniz, 2023) bulunmaktadır. Yetkinlik adlarının yanlışlıkla kişi adı sayılmaması için
 taksonomideki adlar maskelemeden çıkarılmaktadır. Maskeleme idempotenttir; maskelenmemiş metin hattın dışına çıkmaz.
 
 ### 3.2.3. Yetkinlik Çıkarımı
@@ -95,7 +95,7 @@ Yetkinlik çıkarımı iki yöntemin birleşimidir. Birinci yöntem (v1), 374 ye
 dilli taksonomiyle sözlük eşlemesi ve kurallardır. Kurallar etiketleme kılavuzuyla aynıdır: istek veya hedef cümlesindeki
 ("ileride Go öğrenmek istiyorum") ve ders listesindeki yetkinlikler alınmaz, kategori başlıkları yetkinlik sayılmaz,
 seviye adın yanındaki ipucundan ("Python (ileri düzey)") okunur. İkinci yöntemde (v2) maskelenmiş metin yerel olarak
-çalışan Llama 3.1 8B Instruct modeline gönderilmekte, modelden JSON şemasına uyan bir yetkinlik listesi istenmektedir.
+çalışan Llama 3.1 8B Instruct modeline (Grattafiori vd., 2024) gönderilmekte, modelden JSON şemasına uyan bir yetkinlik listesi istenmektedir.
 
 Dil modelinin çıktısı doğrudan kullanılmamaktadır. Modelin önerdiği her ad taksonomiye eşlenmeye çalışılmakta;
 taksonomideki bir yetkinlik ancak v1 de onu metinde bulduysa kabul edilmekte, taksonomide olmayan bir ad ise yalnızca
@@ -136,7 +136,7 @@ bulunan yetkinliklerin ağırlıkları toplamının pozisyondaki toplam ağırl�
 yetkinlikler talep oranına göre sıralanmaktadır.
 
 Taksonomideki yetkinlikler yalnızca adlarıyla eşleşmektedir. Taksonomi dışındaki bir ad, çok dilli
-multilingual-e5-small modeliyle (384 boyut) vektöre çevrilip pozisyondaki en yakın yetkinliğe bağlanmakta, kosinüs
+multilingual-e5-small modeliyle (Wang vd., 2024; 384 boyut) vektöre çevrilip pozisyondaki en yakın yetkinliğe bağlanmakta, kosinüs
 benzerliği 0,90'ın altındaysa eşleşmemektedir; eşleşme kısmi sayılmaktadır (katkı = ağırlık × benzerlik). İki taksonomi
 yetkinliği vektörle eşlenmemektedir, çünkü vektör benzerliği Redux–Redis veya Vite–Vitest gibi farklı teknolojileri de
 çok yakın bulmaktadır. Model seçimi ve eşik, 374 yetkinlik ve 414 eş anlamlı üzerinde birini dışarıda bırakma
@@ -392,17 +392,20 @@ başlıklarıyla ince ayarı.
 
 [DOLDUR: ara rapor kaynakları (ortak); aşağıdaki yapay zekâ kaynakları alfabetik sıraya yerleştirilecek.]
 
-Grattafiori, A., Dubey, A., Jauhri, A., Pandey, A., Kadian, A., Al-Dahle, A. vd. (2024). The Llama 3 herd of models.
-*arXiv*. Erişim adresi: https://doi.org/10.48550/arXiv.2407.21783.
+Akdeniz, T. (2023). *bert-base-turkish-cased-ner* [Model]. Hugging Face. Erişim adresi:
+https://doi.org/10.57967/hf/0949.
 
-Schweter, S. (2020). *BERTurk: BERT models for Turkish* [Yazılım]. Zenodo. Erişim adresi:
+Grattafiori, A., Dubey, A., Jauhri, A., Pandey, A., Kadian, A., Al-Dahle, A. vd. (2024). The Llama 3 herd of models
+(arXiv:2407.21783). *arXiv*. Erişim adresi: https://doi.org/10.48550/arXiv.2407.21783.
+
+Schweter, S. (2020). *BERTurk - BERT models for Turkish* (Sürüm 1.0.0) [Yazılım]. Zenodo. Erişim adresi:
 https://doi.org/10.5281/zenodo.3770924.
 
 Smith, R. (2007). An overview of the Tesseract OCR engine. *Ninth International Conference on Document Analysis and
 Recognition (ICDAR 2007)* içinde (Cilt 2, ss. 629-633). IEEE. Erişim adresi: https://doi.org/10.1109/ICDAR.2007.4376991.
 
 Wang, L., Yang, N., Huang, X., Yang, L., Majumder, R. & Wei, F. (2024). Multilingual E5 text embeddings: A technical
-report. *arXiv*. Erişim adresi: https://doi.org/10.48550/arXiv.2402.05672.
+report (arXiv:2402.05672). *arXiv*. Erişim adresi: https://doi.org/10.48550/arXiv.2402.05672.
 
-<!-- Künyeler yayıncı sayfasından teyit edilmeli (özellikle BERTurk ve Llama 3 yazar listesi); Lewis vd. (2020) ara rapor kaynaklarında var. Ad tespiti
-modeli akdeniz27/bert-base-turkish-cased-ner BERTurk'ten ince ayarlıdır; makalesi yoksa metinde model adıyla anılır. -->
+<!-- 15.12.2026: künyeler yayıncı kayıtlarından teyit edildi (arXiv sayfaları, Crossref 10.1109/ICDAR.2007.4376991,
+DataCite 10.5281/zenodo.3770924 ve 10.57967/hf/0949). Lewis vd. (2020) ara rapor kaynaklarında var. -->
