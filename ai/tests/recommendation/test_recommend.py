@@ -310,3 +310,25 @@ def test_language_skill_is_not_a_language_claim() -> None:
 )
 def test_rule_reason_fits_the_level(level: str, use: str) -> None:
     assert rule_reason(res(1, "Docker", level=level)).endswith(use)
+
+
+@pytest.mark.parametrize(
+    "reason",
+    [
+        "This course gives you the basics of containers.",
+        "Контейнеры для начинающих.",
+        "容器入门课程",
+        "Kaydol: t.me/kanal adresinden ulaş.",
+        "Soruların için @egitmen hesabına yaz.",
+    ],
+)
+def test_foreign_language_and_short_links_are_replaced(reason: str) -> None:
+    first = run(llm([{"skill": "Docker", "resource_id": 2, "reason": reason}])).picks["Docker"][0]
+    assert first.resource.resource_id == 2 and first.by == "rule"
+
+
+@pytest.mark.parametrize(
+    "reason", ["CI/CD ve Node.js bilgini Docker ile birleştirir.", "Docker for Beginners serisi adım adım anlatır."]
+)
+def test_technical_terms_are_not_links_or_english(reason: str) -> None:
+    assert run(llm([{"skill": "Docker", "resource_id": 2, "reason": reason}])).picks["Docker"][0].by == "llm"
