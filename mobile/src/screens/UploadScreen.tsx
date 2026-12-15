@@ -1,18 +1,18 @@
 import * as DocumentPicker from "expo-document-picker";
+import { File } from "expo-file-system";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { cvFileError, discardCvCopy, formatSize, formatWait, MAX_CV_PAGES, type PickedFile } from "../analysis/cvFile";
+import { cvForm } from "../analysis/uploadForm";
 import { api, problemMessage, unwrap, type Problem } from "../api/client";
+import { RequestTimeout } from "../api/problem";
 import type { components } from "../api/schema";
 import type { ScreenProps } from "../navigation";
 import { Alert, Body, Button, Loading, Screen, Title } from "../ui";
 import { useColors } from "../ui/theme";
 
 type Role = components["schemas"]["RoleOut"];
-
-/** 5 MB yavaş mobil bağlantıda da bu sürede gider; sunucu yanıt vermezse düğme sonsuza dek "İşleniyor" kalmasın. */
-const UPLOAD_TIMEOUT_MS = 90_000;
 
 /**
  * T-061: hedef pozisyon seçimi + CV seçme (expo-document-picker) ve yükleme (web/src/pages/UploadPage.tsx ile aynı
@@ -23,6 +23,7 @@ export function UploadScreen({ navigation }: ScreenProps<"Upload">) {
   const c = useColors();
   const [roles, setRoles] = useState<Role[]>();
   const [loadError, setLoadError] = useState<string>();
+  const [attempt, setAttempt] = useState(0); // "Tekrar dene" ile artar, liste yeniden yüklenir
   const [roleId, setRoleId] = useState<number>();
   const [file, setFile] = useState<PickedFile>();
   const [fileError, setFileError] = useState<string>();
@@ -60,15 +61,22 @@ export function UploadScreen({ navigation }: ScreenProps<"Upload">) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   async function pick() {
     setFormError(undefined);
-    const picked = await DocumentPicker.getDocumentAsync({
-      type: "application/pdf",
-      copyToCacheDirectory: true, // content:// adresleri yükleme için okunabilir olsun
-      multiple: false,
-    });
+    let picked: DocumentPicker.DocumentPickerResult;
+    try {
+      picked = await DocumentPicker.getDocumentAsync({
+        type: "application/pdf",
+        copyToCacheDirectory: true, // content:// adresleri yükleme için okunabilir olsun
+        multiple: false,
+      });
+    } catch {
+      // Dosya kopyalanamadı (buluttaki dosya inmedi, yer yok) veya seçici zaten açık.
+      setFileError("Dosya açılamadı. Dosyayı telefonuna indirip tekrar dene.");
+      return;
+    }
     if (picked.canceled) return;
     const asset = picked.assets[0];
     const candidate: PickedFile = { uri: asset.uri, name: asset.name, size: asset.size, mimeType: asset.mimeType };
@@ -84,33 +92,24 @@ export function UploadScreen({ navigation }: ScreenProps<"Upload">) {
     if (!file) setFileError((current) => current ?? "CV dosyanı seç.");
     if (!roleId || !file) return;
     setPending(true);
-    const abort = new AbortController();
-    const timer = setTimeout(() => abort.abort(), UPLOAD_TIMEOUT_MS);
     try {
       const { data, error, response } = await api.POST("/api/v1/analyses", {
-        signal: abort.signal,
-        // openapi tipi dosyayı string (binary) sayar; React Native'de dosya {uri, name, type} parçası olarak gider.
+        // openapi tipi dosyayı string (binary) sayar; gerçek gövde cvForm'dan gelir.
         body: { file: file.uri, target_role_id: roleId },
-        bodySerializer: () => {
-          const form = new FormData();
-          form.append("file", { uri: file.uri, name: file.name, type: "application/pdf" } as unknown as Blob);
-          form.append("target_role_id", String(roleId));
-          return form;
-        },
+        bodySerializer: () => cvForm(file.name, roleId, () => new File(file.uri).bytes()),
       });
       if (data) {
         navigation.navigate("Analysis", { id: data.analysis_id });
         return;
       }
       setFormError(uploadErrorMessage(error, response));
-    } catch {
+    } catch (error) {
       setFormError(
-        abort.signal.aborted
+        error instanceof RequestTimeout
           ? "Yükleme zaman aşımına uğradı. Bağlantını kontrol edip tekrar dene."
           : "Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.",
       );
     } finally {
-      clearTimeout(timer);
       // Kopya her durumda silinir; hata sonrası tekrar denemek için dosya yeniden seçilir. Başarıda aynı dosya iki kez
       // gönderilmez.
       replaceFile(undefined);
@@ -122,6 +121,13 @@ export function UploadScreen({ navigation }: ScreenProps<"Upload">) {
     return (
       <Screen>
         <Alert tone="error">{loadError}</Alert>
+        <Button
+          title="Tekrar dene"
+          onPress={() => {
+            setLoadError(undefined);
+            setAttempt((n) => n + 1);
+          }}
+        />
       </Screen>
     );
   }
@@ -141,7 +147,7 @@ export function UploadScreen({ navigation }: ScreenProps<"Upload">) {
             <Pressable
               key={r.id}
               accessibilityRole="radio"
-              accessibilityState={{ selected, disabled: pending }}
+              accessibilityState={{ checked: selected, disabled: pending }}
               disabled={pending}
               onPress={() => {
                 setRoleId(r.id);
@@ -157,7 +163,11 @@ export function UploadScreen({ navigation }: ScreenProps<"Upload">) {
           );
         })}
       </View>
-      {roleError && <Text style={{ color: c.error }}>{roleError}</Text>}
+      {roleError && (
+        <Text accessibilityRole="alert" style={{ color: c.error }}>
+          {roleError}
+        </Text>
+      )}
 
       <Text style={[styles.label, { color: c.text }]}>CV dosyası</Text>
       <Text accessibilityLiveRegion="polite" style={{ color: file ? c.text : c.muted }}>
