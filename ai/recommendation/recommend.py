@@ -22,7 +22,6 @@ LLM'e giden kaynak başlıkları üçüncü taraf metnidir (YouTube); bu yüzden
 
 from __future__ import annotations
 
-import json
 import os
 import re
 import unicodedata
@@ -30,7 +29,17 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 
-from extraction.llm import DEFAULT_MODEL, NUM_CTX, LlmError, LlmErrorCode, Transport, keep_alive, ollama_transport
+from extraction.llm import (
+    DEADLINE,
+    DEFAULT_MODEL,
+    NUM_CTX,
+    LlmError,
+    LlmErrorCode,
+    Transport,
+    keep_alive,
+    ollama_transport,
+    read_json,
+)
 from matching.score import Missing
 from prompts import ModelInfo, Prompt, get_prompt, model_info
 
@@ -127,6 +136,7 @@ class Recommendation:
     model: ModelInfo
     llm_error: LlmErrorCode | None = None
     rejected: int = field(default=0)  # LLM'in atılan seçimleri (listede yok, tekrar, bozuk gerekçe)
+    llm_partial: bool = False  # süre doldu; LLM'in tamamladığı seçimler kullanıldı, kalan yerler kurallı
 
     def missing_skills(self) -> list[dict[str, Any]]:
         """contracts/analysis_result.schema.json → missing_skills (`resources` dolu)."""
@@ -226,10 +236,11 @@ def recommend(
     chosen: dict[str, list[Pick]] = {}
     error: LlmErrorCode | None = None
     rejected = 0
+    partial = False
     if use_llm and llm_targets:
         llm_picks = min(per_skill, LLM_PICKS_PER_SKILL)
         try:
-            raw = _ask_llm(llm_targets, ranked, role_name, present, llm_picks, transport, model, prompt)
+            raw, partial = _ask_llm(llm_targets, ranked, role_name, present, llm_picks, transport, model, prompt)
             chosen, rejected = _validate(raw, ranked, {m.skill for m in llm_targets}, llm_picks)
         except LlmError as e:
             error = e.code
@@ -241,7 +252,7 @@ def recommend(
         fill = [Pick(r, rule_reason(r), "rule") for r in ranked.get(m.skill, []) if r.resource_id not in used]
         stat = stat_sentence(m, role_name, postings_analyzed)
         picks[m.skill] = [replace(p, reason=f"{stat} {p.reason}") for p in (own + fill)[:per_skill]]
-    return Recommendation(list(missing), picks, model_info(model, prompt), error, rejected)
+    return Recommendation(list(missing), picks, model_info(model, prompt), error, rejected, partial)
 
 
 def _ask_llm(
@@ -253,7 +264,8 @@ def _ask_llm(
     transport: Transport | None,
     model: str,
     prompt: Prompt,
-) -> Any:
+) -> tuple[Any, bool]:
+    """(LLM'in seçimleri, yanıt yarım mı). Süre dolduğunda tamamlanmış seçimler kullanılır (go-live #32)."""
     lines = [f"Hedef pozisyon: {role_name}"]
     if present:
         lines.append("Öğrencinin bildiği yetkinlikler: " + ", ".join(dict.fromkeys(present)))
@@ -265,16 +277,18 @@ def _ask_llm(
     body: dict[str, Any] = {
         "model": model,
         "messages": [{"role": "system", "content": prompt.text}, {"role": "user", "content": "\n".join(lines)}],
-        "stream": False,
+        "stream": True,
         "format": SCHEMA,
         "keep_alive": keep_alive(),
         "options": {"temperature": TEMPERATURE, "seed": 42, "num_ctx": NUM_CTX, "num_predict": NUM_PREDICT},
     }
     response = (transport or ollama_transport())(body)
     try:
-        return json.loads(response["message"]["content"])["picks"]
+        data, partial = read_json(response)
+        return data["picks"], partial
     except (KeyError, TypeError, ValueError):
-        raise LlmError("INTERNAL") from None
+        timed_out = isinstance(response, dict) and response.get("done_reason") == DEADLINE
+        raise LlmError("LLM_TIMEOUT" if timed_out else "INTERNAL") from None
 
 
 def _validate(

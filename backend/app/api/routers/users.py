@@ -104,8 +104,7 @@ def export_me(request: Request, user: CurrentUser, users: Users, response: Respo
     responses={403: {"description": "Şifre hatalı", **_PROBLEM}, 429: {"description": "Çok fazla deneme", **_PROBLEM}},
 )
 def delete_me(body: DeleteAccountIn, request: Request, user: CurrentUser, users: Users) -> Response:
-    """Şifre tekrar istenir. Kişisel bilgiler hemen anonimleştirilir, oturumlar kapanır; hesap 30 gün sonra kalıcı
-    olarak silinir."""
+    """Şifre tekrar istenir. Hesap, analizler, onaylar ve oturumlar hemen kalıcı olarak silinir; geri alınamaz."""
     try:
         users.delete_account(user, body.password, _ip(request))
     except UserError as exc:

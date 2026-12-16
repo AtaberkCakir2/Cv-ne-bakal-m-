@@ -2,7 +2,7 @@
 
 **Sürüm:** 2026-12 · **Yürürlük:** 06.12.2026
 
-Bu koşullar, Cv'ne Bakalım! uygulamasını (web, masaüstü ve Android; birlikte "Hizmet") kullanmanızı düzenler. Hesap oluştururken bu koşulları kabul etmiş olursunuz.
+Bu koşullar, Cv'ne Bakalım! uygulamasını (web ve masaüstü; birlikte "Hizmet") kullanmanızı düzenler. Hesap oluştururken bu koşulları kabul etmiş olursunuz.
 
 ## 1. Hizmet nedir?
 
@@ -64,4 +64,4 @@ Bu koşullara Türkiye Cumhuriyeti hukuku uygulanır. Uyuşmazlıklarda tüketic
 
 ## 12. İletişim
 
-kvkk@cvnebakalim.com
+Kişisel verilerinizle ilgili talepler uygulama üzerinden alınır ([Aydınlatma Metni, bölüm 6](aydinlatma-metni.md#6-haklarınız-kvkk-md-11)). Hata bildirimleri için uygulamadaki **Hata bildir** bağlantısını kullanın.

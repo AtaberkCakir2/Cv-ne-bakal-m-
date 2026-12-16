@@ -2,12 +2,11 @@
 
 **Sürüm:** 2026-12 · **Yürürlük:** 06.12.2026
 
-Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi uyarınca, Cv'ne Bakalım! uygulamasını (web, masaüstü ve Android) kullanırken kişisel verilerinizin nasıl işlendiğini açıklar.
+Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi uyarınca, Cv'ne Bakalım! uygulamasını (web ve masaüstü) kullanırken kişisel verilerinizin nasıl işlendiğini açıklar.
 
 ## 1. Veri sorumlusu
 
 Ataberk Çakır, Burak Doğan ve Anıl Akyıl (Cv'ne Bakalım! proje ekibi), birlikte veri sorumlusu olarak.
-E-posta: kvkk@cvnebakalim.com
 
 Cv'ne Bakalım!, İstanbul Nişantaşı Üniversitesi Bilgisayar Mühendisliği Bölümü bitirme projesi olarak geliştirilen ücretsiz bir hizmettir. Üniversite veri sorumlusu değildir.
 
@@ -67,12 +66,12 @@ Cloudflare ABD merkezli olduğu için bu paylaşım KVKK md. 9 kapsamında yurt 
 | Veri | Süre |
 |---|---|
 | CV dosyası ve CV metni | Saklanmaz (sadece analiz sırasında bellekte) |
-| Hesap bilgileri, analiz sonuçları, onay kayıtları | Hesabınız açık olduğu sürece. Hesabınızı sildiğinizde 30 gün sonra kalıcı olarak silinir (onay kayıtları dahil). |
-| Tek bir analizi sildiğinizde | 30 gün sonra kalıcı olarak silinir |
+| Hesap bilgileri, analiz sonuçları, onay kayıtları | Hesabınız açık olduğu sürece. Hesabınızı sildiğinizde hemen kalıcı olarak silinir (onay kayıtları dahil). |
+| Tek bir analizi sildiğinizde | Hemen kalıcı olarak silinir |
 | Oturum kayıtları | 7 gün geçerli; süresi dolan kayıtlar en geç 1 gün içinde silinir |
 | E-posta doğrulama / şifre sıfırlama bağlantıları | 24 saat / 1 saat geçerli; kullanıldıktan sonra geçersiz, süresi dolunca en geç 1 gün içinde silinir |
-| İşlem kayıtları | 180 gün. Hesabınız kalıcı silindiğinde kayıtların hesabınızla bağı koparılır; IP adresinin tuzlanmış özeti bu süre boyunca kayıtta kalabilir ve bu haliyle de kişisel veri sayılır. |
-| Şifreli yedekler | En fazla 35 gün (son 7 günün günlük ve son 4 haftanın haftalık yedeği tutulur); silinen veriler, hesabın veya analizin silindiği tarihten itibaren en geç 65 gün içinde yedeklerden de çıkar |
+| İşlem kayıtları | 180 gün. Hesabınızı sildiğinizde kayıtların hesabınızla bağı hemen koparılır; IP adresinin tuzlanmış özeti bu süre boyunca kayıtta kalabilir ve bu haliyle de kişisel veri sayılır. |
+| Şifreli yedekler | En fazla 35 gün (son 7 günün günlük ve son 4 haftanın haftalık yedeği tutulur); silinen veriler, hesabın veya analizin silindiği tarihten itibaren en geç 40 gün içinde yedeklerden de çıkar |
 
 ## 6. Haklarınız (KVKK md. 11)
 
@@ -91,4 +90,4 @@ haklarına sahipsiniz.
 
 Uygulama içinden de: **Profil → Verilerim** bölümünden verilerinizi indirebilir, **Geçmiş** sayfasından analizlerinizi, **Profil → Hesabını sil** ile hesabınızı silebilirsiniz.
 
-**Başvuru:** Talebinizi kayıtlı e-posta adresinizden kvkk@cvnebakalim.com adresine iletebilirsiniz. Başvurunuzda adınız soyadınız, tebligat adresiniz veya e-posta adresiniz ve talep konunuz bulunmalıdır. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır (işlemin ayrıca bir maliyet gerektirmesi halinde Kurul'un belirlediği tarife uygulanabilir). Başvurunuzun reddedilmesi, cevabı yetersiz bulmanız veya süresinde cevap verilmemesi halinde, cevabı öğrendiğiniz tarihten itibaren 30 gün, her halde başvuru tarihinden itibaren 60 gün içinde Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz (KVKK md. 14).
+**Başvuru:** Başvurular yalnızca uygulama üzerinden alınır: hesabınıza giriş yaparak yukarıdaki adımları kullanabilirsiniz. Hesabınıza giremiyorsanız giriş sayfasındaki **Şifremi unuttum** adımıyla şifrenizi yenileyip aynı adımları izleyin. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır (işlemin ayrıca bir maliyet gerektirmesi halinde Kurul'un belirlediği tarife uygulanabilir). Başvurunuzun reddedilmesi, cevabı yetersiz bulmanız veya süresinde cevap verilmemesi halinde, cevabı öğrendiğiniz tarihten itibaren 30 gün, her halde başvuru tarihinden itibaren 60 gün içinde Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz (KVKK md. 14).

@@ -25,7 +25,7 @@ Bu dosya [beta-uat-plani.md](beta-uat-plani.md)'deki kayıt formunun, gözlemci 
 
 > Cv'ne Bakalım!, CV'ni hedeflediğin pozisyonun güncel iş ilanlarıyla karşılaştırıp eksik yetkinliklerini ve bunları kapatacak ücretsiz kaynakları gösteren bir bitirme projesidir. Beta testinde yaklaşık 35 dakikalık bir oturumda uygulamayı kullanıp kısa bir anket dolduruyorsun.
 >
-> Bu formda adını sormuyoruz. E-posta adresini sadece oturum günü ve saati için sana yazmak amacıyla alıyoruz; anket yanıtlarınla eşleştirilmez ve beta bitince (en geç 10.01.2027) silinir. Bu formdaki bilgiler kimseyle paylaşılmaz. Sorun için: iletisim@cvnebakalim.com
+> Bu formda adını sormuyoruz. E-posta adresini sadece oturum günü ve saati için sana yazmak amacıyla alıyoruz; anket yanıtlarınla eşleştirilmez ve beta bitince (en geç 10.01.2027) silinir. Bu formdaki bilgiler kimseyle paylaşılmaz. Sorun olursa sana yazdığımız oturum e-postasını yanıtlayabilirsin.
 
 **Sorular:**
 
@@ -63,7 +63,7 @@ Etik kurul başvurusu yapılmadığı için (karar #47) TÜBİTAK Ek 1 taslağı
 > - **Hesabın:** Uygulamada açtığın hesabı Profil sayfasından istediğin an silebilirsin; beta bitince silmen için hatırlatma gönderiyoruz.
 > - **E-postan:** Yalnızca oturum gününü bildirmek için kullanılır, beta bitince (en geç 10.01.2027) silinir.
 > - **Gönüllülük:** Katılım gönüllüdür, ücret ya da not karşılığı yoktur. İstediğin an bırakabilirsin; bırakırsan yanıtların kullanılmaz.
-> - **Veri sorumlusu ve iletişim:** Ataberk Çakır, Burak Doğan ve Anıl Akyıl (proje ekibi), `iletisim@cvnebakalim.com`. KVKK m. 11'deki haklarını bu adrese yazarak kullanabilirsin.
+> - **Veri sorumlusu ve iletişim:** Ataberk Çakır, Burak Doğan ve Anıl Akyıl (proje ekibi). KVKK m. 11'deki haklarını oturumdaki gözlemciye söyleyerek ya da sana yazdığımız oturum e-postasını yanıtlayarak kullanabilirsin.
 >
 > ☐ Yukarıdakileri okudum, beta testine gönüllü katılıyorum ve e-postamın oturum bildirimi için kullanılmasına açık rıza veriyorum. *(zorunlu)*
 

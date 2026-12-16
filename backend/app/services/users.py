@@ -1,27 +1,26 @@
 """Profil ve KVKK iş mantığı (T-049): profil güncelleme, sürümlü rıza kaydı, verilerimi indir, hesabımı sil.
 
-Hesap silme iki aşamalıdır (docs/veritabani.md, "Soft delete"):
-1. Hemen: kişiyi tanımlayan alanlar anonimleştirilir (e-posta, ad, şifre), bütün oturumlar ve tek kullanımlık
-   bağlantılar geçersiz olur, analizler gizlenir. E-posta serbest kalır; aynı adresle yeniden kayıt olunabilir.
-2. 30 gün sonra: `purge_deleted_users` kullanıcıyı kalıcı siler; bağlı kayıtlar CASCADE ile gider.
+Hesap silme anında ve kalıcıdır (#214): kullanıcı satırı hemen silinir; analizler, onaylar, oturumlar, tek
+kullanımlık bağlantılar ve geri bildirimler CASCADE ile gider, audit_logs kayıtları kalır ve kişi bağı kopar
+(SET NULL). E-posta serbest kalır; aynı adresle yeniden kayıt olunabilir. Eldeki access token, kullanıcı
+bulunamadığı için 401 alır.
 
 Rıza geri alma: sadece açık rıza geri alınır; aydınlatma bir bildirim, kullanım koşulları sözleşmedir (çıkış: hesap
 silme). Geri alınan satır silinmez (ispat için). Açık rıza artık istenmiyor ve analizi etkilemez (karar #45); uç eski
 istemciler için duruyor.
 """
 
-import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import update
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core import security
 from app.core.config import Settings
-from app.db.enums import ConsentType, TokenPurpose
-from app.db.models import Analysis, AuditLog, Consent, RefreshToken, Resource, User
+from app.db.enums import ConsentType
+from app.db.models import Analysis, AuditLog, Consent, Resource, User
 from app.repositories.users import UserRepository
 from app.schemas.users import (
     ConsentOut,
@@ -36,7 +35,6 @@ from app.schemas.users import (
 )
 from app.services.auth import ConsentInput
 
-PURGE_AFTER = timedelta(days=30)
 AUDIT_RETENTION = timedelta(days=180)  # docs/veritabani.md, audit_logs; docs/yasal saklama süreleri
 
 
@@ -52,11 +50,6 @@ class ProfileChanges:
     full_name: str | None
     target_role_id: int | None
     fields: frozenset[str]  # istemcinin gönderdiği alanlar; gönderilmeyen alan değişmez
-
-
-def anonymized_email(user_id: uuid.UUID) -> str:
-    # .invalid alan adı hiçbir zaman gerçek bir adrese çözülmez (RFC 2606); kullanıcı id'si tekilliği sağlar.
-    return f"silindi-{user_id}@silinmis.invalid"
 
 
 def profile_out(user: User) -> ProfileOut:
@@ -79,8 +72,10 @@ class UserService:
 
     def _lock_active(self, user: User) -> None:
         """Satırı kilitleyip tazeler: eşzamanlı bir silme isteği commit ettiyse silinmiş hesaba veri yazılmasın."""
-        self.session.refresh(user, with_for_update=True)
-        if user.deleted_at is not None:
+        locked = self.session.scalar(
+            select(User).where(User.id == user.id).with_for_update().execution_options(populate_existing=True)
+        )
+        if locked is None or locked.deleted_at is not None:  # eşzamanlı bir hesap silme isteği commit etti
             raise UserError(401, "Oturum geçersiz veya süresi dolmuş.")
 
     def update_profile(self, user: User, changes: ProfileChanges) -> User:
@@ -232,33 +227,21 @@ class UserService:
             self.session.commit()
             # 401 değil: istemci 401'de oturumu yenilemeye çalışır, burada sorun oturum değil şifre.
             raise UserError(403, "Şifre hatalı.")
-        now = datetime.now(UTC)
-        user.deleted_at = now
-        user.email = anonymized_email(user.id)
-        user.full_name = None
-        user.target_role_id = None
-        user.is_verified = False
-        # Bilinen bir şifreyle eşleşmeyen, rastgele bir değerin hash'i: hesap hiçbir şifreyle açılamaz.
-        user.password_hash = security.hash_password(security.new_opaque_token())
-        self.repo.revoke_all_refresh_tokens(user.id, now)
-        # Oturumların cihaz bilgisi de kişisel veri; iptal edilmiş oturumda tutmanın bir gereği yok.
-        self.session.execute(update(RefreshToken).where(RefreshToken.user_id == user.id).values(user_agent=None))
-        for purpose in TokenPurpose:
-            self.repo.invalidate_user_tokens(user.id, purpose, now)
-        self.session.execute(
-            update(Analysis).where(Analysis.user_id == user.id, Analysis.deleted_at.is_(None)).values(deleted_at=now)
-        )
-        self.repo.add_audit(AuditLog(user_id=user.id, action="account.delete", ip_hash=ip_hash))
+        # Kayıt kalır, kişi bağı yok (silinen kullanıcıya bağlanamaz; eski kayıtlar da SET NULL ile kopar).
+        self.repo.add_audit(AuditLog(action="account.delete", ip_hash=ip_hash))
+        # Core DELETE: bağlı kayıtları veritabanı siler (ON DELETE CASCADE / SET NULL), ORM tek tek yüklemez.
+        self.session.execute(delete(User).where(User.id == user.id))
         self.session.commit()
 
 
 def purge_deleted_users(session: Session, now: datetime | None = None) -> int:
-    """30 günü geçmiş silinmiş hesapları ve tek tek silinmiş analizleri kalıcı siler (günlük iş;
-    docs/go-live.md, "Rutin operasyonlar"). Silinen hesap sayısını döner."""
+    """Silme anında yapıldığından (#214) burada sadece eski kurala göre (deleted_at dolu) bekleyen hesap ve
+    analizler kalır; günlük iş onları hemen kalıcı siler (docs/go-live.md, "Rutin operasyonlar").
+    Silinen hesap sayısını döner."""
     now = now or datetime.now(UTC)
     repo = UserRepository(session)
-    count = repo.purge_deleted_users(now - PURGE_AFTER)
-    repo.purge_deleted_analyses(now - PURGE_AFTER)
+    count = repo.purge_deleted_users(now)
+    repo.purge_deleted_analyses(now)
     if count:
         repo.add_audit(AuditLog(action="account.purge", entity="users"))
     session.commit()
