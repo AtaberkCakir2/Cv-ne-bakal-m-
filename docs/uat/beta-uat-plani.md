@@ -73,10 +73,10 @@ Hedef: her görevde tamamlanma oranı ≥ %90 (yardımsız). Bir görevde %70'in
 
 **Kanallar:**
 
-- **Uygulama içi:** Web ve masaüstünde her sayfanın altında **Hata bildir** bağlantısı var. Bağlantı `iletisim@cvnebakalim.com` adresine, sayfa ve tarayıcı bilgisi doldurulmuş bir e-posta açar (`web/src/support.ts`). Ekrandaki hata kodu (`request_id` ilk 8 karakter) e-postaya yazılırsa API loglarında ilgili istek bulunur. Mobil uygulamaya aynı bağlantının eklenmesi Burak'a önerilir.
+- **Uygulama içi:** Web ve masaüstünde her sayfanın altında **Hata bildir** bağlantısı var. Bağlantı GitHub'da sayfa ve tarayıcı bilgisi doldurulmuş yeni bir issue açar (karar #48, `web/src/support.ts`); issue herkese açık olduğu için şablon kişisel bilgi yazılmamasını hatırlatır. Ekrandaki hata kodu (`request_id` ilk 8 karakter) issue'ya yazılırsa API loglarında ilgili istek bulunur. Mobil uygulamaya aynı bağlantının eklenmesi Burak'a önerilir.
 - **Oturum sırasında:** Gözlemcinin notları.
 
-Gelen her bildirim GitHub'da `beta` etiketli bir issue olur. Bildirimdeki e-posta adresi ve kişisel bilgi issue'ya yazılmaz.
+Beta süresince gelen her bildirim issue'su `beta` etiketiyle işaretlenir; içinde kişisel bilgi varsa o kısım düzenlenip silinir.
 
 **Önem dereceleri:**
 
@@ -140,4 +140,4 @@ Serbest metin cevaplarında kişisel bilgi varsa rapora alınmadan silinir.
 |---|---|---|
 | Kayıt ve anket formu aracı | Ekip | 15.12 |
 | Oturumların yüz yüze mi çevrim içi mi yapılacağı | Ekip | 21.12 |
-| `iletisim@cvnebakalim.com` gelen kutusunu kimin okuyacağı (beta ve hypercare) | Ekip, go-live #47 | 21.12 |
+| ~~`iletisim@cvnebakalim.com` gelen kutusunu kimin okuyacağı~~ Kapandı: e-posta yok, bildirimler GitHub Issues'ta (karar #48) | Ekip, go-live #47 | 15.12 |

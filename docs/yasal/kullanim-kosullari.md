@@ -2,7 +2,7 @@
 
 **Sürüm:** 2026-12 · **Yürürlük:** 06.12.2026
 
-Bu koşullar, Cv'ne Bakalım! uygulamasını (web, masaüstü ve Android; birlikte "Hizmet") kullanmanızı düzenler. Hesap oluştururken bu koşulları kabul etmiş olursunuz.
+Bu koşullar, Cv'ne Bakalım! uygulamasını (web ve masaüstü; birlikte "Hizmet") kullanmanızı düzenler. Hesap oluştururken bu koşulları kabul etmiş olursunuz.
 
 ## 1. Hizmet nedir?
 

@@ -20,7 +20,8 @@ Gizlilik (CLAUDE.md kural 5, karar #9):
 Süre: analiz işçisinin sınırı 180 sn. Zincir `budget_s` içinde kalmaya çalışır: çıkarım en fazla
 `EXTRACT_MAX_SECONDS` bekler (öneriye süre kalsın; bozuk yanıttaki ikinci deneme de bu sınırın içindedir), her LLM
 çağrısının zaman aşımı kalan süreye göre kısalır; öneri
-için yeterli süre kalmadıysa LLM atlanır, kurallı öneri yapılır. LLM düşerse (zaman aşımı, Ollama kapalı)
+için yeterli süre kalmadıysa LLM atlanır, kurallı öneri yapılır. LLM yanıtı süre dolunca kesilirse tamamlanmış
+öğeler kullanılır (`extraction_llm_partial`, `recommendation_llm_partial`). LLM düşerse (zaman aşımı, Ollama kapalı)
 çıkarım v1 sözlük sonucuyla, öneri kurallı sıralamayla devam eder; analiz yine `done` olur.
 """
 
@@ -48,14 +49,18 @@ log = logging.getLogger(__name__)
 ErrorCode = Literal["PDF_UNREADABLE", "PDF_TOO_LARGE", "NO_TEXT_FOUND", "LLM_TIMEOUT", "INTERNAL"]
 Embed = Callable[[Sequence[str]], list[list[float]]]
 
-BUDGET_SECONDS = 165.0  # işçinin 180 sn sınırının altında; veritabanına yazma payı
+# Analiz süresi hedefi p95 < 120 sn (T-056, go-live #32). LLM yanıtları akışla okunur; süre dolunca tamamlanmış
+# öğeler kullanılır (extraction.llm.DEADLINE), bu yüzden bütçe kısaldığında sonuç boşalmaz, kısalır. İşçinin
+# sınırı 180 sn; aradaki pay veritabanına yazma ve kuyruk içindir.
+BUDGET_SECONDS = 110.0
 MIN_LLM_SECONDS = 20.0  # bundan az süre kaldıysa LLM çağrılmaz
 # Taranmış PDF'te OCR'ın en fazla süresi (ölçülen: sayfa başına 2–3 sn, en fazla 5 sayfa); kalanı çıkarım ve öneriye.
 OCR_MAX_SECONDS = 60.0
-# Çıkarımın en fazla bekleyeceği süre: yavaş makinede (production PC, Ollama CPU'da) çıkarım bütçeyi tek başına
-# yiyordu ve öneri LLM'i hiç çalışamıyordu (#155 incelemesi: çıkarım 145 sn bekleyip zaman aşımına düşüyordu).
-# Böylece öneriye en az ~70 sn kalır; çıkarım bu sürede bitmezse v1 sözlük sonucu kullanılır.
-EXTRACT_MAX_SECONDS = 90.0
+# Çıkarımın en fazla bekleyeceği süre: yavaş makinede (production PC, Ollama kısmen CPU'da) çıkarım bütçeyi tek
+# başına yiyordu ve öneri LLM'i hiç çalışamıyordu (#155 incelemesi). Süre dolunca o ana kadar tamamlanan yetkinlikler
+# kullanılır; hiç tamamlanmadıysa v1 sözlük sonucu. Öneriye ~45 sn kalır (ölçülen ortalama yanıt 203 token; 5 token/sn
+# üretimde ~40 sn).
+EXTRACT_MAX_SECONDS = 55.0
 _SAFETY_SECONDS = 5.0
 MIN_CALL_SECONDS = 10.0  # çıkarımda bundan az süre kaldıysa (ör. ikinci deneme) LLM çağrılmaz
 
@@ -127,7 +132,11 @@ def analyze_cv(
     t = clock()
     extraction = _extract(masked.text, lang, factory, remaining(), clock)
     del masked
-    stats.update(extract_s=round(clock() - t, 1), extraction_llm_error=extraction.llm_error)
+    stats.update(
+        extract_s=round(clock() - t, 1),
+        extraction_llm_error=extraction.llm_error,
+        extraction_llm_partial=extraction.llm_partial,
+    )
 
     # 4. Eşleştirme
     try:
@@ -144,6 +153,7 @@ def analyze_cv(
     stats.update(
         recommend_s=round(clock() - t, 1),
         recommendation_llm_error=rec.llm_error,
+        recommendation_llm_partial=rec.llm_partial,
         present=len(extraction.skills),
         missing=len(result.missing),
         low_data=result.low_data,

@@ -2,7 +2,7 @@
 
 **Sürüm:** 2026-12 · **Yürürlük:** 06.12.2026
 
-Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi uyarınca, Cv'ne Bakalım! uygulamasını (web, masaüstü ve Android) kullanırken kişisel verilerinizin nasıl işlendiğini açıklar.
+Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi uyarınca, Cv'ne Bakalım! uygulamasını (web ve masaüstü) kullanırken kişisel verilerinizin nasıl işlendiğini açıklar.
 
 ## 1. Veri sorumlusu
 

@@ -60,7 +60,9 @@ export function Layout() {
         <Outlet />
       </main>
       <footer className="footer">
-        <a href={bugReportHref(location.pathname)}>Hata bildir</a>
+        <a href={bugReportHref(location.pathname)} target="_blank" rel="noopener noreferrer">
+          Hata bildir
+        </a>
       </footer>
     </>
   );
