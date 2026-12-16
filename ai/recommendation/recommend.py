@@ -32,11 +32,11 @@ from typing import Any, Literal
 from extraction.llm import (
     DEADLINE,
     DEFAULT_MODEL,
-    NUM_CTX,
     LlmError,
     LlmErrorCode,
     Transport,
     keep_alive,
+    num_ctx,
     ollama_transport,
     read_json,
 )
@@ -57,7 +57,7 @@ LLM_SKILLS = 5
 # en fazla 5 gerekçe, ~230 token).
 LLM_PICKS_PER_SKILL = 1
 TEMPERATURE = 0.2
-# num_ctx çıkarımla aynı (extraction.llm.NUM_CTX): farklı değer modeli her çağrıda yeniden yükletir (T-056).
+# num_ctx çıkarımla aynı (extraction.llm.num_ctx()): farklı değer modeli her çağrıda yeniden yükletir (T-056).
 # Çıktı sınırı: 5 seçim + gerekçe ölçümde en fazla ~230 token. Sınır sadece durmadan üreten yanıtı keser
 # (yarım JSON → kurallı öneri).
 NUM_PREDICT = 512
@@ -280,7 +280,7 @@ def _ask_llm(
         "stream": True,
         "format": SCHEMA,
         "keep_alive": keep_alive(),
-        "options": {"temperature": TEMPERATURE, "seed": 42, "num_ctx": NUM_CTX, "num_predict": NUM_PREDICT},
+        "options": {"temperature": TEMPERATURE, "seed": 42, "num_ctx": num_ctx(), "num_predict": NUM_PREDICT},
     }
     response = (transport or ollama_transport())(body)
     try:

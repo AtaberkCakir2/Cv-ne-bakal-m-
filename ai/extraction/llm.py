@@ -66,7 +66,10 @@ TIMEOUT_SECONDS = 150
 # Bağlam penceresi (T-056 ölçümü): tek sayfalık CV + prompt ~800 token, ama 5 sayfalık yoğun CV ~6–7 bin token
 # olabilir; pencere aşılırsa Ollama girdinin başını (sistem prompt'unu) sessizce keser. Öneri çağrısı da aynı değeri
 # kullanır (recommendation.recommend): farklı num_ctx her çağrıda modeli yeniden yükletir.
+# `OLLAMA_NUM_CTX` ile küçültülebilir (yavaş makinede 4096, ai/eval/performans.md "Kalan"); bkz. `num_ctx()`.
 NUM_CTX = 8192
+MIN_NUM_CTX = 2048
+MAX_NUM_CTX = 32768
 # LLM'e giden CV metninin üst sınırı (T-073). Pencere aşılırsa Ollama baştan keser ve sistem prompt'u (enjeksiyon
 # koruması dahil) sessizce düşer. Ölçüldü (llama3.1:8b, sentetik Türkçe CV'ler): 16 bin karakter + sistem prompt'u
 # 5.664 token (~2,8 karakter/token); 1024 token çıktıyla 8192'ye sığar. Kesilen kısım LLM'e gitmez ama v1 (sözlük)
@@ -174,6 +177,26 @@ def keep_alive() -> str | int:
     """Ollama `keep_alive`: "30m" gibi süre ya da saniye (-1: hep bellekte, 0: hemen boşalt)."""
     value = os.environ.get("OLLAMA_KEEP_ALIVE", "").strip() or DEFAULT_KEEP_ALIVE
     return int(value) if value.lstrip("-").isdigit() else value
+
+
+def num_ctx() -> int:
+    """Bağlam penceresi: `OLLAMA_NUM_CTX` (2048–32768) ya da `NUM_CTX`. Geçersiz değer yok sayılır.
+
+    Çıkarım ve öneri aynı değeri kullanmalı: farklı pencere modeli her çağrıda yeniden yükletir."""
+    value = os.environ.get("OLLAMA_NUM_CTX", "").strip()
+    if value.isdigit() and MIN_NUM_CTX <= int(value) <= MAX_NUM_CTX:
+        return int(value)
+    return NUM_CTX
+
+
+def max_llm_chars(ctx: int | None = None) -> int:
+    """LLM'e giden CV metninin üst sınırı. Pencere `NUM_CTX`'ten küçükse çıktı payı (`NUM_PREDICT`) düşülerek
+    orantılı küçültülür: pencere aşılırsa Ollama sistem prompt'unu (enjeksiyon koruması dahil) sessizce keser
+    (T-073)."""
+    ctx = num_ctx() if ctx is None else ctx
+    if ctx >= NUM_CTX:
+        return MAX_LLM_CHARS
+    return MAX_LLM_CHARS * (ctx - NUM_PREDICT) // (NUM_CTX - NUM_PREDICT)
 
 
 def ollama_transport(url: str | None = None, timeout: float = TIMEOUT_SECONDS) -> Transport:
@@ -292,11 +315,12 @@ class LlmResponse(BaseModel):
 
 def as_data(text: str) -> str:
     """CV metnini veri bloğuna koyar; bloğu kapatabilecek etiket ve sohbet belirteçleri silinir (T-074).
-    `MAX_LLM_CHARS`'tan uzun metin kelime sınırından kesilir (T-073)."""
+    `max_llm_chars()`'tan uzun metin kelime sınırından kesilir (T-073)."""
     clean = _BREAKOUT.sub(" ", _INVISIBLE.sub("", text))
-    if len(clean) > MAX_LLM_CHARS:
-        cut = clean.rfind(" ", 0, MAX_LLM_CHARS)
-        clean = clean[: cut if cut > 0 else MAX_LLM_CHARS]
+    limit = max_llm_chars()
+    if len(clean) > limit:
+        cut = clean.rfind(" ", 0, limit)
+        clean = clean[: cut if cut > 0 else limit]
     return f"{_DATA_OPEN}\n{clean}\n{_DATA_CLOSE}"
 
 
@@ -315,7 +339,7 @@ def llm_skills(
         "stream": True,
         "format": SCHEMA,
         "keep_alive": keep_alive(),
-        "options": {"temperature": TEMPERATURE, "seed": SEED, "num_ctx": NUM_CTX, "num_predict": NUM_PREDICT},
+        "options": {"temperature": TEMPERATURE, "seed": SEED, "num_ctx": num_ctx(), "num_predict": NUM_PREDICT},
     }
     for attempt in range(ATTEMPTS):
         response = transport({**body, "options": {**body["options"], "seed": SEED + attempt}})

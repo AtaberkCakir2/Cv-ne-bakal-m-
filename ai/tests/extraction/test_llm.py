@@ -27,8 +27,12 @@ from extraction.llm import (
     LlmError,
     LlmResponse,
     Transport,
+    as_data,
     extract_skills_v2,
     keep_alive,
+    llm_skills,
+    max_llm_chars,
+    num_ctx,
     ollama_transport,
     read_json,
 )
@@ -413,3 +417,46 @@ def test_deadline_without_a_complete_item_is_timeout_without_retry() -> None:
     assert len(calls) == 1  # süre bitti: ikinci deneme yok
     assert result.llm_error == "LLM_TIMEOUT" and result.llm_partial is False
     assert "Python" in by_name(result)
+
+
+# --- OLLAMA_NUM_CTX (T-056, performans.md "Kalan") ---
+
+
+def test_num_ctx_defaults_to_8192(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("OLLAMA_NUM_CTX", raising=False)
+    assert num_ctx() == NUM_CTX == 8192
+    assert max_llm_chars() == MAX_LLM_CHARS
+
+
+@pytest.mark.parametrize("value", ["4096", " 4096 "])
+def test_num_ctx_from_env(monkeypatch: pytest.MonkeyPatch, value: str) -> None:
+    monkeypatch.setenv("OLLAMA_NUM_CTX", value)
+    assert num_ctx() == 4096
+
+
+@pytest.mark.parametrize("value", ["", "abc", "-1", "1024", "65536", "4096.5"])
+def test_invalid_num_ctx_is_ignored(monkeypatch: pytest.MonkeyPatch, value: str) -> None:
+    monkeypatch.setenv("OLLAMA_NUM_CTX", value)
+    assert num_ctx() == NUM_CTX
+
+
+def test_smaller_window_shortens_cv_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    # 4096'lık pencerede çıktı payı düşülünce CV metni orantılı kısalır; sistem prompt'u kesilmesin (T-073).
+    monkeypatch.setenv("OLLAMA_NUM_CTX", "4096")
+    limit = max_llm_chars()
+    assert limit == MAX_LLM_CHARS * (4096 - 1024) // (8192 - 1024)
+    content = as_data("kelime " * 5000)
+    assert len(content) <= limit + len("<cv>\n\n</cv>")
+    assert max_llm_chars(16384) == MAX_LLM_CHARS  # büyük pencere sınırı artırmaz (ölçülmedi)
+
+
+def test_num_ctx_env_is_sent_to_ollama(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OLLAMA_NUM_CTX", "4096")
+    seen: list[dict[str, Any]] = []
+
+    def transport(body: dict[str, Any]) -> dict[str, Any]:
+        seen.append(body)
+        return {"message": {"content": '{"skills": []}'}}
+
+    llm_skills("Python", transport, model="m", prompt=get_prompt("skill_extraction"))
+    assert seen[0]["options"]["num_ctx"] == 4096
