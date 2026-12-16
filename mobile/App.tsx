@@ -14,6 +14,7 @@ import { RegisterScreen } from "./src/screens/RegisterScreen";
 import { ResourceScreen } from "./src/screens/ResourceScreen";
 import { UploadScreen } from "./src/screens/UploadScreen";
 import { Button, Loading } from "./src/ui";
+import { ErrorBoundary } from "./src/ui/ErrorBoundary";
 
 const Stack = createNativeStackNavigator<RootStack>();
 
@@ -28,47 +29,49 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer theme={dark ? DarkTheme : DefaultTheme}>
-        {signedIn === undefined ? (
-          <Loading label="Açılıyor" />
-        ) : (
-          <Stack.Navigator>
-            {signedIn ? (
-              <>
-                <Stack.Screen
-                  name="Upload"
-                  component={UploadScreen}
-                  options={({ navigation }) => ({
-                    title: "Cv'ne Bakalım!",
-                    headerRight: () => (
-                      <View style={{ flexDirection: "row", gap: 12 }}>
-                        <Button variant="link" title="Geçmiş" onPress={() => navigation.navigate("History")} />
-                        <Button variant="link" title="Profil" onPress={() => navigation.navigate("Profile")} />
-                      </View>
-                    ),
-                  })}
-                />
-                <Stack.Screen name="Analysis" component={AnalysisScreen} options={{ title: "Analiz" }} />
-                <Stack.Screen name="Resource" component={ResourceScreen} options={{ title: "Kaynak" }} />
-                <Stack.Screen name="History" component={HistoryScreen} options={{ title: "Geçmiş analizler" }} />
-                <Stack.Screen
-                  name="Profile"
-                  component={ProfileScreen}
-                  options={{
-                    title: "Profil",
-                    headerRight: () => <Button variant="link" title="Çıkış" onPress={() => void logout()} />,
-                  }}
-                />
-              </>
-            ) : (
-              <>
-                <Stack.Screen name="Login" component={LoginScreen} options={{ title: "Giriş yap" }} />
-                <Stack.Screen name="Register" component={RegisterScreen} options={{ title: "Kayıt ol" }} />
-              </>
-            )}
-          </Stack.Navigator>
-        )}
-      </NavigationContainer>
+      <ErrorBoundary>
+        <NavigationContainer theme={dark ? DarkTheme : DefaultTheme}>
+          {signedIn === undefined ? (
+            <Loading label="Açılıyor" />
+          ) : (
+            <Stack.Navigator>
+              {signedIn ? (
+                <>
+                  <Stack.Screen
+                    name="Upload"
+                    component={UploadScreen}
+                    options={({ navigation }) => ({
+                      title: "Cv'ne Bakalım!",
+                      headerRight: () => (
+                        <View style={{ flexDirection: "row", gap: 12 }}>
+                          <Button variant="link" title="Geçmiş" onPress={() => navigation.navigate("History")} />
+                          <Button variant="link" title="Profil" onPress={() => navigation.navigate("Profile")} />
+                        </View>
+                      ),
+                    })}
+                  />
+                  <Stack.Screen name="Analysis" component={AnalysisScreen} options={{ title: "Analiz" }} />
+                  <Stack.Screen name="Resource" component={ResourceScreen} options={{ title: "Kaynak" }} />
+                  <Stack.Screen name="History" component={HistoryScreen} options={{ title: "Geçmiş analizler" }} />
+                  <Stack.Screen
+                    name="Profile"
+                    component={ProfileScreen}
+                    options={{
+                      title: "Profil",
+                      headerRight: () => <Button variant="link" title="Çıkış" onPress={() => void logout()} />,
+                    }}
+                  />
+                </>
+              ) : (
+                <>
+                  <Stack.Screen name="Login" component={LoginScreen} options={{ title: "Giriş yap" }} />
+                  <Stack.Screen name="Register" component={RegisterScreen} options={{ title: "Kayıt ol" }} />
+                </>
+              )}
+            </Stack.Navigator>
+          )}
+        </NavigationContainer>
+      </ErrorBoundary>
       <StatusBar style="auto" />
     </SafeAreaProvider>
   );

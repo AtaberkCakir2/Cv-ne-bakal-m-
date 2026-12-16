@@ -53,6 +53,44 @@ T-055 değerlendirmesi v3 ile yeniden koşuldu (10.12.2026, bu dal + main: seviy
 p95 3,5 / 5,2 sn, PDF'ten çıkarım sonuna kadar 4,3 / 6,8 sn. Ayrıntı `ai/eval/report.md` (`burak/degerlendirme-raporu`).
 Gerçek modelle golden test artık LLM hata verince düşüyor (önce v1 sonucuyla geçiyordu, Ollama kapalıyken de).
 
+## Akışlı yanıt ve 110 sn bütçe (16.12.2026, go-live #32)
+
+**Sorun:** production'da (prova, 08.12; #291 incelemesi, 15.12) analiz her seferinde ~150–160 sn sürdü: çıkarım LLM'i
+90 sn sınırında zaman aşımına düştü, öneri LLM'i de kalan sürede bitemedi; iki adım da kurallı sonuca döndü. Model
+GTX 1650'nin 4 GB'ına sığmıyor (33 katmanın 11'i GPU'da), üretim ~5 token/sn (`infra/pc/deploy.md` §8). Zaman aşımında
+modelin o ana kadar ürettiği bütün yanıt atılıyordu: 90 sn beklenip hiçbir şey kullanılmıyordu.
+
+**Değişiklik:**
+
+| | Önce | Sonra |
+|---|---|---|
+| Ollama isteği | `stream: false`, yanıtın tamamı beklenir | `stream: true`; süre dolunca gelen kısmın tamamlanmış öğeleri kullanılır (`extraction.llm.DEADLINE`), yarım öğe atılır; bağlantı kapanınca Ollama üretimi bırakır |
+| Analiz bütçesi (`BUDGET_SECONDS`) | 165 sn | **110 sn** (p95 < 120 sn tasarımla sağlanır; işçinin sınırı 180 sn) |
+| Çıkarımın payı (`EXTRACT_MAX_SECONDS`) | 90 sn | **55 sn**; öneriye ~45 sn kalır |
+| Hiç öğe tamamlanmadıysa | `LLM_TIMEOUT`, v1 / kurallı | aynı |
+| Log (`stats`) | — | `extraction_llm_partial`, `recommendation_llm_partial` |
+
+Hesap (production, 24.11 ölçümü): çıkarım prompt'u ~900 token ÷ 82 token/sn ≈ 11 sn, kalan ~40 sn'de ~5 token/sn ile
+~200 token üretilir (ortalama tam yanıt 203 token). Prompt işleme ölçülenden yavaşsa yanıt kısalır ama analiz yine
+110 sn'de biter. GPU'lu makinede değişiklik yok (yanıt 3–6 sn'de tamamlanıyor).
+
+**Kaliteye etkisi** (50 sentetik CV, `evaluate.py run --llm-timeout`, geliştirme GPU'su, ayrıntı `report.md`):
+
+| Durum | F1 (50 CV) | Doğru / fazla / eksik | Seviye doğruluğu | "unknown" seviye |
+|---|---|---|---|---|
+| LLM yanıtı tam (akışlı) | **0,90** | 751 / 104 / 72 | %74 | 72 |
+| Yanıt 2 sn'de kesildi (~1/3'ü; 50 CV'nin 50'si yarım) | 0,89 | 720 / 76 / 103 | %75 | 74 |
+| LLM yanıt veremedi (bugünkü production; v1) | 0,88 | 696 / 57 / 127 | %75 | 98 |
+
+Taksonomi içi F1 üçünde de 0,94: LLM taksonomi yetkinliklerini tek başına ekleyemez (v1 bulmalı), katkısı taksonomi
+dışı adlar ve bilinmeyen seviyelerdir. Yarım yanıt bu katkının çoğunu korur. Öneri tarafında tamamlanan seçimler LLM
+gerekçesiyle, kalan yerler kurallı gerekçeyle doldurulur.
+
+**Kalan:** production'da yeniden ölçüm (Ataberk, deploy sonrası `duman_testi.py` ve analiz loglarındaki `total_s`,
+`*_llm_partial`). Hâlâ yavaşsa sıradaki adımlar: `NUM_CTX` 8192 → 4096 (KV önbelleği ~0,5 GB küçülür, GPU'ya daha
+çok katman sığar; `MAX_LLM_CHARS` da düşmeli), `OLLAMA_FLASH_ATTENTION=1` + `OLLAMA_KV_CACHE_TYPE=q8_0` (infra), 4 GB'a
+sığan daha küçük model (karar #26, yeniden değerlendirme ister).
+
 ## Sonuç önbelleği (kabul kriteri: aynı CV hash + pozisyon)
 
 `analyses.cv_sha256` bunun için var (önbellek anahtarı, `docs/veritabani.md`). Kontrol yükleme anında backend'de
@@ -68,6 +106,6 @@ koymadan sonuç kopyalanır. Notlar:
 
 ## Kalan
 
-- **Production PC'de ölçüm** (Ataberk/Burak): `python eval/scripts/llm_olcum.py --cpu --soguk` ve gerçek veritabanıyla
-  bir analiz; p95 < 120 sn sağlanmazsa: `LLM_SKILLS` 5 → 3, daha küçük model (karar #26).
+- **Production PC'de ölçüm** (Ataberk/Burak): akışlı yanıt ve 110 sn bütçe deploy edildikten sonra analiz loglarındaki
+  `total_s` (p95 < 120 sn) ve `*_llm_partial` oranı; yukarıdaki "Kalan".
 - Sonuç önbelleği (Anıl, backend).

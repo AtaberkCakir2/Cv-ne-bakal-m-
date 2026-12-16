@@ -60,7 +60,10 @@ prune_images() {
   docker image prune --force >/dev/null
 }
 
-# Production'da migration öncesi döküm (PC'de, repo dışında). Son 5 döküm tutulur. CV verisi içermez (karar #5).
+# Production'da migration öncesi döküm (PC'de, repo dışında). CV verisi içermez (karar #5). En fazla son 5 döküm ve
+# en fazla DUMP_KEEP_DAYS (7) gün tutulur: dökümde silinen hesapların verisi de vardır, yasal metinlerdeki "yedeklerden
+# en geç 40 gün" sözü bunlar için de geçerli (#214, docs/yasal/README.md 5. madde). Deploy yapılmayan dönemde eski
+# dökümleri gece yedek konteyneri siler (infra/backup/backup.sh, /deploy-dumps).
 backup_db() {
   [[ "$ENV_NAME" == production ]] || return 0
   compose ps --status running --services 2>/dev/null | grep -qx postgres || return 0
@@ -72,8 +75,9 @@ backup_db() {
   compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$file" \
     || { rm -f "$file"; return 1; }
   echo "Döküm: $file"
-  # Ad tarihle başladığı için ada göre sıralama = zamana göre sıralama.
+  # Ad tarihle başladığı için ada göre sıralama = zamana göre sıralama. Yeni döküm az önce yazıldığı için silinmez.
   find "$dir" -maxdepth 1 -name 'deploy-*.dump' | sort -r | tail -n +6 | xargs -r rm -f
+  find "$dir" -maxdepth 1 -name 'deploy-*.dump' -mmin +$(( ${DUMP_KEEP_DAYS:-7} * 1440 )) -delete
 }
 
 env_value() { sed -n "s/^$1=//p" "$ENV_FILE" | tail -n 1 | tr -d '\r'; }

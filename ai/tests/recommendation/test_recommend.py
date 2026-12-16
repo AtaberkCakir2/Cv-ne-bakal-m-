@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from extraction.llm import NUM_CTX, LlmError
+from extraction.llm import DEADLINE, NUM_CTX, LlmError
 from matching import Missing
 from recommendation import Resource, load_candidates, percent_suffix, rank_key, recommend, stat_sentence
 from recommendation.recommend import rule_reason
@@ -173,7 +173,7 @@ def test_llm_sees_only_names_and_resources_and_limited_skills() -> None:
     assert "Python, SQL" in user and "Eksik yetkinlik: Docker" in user
     assert "PostgreSQL" not in user  # llm_skills=1: sadece ilk yetkinlik
     assert "https://" not in user  # LLM'e link gösterilmez
-    assert body["format"]["required"] == ["picks"] and body["stream"] is False
+    assert body["format"]["required"] == ["picks"] and body["stream"] is True
 
 
 def test_request_shares_context_and_keep_alive_with_extraction(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -332,3 +332,25 @@ def test_foreign_language_and_short_links_are_replaced(reason: str) -> None:
 )
 def test_technical_terms_are_not_links_or_english(reason: str) -> None:
     assert run(llm([{"skill": "Docker", "resource_id": 2, "reason": reason}])).picks["Docker"][0].by == "llm"
+
+
+def test_deadline_keeps_completed_picks_and_rules_fill_the_rest() -> None:
+    """go-live #32: süre dolunca LLM'in tamamladığı seçim kalır; yarım kalan gerekçe atılır, yer kurallı dolar."""
+    full = json.dumps({"picks": [{"skill": "Docker", "resource_id": 4, "reason": "Kısa ve uygulamalı bir giriş."}]})
+    cut = full[:-2] + ', {"skill": "PostgreSQL", "resource_id": 10, "reason": "Temel sorg'
+
+    def send(body: dict[str, Any]) -> dict[str, Any]:
+        return {"message": {"content": cut}, "done_reason": DEADLINE}
+
+    rec = run(send, per_skill=3)
+    assert rec.llm_error is None and rec.llm_partial is True
+    assert [(p.resource.resource_id, p.by) for p in rec.picks["Docker"]][0] == (4, "llm")
+    assert all(p.by == "rule" for p in rec.picks["PostgreSQL"])
+
+
+def test_deadline_before_any_pick_is_timeout() -> None:
+    def send(body: dict[str, Any]) -> dict[str, Any]:
+        return {"message": {"content": '{"picks": [{"skill": "Doc'}, "done_reason": DEADLINE}
+
+    rec = run(send)
+    assert rec.llm_error == "LLM_TIMEOUT" and rec.llm_partial is False and len(rec.picks["Docker"]) == 3

@@ -24,6 +24,7 @@ export function ProfileScreen() {
   const [profile, setProfile] = useState<Profile>();
   const [roles, setRoles] = useState<Role[]>();
   const [error, setError] = useState<string>();
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -37,12 +38,19 @@ export function ProfileScreen() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   if (error) {
     return (
       <Screen>
         <Alert tone="error">{error}</Alert>
+        <Button
+          title="Tekrar dene"
+          onPress={() => {
+            setError(undefined);
+            setAttempt((n) => n + 1);
+          }}
+        />
       </Screen>
     );
   }
@@ -111,7 +119,7 @@ function AccountSection({ profile, roles, onSaved }: { profile: Profile; roles: 
             <Pressable
               key={r.id ?? "none"}
               accessibilityRole="radio"
-              accessibilityState={{ selected }}
+              accessibilityState={{ checked: selected }}
               onPress={() => {
                 setRoleId(r.id);
                 setSaved(false);

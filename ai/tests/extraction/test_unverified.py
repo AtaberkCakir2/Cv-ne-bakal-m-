@@ -116,3 +116,27 @@ def test_truncated_response_without_items_is_retried() -> None:
     calls: list[int] = []
     assert extract_skills_v2(CV, transport=_truncated('{"skills": [{"sk', calls)).llm_error == "INTERNAL"
     assert len(calls) == 2
+
+
+CERT_CV = """[AD SOYAD]
+SERTİFİKALAR
+AWS Certified Cloud Practitioner, Certified ScrumMaster, ISTQB Foundation Level, OSCP
+YETENEKLER
+AWS, Scrum
+"""
+
+
+@pytest.mark.parametrize(
+    ("name", "skill"),
+    [("AWS Certified Cloud Practitioner", "AWS"), ("Certified ScrumMaster", "Scrum")],
+)
+def test_certificate_maps_to_its_skill(name: str, skill: str) -> None:
+    # Etiketleme kılavuzu: sertifika yetkinliği açıkça veriyorsa o yetkinlik; ayrıca doğrulanmamış ad olarak kalmaz.
+    result = run(name, text=CERT_CV)
+    assert unverified(result) == []
+    assert {s.skill for s in result.skills if s.source == "both"} == {skill}
+
+
+@pytest.mark.parametrize("name", ["ISTQB Foundation Level", "OSCP", "CompTIA Security+", "Azure Fundamentals"])
+def test_certificate_without_skill_is_not_a_skill(name: str) -> None:
+    assert not looks_like_skill(name)
