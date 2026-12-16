@@ -28,6 +28,30 @@ Ocak 2027
 
 ---
 
+<!-- İÇ KAPAK -->
+
+YAPAY ZEKÂ DESTEKLİ KARİYER VE EĞİTİM YÖNLENDİRME SİSTEMİ
+
+Ataberk ÇAKIR ([DOLDUR: öğrenci no])
+Burak DOĞAN ([DOLDUR: öğrenci no])
+Anıl AKYIL ([DOLDUR: öğrenci no])
+
+İstanbul Nişantaşı Üniversitesi
+Mühendislik Mimarlık Fakültesi
+Bilgisayar Mühendisliği Bölümü
+
+Bitirme Projesi
+
+Danışman: Prof. Dr. Yaşar HOŞCAN
+
+İstanbul
+Ocak 2027
+
+<!-- Öğrenci numaraları repoya yazılmaz (kişisel veri, CLAUDE.md kural 4); ara rapordaki gibi teslim kopyasında
+doldurulur. -->
+
+---
+
 # ÖZET
 
 <!-- TASLAK (16.12.2026, Burak): yapay zekâ sayıları 5. bölümden; veri ve arka uç cümleleri Ataberk ve Anıl'ın
@@ -402,7 +426,7 @@ Analiz işçisi, arka ucun kuyruğundan iş alan ayrı bir Docker imajı olarak 
 paketleri, isim varlığı tanıma ve vektör modelleri derleme sırasında indirilip sabitlenmekte, işçi ağdan model
 indirmeden ve yetkisiz bir kullanıcıyla çalışmaktadır. İmaj boyutu 6,1 GB'tır. [DOLDUR: canlı ortamdaki durum (Ataberk).]
 
-Modülde 957 birim ve entegrasyon testi bulunmaktadır (16.12.2026). Bunlara ek olarak, 10 sentetik özgeçmişin
+Modülde 987 birim ve entegrasyon testi bulunmaktadır (16.12.2026). Bunlara ek olarak, 10 sentetik özgeçmişin
 hattan uçtan uca geçirildiği ve beklenen yetkinlik ile hata kodlarının kontrol edildiği uçtan uca (golden) testler,
 istenirse gerçek dil modeliyle de çalıştırılabilmektedir. Tüm testler, kod stili ve tip denetimi her değişiklik
 isteğinde otomatik olarak çalışmaktadır.
@@ -538,8 +562,10 @@ nedenle dil modelinin yanıtı akış olarak okunacak biçimde değiştirilmişt
 yetkinlikler ve kaynak seçimleri kullanılmakta, yarım kalan öğe atılmaktadır. Böylece analizin süre bütçesi 165'ten
 110 saniyeye indirilebilmiş, hedef (p95 < 120 sn) tasarım gereği sağlanmıştır. Yanıtın yaklaşık üçte birinin
 alınabildiği durum değerlendirme setinde taklit edildiğinde F1 0,89, dil modelinin hiç yanıt veremediği durumda 0,88
-ölçülmüştür (tam yanıtla 0,90); kayıp taksonomi dışı adlarda ve belirlenemeyen seviyelerdedir. [DOLDUR: üretim
-bilgisayarında değişiklik sonrası p50 / p95.]
+ölçülmüştür (tam yanıtla 0,90); kayıp taksonomi dışı adlarda ve belirlenemeyen seviyelerdedir. Üretimdeki süre,
+analiz işçisinin her analizden sonra yazdığı, özgeçmiş metni içermeyen log satırlarından (toplam ve adım süreleri,
+dil modelinin tam, yarım veya zaman aşımıyla bittiği) hesaplanmaktadır. [DOLDUR: üretim bilgisayarında değişiklik
+sonrası p50 / p95 ve yarım yanıt oranı.]
 
 ## 5.5. Güvenlik
 
@@ -578,7 +604,8 @@ olduğunu ve böyle adımların kodla yapılmasının daha güvenilir olduğunu 
 Sistemin bilinen sınırlılıkları ve yanlılık riskleri model kartında (`docs/model-card.md`) ayrıntılı olarak
 verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır; ilanlar
 uzaktan çalışma sitelerinden ve İngilizcedir, yerel iş piyasasını eksik temsil edebilir; seviye tahmini orta düzeydedir (%74);
-cümle içinde anlatılan dolaylı yetkinlikler kaçabilir; çok sütunlu belgelerde ve kötü kaliteli taramalarda doğruluk
+cümle içinde anlatılan dolaylı yetkinlikler kaçabilir; taksonomide olmayan yetkinlikler (değerlendirme setinde 81
+farklı ad, ör. MVVM, SHAP, Trivy) uyum puanına katkı vermemektedir; çok sütunlu belgelerde ve kötü kaliteli taramalarda doğruluk
 düşüktür. Uyum puanı
 bir pozisyonun ilanlarında en sık istenen yetkinliklere sahip olma derecesini göstermekte, işe uygunluğu veya işe
 alınma olasılığını ölçmemektedir; bu durum kullanıcıya sonuç ekranında açıkça belirtilmektedir.

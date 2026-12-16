@@ -1,7 +1,12 @@
 # Final raporu (T-098)
 
-- `final-rapor.md`: taslak. Yapı ara sınav raporuyla aynı (LEE kılavuzu); Word'e aktarma ve biçim kuralları
-  `docs/ara-rapor/README.md`'de, dönüştürme betiği `docs/ara-rapor/uret.py` uyarlanarak kullanılabilir.
+- `final-rapor.md`: taslak. Yapı ara sınav raporuyla aynı (LEE kılavuzu: dış kapak, iç kapak, özet...); Word'e aktarma
+  ve biçim kuralları `docs/ara-rapor/README.md`'de.
+- **Word/PDF üretimi:** `docs/ara-rapor/uret.py` (Anıl) final rapora doğrudan uygulanamıyor. Gerekenler (Anıl'a
+  iletildi): (1) kaynak dosya, çıktı klasörü ve dosya adı parametre olsun (şu an `ara-sinav-raporu.md` ve
+  `CareerAI_Ara_Sinav_Raporu` sabit); (2) üçüncü düzey başlık (`### 3.2.1. ...`, içindekilerde 1 cm girinti) desteği;
+  (3) şekil tablosu (`FIGURES`) rapora göre verilsin: final raporda şimdilik Şekil 1–3, görselleri ara raporla aynı
+  (`docs/ara-rapor/img/sekil1-3.png`). Teslim kopyasındaki öğrenci numarası kuralı (`--teslim`, `kapak.json`) aynen kalır.
 - `[DOLDUR: ...]` olan yerler bilinmiyor veya ilgili kişi yazacak:
 
 | Bölüm | Yazacak |
