@@ -83,3 +83,16 @@ def test_cli_reads_files(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> 
     assert "Analiz: 3" in out.read_text(encoding="utf-8")
     assert log_ozeti.main([str(log)]) == 0
     assert "| Toplam | 60,0 | 70,0 | 70,0 |" in capsys.readouterr().out
+
+
+def test_windows_are_compared_when_num_ctx_changes() -> None:
+    records = [stats(150, num_ctx=8192, extraction_llm_error="LLM_TIMEOUT"), stats(160, num_ctx=8192)]
+    records += [stats(90, num_ctx=4096), stats(100, num_ctx=4096, extraction_llm_partial=True)]
+    text = log_ozeti.report(log_ozeti.Summary(records))
+    assert "| 4096 | 2 | 90,0 | 100,0 | 1 (%50) |" in text
+    assert "| 8192 | 2 | 150,0 | 160,0 | 1 (%50) |" in text
+
+
+def test_single_window_has_no_comparison_table() -> None:
+    text = log_ozeti.report(log_ozeti.Summary([stats(90, num_ctx=8192), stats(95, num_ctx=8192)]))
+    assert "Pencere" not in text

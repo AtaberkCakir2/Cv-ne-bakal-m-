@@ -95,7 +95,9 @@ gerekçesiyle, kalan yerler kurallı gerekçeyle doldurulur.
 sayılır). Çıkarım ve öneri aynı değeri kullanır (`extraction.llm.num_ctx()`), modeli yeniden yükletmez. LLM'e giden CV
 metni pencereyle orantılı kısalır (`max_llm_chars()`: 4096'da 16.000 → 6.857 karakter, çıktı payı 1024 token düşülerek),
 böylece sistem prompt'u (enjeksiyon koruması) kesilmez; kesilen kısmı v1 sözlüğü yine okur. Kalite etkisi ölçülmedi:
-uzun CV'lerde LLM'in gördüğü metin kısalır, 1–2 sayfalık CV'ler (~2–3 bin karakter) etkilenmez.
+uzun CV'lerde LLM'in gördüğü metin kısalır, 1–2 sayfalık CV'ler (~2–3 bin karakter) etkilenmez. Her analizin logunda
+pencere yazar (`stats.num_ctx`); `log_ozeti.py` logda birden çok pencere görürse p50/p95'i pencere başına ayrı verir,
+böylece 8192 ve 4096 aynı log dosyasından karşılaştırılır.
 
 ## Sonuç önbelleği (kabul kriteri: aynı CV hash + pozisyon)
 

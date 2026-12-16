@@ -413,6 +413,46 @@ def test_partial_llm_answers_are_used_and_reported() -> None:
     assert "Türkçe ve temelden." in docker["resources"][0]["reason"]
 
 
+class HallucinatingPartialOllama(FakeOllama):
+    """Yarım yanıtta uydurma yetkinlik ve aday listesinde olmayan kaynak (T-074 kuralları yarımda da geçerli)."""
+
+    def factory(self, timeout: float) -> Any:
+        self.timeouts.append(timeout)
+
+        def send(body: dict[str, Any]) -> dict[str, Any]:
+            if "skills" in body["format"]["required"]:
+                content = (
+                    '{"skills": [{"skill": "Kubernetes", "level": "advanced"}, '
+                    '{"skill": "UydurmaKutuphane", "level": "advanced"}, '
+                    '{"skill": "FastAPI", "level": "intermediate"}, '
+                    '{"skill": "Rust'
+                )
+            else:
+                content = '{"picks": [{"skill": "Docker", "resource_id": 999, "reason": "https://kotu.example"}, {"sk'
+            return {"message": {"content": content}, "done_reason": DEADLINE}
+
+        return send
+
+
+def test_partial_answer_is_still_verified() -> None:
+    # Süre dolunca gelen yarım yanıt da tam yanıtla aynı doğrulamadan geçer: metinde olmayan yetkinlik eklenmez,
+    # aday listesinde olmayan kaynak seçilmez, gerekçedeki bağlantı kullanılmaz.
+    out, _, _ = run(ollama=HallucinatingPartialOllama())
+    assert out.stats["extraction_llm_partial"] is True
+    present = {p["skill"] for p in out.result["present_skills"]}
+    assert "FastAPI" in present
+    assert "Kubernetes" not in present and "UydurmaKutuphane" not in present
+    docker = next(m for m in out.result["missing_skills"] if m["skill"] == "Docker")
+    assert all(r["url"] != "https://kotu.example" for r in docker["resources"])
+    assert all("kotu.example" not in r["reason"] for r in docker["resources"])
+
+
+def test_num_ctx_is_logged(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OLLAMA_NUM_CTX", "4096")
+    out, _, _ = run()
+    assert out.stats["num_ctx"] == 4096
+
+
 def test_full_llm_answers_are_not_partial() -> None:
     out, _, _ = run()
     assert out.stats["extraction_llm_partial"] is False and out.stats["recommendation_llm_partial"] is False
