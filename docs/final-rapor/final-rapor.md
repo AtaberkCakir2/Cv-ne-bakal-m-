@@ -6,6 +6,8 @@ Bölüm sahipleri: yapay zekâ ve mobil (Burak) bu taslakta yazıldı; veri ve a
 bölümleri [DOLDUR] olarak bırakıldı. Sayılar kaynağıyla birlikte verildi; T-055 son ölçümünde güncellenecek.
 -->
 
+<!-- Tablo ve şekil numaraları bu taslağa göre; diğer bölümlere tablo eklenirse yeniden numaralanacak. -->
+
 <!-- DIŞ KAPAK -->
 
 T.C.
@@ -28,39 +30,219 @@ Ocak 2027
 
 # ÖZET
 
-[DOLDUR: en son yazılacak; ara rapor özetindeki yapı korunur, sonuç sayıları 5. bölümden alınır.]
+<!-- TASLAK (16.12.2026, Burak): yapay zekâ sayıları 5. bölümden; veri ve arka uç cümleleri Ataberk ve Anıl'ın
+bölümleri yazılınca teyit edilecek. Kılavuz: özet en fazla 250 kelime. -->
+
+Ataberk ÇAKIR, Burak DOĞAN, Anıl AKYIL
+
+Yapay Zekâ Destekli Kariyer ve Eğitim Yönlendirme Sistemi
+
+Bitirme Projesi, İstanbul, 2027
+
+Yazılım sektöründe işverenlerin aradığı teknolojiler hızla değişmekte, öğrenciler ise hangi yetkinliğe öncelik
+vermeleri gerektiğini nesnel verilere dayanarak belirlemekte zorlanmaktadır. Bu projede geliştirilen Cv'ne Bakalım!,
+öğrencinin özgeçmişini hedef pozisyona ait güncel iş ilanlarıyla karşılaştırmakta, eksik yetkinlikleri ilanlardaki
+talep oranlarıyla birlikte göstermekte ve bu eksikler için doğrulanmış eğitim kaynakları önermektedir. Özgeçmiş
+metni çıkarılmakta, taranmış belgelerde optik karakter tanıma kullanılmakta, kişisel veriler maskelenmekte ve
+yetkinlikler sözlük tabanlı bir yöntemle yerel olarak çalışan 8 milyar parametreli bir dil modelinin birleşimiyle
+çıkarılmaktadır. Uyum puanı dil modeli yerine talep oranı ve ters belge sıklığına dayanan açıklanabilir bir kuralla
+hesaplanmakta, kaynak bağlantıları yalnızca doğrulanmış bir veri tabanından alınmaktadır. Özgeçmiş dosyası ve ham
+metni saklanmamakta, dış yapay zekâ servisi kullanılmamaktadır. 50 sentetik özgeçmişlik değerlendirme setinde yetkinlik
+çıkarımı F1 0,90 (hedef 0,80), seviye doğruluğu %74 olarak ölçülmüş; maskelemeden sonra açıkta kalan ad ve iletişim
+bilgisi bulunmamış, uydurma kaynak bağlantısı üretilmemiştir. Üretim bilgisayarında dil modeli yavaş kaldığı için
+yanıtı süre dolduğunda tamamlanan kısmıyla kullanılmakta, analiz 110 saniyelik bir bütçeyle sınırlanmaktadır; bu
+durumda F1 0,88–0,89'da kalmaktadır [DOLDUR: üretimde ölçülen p95]. Sistem web, masaüstü ve Android istemcileriyle [DOLDUR: yayın tarihi ve sürümü] yayımlanmıştır.
 
 Anahtar Kelimeler: Yetkinlik çıkarımı, iş ilanı analizi, yerel dil modeli, kişisel verilerin korunması, kariyer yönlendirme
 
 # ABSTRACT
 
-[DOLDUR]
+<!-- TASLAK: Türkçe özetin çevirisi; Türkçe özet kesinleşince eşitlenecek. -->
+
+Ataberk ÇAKIR, Burak DOĞAN, Anıl AKYIL
+
+AI-Assisted Career and Education Guidance System
+
+Graduation Project, Istanbul, 2027
+
+In the software industry, the technologies employers require change quickly, and students find it difficult to decide
+on objective grounds which skills to prioritize. Cv'ne Bakalım!, developed in this project, compares a student's
+résumé with current job postings for a target position, shows missing skills together with their demand rates in the
+postings, and recommends verified learning resources for them. Text is extracted from the résumé, optical character
+recognition is used for scanned documents, personal data is masked, and skills are extracted by combining a
+dictionary-based method with an 8-billion-parameter language model running locally. The match score is computed with an
+explainable rule based on demand rate and inverse document frequency rather than by the language model, and resource
+links are taken only from a verified database. Neither the résumé file nor its raw text is stored, and no external AI
+service is used. On an evaluation set of 50 synthetic résumés, skill extraction reached an F1 score of 0.90 (target
+0.80) and a level accuracy of 74%; no names or contact details remained after masking, and no fabricated resource links
+were produced. Because the language model is slow on the production computer, the completed part of its streamed answer
+is used when the time limit is reached and analysis is bounded by a 110-second budget; F1 stays at 0.88–0.89 in that
+case [DOLDUR: measured production p95]. The
+system was released with web, desktop and Android clients [DOLDUR: release date and version].
+
+Keywords: Skill extraction, job posting analysis, local language model, personal data protection, career guidance
+
+# İÇİNDEKİLER
+
+[Word'de otomatik üretilecek.]
+
+# TABLOLAR DİZİNİ
+
+[Word'de otomatik üretilecek.]
+
+# ŞEKİLLER DİZİNİ
+
+[Word'de otomatik üretilecek.]
+
+# KISALTMALAR DİZİNİ
+
+<!-- Yapay zekâ bölümlerinde geçenler; diğer bölümlerinkiler eklenecek. -->
+
+API: Uygulama programlama arayüzü (*application programming interface*)
+
+BERT: Dönüştürücülerden çift yönlü kodlayıcı gösterimleri (*bidirectional encoder representations from transformers*)
+
+DPI: İnç başına nokta (*dots per inch*)
+
+ESCO: Avrupa beceri, yeterlilik ve meslek sınıflandırması (*European Skills, Competences, Qualifications and Occupations*)
+
+HNSW: Hiyerarşik gezinilebilir küçük dünya (*hierarchical navigable small world*)
+
+HTTPS: Güvenli hiper metin aktarım protokolü (*hypertext transfer protocol secure*)
+
+IBAN: Uluslararası banka hesap numarası (*international bank account number*)
+
+IDF: Ters belge sıklığı (*inverse document frequency*)
+
+JSON: JavaScript nesne gösterimi (*JavaScript object notation*)
+
+KVKK: Kişisel Verilerin Korunması Kanunu
+
+NER: İsim varlığı tanıma (*named entity recognition*)
+
+OCR: Optik karakter tanıma (*optical character recognition*)
+
+OWASP: Açık Dünya Çapında Uygulama Güvenliği Projesi (*Open Worldwide Application Security Project*)
+
+PDF: Taşınabilir belge biçimi (*portable document format*)
+
+RAG: Geri getirme destekli üretim (*retrieval-augmented generation*)
+
+SHA-256: 256 bitlik güvenli özet algoritması (*secure hash algorithm*)
+
+TÜBİTAK: Türkiye Bilimsel ve Teknolojik Araştırma Kurumu
+
+UUID: Evrensel benzersiz tanımlayıcı (*universally unique identifier*)
+
+---
 
 # 1. GİRİŞ
 
-[DOLDUR: ara rapordaki giriş güncellenir; ürün adı Cv'ne Bakalım! (karar #34).]
+Konteyner teknolojileri, bulut altyapıları ve yeni yazılım çatıları birkaç yıl içinde sektör standardı hâline
+gelebilmekte, üniversite müfredatlarının bu hıza anında uyum sağlaması ise güçleşmektedir. Öğrenci binlerce saatlik
+ücretsiz eğitim içeriğine erişebilmekte, ancak kariyer hedefi için hangisine öncelik vermesi gerektiğini belirlemekte
+zorlanmaktadır. Dolayısıyla sorun artık bilgiye erişim değil, hangi bilgiye erişileceğinin seçimidir.
+
+Projenin konusu, öğrencinin özgeçmişini hedef pozisyonun güncel iş ilanlarıyla karşılaştırarak eksik yetkinlikleri
+veriye dayalı biçimde gösteren ve bu eksikleri kapatacak doğrulanmış eğitim kaynaklarına yönlendiren bir sistemin
+geliştirilmesidir. Sistem, ara raporda CareerAI çalışma adıyla anılmış, kullanıcıya sunulan adı Cv'ne Bakalım!
+olarak belirlenmiştir (karar #34). Çalışmanın önemi, öğrenciye genel tavsiye yerine güncel ilanlardan hesaplanmış
+talep oranlarına dayanan somut bir gelişim önceliği sunmasından kaynaklanmaktadır.
+
+Sistemin özgün yönleri üç başlıkta toplanmaktadır: (1) bir eleme aracı olarak değil, adayın tarafında bir geliştirme
+aracı olarak konumlanması, (2) dil modelinin bağlantı üretmemesi ve yalnızca doğrulanmış veri tabanındaki
+kaynaklardan seçim yapması, (3) özgeçmişlerin dış yapay zekâ servislerine gönderilmemesi, dil modelinin ekip
+bilgisayarında yerel olarak çalıştırılması. Kapsam, yazılım ve veri alanındaki 10 hedef pozisyon ile Türkçe ve
+İngilizce özgeçmişlerle sınırlıdır. Sistem web, masaüstü (Windows ve macOS) ve Android istemcileriyle kullanılmaktadır;
+mobil uygulama mağazalarda yayımlanmamakta, Android emülatöründe gösterilmektedir (karar #46).
+
+Yöntem olarak ilanlar kullanım koşullarına uygun kaynaklardan toplanmakta, normalize edilerek pozisyon bazlı talep
+istatistiklerine dönüştürülmekte, özgeçmişten çıkarılan yetkinlikler bu istatistiklerle karşılaştırılmaktadır. Başarı,
+gerçek kişilere ait veri kullanılmadan hazırlanan 50 sentetik özgeçmişle ölçülmüştür. Çalışma üç kişilik ekiple, her
+değişikliğin ekip incelemesinden ve otomatik denetimlerden geçirildiği bir süreçle yürütülmüştür. Bölüm 2'de ilgili
+çalışmalar, Bölüm 3'te sistem tasarımı ve yöntem, Bölüm 4'te uygulama, Bölüm 5'te değerlendirme sonuçları ele alınmış,
+Bölüm 6'da sonuçlar, sınırlılıklar ve gelecek çalışmalar değerlendirilmiştir.
 
 # 2. LİTERATÜR TARAMASI
 
-[DOLDUR: ara rapordan; yetkinlik çıkarımında dil modeli kullanımı ve kaynak önerisinde erişimle desteklenmiş üretim
-(RAG) çalışmaları eklenebilir.]
+## 2.1. İlgili Çalışmalar
+
+Çevrim içi iş ilanlarından yetkinlik tespiti son yıllarda yoğun biçimde çalışılan bir alandır. Khaouja vd. (2021),
+ilanlardan yetkinlik tanımlama yöntemlerini sözlük tabanlı, makine öğrenmesi tabanlı ve hibrit olarak sınıflandırmış;
+standart taksonomilere eşleme ve dil çeşitliliğini açık sorunlar olarak belirtmiştir. Zhang vd. (2022), İngilizce
+ilanlarda yetkinlik çıkarımı için etiketli bir veri seti oluşturmuş ve görevin uzman etiketlemesine rağmen zor olduğunu
+göstermiştir. Bu projede ilan ve özgeçmiş tarafı aynı iki dilli taksonomiyle eşlenmekte, yani Khaouja vd.'nin hibrit
+sınıfına giren bir yaklaşım izlenmektedir: sözlük eşlemesi taksonomideki yetkinlikleri, dil modeli ise taksonomi dışı
+adları ve bağlamdan anlaşılan bilgileri yakalamaktadır.
+
+Büyük dil modelleri metinden yapılandırılmış bilgi çıkarmada güçlü olmakla birlikte gerçekte olmayan bilgi üretme
+eğilimindedir (Ji vd., 2023). Açık ağırlıklı modeller (Grattafiori vd., 2024) yerel olarak çalıştırılabildiği için
+kişisel veri içeren metinlerin dış servislere gönderilmesine gerek bırakmamakta, ancak küçük boyutlu modellerde bu
+eğilim daha belirgin olabilmektedir. Bu nedenle projede dil modelinin çıktısı doğrudan kullanılmamakta, metinde ve
+taksonomide doğrulanan adlar kabul edilmektedir (Bölüm 3.2.3). Öneri sistemlerinde aynı eğilim uydurma kurs
+bağlantılarına dönüşebilir. Geri getirme destekli üretim (Lewis vd., 2020), modelin yanıtını dışarıdan getirilen
+belgelere dayandırarak bu riski azaltan bir yaklaşımdır; bu projede kapalı bir kaynak kümesiyle ve daha sıkı bir
+biçimde uygulanmıştır: model yalnızca aday listesinden numara seçmekte, bağlantıyı hiç yazmamaktadır (Bölüm 3.2.5).
+
+Taksonomi dışı adların taksonomiye bağlanmasında çok dilli cümle gömme modelleri (Reimers ve Gurevych, 2019, 2020;
+Wang vd., 2024), vektör aramasında HNSW indeksi (Malkov ve Yashunin, 2020) kullanılmıştır.
+
+## 2.2. Mevcut Uygulamalar ve Projenin Farkı
+
+Fizibilite çalışmasında yapılan incelemeye göre genel iş platformları ağırlıklı olarak anahtar kelime eşleştirmesine
+ve ilan listelemeye dayanmakta, adaya kapatması gereken eksikler için bir öğrenme yolu sunmamaktadır. Türkiye'deki
+kariyer siteleri ve üniversite kariyer merkezleri ise daha çok ilan listeleme ve danışmanlık hizmeti vermektedir.
+Ücretli kariyer danışmanlığı öğrenciler için her zaman erişilebilir değildir.
+
+Cv'ne Bakalım! bu uygulamalardan, yetkinlik açığını ilan verisindeki talep oranıyla göstermesi, uyum puanını
+açıklanabilir bir kuralla hesaplaması ve doğrudan doğrulanmış eğitim kaynağına yönlendirmesiyle ayrılmaktadır.
+Taksonomi ve özgeçmiş işleme Türkçe ve İngilizce için tasarlanmış; özgeçmiş dış bir servise gönderilmeden, kişisel
+verileri maskelenmiş olarak ekibin sunucusundaki yerel dil modeliyle işlenmektedir.
 
 # 3. SİSTEM TASARIMI VE YÖNTEM
 
 ## 3.1. Genel Mimari
 
-[DOLDUR: ara rapor 3.1, canlı ortamdaki son haliyle; Şekil 1–3.]
+Sistem; istemciler (web, Electron masaüstü ve React Native mobil), FastAPI tabanlı API, Redis kuyruğu, yapay zekâ
+analiz işçisi, yerel dil modeli sunucusu (Ollama), PostgreSQL ve pgvector veri tabanı ile her gece çalışan veri
+toplayıcıdan oluşmaktadır. Yapay zekâ analizi işlemcide dakikalar sürebildiği için istek içinde değil, kuyruk işi
+olarak çalıştırılmakta, istemci ilerlemeyi yoklamaktadır. Yüklenen özgeçmiş, kalıcılığı kapatılmış ayrı bir Redis
+örneğinde yalnızca bellekte tutulmakta, işçi onu aldıktan sonra silinmektedir; diske hiç yazılmamaktadır. Tüm
+servisler ekip bilgisayarında Docker Compose ile çalışmakta, dışarıya port açılmadan Cloudflare Tunnel üzerinden
+HTTPS ile erişilmektedir; izleme, log toplama ve şifreli yedekleme de aynı ortamda yer almaktadır [DOLDUR: canlı
+ortamın ayrıntıları Bölüm 4.6'da (Ataberk)]. Bileşenler Şekil 1'de, analiz akışı Şekil 2'de, kullanım durumları
+Şekil 3'te gösterilmiştir.
+
+Analiz akışında özgeçmiş yüklenmekte, PDF metni çıkarılmakta (taranmış belgede optik karakter tanıma), kişisel veriler
+maskelenmekte, yetkinlikler çıkarılmakta, taksonomi dışı adlar için vektör gösterimleri üretilmekte, ilan
+istatistikleriyle eşleştirme yapılmakta ve doğrulanmış kaynaklardan öneri oluşturulmaktadır. Sonuç veri tabanına
+yazılmakta; veri tabanında özgeçmişten yalnızca SHA-256 özeti ve çıkarılan yetkinlikler kalmaktadır.
+
+[Görsel: `docs/diagrams/component-deployment.md`]
+
+**Şekil 1. Sistem bileşenleri**
+
+[Görsel: `docs/diagrams/sequence-cv-analiz.md`]
+
+**Şekil 2. Özgeçmiş analizi akışının ana adımları**
+
+[Görsel: `docs/diagrams/use-case.md`]
+
+**Şekil 3. Kullanım durumu diyagramı**
+
+<!-- Şekiller ara rapordaki planlanan tasarımdı; diyagramlar canlı ortamla karşılaştırılıp gerekirse güncellenecek. -->
 
 ## 3.2. Yapay Zekâ Analiz Hattı
 
 Özgeçmiş analizi, kuyruktan iş alan analiz işçisinde altı adımlı bir hat olarak çalışmaktadır: PDF'ten metin çıkarma,
 kişisel verilerin maskelenmesi, yetkinlik çıkarımı, eşleştirme ve uyum puanı, eksik yetkinlikler için kaynak önerisi.
 Hattın tamamı tek bir işlemde ve bellekte çalışmakta; özgeçmiş dosyası ve ham metni diske, veri tabanına veya loga
-yazılmamaktadır. Analiz için 180 saniyelik bir süre sınırı vardır; dil modeli adımları kalan süreye göre kısaltılmakta,
-süre yetmezse kurallı yedek yola geçilmektedir. Böylece dil modeli yavaşlasa veya çalışmasa bile kullanıcı bir sonuç
+yazılmamaktadır. Analiz işçisinin 180 saniyelik bir süre sınırı vardır; hat bunun içinde 110 saniyelik bir bütçeyle
+çalışmakta, dil modeli adımlarının bekleme süresi kalan bütçeye göre kısaltılmakta, süre yetmezse kurallı yedek yola
+geçilmektedir (Tablo 1). Böylece dil modeli yavaşlasa veya çalışmasa bile kullanıcı bir sonuç
 almaktadır.
 
-**Tablo X. Analiz hattının adımları**
+**Tablo 1. Analiz hattının adımları**
 
 | Adım | Yöntem | Yedek yol |
 |---|---|---|
@@ -161,7 +343,8 @@ Tüm dil modeli çağrıları sunucudaki Ollama üzerinden yerel olarak yapılma
 kullanılmamaktadır. Model ara raporda verilen ön kıyas sonucunda seçilmiştir (Llama 3.1 8B Instruct, 4 bit nicemleme).
 Tekrarlanabilirlik için sıcaklık 0,1 ve sabit tohum değeri kullanılmaktadır. Performans için model 30 dakika bellekte
 tutulmakta, iki çağrıda bağlam penceresi aynı (8.192 token) tutularak modelin yeniden yüklenmesi önlenmekte ve çıktı
-uzunluğu sınırlanmaktadır (bkz. 5.4).
+uzunluğu sınırlanmaktadır. Modelin yanıtı parça parça (akış olarak) okunmakta; süre dolduğunda bağlantı kapatılarak
+modelin üretimi durdurulmakta ve o ana kadar tamamlanmış öğeler kullanılmaktadır (bkz. 5.4).
 
 ## 3.3. Veri Modeli
 
@@ -249,7 +432,20 @@ deneme sonucu (T-061, T-062).]
 
 ## 4.7. Ekip İçi İş Bölümü
 
-[DOLDUR: son tarihli tablo; ara rapor Tablo 2'nin güncel hali.]
+Ekip üyelerinin sorumluluk alanları ve ilerlemeleri Tablo 2'de verilmiştir. İptal edilen görevler (mağaza yayınına
+bağlı mobil görevler, karar #46) sayıma katılmamıştır. Proje boyunca ana dala 267 değişiklik birleştirilmiştir
+(16.12.2026).
+
+**Tablo 2. Sorumluluk alanları ve ilerleme (16 Aralık 2026)**
+
+| Üye | Sorumluluk | Biten görev | Biten iş (saat) |
+|---|---|---|---|
+| Ataberk Çakır | Veri toplama, veri tabanı, altyapı | 33 / 36 | 259 / 279 |
+| Burak Doğan | Yapay zekâ modülleri, mobil | 18 / 27 | 159 / 254 |
+| Anıl Akyıl | Arka uç, web arayüzü | 25 / 34 | 224 / 286 |
+| Toplam | | 76 / 97 | 642 / 819 |
+
+<!-- Sayılar docs/gorevler/<isim>.md "Durum" ve "Efor" satırlarından (İptal hariç); teslimden önce tekrar sayılacak. -->
 
 # 5. DEĞERLENDİRME SONUÇLARI
 
@@ -257,10 +453,10 @@ deneme sonucu (T-061, T-062).]
 
 ## 5.1. Yetkinlik Çıkarımı
 
-Yetkinlik çıkarımının sonuçları Tablo X'te verilmiştir. 50 özgeçmişin tamamında F1 0,90 ile hedefin (0,80)
+Yetkinlik çıkarımının sonuçları Tablo 3'te verilmiştir. 50 özgeçmişin tamamında F1 0,90 ile hedefin (0,80)
 üzerindedir. Hattın kullandığı taksonomi içi yetkinliklerde F1 0,94'e çıkmaktadır.
 
-**Tablo X. Yetkinlik çıkarımı sonuçları (50 sentetik özgeçmiş, 823 gold yetkinlik, 16.12.2026)**
+**Tablo 3. Yetkinlik çıkarımı sonuçları (50 sentetik özgeçmiş, 823 gold yetkinlik, 16.12.2026)**
 
 | Kapsam | Özgeçmiş | Kesinlik | Duyarlılık | F1 |
 |---|---|---|---|---|
@@ -316,10 +512,10 @@ durum testlerle doğrulanmaktadır. Öneri alakalılığı [DOLDUR: üç değerl
 
 ## 5.4. Süre
 
-Ölçümler geliştirici dizüstü bilgisayarında (RTX 4060 8 GB grafik işlemci; işlemci ölçümünde model grafik
+Analiz süreleri Tablo 4'te verilmiştir. Ölçümler geliştirici dizüstü bilgisayarında (RTX 4060 8 GB grafik işlemci; işlemci ölçümünde model grafik
 işlemciye yüklenmeden) ve golden testin 10 özgeçmişiyle yapılmıştır.
 
-**Tablo X. Analiz süresi (saniye)**
+**Tablo 4. Analiz süresi (saniye)**
 
 | | Grafik işlemci | İşlemci |
 |---|---|---|
@@ -360,7 +556,12 @@ arka uç testleriyle doğrulanmaktadır. [DOLDUR: OWASP ZAP baseline sonucu.]
 
 ## 6.1. Sonuç
 
-[DOLDUR: genel sonuç (ortak).]
+Bu çalışmanın amacı, öğrencinin özgeçmişini güncel iş ilanlarıyla karşılaştırarak eksik yetkinlikleri gösteren ve
+doğrulanmış kaynaklara yönlendiren bir sistem geliştirmektir. Bu amaçla ilanlar kullanım koşullarına uygun
+kaynaklardan toplanmış, iki dilli bir taksonomiyle etiketlenmiş ve pozisyon bazlı talep istatistiklerine
+dönüştürülmüş; özgeçmiş tarafında metin çıkarma, kişisel veri maskeleme, yetkinlik çıkarımı, eşleştirme ve kaynak
+önerisinden oluşan bir analiz hattı kurulmuş; sistem web, masaüstü ve Android istemcileriyle kullanıma sunulmuştur.
+[DOLDUR: veri, arka uç ve canlı ortam sonuçları (Ataberk, Anıl).]
 
 Yapay zekâ analiz hattında, yerel olarak çalışan 8 milyar parametreli bir dil modeli sözlük tabanlı çıkarım ve
 taksonomi doğrulamasıyla birleştirildiğinde, 50 sentetik özgeçmişte yetkinlik çıkarımı F1 0,90 ile hedefin (0,80)
@@ -399,26 +600,71 @@ açıklamalarıyla eşleştirme); taranmış özgeçmişlerde OCR öncesi görü
 • Kişi adı tespitinde nadir adlar için ad sözlüğünün genişletilmesi ve isim varlığı tanıma modelinin özgeçmiş
 başlıklarıyla ince ayarı.
 
+• Üretim bilgisayarında dil modelinin tamamının grafik belleğine sığması (daha büyük belleği olan bir grafik işlemci
+veya daha küçük bir model): bugünkü donanımda yanıtın bir kısmı süre sınırına takılmaktadır (Bölüm 5.4).
+
 • [DOLDUR: diğer modüller.]
 
 # KAYNAKLAR
 
-[DOLDUR: ara rapor kaynakları (ortak); aşağıdaki yapay zekâ kaynakları alfabetik sıraya yerleştirilecek.]
+<!-- Ara rapor kaynakları ve yapay zekâ kaynakları birleştirildi, alfabetik (16.12.2026). Veri, arka uç ve web
+bölümlerinin kaynakları eklenecek. -->
 
 Akdeniz, T. (2023). *bert-base-turkish-cased-ner* [Model]. Hugging Face. Erişim adresi:
 https://doi.org/10.57967/hf/0949.
 
+Avrupa Komisyonu. (t.y.). *ESCO: European skills, competences, qualifications and occupations* (v1.2.1). Erişim
+adresi: https://esco.ec.europa.eu. Erişim tarihi: 26 Ekim 2026.
+
+Broder, A. Z. (1997). On the resemblance and containment of documents. *Proceedings. Compression and Complexity of
+SEQUENCES 1997* içinde (ss. 21-29). Los Alamitos, CA: IEEE Computer Society. Erişim adresi:
+https://doi.org/10.1109/SEQUEN.1997.666900.
+
 Grattafiori, A., Dubey, A., Jauhri, A., Pandey, A., Kadian, A., Al-Dahle, A. vd. (2024). The Llama 3 herd of models
 (arXiv:2407.21783). *arXiv*. Erişim adresi: https://doi.org/10.48550/arXiv.2407.21783.
+
+Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y. J., Madotto, A. & Fung, P. (2023). Survey of
+hallucination in natural language generation. *ACM Computing Surveys*, 55(12), 1-38. Erişim adresi:
+https://doi.org/10.1145/3571730.
+
+Khaouja, I., Kassou, I. & Ghogho, M. (2021). A survey on skill identification from online job ads. *IEEE Access*, 9,
+118134-118153. Erişim adresi: https://doi.org/10.1109/ACCESS.2021.3106120.
+
+Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Küttler, H., Lewis, M., Yih, W., Rocktäschel,
+T., Riedel, S. & Kiela, D. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. *Advances in
+Neural Information Processing Systems*, 33, 9459-9474. Erişim adresi: https://doi.org/10.48550/arXiv.2005.11401.
+
+Malkov, Y. A. & Yashunin, D. A. (2020). Efficient and robust approximate nearest neighbor search using hierarchical
+navigable small world graphs. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 42(4), 824-836. Erişim
+adresi: https://doi.org/10.1109/TPAMI.2018.2889473.
+
+Reimers, N. & Gurevych, I. (2019). Sentence-BERT: Sentence embeddings using Siamese BERT-networks. *Proceedings of the
+2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on
+Natural Language Processing (EMNLP-IJCNLP)* içinde (ss. 3982-3992). Erişim adresi:
+https://doi.org/10.18653/v1/D19-1410.
+
+Reimers, N. & Gurevych, I. (2020). Making monolingual sentence embeddings multilingual using knowledge distillation.
+*Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)* içinde (ss.
+4512-4525). Erişim adresi: https://doi.org/10.18653/v1/2020.emnlp-main.365.
 
 Schweter, S. (2020). *BERTurk - BERT models for Turkish* (Sürüm 1.0.0) [Yazılım]. Zenodo. Erişim adresi:
 https://doi.org/10.5281/zenodo.3770924.
 
 Smith, R. (2007). An overview of the Tesseract OCR engine. *Ninth International Conference on Document Analysis and
-Recognition (ICDAR 2007)* içinde (Cilt 2, ss. 629-633). IEEE. Erişim adresi: https://doi.org/10.1109/ICDAR.2007.4376991.
+Recognition (ICDAR 2007)* içinde (Cilt 2, ss. 629-633). IEEE. Erişim adresi:
+https://doi.org/10.1109/ICDAR.2007.4376991.
+
+Vidros, S., Kolias, C., Kambourakis, G. & Akoglu, L. (2017). Automatic detection of online recruitment frauds:
+Characteristics, methods, and a public dataset. *Future Internet*, 9(1), 6. Erişim adresi:
+https://doi.org/10.3390/fi9010006.
 
 Wang, L., Yang, N., Huang, X., Yang, L., Majumder, R. & Wei, F. (2024). Multilingual E5 text embeddings: A technical
 report (arXiv:2402.05672). *arXiv*. Erişim adresi: https://doi.org/10.48550/arXiv.2402.05672.
+
+Zhang, M., Jensen, K. N., Sonniks, S. D. & Plank, B. (2022). SkillSpan: Hard and soft skill extraction from English
+job postings. *Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational
+Linguistics: Human Language Technologies* içinde (ss. 4962-4984). Erişim adresi:
+https://doi.org/10.18653/v1/2022.naacl-main.366.
 
 <!-- 15.12.2026: künyeler yayıncı kayıtlarından teyit edildi (arXiv sayfaları, Crossref 10.1109/ICDAR.2007.4376991,
 DataCite 10.5281/zenodo.3770924 ve 10.57967/hf/0949). Lewis vd. (2020) ara rapor kaynaklarında var. -->
