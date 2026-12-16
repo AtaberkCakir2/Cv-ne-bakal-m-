@@ -38,7 +38,7 @@ Her sürümün indirme sayfasında dosyaların SHA-256 özeti yazar. Bilgisayar�
 - **Windows (PowerShell):** `Get-FileHash .\CvneBakalim-Setup-<sürüm>.exe -Algorithm SHA256`
 - **macOS (Terminal):** `shasum -a 256 ~/Downloads/CvneBakalim-<sürüm>-<mimari>.dmg`
 
-Özetler farklıysa dosyayı açmayın, `iletisim@cvnebakalim.com` adresine bildirin.
+Özetler farklıysa dosyayı açmayın, [GitHub'da bildirin](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/issues) (bildirimler herkese açıktır; kişisel bilgi yazmayın).
 
 ## 4. Sorun giderme
 
