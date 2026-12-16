@@ -4,7 +4,7 @@
 
 ## Uygulamadan silme
 
-Web, masaüstü veya Android uygulamasında giriş yapın ve **Profil → Hesabını sil** adımını izleyin. Silmeden önce **Profil → Verilerim** bölümünden verilerinizi indirebilirsiniz.
+Web sitesinde veya masaüstü uygulamasında giriş yapın ve **Profil → Hesabını sil** adımını izleyin. Silmeden önce **Profil → Verilerim** bölümünden verilerinizi indirebilirsiniz.
 
 ## Uygulamaya giremiyorsanız
 
