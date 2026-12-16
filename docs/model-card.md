@@ -1,7 +1,8 @@
 # Model kartı: Cv'ne Bakalım! analiz akışı (T-081)
 
-> **Sürüm: 10.12.2026.** Değerlendirme sayıları T-055'in 10.12.2026 ölçümüdür (prompt v3, OCR açık, seviye süre
-> kuralı, ad maskeleme düzeltmesi; `ai/eval/report.md`, T-055 dalında). Gold etiketlerinin ekip kontrolü (T-019, karar #43) ve production ölçümleri
+> **Sürüm: 16.12.2026.** Değerlendirme sayıları T-055'in 16.12.2026 ölçümüdür (`main` kodu: prompt v3, OCR açık,
+> seviye süre kuralı, ad maskeleme, sıra dışı PDF'ler #276, çıkarım kuralları #277, doğrulanmamış yetkinlik süzgeci
+> #278, eşleştirme kuralları #290, akışlı LLM yanıtı; `ai/eval/report.md`). Gold etiketlerinin ekip kontrolü (T-019, karar #43) ve production ölçümleri
 > bitince sayılar güncellenir (bkz. Bakım).
 
 ## Ne yapar, ne yapmaz
@@ -38,33 +39,33 @@ Analizde kullanılan model ve prompt sürümleri her sonuçla birlikte kaydedili
 - **Model eğitimi yok:** hiçbir model bu projenin verisiyle eğitilmedi veya ince ayarlanmadı. Kullanıcı CV'leri
   hiçbir modele eğitim verisi olarak gitmez ve saklanmaz (sadece SHA-256 hash ve çıkarılan yetkinlikler, karar #9).
 
-## Değerlendirme (T-055, 10.12.2026)
+## Değerlendirme (T-055, 16.12.2026)
 
 50 sentetik CV (karar #20: 25 Türkçe / 25 İngilizce, 21'i çok sütunlu, 6'sı taranmış), 823 gold yetkinlik
 (46 CV Claude etiketi, 4 CV ekip kontrolünden geçti; karar #43).
 
 | Ölçüt | Sonuç | Hedef |
 |---|---|---|
-| Yetkinlik çıkarımı F1, 50 CV (kesinlik 0,87, duyarlılık 0,90) | 0,88 | ≥ 0,80 |
-| Yetkinlik çıkarımı F1, metinli 44 PDF | 0,88 | ≥ 0,80 |
-| Yetkinlik çıkarımı F1, taranmış 6 PDF (OCR) | 0,87 | — |
-| Metinli PDF'ler, sadece taksonomi içi yetkinlikler | 0,93 | — |
-| Seviye doğruluğu (beginner/intermediate/advanced; süre/yer kuralıyla) | %72 (önce %36) | — |
+| Yetkinlik çıkarımı F1, 50 CV (kesinlik 0,88, duyarlılık 0,91) | 0,90 | ≥ 0,80 |
+| Yetkinlik çıkarımı F1, metinli 44 PDF | 0,90 | ≥ 0,80 |
+| Yetkinlik çıkarımı F1, taranmış 6 PDF (OCR) | 0,89 | — |
+| Metinli PDF'ler, sadece taksonomi içi yetkinlikler | 0,94 | — |
+| Seviye doğruluğu (beginner/intermediate/advanced; süre/yer kuralıyla) | %74 (önce %36) | — |
 | Maskeleme sonrası açıkta kalan CV sahibi adı / iletişim bilgisi (50 CV) | 0 / 0 | 0 |
-| Gecikme, çıkarım adımı, p50 / p95 (geliştirme GPU'su) | 3,5 / 5,0 sn | analiz < 180 sn |
-| Gecikme, PDF'ten çıkarıma kadar, p50 / p95 (geliştirme GPU'su) | 4,2 / 6,4 sn | analiz < 180 sn |
+| Gecikme, çıkarım adımı, p50 / p95 (geliştirme GPU'su) | 3,6 / 5,5 sn | analiz p95 < 120 sn |
+| Gecikme, PDF'ten çıkarıma kadar, p50 / p95 (geliştirme GPU'su) | 4,7 / 6,8 sn | analiz p95 < 120 sn |
 | Öneri alakalılığı (3 değerlendirici, 1–5) | ölçülmedi | ≥ 4,0 |
 
-Gruplara göre F1 (metinli PDF'ler): Türkçe 0,89 · İngilizce 0,88 · tek sütun 0,90 · çok sütun 0,86 ·
-yeni mezun 0,92 · stajyer 0,89 · deneyimli 0,85. Ayrıntı ve hata analizi: `ai/eval/report.md`.
+Gruplara göre F1 (metinli PDF'ler): Türkçe 0,90 · İngilizce 0,89 · tek sütun 0,91 · çok sütun 0,88 ·
+yeni mezun 0,93 · stajyer 0,90 · deneyimli 0,87. Ayrıntı ve hata analizi: `ai/eval/report.md`.
 
 ## Bilinen sınırlılıklar
 
 1. **Taranmış (görüntü) PDF'ler OCR ile okunur; gerçek taramalarda daha az doğru olabilir.** Değerlendirmedeki
-   6 taranmış CV'de F1 0,87 (metinli PDF'lerde 0,88), ama bu taramalar sentetik ve temiz. Tesseract düşük
+   6 taranmış CV'de F1 0,89 (metinli PDF'lerde 0,90), ama bu taramalar sentetik ve temiz. Tesseract düşük
    çözünürlüklü, eğik veya gölgeli taramada harf hatası yapar; yanlış okunan yetkinlik adı bulunamaz. OCR sayfa
    başına ~2–3 sn ekler.
-2. **Seviye tahmini orta düzeyde (%72).** Seviye CV'deki yazılı ifadeden, yoksa deneyim süresi ve yerinden kodla
+2. **Seviye tahmini orta düzeyde (%74).** Seviye CV'deki yazılı ifadeden, yoksa deneyim süresi ve yerinden kodla
    (≥ 3 yıl iş → ileri, 1–3 yıl → orta, sadece proje/eğitimde → başlangıç), o da yoksa LLM'in tahmininden gelir.
    Tarihleri okunamayan veya alışılmadık biçimde yazılmış deneyimde ve sadece yetenek listesinde geçen yetkinlikte
    hata yapabilir; "halen" süren işin süresi analiz gününe göre hesaplanır. Seviye arayüzde gösterilir, ama uyum
@@ -85,8 +86,10 @@ yeni mezun 0,92 · stajyer 0,89 · deneyimli 0,85. Ayrıntı ve hata analizi: `a
 9. **Gizli yazı sonucu etkileyebilir.** Beyaz veya çok küçük puntolu metin de CV metni sayılır. Kullanıcı kendi
    CV'sine görünmez bir yetkinlik adı yazarsa sistem onu bulur. Bu sadece kullanıcının kendi sonucunu etkiler;
    CV'de geçmeyen yetkinlik ise LLM'e talimat verilse bile sonuca giremez (T-074, T-073 S-8).
-10. **Süre.** Analiz GPU'da ~8 sn, CPU'da ~60–150 sn sürer (T-056 ölçümleri); LLM zaman aşımına uğrarsa
-    sonuç sadece sözlükle (v1) ve kurallı öneriyle üretilir, kalite düşer.
+10. **Süre.** Analiz GPU'da ~8 sn sürer; yavaş makinede (production PC) en fazla ~110 sn'de biter (T-056, go-live #32).
+    LLM yanıtı süre içinde tamamlanmazsa o ana kadar tamamlanan kısmı kullanılır; hiç yanıt gelmezse sonuç sadece
+    sözlükle (v1) ve kurallı öneriyle üretilir. 50 CV'de F1: tam yanıt 0,90, yanıtın ~1/3'ü 0,89, LLM yok 0,88;
+    kayıp çoğunlukla taksonomi dışı adlar ve bilinmeyen seviyelerdir.
 11. **Ad maskeleme kurallara ve yerel modele dayanır.** 50 sentetik CV'de açıkta kalan ad yok. Soyadı aynı zamanda bir
     yetkinlik kelimesi olan adlar ("İrem Bulut") bir adın yanındayken maskelenir; ama "Nehir Bulut Bilişim ekibinde"
     gibi soyadının hemen ardından yetkinlik kelimesi gelen cümlede soyadı açıkta kalır ("Bulut Bilişim" yetkinliğini
@@ -98,10 +101,10 @@ yeni mezun 0,92 · stajyer 0,89 · deneyimli 0,85. Ayrıntı ve hata analizi: `a
 - **İlan kaynağı yanlılığı:** ilanlar uzaktan çalışma sitelerinden ve çoğunlukla İngilizce. Türkiye'deki yerel
   iş piyasasının talebi eksik temsil ediliyor olabilir (risk R-11). Bir yetkinliğin "eksik" görünmesi, yerel
   piyasada da aranmadığı anlamına gelmeyebilir; tersi de olabilir.
-- **Dil:** Türkçe ve İngilizce CV'lerde F1 yakın (0,89 / 0,88), ama İngilizce CV'lerde kesinlik daha düşük
-  (0,83 / 0,90). Diğer diller desteklenmiyor.
-- **CV biçimi:** çok sütunlu ve görsel ağırlıklı tasarımlar daha düşük sonuç veriyor (0,86 / 0,90). Taranmış PDF
-  OCR'la okunuyor (sentetik taramalarda 0,87); gerçek, kötü kalitedeki taramalarda daha düşük olabilir. Bu, tasarım şablonu kullanan veya CV'sini taratan öğrencileri dezavantajlı
+- **Dil:** Türkçe ve İngilizce CV'lerde F1 yakın (0,90 / 0,89), ama İngilizce CV'lerde kesinlik daha düşük
+  (0,85 / 0,90). Diğer diller desteklenmiyor.
+- **CV biçimi:** çok sütunlu ve görsel ağırlıklı tasarımlar daha düşük sonuç veriyor (0,88 / 0,91). Taranmış PDF
+  OCR'la okunuyor (sentetik taramalarda 0,89); gerçek, kötü kalitedeki taramalarda daha düşük olabilir. Bu, tasarım şablonu kullanan veya CV'sini taratan öğrencileri dezavantajlı
   bırakabilir.
 - **Deneyim düzeyi:** deneyimli profillerde F1 daha düşük (0,85 / yeni mezun 0,92). Uzun CV'lerde yetkinlik daha
   çok cümle içinde anlatılıyor.

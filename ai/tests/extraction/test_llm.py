@@ -7,12 +7,17 @@ import json
 import os
 import subprocess
 import sys
+import threading
+import time
 import urllib.request
+from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
 import pytest
 
 from extraction.llm import (
+    DEADLINE,
     MAX_LLM_CHARS,
     NUM_CTX,
     NUM_PREDICT,
@@ -25,6 +30,7 @@ from extraction.llm import (
     extract_skills_v2,
     keep_alive,
     ollama_transport,
+    read_json,
 )
 from extraction.taxonomy import DEFAULT_TAXONOMY
 from prompts import get_prompt
@@ -61,7 +67,7 @@ def test_request_uses_schema_low_temperature_and_versioned_prompt() -> None:
     body = calls[0]
     assert body["format"] == SCHEMA
     assert body["options"]["temperature"] == TEMPERATURE == 0.1
-    assert body["stream"] is False
+    assert body["stream"] is True  # go-live #32: süre dolunca yarım yanıtın tamamlanmış öğeleri kullanılır
     assert body["messages"][0] == {"role": "system", "content": get_prompt("skill_extraction").text}
     assert body["messages"][1]["content"] == f"<cv>\n{CV}\n</cv>"
     assert result.model == {"name": "llama3.1:8b", "prompt_version": "v3"}
@@ -297,3 +303,113 @@ def test_extraction_package_does_not_pull_in_llm_or_prompts() -> None:
     subprocess.run(  # noqa: S603 (sabit kod, sys.executable)
         [sys.executable, "-c", code], check=True, env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
     )
+
+
+# --- Akışlı yanıt ve süre sınırı (go-live #32) ---
+
+
+def _chunks(content: str, size: int = 12) -> list[str]:
+    return [content[i : i + size] for i in range(0, len(content), size)]
+
+
+@pytest.fixture
+def stream_server() -> Iterator[tuple[str, dict[str, Any]]]:
+    """Ollama /api/chat akışını taklit eder: `plan["pieces"]` parçaları `plan["delay"]` arayla, sonunda `done`."""
+    plan: dict[str, Any] = {"pieces": [], "delay": 0.0, "first_delay": 0.0, "error": False, "closed": []}
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            self.rfile.read(int(self.headers["Content-Length"]))
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-ndjson")
+            self.end_headers()
+            time.sleep(plan["first_delay"])
+            try:
+                if plan["error"]:
+                    self.wfile.write(b'{"error": "model yok"}\n')
+                    return
+                for piece in plan["pieces"]:
+                    line = {"message": {"role": "assistant", "content": piece}, "done": False}
+                    self.wfile.write(json.dumps(line).encode() + b"\n")
+                    self.wfile.flush()
+                    time.sleep(plan["delay"])
+                self.wfile.write(b'{"message": {"content": ""}, "done": true, "done_reason": "stop"}\n')
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                plan["closed"].append(True)  # istemci süre dolunca bağlantıyı kapattı: Ollama üretimi bırakır
+
+        def log_message(self, *_: Any) -> None:
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}", plan
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+FULL = json.dumps({"skills": [item("Docker", "advanced"), item("Git", "intermediate"), item("Airbyte", "beginner")]})
+
+
+def test_stream_is_joined_into_one_response(stream_server: tuple[str, dict[str, Any]]) -> None:
+    url, plan = stream_server
+    plan["pieces"] = _chunks(FULL)
+    response = ollama_transport(url, timeout=5)({"model": "x", "stream": True})
+    assert response == {"message": {"content": FULL}, "done_reason": "stop"}
+
+
+def test_deadline_keeps_completed_items_of_a_slow_stream(stream_server: tuple[str, dict[str, Any]]) -> None:
+    """Production'da üretim ~5 token/sn: süre dolunca tamamlanmış yetkinlikler tutulur, yarım olan atılır."""
+    url, plan = stream_server
+    plan["pieces"], plan["delay"] = _chunks(FULL, 8), 0.05
+    cut_at = FULL.index("Airbyte")  # Airbyte yarımken süre dolsun
+    started = time.monotonic()
+    response = ollama_transport(url, timeout=0.05 * (cut_at // 8) + 0.02)({"model": "x", "stream": True})
+    assert time.monotonic() - started < 2  # akışın sonu beklenmedi
+    assert response["done_reason"] == DEADLINE
+    data, partial = read_json(response)
+    assert partial is True
+    assert [s["skill"] for s in data["skills"]] == ["Docker", "Git"]
+
+    result = extract_skills_v2(CV, transport=lambda body: response)
+    skills = {s.skill: s for s in result.skills}
+    assert result.llm_error is None and result.llm_partial is True
+    assert skills["Docker"].source == "both" and skills["Docker"].level == "advanced"
+    assert "Airbyte" not in by_name(result)
+    time.sleep(0.3)
+    assert plan["closed"]  # bağlantı kapandı, sunucu yazmayı bırakmak zorunda kaldı
+
+
+def test_no_text_before_deadline_is_timeout(stream_server: tuple[str, dict[str, Any]]) -> None:
+    url, plan = stream_server
+    plan["pieces"], plan["first_delay"] = _chunks(FULL), 1.0  # prompt işleme süreden uzun
+    with pytest.raises(LlmError) as e:
+        ollama_transport(url, timeout=0.3)({"model": "x", "stream": True})
+    assert e.value.code == "LLM_TIMEOUT"
+
+
+def test_error_line_in_stream_is_internal(stream_server: tuple[str, dict[str, Any]]) -> None:
+    url, plan = stream_server
+    plan["error"] = True
+    with pytest.raises(LlmError) as e:
+        ollama_transport(url, timeout=5)({"model": "x", "stream": True})
+    assert e.value.code == "INTERNAL"
+
+
+def test_complete_answer_at_deadline_is_not_partial() -> None:
+    pretty = json.dumps({"skills": [item("Docker")]}, indent=2)  # Ollama yanıtı boşluklu olabilir
+    assert read_json({"message": {"content": pretty}, "done_reason": DEADLINE}) == (json.loads(pretty), False)
+
+
+def test_deadline_without_a_complete_item_is_timeout_without_retry() -> None:
+    calls: list[dict[str, Any]] = []
+
+    def send(body: dict[str, Any]) -> dict[str, Any]:
+        calls.append(body)
+        return {"message": {"content": '{"skills": [{"skill": "Dock'}, "done_reason": DEADLINE}
+
+    result = extract_skills_v2(CV, transport=send)
+    assert len(calls) == 1  # süre bitti: ikinci deneme yok
+    assert result.llm_error == "LLM_TIMEOUT" and result.llm_partial is False
+    assert "Python" in by_name(result)

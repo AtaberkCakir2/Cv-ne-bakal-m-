@@ -1,5 +1,6 @@
 import type { Middleware } from "openapi-fetch";
 
+import { fetchWithTimeout } from "../api/timeout";
 import { API_URL } from "../config";
 import { readRefresh, writeRefresh } from "./tokenStore";
 
@@ -78,11 +79,13 @@ async function doRefresh(): Promise<boolean> {
   const token = refreshToken;
   if (!token) return false;
   try {
-    const res = await fetch(`${API_URL}/api/v1/auth/refresh`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refresh_token: token }),
-    });
+    const res = await fetchWithTimeout(
+      new Request(`${API_URL}/api/v1/auth/refresh`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: token }),
+      }),
+    );
     if (!res.ok) {
       if (res.status === 401 || res.status === 422) await clearSession();
       return false;
@@ -138,7 +141,7 @@ export const authMiddleware: Middleware = {
     const alreadyRenewed = accessToken !== null && sentWith !== `Bearer ${accessToken}`;
     if (!alreadyRenewed && (!(await refreshSession()) || !accessToken)) return response;
     copy.headers.set("Authorization", `Bearer ${accessToken}`);
-    return fetch(copy);
+    return fetchWithTimeout(copy);
   },
   onError({ id }) {
     retryCopies.delete(id);

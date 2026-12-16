@@ -232,7 +232,7 @@ function DeleteAccountCard() {
       await navigate("/giris", {
         replace: true,
         flushSync: true,
-        state: { notice: "Hesabın kapatıldı. Verilerin 30 gün içinde kalıcı olarak silinecek." },
+        state: { notice: "Hesabın kapatıldı. Hesabın ve tüm verilerin kalıcı olarak silindi." },
       });
       clearSession();
       queryClient.clear();
@@ -246,9 +246,8 @@ function DeleteAccountCard() {
   return (
     <Card title="Hesabını sil">
       <p>
-        Hesabın hemen kapatılır, tüm oturumların sonlanır ve kişisel bilgilerin anonimleştirilir. Hesap bilgilerin,
-        analizlerin ve onay kayıtların 30 gün sonra kalıcı olarak silinir. Bu işlem geri alınamaz; istersen önce
-        verilerini indir.
+        Hesabın, analizlerin ve onay kayıtların hemen kalıcı olarak silinir, tüm oturumların sonlanır. Bu işlem geri
+        alınamaz; istersen önce verilerini indir.
       </p>
       <Button variant="danger" onClick={() => setOpen(true)}>
         Hesabımı sil

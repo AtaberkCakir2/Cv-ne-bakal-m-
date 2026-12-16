@@ -41,6 +41,7 @@ import http.client
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -53,7 +54,7 @@ from pydantic import BaseModel, BeforeValidator, ValidationError
 from extraction.experience import evidence, evidence_level
 from extraction.extract import ExtractedSkill, Level, extract_skills
 from extraction.taxonomy import Lang, Matcher, Skill, default_matcher, fold
-from extraction.unverified import claimed, looks_like_skill
+from extraction.unverified import CREDENTIAL, claimed, looks_like_skill
 from prompts import ModelInfo, Prompt, get_prompt, model_info
 
 DEFAULT_URL = "http://127.0.0.1:11434"
@@ -118,10 +119,15 @@ _NAME_TAIL = re.compile(
 )
 _NAME_LEVEL = re.compile(r"^(?:temel|orta|ileri|basic|intermediate|advanced)\s+(?:düzey\s+|seviye\s+)?", re.IGNORECASE)
 _SPLIT = re.compile(r"\s*(?:/|&|,|\+| ve | and )\s*")
+_CAMEL = re.compile(r"(?<=[a-z])(?=[A-Z])")  # "ScrumMaster" → "Scrum Master"
 
 LlmErrorCode = Literal["LLM_TIMEOUT", "INTERNAL"]
 Transport = Callable[[dict[str, Any]], dict[str, Any]]
 """Ollama /api/chat isteği → yanıt JSON'u. Testlerde sahtesi verilir."""
+# Akışlı istekte (`"stream": true`) süre dolunca o ana kadar gelen yanıt bu `done_reason` ile döner (go-live #32):
+# production'da (GTX 1650, model GPU'ya sığmıyor) üretim ~5 token/sn; tam yanıtı beklemek yerine tamamlanmış öğeler
+# tutulur. Bağlantı kapanınca Ollama üretimi bırakır, sonraki çağrı (öneri) kuyrukta beklemez.
+DEADLINE = "deadline"
 
 
 class LlmError(Exception):
@@ -154,6 +160,7 @@ class ExtractionResult:
     model: ModelInfo
     llm_error: LlmErrorCode | None = None
     rejected: int = field(default=0)  # LLM'in atılan önerileri (metinde yok / v1 kuralı eledi)
+    llm_partial: bool = False  # LLM yanıtı süre/çıktı sınırında kesildi, tamamlanmış öğeler kullanıldı
 
     def present_skills(self) -> list[dict[str, Any]]:
         """contracts/analysis_result.schema.json → present_skills."""
@@ -178,9 +185,12 @@ def ollama_transport(url: str | None = None, timeout: float = TIMEOUT_SECONDS) -
         req = urllib.request.Request(  # noqa: S310 (şema yukarıda denetlendi; yerel Ollama)
             base + "/api/chat", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
         )
+        deadline = time.monotonic() + timeout
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
-                data: dict[str, Any] = json.loads(resp.read())
+                data: dict[str, Any] = _read_stream(resp, deadline) if body.get("stream") else json.loads(resp.read())
+        except LlmError:
+            raise
         except TimeoutError:
             raise LlmError("LLM_TIMEOUT") from None
         except urllib.error.URLError as e:
@@ -193,6 +203,53 @@ def ollama_transport(url: str | None = None, timeout: float = TIMEOUT_SECONDS) -
         return data
 
     return send
+
+
+def _read_stream(resp: Any, deadline: float) -> dict[str, Any]:
+    """Ollama'nın satır satır JSON akışı → tek yanıt. Süre dolar veya bağlantı koparsa gelen kısım
+    `done_reason=DEADLINE` ile döner; hiç metin gelmediyse `LLM_TIMEOUT`."""
+    parts: list[str] = []
+    try:
+        for line in resp:
+            if not line.strip():
+                continue
+            chunk = json.loads(line)
+            if not isinstance(chunk, dict) or "error" in chunk:
+                raise LlmError("INTERNAL")  # hata metni loglanmaz
+            message = chunk.get("message")
+            if isinstance(message, dict) and isinstance(message.get("content"), str):
+                parts.append(message["content"])
+            if chunk.get("done"):
+                return {"message": {"content": "".join(parts)}, "done_reason": chunk.get("done_reason")}
+            left = deadline - time.monotonic()
+            if left <= 0:
+                break
+            _socket_timeout(resp, left)
+    except (OSError, http.client.HTTPException):  # TimeoutError da OSError'dır
+        pass
+    if not "".join(parts).strip():
+        raise LlmError("LLM_TIMEOUT")
+    return {"message": {"content": "".join(parts)}, "done_reason": DEADLINE}
+
+
+def _socket_timeout(resp: Any, seconds: float) -> None:
+    """Sonraki okuma bitiş zamanını aşmasın (model takılırsa); soket bulunamazsa ilk zaman aşımı geçerli kalır."""
+    sock = getattr(getattr(getattr(resp, "fp", None), "raw", None), "_sock", None)
+    if sock is not None:
+        sock.settimeout(max(seconds, 0.01))
+
+
+def read_json(response: dict[str, Any]) -> tuple[Any, bool]:
+    """(yanıtın JSON'u, yarım mı). Çıktı sınırına (`length`) veya süreye (`DEADLINE`) takılan yanıtta tamamlanmış
+    öğeler kalır, son yarım öğe atılır. Okunamazsa `ValueError`/`KeyError`/`TypeError`."""
+    content = response["message"]["content"]
+    cut = response.get("done_reason") in ("length", DEADLINE)
+    try:
+        return json.loads(content), False
+    except ValueError:
+        if not cut:
+            raise
+    return json.loads(_close_list(content)), True
 
 
 def _level(value: object) -> Level:
@@ -243,16 +300,19 @@ def as_data(text: str) -> str:
     return f"{_DATA_OPEN}\n{clean}\n{_DATA_CLOSE}"
 
 
-def llm_skills(text: str, transport: Transport, *, model: str, prompt: Prompt) -> list[LlmSkill]:
+def llm_skills(
+    text: str, transport: Transport, *, model: str, prompt: Prompt, info: dict[str, Any] | None = None
+) -> list[LlmSkill]:
     """Ollama'dan JSON şemasıyla yetkinlik listesi. Şemaya uymayan öğe atılır.
 
     Yanıt hiç okunamazsa bir kez daha, farklı seed ile sorulur (`ATTEMPTS`); yine olmazsa `LlmError("INTERNAL")`.
-    Zaman aşımı hemen yükseltilir: ikinci deneme analiz süresini aşar.
+    Zaman aşımı hemen yükseltilir: ikinci deneme analiz süresini aşar. Süre dolduğunda gelen yarım yanıtın
+    tamamlanmış öğeleri kullanılır (`info["partial"] = True`); tek öğe bile tamamlanmadıysa `LLM_TIMEOUT`.
     """
     body: dict[str, Any] = {
         "model": model,
         "messages": [{"role": "system", "content": prompt.text}, {"role": "user", "content": as_data(text)}],
-        "stream": False,
+        "stream": True,
         "format": SCHEMA,
         "keep_alive": keep_alive(),
         "options": {"temperature": TEMPERATURE, "seed": SEED, "num_ctx": NUM_CTX, "num_predict": NUM_PREDICT},
@@ -260,12 +320,15 @@ def llm_skills(text: str, transport: Transport, *, model: str, prompt: Prompt) -
     for attempt in range(ATTEMPTS):
         response = transport({**body, "options": {**body["options"], "seed": SEED + attempt}})
         try:
-            content = response["message"]["content"]
-            if response.get("done_reason") == "length":
-                content = _close_list(content)
-            return LlmResponse.model_validate_json(content).items()
+            data, partial = read_json(response)
+            items = LlmResponse.model_validate(data).items()
         except (KeyError, TypeError, ValueError):  # ValidationError da ValueError'dır
+            if isinstance(response, dict) and response.get("done_reason") == DEADLINE:
+                raise LlmError("LLM_TIMEOUT") from None  # süre bitti; ikinci deneme beklenmez
             continue
+        if info is not None:
+            info["partial"] = partial
+        return items
     raise LlmError("INTERNAL")
 
 
@@ -333,8 +396,9 @@ def extract_skills_v2(
     model = model or os.environ.get("OLLAMA_MODEL") or DEFAULT_MODEL
     prompt = prompt or get_prompt("skill_extraction")
     v1 = extract_skills(text, lang, matcher=matcher)
+    info: dict[str, Any] = {}
     try:
-        llm = llm_skills(text, transport or ollama_transport(), model=model, prompt=prompt)
+        llm = llm_skills(text, transport or ollama_transport(), model=model, prompt=prompt, info=info)
     except LlmError as e:
         fallback = [
             MergedSkill(s.skill, s.slug, s.level, s.years, s.confidence, verified=True, source="v1") for s in v1
@@ -343,7 +407,7 @@ def extract_skills_v2(
         return ExtractionResult(fallback, model_info(model, prompt), llm_error=e.code)
     skills, rejected = merge(text, v1, llm, matcher)
     apply_evidence_levels(text, v1, skills, matcher, today)
-    return ExtractionResult(skills, model_info(model, prompt), rejected=rejected)
+    return ExtractionResult(skills, model_info(model, prompt), rejected=rejected, llm_partial=bool(info.get("partial")))
 
 
 def apply_evidence_levels(
@@ -361,10 +425,17 @@ def apply_evidence_levels(
 
 
 def _to_taxonomy(name: str, matcher: Matcher) -> list[Skill] | None:
-    """Adın tamamı bir taksonomi adı/eş anlamlısıysa o yetkinlik; "Git & GitHub" gibi birleşikler parçalanır."""
+    """Adın tamamı bir taksonomi adı/eş anlamlısıysa o yetkinlik; "Git & GitHub" gibi birleşikler parçalanır.
+    Sertifika adı tek bir yetkinlik içeriyorsa o yetkinlik: "AWS Certified Developer" → AWS, "Certified ScrumMaster"
+    → Scrum (etiketleme kılavuzu)."""
     whole = _exact(name, matcher) or _exact(_NAME_TAIL.sub("", _NAME_LEVEL.sub("", name)), matcher)
     if whole is not None:
         return [whole]
+    if CREDENTIAL.search(fold(name, "tr")):
+        spaced = _CAMEL.sub(" ", name)
+        named = {m.skill.slug: m.skill for m in matcher.mentions(spaced, "en")}
+        if len(named) == 1:
+            return list(named.values())
     parts = [p for p in _SPLIT.split(name) if p.strip()]
     if len(parts) > 1:
         found = [_exact(p, matcher) for p in parts]

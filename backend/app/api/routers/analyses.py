@@ -29,7 +29,7 @@ from app.schemas.analyses import (
     ResourceOut,
     TargetRoleOut,
 )
-from app.services.analyses import AnalysisNotFinished, AnalysisService, ResultCatalog, UnknownRole
+from app.services.analyses import AccountGone, AnalysisNotFinished, AnalysisService, ResultCatalog, UnknownRole
 from app.services.analysis_queue import QueueUnavailable
 from app.services.cv_validation import CvRejected
 
@@ -211,6 +211,9 @@ def create_analysis(
     except UnknownRole:
         _release(request, user.id)
         return problem(422, "Pozisyon bulunamadı.", request)
+    except AccountGone:
+        _release(request, user.id)
+        return problem(401, "Oturum geçersiz veya süresi dolmuş.", request)
     except QueueUnavailable:
         _release(request, user.id)
         response = problem(503, "Analiz şu anda başlatılamıyor. Lütfen biraz sonra tekrar deneyin.", request)
@@ -281,7 +284,7 @@ def give_feedback(
     },
 )
 def delete_analysis(analysis_id: uuid.UUID, user: CurrentUser, service: Analyses) -> Response:
-    """Analiz hemen listeden ve sonuçtan kalkar, 30 gün içinde kalıcı silinir. Başkasının analizi de 404 döner."""
+    """Analiz hemen kalıcı olarak silinir. Başkasının analizi de 404 döner."""
     if not service.delete(analysis_id, user.id):
         raise HTTPException(status_code=404, detail="Analiz bulunamadı.")
     return Response(status_code=204)

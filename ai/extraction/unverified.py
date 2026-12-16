@@ -39,6 +39,13 @@ _TITLE = re.compile(
     r"|(?:computer|software|electrical|industrial|mechanical)\s+engineering|lisans|bachelor(?:'s)?|master(?:'s)?|diploma(?:sı)?"
     r"|ehliyet(?:i)?)$"
 )
+# Sertifika: kılavuza göre sertifika adı yetkinlik değildir; yetkinliği açıkça veriyorsa ("AWS Certified Cloud
+# Practitioner" → AWS) `llm._to_taxonomy` taksonomi adına çevirir. Çevrilemeyen sertifika adı ("ISTQB Foundation Level",
+# "OSCP") doğrulanmamış yetkinlik olarak gösterilmez.
+CREDENTIAL = re.compile(
+    r"(?<!\w)(?:certified|certification|certificate|sertifika(?:sı)?|specialty|practitioner|foundation\s+level"
+    r"|associate|professional|fundamentals|comptia|istqb|oscp|osce|oswe|ceh|cissp|cism|cisa|pmp|csm|psm|ccna|ccnp|security\+)(?!\w)"
+)
 # Birinci kişi çekimli eylemle biten yarım cümle: "servis geliştirdim", "çalıştım", "kullanıyorum". "Eğitim", "dağıtım"
 # (ünlüden sonra "t"), "yardım" ve "robotik" ad olduğu için dışarıda.
 _VERB = re.compile(r"\w(?:(?<!yar)d[ıiuü]m|(?<=[fstkçşhp])t[ıiuü]m|[ıiuü]yor(?:um|uz)?)$")
@@ -51,7 +58,7 @@ def looks_like_skill(name: str) -> bool:
         return False
     if _DATE.match(text) or _CEFR.match(text) or heading_kind(name) is not None:
         return False
-    return not (_ORGANIZATION.search(text) or _TITLE.search(text) or _VERB.search(text))
+    return not (_ORGANIZATION.search(text) or _TITLE.search(text) or _VERB.search(text) or CREDENTIAL.search(text))
 
 
 def claimed(text: str, folded_name: str) -> bool:

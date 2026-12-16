@@ -414,7 +414,7 @@ def test_deleted_analysis_is_skipped_and_cv_removed(
     with db_sessionmaker() as session:
         saved = session.get(Analysis, analysis_id)
         assert saved is not None
-        saved.deleted_at = datetime.now(UTC)
+        session.delete(saved)  # kuyruktayken silindi (#214: silme anında kalıcı)
         session.commit()
     analyzer = Analyzer()
     work, store = runner(db_sessionmaker, analyzer)

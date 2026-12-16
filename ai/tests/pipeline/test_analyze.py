@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 
 import ocr.extract as ocr_extract
-from extraction.llm import LlmError
+from extraction.llm import DEADLINE, LlmError
 from ocr import OcrError
 from pipeline import AnalysisError, analyze_cv, guess_lang, prompt_version
 from pipeline.analyze import BUDGET_SECONDS, EXTRACT_MAX_SECONDS, MIN_CALL_SECONDS, OCR_MAX_SECONDS
@@ -191,9 +191,14 @@ def test_llm_timeouts_follow_the_remaining_budget() -> None:
 def test_extraction_wait_is_capped_so_recommendation_gets_time() -> None:
     # #155 incelemesi: production PC'de çıkarım 145 sn bekleyip bütçeyi bitiriyordu, öneri LLM'i hiç çalışmıyordu.
     _, ollama, _ = run()
-    assert ollama.timeouts[0] == pytest.approx(EXTRACT_MAX_SECONDS, abs=1) and EXTRACT_MAX_SECONDS == 90
-    # Çıkarım sınırın tamamını kullansa bile öneriye en az 60 sn kalır.
-    assert BUDGET_SECONDS - EXTRACT_MAX_SECONDS - 5 >= 60
+    assert ollama.timeouts[0] == pytest.approx(EXTRACT_MAX_SECONDS, abs=1) and EXTRACT_MAX_SECONDS == 55
+    # Çıkarım sınırın tamamını kullansa bile öneriye en az 45 sn kalır.
+    assert BUDGET_SECONDS - EXTRACT_MAX_SECONDS - 5 >= 45
+
+
+def test_budget_keeps_analysis_under_p95_target() -> None:
+    """T-056 / go-live #32: analiz p95 < 120 sn; zincir bütçesi bunun altında, işçinin 180 sn sınırından uzak."""
+    assert BUDGET_SECONDS + 5 < 120
 
 
 def _late_factory(now: list[float], timeouts: list[float], answers: list[str], seconds: float) -> Any:
@@ -214,15 +219,15 @@ def _late_factory(now: list[float], timeouts: list[float], answers: list[str], s
 
 
 def test_retry_after_late_broken_answer_stays_within_extraction_cap() -> None:
-    # #158 incelemesi: ilk yanıt 85. saniyede bozuk gelirse ikinci deneme 90 sn daha beklememeli.
+    # #158 incelemesi: ilk yanıt sınırdan 5 sn önce bozuk gelirse ikinci deneme sınırı aşmamalı.
     now, answers = [0.0], ["{bozuk", json.dumps({"skills": []})]
     timeouts: list[float] = []
-    factory = _late_factory(now, timeouts, answers, 85.0)
+    factory = _late_factory(now, timeouts, answers, EXTRACT_MAX_SECONDS - 5)
     out = analyze_cv(cv_pdf(), role_id=3, conn=FakeConn(), transport_factory=factory, clock=lambda: now[0])
-    assert len(answers) == 1  # 90 - 85 = 5 sn < MIN_CALL_SECONDS: ikinci deneme yapılmadı
+    assert len(answers) == 1  # 5 sn < MIN_CALL_SECONDS: ikinci deneme yapılmadı
     assert out.stats["extraction_llm_error"] == "LLM_TIMEOUT"
     assert out.stats["extract_s"] <= EXTRACT_MAX_SECONDS
-    assert timeouts[1] >= 60  # öneriye süre kaldı
+    assert timeouts[1] >= 45  # öneriye süre kaldı
 
 
 def test_retry_gets_only_the_time_left_until_extraction_cap() -> None:
@@ -380,3 +385,34 @@ def test_time_limit_during_embedding_is_not_swallowed() -> None:
 
     with pytest.raises(SoftTimeLimitExceeded):
         run(ollama=UnknownSkillOllama(), conn=VectorConn(), embed=late)
+
+
+class PartialOllama(FakeOllama):
+    """Süre dolunca kesilen akış: her iki çağrıda da son öğe yarım."""
+
+    def factory(self, timeout: float) -> Any:
+        self.timeouts.append(timeout)
+
+        def send(body: dict[str, Any]) -> dict[str, Any]:
+            if "skills" in body["format"]["required"]:
+                content = '{"skills": [{"skill": "FastAPI", "level": "intermediate"}, {"skill": "Dock'
+            else:
+                content = '{"picks": [{"skill": "Docker", "resource_id": 11, "reason": "Türkçe ve temelden."}, {"sk'
+            return {"message": {"content": content}, "done_reason": DEADLINE}
+
+        return send
+
+
+def test_partial_llm_answers_are_used_and_reported() -> None:
+    out, _, _ = run(ollama=PartialOllama())
+    assert out.stats["extraction_llm_error"] is None and out.stats["extraction_llm_partial"] is True
+    assert out.stats["recommendation_llm_error"] is None and out.stats["recommendation_llm_partial"] is True
+    present = {p["skill"]: p for p in out.result["present_skills"]}
+    assert present["FastAPI"]["level"] == "intermediate"
+    docker = next(m for m in out.result["missing_skills"] if m["skill"] == "Docker")
+    assert "Türkçe ve temelden." in docker["resources"][0]["reason"]
+
+
+def test_full_llm_answers_are_not_partial() -> None:
+    out, _, _ = run()
+    assert out.stats["extraction_llm_partial"] is False and out.stats["recommendation_llm_partial"] is False

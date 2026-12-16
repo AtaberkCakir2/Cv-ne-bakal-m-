@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Protocol
 
-from sqlalchemy import ColumnElement, func, select, update
+from sqlalchemy import ColumnElement, delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session, joinedload, selectinload
 
@@ -21,7 +21,7 @@ class AnalysisRepository(Protocol):
     def get_owned(self, analysis_id: uuid.UUID, user_id: uuid.UUID) -> Analysis | None: ...
     def fail_stale(self, user_id: uuid.UUID, created_before: datetime) -> None: ...
     def list_owned(self, user_id: uuid.UUID, limit: int, offset: int) -> tuple[list[Analysis], int]: ...
-    def soft_delete(self, analysis_id: uuid.UUID, user_id: uuid.UUID) -> bool: ...
+    def delete_owned(self, analysis_id: uuid.UUID, user_id: uuid.UUID) -> bool: ...
     def skill_names(self, skill_ids: set[int]) -> dict[int, str]: ...
     def resources(self, resource_ids: set[int]) -> dict[int, Resource]: ...
     def save_feedback(self, analysis_id: uuid.UUID, rating: int, comment: str | None) -> None: ...
@@ -94,12 +94,10 @@ class SqlAnalysisRepository:
         )
         return list(rows), total
 
-    def soft_delete(self, analysis_id: uuid.UUID, user_id: uuid.UUID) -> bool:
-        """Analiz listeden ve sonuçtan hemen kalkar; 30 gün sonra kalıcı silinir (purge_deleted_users.py).
-        Kuyrukta veya işlenirken silinirse işçi sonucu yazmaz (analysis_runner, deleted_at kontrolü)."""
-        result = self.session.execute(
-            update(Analysis).where(Analysis.id == analysis_id, *_owned(user_id)).values(deleted_at=func.now())
-        )
+    def delete_owned(self, analysis_id: uuid.UUID, user_id: uuid.UUID) -> bool:
+        """Analiz hemen kalıcı silinir (#214); yetkinlikler, öneriler ve geri bildirim CASCADE ile gider.
+        Kuyrukta veya işlenirken silinirse işçi satırı bulamaz ve sonuç yazmaz (analysis_runner kilitleyip okur)."""
+        result = self.session.execute(delete(Analysis).where(Analysis.id == analysis_id, *_owned(user_id)))
         self.session.commit()
         return bool(getattr(result, "rowcount", 0))
 

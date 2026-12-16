@@ -33,5 +33,6 @@ class TimestampMixin(CreatedAtMixin):
 
 
 class SoftDeleteMixin:
-    # Silinen kayıt sorgularda filtrelenir; 30 gün sonra kalıcı silme işi CASCADE ile temizler (docs/veritabani.md).
+    # Hesap ve analiz silme anında ve kalıcıdır (#214); deleted_at sadece eski kurala göre bekleyen satırlarda dolu
+    # kalabilir, günlük iş (purge_deleted_users) onları hemen siler (docs/veritabani.md).
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

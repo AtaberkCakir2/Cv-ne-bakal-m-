@@ -64,4 +64,4 @@ Bu koşullara Türkiye Cumhuriyeti hukuku uygulanır. Uyuşmazlıklarda tüketic
 
 ## 12. İletişim
 
-kvkk@cvnebakalim.com
+Kişisel verilerinizle ilgili talepler uygulama üzerinden alınır ([Aydınlatma Metni, bölüm 6](aydinlatma-metni.md#6-haklarınız-kvkk-md-11)). Hata bildirimleri için uygulamadaki **Hata bildir** bağlantısını kullanın.
