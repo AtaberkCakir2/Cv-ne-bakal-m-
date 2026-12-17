@@ -25,6 +25,7 @@ from app.services.analyzer import (
     SuggestedResource,
     UnavailableAnalyzer,
     build_analyzer,
+    is_degraded,
     output_from_result,
 )
 
@@ -173,7 +174,7 @@ class FakeAiError(Exception):
 @pytest.fixture
 def fake_ai(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     """Sahte ai/pipeline ve psycopg.connect: AiAnalyzer'ın çağrı biçimini ve hata eşlemesini denetler."""
-    calls: dict[str, Any] = {"raise": None}
+    calls: dict[str, Any] = {"raise": None, "stats": {}}
 
     def analyze_cv(
         pdf: bytes, *, role_id: int, conn: object, embed: object = None, budget_s: float = 165.0
@@ -181,7 +182,8 @@ def fake_ai(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         calls.update(pdf=pdf, role_id=role_id, conn=conn, embed=embed, budget_s=budget_s)
         if calls["raise"] is not None:
             raise FakeAiError(calls["raise"])
-        return types.SimpleNamespace(result=json.loads(EXAMPLE_RESULT.read_text(encoding="utf-8")), stats={})
+        result = json.loads(EXAMPLE_RESULT.read_text(encoding="utf-8"))
+        return types.SimpleNamespace(result=result, stats=calls["stats"])
 
     pipeline = types.ModuleType("pipeline")
     pipeline.BUDGET_SECONDS = 165.0  # type: ignore[attr-defined]
@@ -212,6 +214,33 @@ def test_ai_analyzer_calls_pipeline_read_only(fake_ai: dict[str, Any]) -> None:
 
 
 @pytest.mark.parametrize(
+    ("stats", "expected"),
+    [
+        ({}, False),
+        ({"extraction_llm_error": None, "recommendation_llm_error": None}, False),
+        ({"extraction_llm_partial": True, "recommendation_llm_partial": True}, False),
+        ({"extraction_llm_error": "LLM_TIMEOUT"}, True),
+        ({"recommendation_llm_error": "INTERNAL"}, True),
+        ({"extraction_llm_partial": True, "recommendation_llm_error": "LLM_TIMEOUT"}, True),
+        ({"embedding_failed": True}, True),
+    ],
+)
+def test_is_degraded(stats: dict[str, Any], expected: bool) -> None:
+    assert is_degraded(stats) is expected
+
+
+@pytest.mark.parametrize(
+    ("stats", "expected"),
+    [({}, False), ({"embedding_failed": True}, True), ({"recommendation_llm_error": "INTERNAL"}, True)],
+)
+def test_ai_analyzer_marks_degraded_from_stats(fake_ai: dict[str, Any], stats: dict[str, Any], expected: bool) -> None:
+    fake_ai["stats"] = stats
+    out = AiAnalyzer("postgresql://x", load_embed=False).analyze(b"%PDF", 1)
+    assert out.degraded is expected
+    assert out.present_skills  # sonuç aynen korunur, sadece işaret eklenir
+
+
+@pytest.mark.parametrize(
     ("ai_code", "expected"),
     [
         ("NO_TEXT_FOUND", AnalysisErrorCode.NO_TEXT_FOUND),
@@ -236,7 +265,7 @@ def test_ai_analyzer_maps_errors_without_message(
 def test_ai_analyzer_continues_without_embedding(fake_ai: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(sys.modules, "embedding", None)  # import edilemez
     analyzer = AiAnalyzer("postgresql://x")
-    analyzer.analyze(b"%PDF", 1)
+    assert analyzer.analyze(b"%PDF", 1).degraded is True  # anlamsal eşleşme yapılamadı
     assert fake_ai["embed"] is None
     analyzer.analyze(b"%PDF", 1)  # bir kez denenir, her analizde tekrar yüklenmez
     assert analyzer._load_embed is False

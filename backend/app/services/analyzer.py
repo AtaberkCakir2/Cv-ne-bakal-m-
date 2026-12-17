@@ -10,7 +10,7 @@ import json
 import logging
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Protocol
@@ -60,6 +60,18 @@ class AnalysisOutput:
     prompt_version: str
     present_skills: tuple[PresentSkill, ...] = ()
     missing_skills: tuple[MissingSkill, ...] = ()
+    # Sonuç yedek yolla üretildi (LLM düştü ya da gömme hatası): önbelleğe alınmamalı.
+    degraded: bool = False
+
+
+# Biri doluysa sonuç yedek yolla üretilmiştir. `*_llm_partial` (yarım ama kullanılabilir LLM yanıtı) sayılmaz.
+# Anahtarlar ai/pipeline/analyze.py'deki `stats` ile aynı adda olmalı (`analyze_cv` ve `_match`).
+DEGRADED_STATS = ("extraction_llm_error", "recommendation_llm_error", "embedding_failed")
+
+
+def is_degraded(stats: Mapping[str, Any]) -> bool:
+    """ai/pipeline'ın `stats` sözlüğünden: sonuç yedek yolla mı üretildi."""
+    return any(stats.get(key) for key in DEGRADED_STATS)
 
 
 def output_from_result(data: Mapping[str, Any]) -> AnalysisOutput:
@@ -148,6 +160,7 @@ class AiAnalyzer:
         self.database_url = _psycopg_url(database_url)
         self._embed = embed
         self._load_embed = load_embed and embed is None
+        self._embed_failed = False  # gömme modeli yüklenemedi: anlamsal eşleşmesiz sonuçlar degraded sayılır
 
     def _encoder(self) -> Embed | None:
         if self._load_embed:
@@ -160,6 +173,7 @@ class AiAnalyzer:
                 self._load_embed = True
                 raise
             except Exception as exc:  # torch/model yoksa analiz yine çalışsın
+                self._embed_failed = True
                 logger.warning("embedding_unavailable: %s", type(exc).__name__)
         return self._embed
 
@@ -182,7 +196,7 @@ class AiAnalyzer:
         except AnalysisError as exc:
             code = exc.code
         else:
-            return output_from_result(out.result)
+            return replace(output_from_result(out.result), degraded=self._embed_failed or is_degraded(out.stats))
         # except dışında: AnalysisFailed özgün hatayı zincirlemesin (mesajında CV parçası olmasın).
         try:
             mapped = AnalysisErrorCode(code)
