@@ -108,3 +108,55 @@ Sentetik CV'ler belirli pozisyonlar için yazıldığından sayılar gerçek tal
 | data-scientist | 2 |
 | full-stack-developer | 2 |
 | backend-developer | 1 |
+
+## Eş anlamlı kaynaklı hatalar (taksonomideki yetkinlikler)
+
+Kaynak: `eval/results/2026-12-17-seviye-kulup.jsonl`. Sözlüğün (v1) bulduğu ama gold'da olmayan yetkinlikler ve CV'de eşleşen yazım. Yazım yetkinliği değil başka bir şeyi anlatıyorsa (ör. "UI tests", iş unvanındaki "DevOps") o eş anlamlı daraltılmalı veya bağlam şartı konmalı. Gold'un kendisi de hatalı olabilir (T-019 kontrolü sürüyor).
+
+| Yetkinlik | CV | Eşleşen yazım |
+|---|---|---|
+| Gözlemlenebilirlik | 7 | "izleme" (2), "Monitoring" (2), "monitoring" (2), "observability" |
+| UI/UX Tasarım | 7 | "UI" (4), "Kullanıcı deneyimi", "Kullanıcı deneyimine", "UX" |
+| Makine Öğrenmesi | 5 | "Makine Öğrenmesi" (2), "ML", "Machine Learning", "machine learning" |
+| DevOps | 4 | "DevOps" (4) |
+| İstatistik | 2 | "statistics", "İstatistik" |
+| Kubernetes | 2 | "Kubernetes" (2) |
+| Sızma Testi | 2 | "sızma testi", "penetration testing" |
+| Üretken Yapay Zeka | 2 | "LLM", "büyük dil modelleriyle" |
+| Algoritmalar ve Veri Yapıları | 1 | "Veri Yapıları" |
+| Amazon ECS | 1 | "ECS" |
+| Android SDK | 1 | "Android" |
+| AWS | 1 | "AWS" |
+| Derin Öğrenme | 1 | "Deep learning" |
+| Elasticsearch | 1 | "Elastic" |
+| ETL | 1 | "data pipelines" |
+| GitLab | 1 | "GitLab" |
+| Google Cloud | 1 | "Google Cloud" |
+| Infrastructure as Code | 1 | "infrastructure as code" |
+| Java | 1 | "Java" |
+| Liderlik | 1 | "liderlik" |
+
+Hattın kaçırdığı taksonomi yetkinlikleri (eş anlamlı eksiği adayı; CV'deki yazım elle bakılır, ör. "Node.js (Express)" → Express.js, "istatistiksel" → İstatistik, "app performance" → Performans Optimizasyonu):
+
+| Yetkinlik | CV | CV'ler |
+|---|---|---|
+| Performans Optimizasyonu | 5 | syn-013, syn-015, syn-019, syn-027, syn-051 |
+| CI/CD | 4 | syn-004, syn-010, syn-040, syn-047 |
+| Liderlik | 3 | syn-007, syn-019, syn-041 |
+| Test Otomasyonu | 3 | syn-038, syn-039, syn-041 |
+| Express.js | 2 | syn-016, syn-022 |
+| İstatistik | 2 | syn-031, syn-032 |
+| Mentorluk | 2 | syn-021, syn-027 |
+| Siber Güvenlik | 2 | syn-047, syn-048 |
+| Apollo GraphQL | 1 | syn-019 |
+| Duyarlı Tasarım | 1 | syn-018 |
+| GitLab CI | 1 | syn-021 |
+| HashiCorp Vault | 1 | syn-047 |
+| Infrastructure as Code | 1 | syn-009 |
+| Kod İnceleme | 1 | syn-029 |
+| MLOps | 1 | syn-011 |
+| Scrum | 1 | syn-041 |
+| Sunum Becerisi | 1 | syn-007 |
+| Swagger UI | 1 | syn-014 |
+| Uçtan Uca Test | 1 | syn-021 |
+| Veri Analizi | 1 | syn-030 |
