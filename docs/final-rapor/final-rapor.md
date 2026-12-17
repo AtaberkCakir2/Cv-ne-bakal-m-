@@ -426,7 +426,7 @@ Analiz işçisi, arka ucun kuyruğundan iş alan ayrı bir Docker imajı olarak 
 paketleri, isim varlığı tanıma ve vektör modelleri derleme sırasında indirilip sabitlenmekte, işçi ağdan model
 indirmeden ve yetkisiz bir kullanıcıyla çalışmaktadır. İmaj boyutu 6,1 GB'tır. [DOLDUR: canlı ortamdaki durum (Ataberk).]
 
-Modülde 987 birim ve entegrasyon testi bulunmaktadır (16.12.2026). Bunlara ek olarak, 10 sentetik özgeçmişin
+Modülde 993 birim ve entegrasyon testi bulunmaktadır (17.12.2026). Bunlara ek olarak, 10 sentetik özgeçmişin
 hattan uçtan uca geçirildiği ve beklenen yetkinlik ile hata kodlarının kontrol edildiği uçtan uca (golden) testler,
 istenirse gerçek dil modeliyle de çalıştırılabilmektedir. Tüm testler, kod stili ve tip denetimi her değişiklik
 isteğinde otomatik olarak çalışmaktadır.
@@ -443,8 +443,11 @@ isteğinde otomatik olarak çalışmaktadır.
 
 Android uygulaması React Native (Expo) ile geliştirilmiş, web arayüzüyle aynı API'yi ve API şemasından otomatik
 üretilen tipleri kullanmaktadır. Giriş ve kayıt, KVKK onayları, özgeçmiş seçme ve yükleme, analiz bekleme (arka plana
-geçince duran yoklama), sonuç panosu, kaynak ayrıntısı, geçmiş analizler ve profil (onay yönetimi, hesap silme)
-ekranları tamamlanmıştır. Yenileme belirteci cihazın güvenli deposunda tutulmaktadır. Sonuç ekranında puanın tahmini
+geçince duran yoklama), sonuç panosu, kaynak ayrıntısı, geçmiş analizler ve profil (onay kayıtları, hesap silme)
+ekranları tamamlanmıştır. Yenileme belirteci cihazın güvenli deposunda tutulmakta, süresi dolan erişim belirteci
+kullanıcıya hissettirilmeden yenilenmektedir. Seçilen özgeçmişin uygulama önbelleğindeki kopyası yüklemeden hemen sonra
+silinmekte; bağlantı kesilmesi ve zaman aşımı gibi durumlarda anlaşılır bir hata mesajı gösterilmektedir. Mobil
+uygulamada 23 birim testi bulunmaktadır. Sonuç ekranında puanın tahmini
 olduğunu ve işe alınma olasılığını göstermediğini belirten bir sorumluluk reddi gösterilmektedir (bkz. 6.2).
 Ekip kararıyla (karar #46) mobil uygulama mağazalarda yayımlanmamakta, Android emülatöründe (Expo) çalıştırılarak
 gösterilmektedir; mağaza kayıtları ve kapalı test kapsamdan çıkarılmıştır. [DOLDUR: Android emülatöründe uçtan uca
@@ -457,10 +460,10 @@ deneme sonucu (T-061, T-062).]
 ## 4.7. Ekip İçi İş Bölümü
 
 Ekip üyelerinin sorumluluk alanları ve ilerlemeleri Tablo 2'de verilmiştir. İptal edilen görevler (mağaza yayınına
-bağlı mobil görevler, karar #46) sayıma katılmamıştır. Proje boyunca ana dala 267 değişiklik birleştirilmiştir
-(16.12.2026).
+bağlı mobil görevler, karar #46) sayıma katılmamıştır. Proje boyunca ana dala 270 değişiklik birleştirilmiştir
+(17.12.2026).
 
-**Tablo 2. Sorumluluk alanları ve ilerleme (16 Aralık 2026)**
+**Tablo 2. Sorumluluk alanları ve ilerleme (17 Aralık 2026)**
 
 | Üye | Sorumluluk | Biten görev | Biten iş (saat) |
 |---|---|---|---|
@@ -625,7 +628,8 @@ alınma olasılığını ölçmemektedir; bu durum kullanıcıya sonuç ekranın
 • Kullanıcı geri bildirimleriyle prompt ve eşiklerin düzenli ayarlanması (T-086); yalnızca yetenek listesinde geçen
 yetkinliklerin seviyesinin iyileştirilmesi.
 
-• Aynı özgeçmiş ve pozisyon için sonuç önbelleği ve daha küçük bir modelle işlemcide süre azaltımı.
+• Daha küçük bir modelle veya daraltılmış bağlam penceresiyle işlemcide süre azaltımı (aynı özgeçmiş ve pozisyon için
+sonuç önbelleği bu çalışmada eklenmiştir, bkz. 5.4).
 
 • Seviye tahmininde yalnızca yetenek listesinde geçen yetkinlikler için daha iyi bir kanıt kaynağı (ör. proje
 açıklamalarıyla eşleştirme); taranmış özgeçmişlerde OCR öncesi görüntü iyileştirme.
