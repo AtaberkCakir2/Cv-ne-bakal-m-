@@ -72,7 +72,7 @@ yetkinlikler sözlük tabanlı bir yöntemle yerel olarak çalışan 8 milyar pa
 çıkarılmaktadır. Uyum puanı dil modeli yerine talep oranı ve ters belge sıklığına dayanan açıklanabilir bir kuralla
 hesaplanmakta, kaynak bağlantıları yalnızca doğrulanmış bir veri tabanından alınmaktadır. Özgeçmiş dosyası ve ham
 metni saklanmamakta, dış yapay zekâ servisi kullanılmamaktadır. 50 sentetik özgeçmişlik değerlendirme setinde yetkinlik
-çıkarımı F1 0,90 (hedef 0,80), seviye doğruluğu %87 olarak ölçülmüş; maskelemeden sonra açıkta kalan ad ve iletişim
+çıkarımı F1 0,90 (hedef 0,80), seviye doğruluğu %89 olarak ölçülmüş; maskelemeden sonra açıkta kalan ad ve iletişim
 bilgisi bulunmamış, uydurma kaynak bağlantısı üretilmemiştir. Üretim bilgisayarında dil modeli yavaş kaldığı için
 yanıtı süre dolduğunda tamamlanan kısmıyla kullanılmakta, analiz 110 saniyelik bir bütçeyle sınırlanmaktadır; bu
 durumda F1 0,88–0,89'da kalmaktadır [DOLDUR: üretimde ölçülen p95]. Sistem web, masaüstü ve Android istemcileriyle [DOLDUR: yayın tarihi ve sürümü] yayımlanmıştır.
@@ -98,7 +98,7 @@ dictionary-based method with an 8-billion-parameter language model running local
 explainable rule based on demand rate and inverse document frequency rather than by the language model, and resource
 links are taken only from a verified database. Neither the résumé file nor its raw text is stored, and no external AI
 service is used. On an evaluation set of 50 synthetic résumés, skill extraction reached an F1 score of 0.90 (target
-0.80) and a level accuracy of 87%; no names or contact details remained after masking, and no fabricated resource links
+0.80) and a level accuracy of 89%; no names or contact details remained after masking, and no fabricated resource links
 were produced. Because the language model is slow on the production computer, the completed part of its streamed answer
 is used when the time limit is reached and analysis is bounded by a 110-second budget; F1 stays at 0.88–0.89 in that
 case [DOLDUR: measured production p95]. The
@@ -313,7 +313,7 @@ süresi ve yeri; o da yoksa dil modelinin tahmini. Süre kodla hesaplanmaktadır
 aralığı ("Mart 2022 – halen", "2019 – 2024") okunmakta, o işin satırlarında geçen yetkinliğe bu süre verilmekte, aynı
 yetkinlik birden çok işte geçiyorsa aylar birleştirilmektedir. Kılavuzdaki kurala göre üç yıl ve üzeri iş deneyimi
 "ileri", bir–üç yıl "orta", bir yıldan kısa iş veya staj ile yalnızca proje veya eğitim bölümünde geçmek
-"başlangıç" seviyesi verir. Bu hesabın dil
+"başlangıç" seviyesi verir; deneyim bölümündeki öğrenci kulübü, CTF takımı ve hackathon kayıtları iş sayılmaz. Bu hesabın dil
 modeline bırakıldığı denemede 8B modelin yetkinliği doğru işe bağlayıp süre hesaplayamadığı ve seviyeleri olduğundan
 yüksek verdiği görülmüştür (Bölüm 5.1).
 Model yanıt vermezse veya yanıt şemaya uymazsa bir kez farklı tohum değeriyle tekrar sorulmakta, yine olmazsa yalnızca
@@ -427,7 +427,7 @@ Analiz işçisi, arka ucun kuyruğundan iş alan ayrı bir Docker imajı olarak 
 paketleri, isim varlığı tanıma ve vektör modelleri derleme sırasında indirilip sabitlenmekte, işçi ağdan model
 indirmeden ve yetkisiz bir kullanıcıyla çalışmaktadır. İmaj boyutu 6,1 GB'tır. [DOLDUR: canlı ortamdaki durum (Ataberk).]
 
-Modülde 993 birim ve entegrasyon testi bulunmaktadır (17.12.2026). Bunlara ek olarak, 10 sentetik özgeçmişin
+Modülde 1.005 birim ve entegrasyon testi bulunmaktadır (17.12.2026). Bunlara ek olarak, 10 sentetik özgeçmişin
 hattan uçtan uca geçirildiği ve beklenen yetkinlik ile hata kodlarının kontrol edildiği uçtan uca (golden) testler,
 istenirse gerçek dil modeliyle de çalıştırılabilmektedir. Tüm testler, kod stili ve tip denetimi her değişiklik
 isteğinde otomatik olarak çalışmaktadır.
@@ -517,7 +517,10 @@ başlangıç olup "bilinmiyor" veya daha yüksek verilen yetkinliklerin çoğunu
 kılavuzdaki "bir yıldan kısa iş veya staj → başlangıç" kuralının kodda eksik olduğu anlaşılmıştır. Kural eklendiğinde
 (17.12.2026) F1 değişmeden seviye doğruluğu **%87**'ye çıkmış, "bilinmiyor" denen yetkinlik 72'den 33'e, gold'da
 başlangıç olana orta veya ileri verilen 34'ten 12'ye inmiştir; dil modelinin yanıt veremediği durumda da %75'ten %88'e
-çıkmıştır. Seviye uyum puanını etkilememekte, sonuç
+çıkmıştır. Kalan "orta yerine ileri" hatalarının çoğunun, süren işlerin ölçüm gününe göre üç yılı aşmasından
+kaynaklandığı (etiketleme 29.11.2026'da yapılmış, ölçüm ise Aralık'ta) görülmüş; ölçüm etiket gününe sabitlenmiş, öğrenci
+kulübü kayıtlarının iş sayılmaması da eklenince seviye doğruluğu **%89**'a (dil modeli yanıt veremediğinde %91) çıkmıştır.
+Seviye uyum puanını etkilememekte, sonuç
 ekranındaki sorumluluk reddinde seviyelerin hatalı olabileceği belirtilmektedir.
 Dil modelinden deneyim yılının istenmemesi (prompt v3) çıktıyı %27 kısaltmış ve çıkarım adımını hızlandırmıştır
 (p50 4,7 → 3,7 sn); metinli belgelerde doğru, fazla ve eksik yetkinlik sayıları v2 ile birebir aynı kalmış, seviye
@@ -611,14 +614,14 @@ modeline gitmeden maskelenmiş, değerlendirme setinde maskelemeden sonra açık
 bulunmamıştır. Öneri bağlantıları yalnızca doğrulanmış kaynak havuzundan alındığı için uydurma bağlantı üretilmemiştir.
 Böylece kişisel veriyi dışarı göndermeden ve dış bir yapay zekâ servisine bağlı kalmadan özgeçmiş analizi
 yapılabildiği gösterilmiştir. Seviye tahmininin dil modelinden alınması yetersiz kalmış (%36); süre ve yerin kodla
-hesaplanmasıyla %72'ye, sonraki yazım kurallarıyla %74'e, kısa staj kuralıyla %87'ye çıkmıştır. Bu, dil modelinin metinden çıkarım yapmakta güçlü, sayısal kurala uymakta ise zayıf
+hesaplanmasıyla %72'ye, sonraki yazım kurallarıyla %74'e, kısa staj ve kulüp kurallarıyla %89'a çıkmıştır. Bu, dil modelinin metinden çıkarım yapmakta güçlü, sayısal kurala uymakta ise zayıf
 olduğunu ve böyle adımların kodla yapılmasının daha güvenilir olduğunu göstermektedir.
 
 ## 6.2. Sınırlılıklar
 
 Sistemin bilinen sınırlılıkları ve yanlılık riskleri model kartında (`docs/model-card.md`) ayrıntılı olarak
 verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır; ilanlar
-uzaktan çalışma sitelerinden ve İngilizcedir, yerel iş piyasasını eksik temsil edebilir; seviye tahmini yaklaşıktır (%87; "halen" süren işte üç yıl sınırına yakın sürelerde hata yapmaktadır);
+uzaktan çalışma sitelerinden ve İngilizcedir, yerel iş piyasasını eksik temsil edebilir; seviye tahmini yaklaşıktır (%89);
 cümle içinde anlatılan dolaylı yetkinlikler kaçabilir; taksonomide olmayan yetkinlikler (değerlendirme setinde 81
 farklı ad, ör. MVVM, SHAP, Trivy) uyum puanına katkı vermemektedir; çok sütunlu belgelerde ve kötü kaliteli taramalarda doğruluk
 düşüktür. Uyum puanı
