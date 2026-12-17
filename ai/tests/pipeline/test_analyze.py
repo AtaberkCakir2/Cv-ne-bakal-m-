@@ -427,7 +427,7 @@ def test_partial_llm_answers_are_used_and_reported() -> None:
     assert out.stats["extraction_llm_error"] is None and out.stats["extraction_llm_partial"] is True
     assert out.stats["recommendation_llm_error"] is None and out.stats["recommendation_llm_partial"] is True
     present = {p["skill"]: p for p in out.result["present_skills"]}
-    assert present["FastAPI"]["level"] == "intermediate"
+    assert present["FastAPI"]["level"] == "beginner"  # 4 aylık staj (kılavuz), LLM'in "intermediate"ı değil
     docker = next(m for m in out.result["missing_skills"] if m["skill"] == "Docker")
     assert "Türkçe ve temelden." in docker["resources"][0]["reason"]
     # Yarım yanıt LLM'den geldi: yedek sayılmaz, önbellekten kopyalanabilir.
