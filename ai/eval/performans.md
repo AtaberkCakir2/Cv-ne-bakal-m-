@@ -87,9 +87,15 @@ dışı adlar ve bilinmeyen seviyelerdir. Yarım yanıt bu katkının çoğunu k
 gerekçesiyle, kalan yerler kurallı gerekçeyle doldurulur.
 
 **Kalan:** production'da yeniden ölçüm (Ataberk, deploy sonrası `duman_testi.py` ve analiz loglarındaki `total_s`,
-`*_llm_partial`). Hâlâ yavaşsa sıradaki adımlar: `NUM_CTX` 8192 → 4096 (KV önbelleği ~0,5 GB küçülür, GPU'ya daha
-çok katman sığar; `MAX_LLM_CHARS` da düşmeli), `OLLAMA_FLASH_ATTENTION=1` + `OLLAMA_KV_CACHE_TYPE=q8_0` (infra), 4 GB'a
-sığan daha küçük model (karar #26, yeniden değerlendirme ister).
+`*_llm_partial`; özet tablo `eval/scripts/log_ozeti.py`, aşağıda). Hâlâ yavaşsa sıradaki adımlar: `NUM_CTX` 8192 →
+4096 (KV önbelleği ~0,5 GB küçülür, GPU'ya daha çok katman sığar), `OLLAMA_FLASH_ATTENTION=1` +
+`OLLAMA_KV_CACHE_TYPE=q8_0` (infra), 4 GB'a sığan daha küçük model (karar #26, yeniden değerlendirme ister).
+
+**Pencere kod değişmeden küçültülebilir (16.12.2026):** işçide `OLLAMA_NUM_CTX=4096` (2048–32768; geçersiz değer yok
+sayılır). Çıkarım ve öneri aynı değeri kullanır (`extraction.llm.num_ctx()`), modeli yeniden yükletmez. LLM'e giden CV
+metni pencereyle orantılı kısalır (`max_llm_chars()`: 4096'da 16.000 → 6.857 karakter, çıktı payı 1024 token düşülerek),
+böylece sistem prompt'u (enjeksiyon koruması) kesilmez; kesilen kısmı v1 sözlüğü yine okur. Kalite etkisi ölçülmedi:
+uzun CV'lerde LLM'in gördüğü metin kısalır, 1–2 sayfalık CV'ler (~2–3 bin karakter) etkilenmez.
 
 ## Sonuç önbelleği (kabul kriteri: aynı CV hash + pozisyon)
 
@@ -106,6 +112,14 @@ koymadan sonuç kopyalanır. Notlar:
 
 ## Kalan
 
-- **Production PC'de ölçüm** (Ataberk/Burak): akışlı yanıt ve 110 sn bütçe deploy edildikten sonra analiz loglarındaki
-  `total_s` (p95 < 120 sn) ve `*_llm_partial` oranı; yukarıdaki "Kalan".
+- **Production PC'de ölçüm** (Ataberk/Burak): akışlı yanıt ve 110 sn bütçe 16.12.2026'da deploy edildi (#293). Analiz
+  loglarındaki `total_s` (p95 < 120 sn) ve `*_llm_partial` oranı:
+
+  ```bash
+  docker compose -f infra/pc/compose.yml logs --no-color --since 24h worker-ai > ai-log.txt
+  python ai/eval/scripts/log_ozeti.py ai-log.txt --since 2026-12-16T18:00
+  ```
+
+  Çıktı go-live #32'nin kanıtıdır (adım süreleri, 120 sn üstü analiz sayısı, LLM tam/yarım/zaman aşımı oranları).
+  Log dosyası commit'lenmez; satırlarda CV metni yoktur ama kullanıcı sayısı ve zamanlar operasyon verisidir.
 - Sonuç önbelleği (Anıl, backend).

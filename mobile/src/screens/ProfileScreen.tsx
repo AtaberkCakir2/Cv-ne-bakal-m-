@@ -199,7 +199,7 @@ function DeleteAccountSection() {
         return;
       }
       await pendingRefresh(); // süren bir yenileme, silinen oturumu temizlendikten sonra geri yazmasın
-      setSignOutNotice("Hesabın kapatıldı. Verilerin 30 gün içinde kalıcı olarak silinecek.");
+      setSignOutNotice("Hesabın kapatıldı. Hesabın ve tüm verilerin kalıcı olarak silindi.");
       await clearSession(); // backend tüm oturumları kapattı; uygulama giriş ekranına döner
     } catch {
       setError("Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.");
@@ -211,8 +211,8 @@ function DeleteAccountSection() {
   return (
     <Section title="Hesabını sil">
       <Body>
-        Hesabın hemen kapatılır, tüm oturumların sonlanır ve kişisel bilgilerin anonimleştirilir. Hesap bilgilerin,
-        analizlerin ve onay kayıtların 30 gün sonra kalıcı olarak silinir. Bu işlem geri alınamaz.
+        Hesabın, analizlerin ve onay kayıtların hemen kalıcı olarak silinir, tüm oturumların sonlanır. Bu işlem geri
+        alınamaz; istersen önce verilerini web uygulamasından indir.
       </Body>
       {!open ? (
         <Button variant="danger" title="Hesabımı sil" onPress={() => setOpen(true)} />

@@ -42,8 +42,17 @@ Deneme listesi (sentetik CV, ör. `ai/eval/dataset/synthetic/syn-004.pdf`, emül
 5. Kaynak detayı → tarayıcıda açma; geri bildirim gönderme.
 6. Hatalı yükleme (PDF olmayan dosya, 5 MB üstü): ipucu görünüyor, aynı dosya yeniden seçilebiliyor.
 7. Geçmiş: liste, aşağı çekip yenileme, analiz silme.
-8. Profil: ad ve hedef pozisyon kaydı, şifreyle hesap silme → giriş ekranına bilgiyle dönüş.
+8. Profil: ad ve hedef pozisyon kaydı, şifreyle hesap silme → giriş ekranına "hesabın ve tüm verilerin kalıcı olarak
+   silindi" bilgisiyle dönüş (#288: silme anında ve kalıcı); aynı e-postayla yeniden kayıt olunabiliyor.
 9. Açık ve koyu temada ekranlar okunuyor.
+10. Yüklemeden sonra CV'nin önbellek kopyası silinmiş: Android Studio → Device Explorer → uygulamanın (Expo Go'da
+    `host.exp.exponent`) `cache` klasöründeki `DocumentPicker` alt klasöründe PDF kalmamış (CLAUDE.md kural 5).
+11. Oturum yenileme: girişten sonra API'yi yeniden başlatmadan access token'ın süresini bekle (15 dk; ya da yerel backend'i
+    `ACCESS_TOKEN_TTL_MINUTES=1` ile başlat) → CV yükle: 401'den sonra token yenilenip yükleme bir kez tekrarlanıyor.
+12. Ağ yokken (emülatörde uçak modu) yükleme ve sonuç ekranı: anlaşılır hata, uygulama çökmüyor.
+
+Canlı backend'e karşı (T-096, Android): `mobile/.env.local` içine `EXPO_PUBLIC_API_URL=https://api.cvnebakalim.com`
+yazılıp aynı liste tekrarlanır; hesap denemeden sonra profil ekranından silinir.
 
 Sonuç ve bulunan hatalar görev dosyasındaki T-061/T-062 notuna yazılır.
 
@@ -71,11 +80,11 @@ dosyayı ya da içeriğini saklamaz, okumaz (CLAUDE.md kural 5). Asıl kontrol (
 
 Backend değişince: web'deki `openapi.json` güncellenir (Anıl), burada `npm run gen:api` ve `npm run typecheck`.
 
-## Derleme (EAS Build)
+## Derleme (EAS Build) — gerekmiyor
 
-`eas.json` profilleri: `preview` (Android APK, ekip içi deneme) ve `production` (Play Store için AAB). İkisinde de API
-`https://api.cvnebakalim.com`. Derleme Expo hesabıyla yapılır (`npx eas-cli build -p android --profile preview`);
-Expo hesabı ve `eas init` (proje kimliği `app.json`'a yazılır) ilk derlemede ekipçe yapılacak.
+Karar #46: uygulama mağazaya çıkmaz, Android emülatöründe Expo ile çalıştırılarak gösterilir; AAB, Expo hesabı ve
+`eas init` gerekmez. `eas.json` profilleri (`preview` APK, `production` AAB; API `https://api.cvnebakalim.com`) ileride
+mağaza sürümü (v1.1) istenirse diye duruyor.
 
 ## Kontroller
 

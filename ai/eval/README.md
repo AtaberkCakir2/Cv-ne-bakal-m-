@@ -152,6 +152,18 @@ Her çalıştırma `duman+<zaman>@example.com` adıyla yeni bir hesap açar ve s
 token ekrana yazılmaz. Çıktı adım/süre tablosudur; çıkış kodu 0 = geçti. Web, masaüstü ve Android denemeleri ayrıca
 elle yapılır (T-096 kabul kriteri).
 
+## Production analiz süresi (go-live #32)
+
+İşçi her analizden sonra süreleri ve LLM durumunu loglar (CV metni olmadan). `eval/scripts/log_ozeti.py` bu
+satırlardan p50/p95 tablosunu çıkarır:
+
+```bash
+docker compose -f infra/pc/compose.yml logs --no-color --since 24h worker-ai > ai-log.txt
+python ai/eval/scripts/log_ozeti.py ai-log.txt --since 2026-12-16T18:00 --out ozet.md
+```
+
+`--since` UTC ISO zamandır (JSON log satırlarındaki `time` alanıyla karşılaştırılır). Ayrıntı: `eval/performans.md`.
+
 ## Taksonomi değişince
 
 `check_labels.py` ve `agreement.py` varsayılan olarak Ataberk'in taksonomisini (T-017, `scraper/taxonomy/skills.csv`) kullanır; ilk 82 yetkinlikli geçici liste (`skills_provisional.json`) sadece örnek etiketlerin testlerinde kalır. Taksonomi değişince `check_labels.py` etiketleri yeniden doğrular; adı değişen yetkinlikler toplu güncellenir.
