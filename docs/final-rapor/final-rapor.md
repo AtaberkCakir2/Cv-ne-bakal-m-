@@ -567,6 +567,12 @@ analiz işçisinin her analizden sonra yazdığı, özgeçmiş metni içermeyen 
 dil modelinin tam, yarım veya zaman aşımıyla bittiği) hesaplanmaktadır. [DOLDUR: üretim bilgisayarında değişiklik
 sonrası p50 / p95 ve yarım yanıt oranı.]
 
+Aynı özgeçmiş aynı pozisyon için tekrar yüklendiğinde analiz yeniden çalıştırılmamaktadır: aynı kullanıcının aynı
+özgeçmiş özeti (SHA-256) ve pozisyon için, güncel model ve istem sürümüyle üretilmiş ve ilan istatistikleri o tarihten
+sonra yenilenmemiş bir sonucu varsa, sonuç kuyruğa iş konmadan kopyalanmakta ve kullanıcı beklemeden sonuca
+ulaşmaktadır. Dil modelinin düştüğü adımlarda istem sürümüne "-yedek" eki yazıldığından, dil modeli olmadan üretilmiş
+bir sonuç tam sonuç yerine kopyalanmamaktadır. Önbellekten dönen sonuçlar yukarıdaki süre ölçümüne girmemektedir.
+
 ## 5.5. Güvenlik
 
 Temel sızma testinde (T-073) yapay zekâ işçisine yönelik kötü amaçlı PDF ve prompt injection senaryoları denenmiştir.
