@@ -137,4 +137,10 @@ Web'de `web/src/analysis/ResultDashboard.tsx`'e aynı metni Anıl ekler. KVKK ay
 
 - Model, prompt veya taksonomi değişince `ai/eval/scripts/evaluate.py` ile ölçüm tekrarlanır ve bu kart ile
   `ai/eval/report.md` güncellenir. Production'daki model etiketi v1.0.0'da digest'le sabitlenecek (go-live #33).
+- Production'da süre ve LLM durumu işçi loglarından izlenir: `ai/eval/scripts/log_ozeti.py` (toplam p50/p95, LLM
+  tam/yarım/zaman aşımı oranı). Yarım yanıt ya da zaman aşımı oranı yüksekse sonuçlar "LLM yok" ölçümüne (F1 0,88)
+  yaklaşır; bu kartın değerlendirme tablosu tam yanıtla ölçülmüştür.
+- Bağlam penceresi `OLLAMA_NUM_CTX` ile küçültülürse (ör. 4096) LLM'e uzun CV'lerin sadece başı gider (sözlük yine
+  tamamını okur); değişiklikten sonra ölçüm `evaluate.py run` ile tekrarlanmalı. Pencere her analizin logunda yazar.
+- Listede olmayan yetkinlikler (gold'da 81 ad) taksonomi sahibine `ai/eval/taksonomi-onerileri.md` ile iletilir.
 - Sorumlu: Burak (`ai/`).

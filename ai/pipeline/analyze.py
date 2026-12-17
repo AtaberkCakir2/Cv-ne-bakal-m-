@@ -34,7 +34,14 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
 
-from extraction.llm import TIMEOUT_SECONDS, ExtractionResult, Transport, extract_skills_v2, ollama_transport
+from extraction.llm import (
+    TIMEOUT_SECONDS,
+    ExtractionResult,
+    Transport,
+    extract_skills_v2,
+    num_ctx,
+    ollama_transport,
+)
 from extraction.taxonomy import Lang
 from matching import CvSkill, MatchResult, RoleDemand, load_role_demand, match
 from ocr import OcrError, extract_with_ocr
@@ -102,7 +109,7 @@ def analyze_cv(
     çevirir (ör. `embedding.default_encoder()`, çağrılabilir nesne); None ise anlamsal eşleşme yapılmaz."""
     start = clock()
     factory = transport_factory or (lambda timeout: ollama_transport(timeout=timeout))
-    stats: dict[str, Any] = {}
+    stats: dict[str, Any] = {"num_ctx": num_ctx()}  # OLLAMA_NUM_CTX denemeleri loglardan ayrılsın (log_ozeti.py)
 
     def remaining() -> float:
         return budget_s - (clock() - start)

@@ -199,12 +199,13 @@ def create_analysis(
     service: Analyses,
 ) -> AnalysisCreated | JSONResponse:
     """CV dosyası diske yazılmaz ve saklanmaz; sadece SHA-256 özeti ve sayfa sayısı kaydedilir.
-    Sonuç için `GET /analyses/{id}` yoklanır."""
+    Sonuç için `GET /analyses/{id}` yoklanır. Aynı CV ve pozisyonun güncel bir sonucu varsa analiz tekrar çalışmaz,
+    sonuç kopyalanır ve yanıt `done` döner."""
     # Eş zamanlı def: FastAPI iş parçacığında çalıştırır, veritabanı ve Redis olay döngüsünü bekletmez.
     content = file.file.read()
     file.file.close()
     try:
-        analysis_id = service.create(user.id, content, file.content_type, target_role_id)
+        analysis_id, cached = service.create(user.id, content, file.content_type, target_role_id)
     except CvRejected as exc:
         _release(request, user.id)
         return problem(exc.status, exc.detail, request, code=exc.code)
@@ -221,7 +222,7 @@ def create_analysis(
         return response
     finally:
         del content
-    return AnalysisCreated(analysis_id=analysis_id, status="queued")
+    return AnalysisCreated(analysis_id=analysis_id, status="done" if cached else "queued")
 
 
 def _release(request: Request, user_id: uuid.UUID) -> None:
