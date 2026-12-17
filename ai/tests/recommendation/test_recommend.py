@@ -191,9 +191,20 @@ def test_no_llm_call_without_candidates_or_when_disabled() -> None:
     def boom(body: dict[str, Any]) -> dict[str, Any]:
         raise AssertionError("LLM çağrılmamalı")
 
-    assert recommend(MISSING, {}, role_name="X", postings_analyzed=1, transport=boom).picks["Docker"] == []
+    empty = recommend(MISSING, {}, role_name="X", postings_analyzed=1, transport=boom)
+    assert empty.picks["Docker"] == [] and not empty.rule_only  # LLM'e sorulacak aday yoktu: yedek değil
     rec = run(boom, use_llm=False)
     assert rec.llm_error is None and len(rec.picks["Docker"]) == 3
+    assert rec.llm_skipped and rec.rule_only  # süre yüzünden sorulmadı (prompt_version'da `-yedek`)
+
+
+def test_llm_error_makes_recommendation_rule_only() -> None:
+    def down(body: dict[str, Any]) -> dict[str, Any]:
+        raise LlmError("INTERNAL")
+
+    rec = run(down)
+    assert rec.llm_error == "INTERNAL" and not rec.llm_skipped and rec.rule_only
+    assert not run(llm([])).rule_only
 
 
 def test_output_matches_contract() -> None:
