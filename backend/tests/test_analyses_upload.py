@@ -29,6 +29,7 @@ class FakeRepository:
 
     def __init__(self) -> None:
         self.added: list[tuple[uuid.UUID, int, str, int]] = []
+        self.cached: uuid.UUID | None = None
 
     def role_exists(self, role_id: int) -> bool:
         return True
@@ -36,6 +37,9 @@ class FakeRepository:
     def add(self, user_id: uuid.UUID, target_role_id: int, cv_sha256: str, cv_pages: int) -> uuid.UUID:
         self.added.append((user_id, target_role_id, cv_sha256, cv_pages))
         return uuid.uuid4()
+
+    def copy_cached(self, user_id: uuid.UUID, target_role_id: int, cv_sha256: str, cv_pages: int) -> uuid.UUID | None:
+        return self.cached
 
     def discard(self, analysis_id: uuid.UUID) -> None:
         raise AssertionError
@@ -239,3 +243,12 @@ def test_upload_after_concurrent_account_delete_is_401(
     response = upload(client, make_pdf(1))
     assert response.status_code == 401
     assert response.headers["content-type"].startswith(PROBLEM)
+
+
+def test_cached_result_is_done_without_new_job(client: TestClient, repository: FakeRepository) -> None:
+    """Sonuç önbelleği: aynı CV + pozisyonun geçerli sonucu kopyalandıysa yeni analiz kaydı açılmaz, yanıt `done`."""
+    repository.cached = uuid.uuid4()
+    response = upload(client, make_pdf(1))
+    assert response.status_code == 202, response.text
+    assert response.json() == {"analysis_id": str(repository.cached), "status": "done"}
+    assert repository.added == []

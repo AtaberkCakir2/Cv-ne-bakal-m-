@@ -173,11 +173,11 @@ def test_rejected_uploads_do_not_use_the_hourly_analysis_limit(limited_app: Fast
     )
 
     class FakeService:
-        def create(self, *args: object) -> uuid.UUID:
+        def create(self, *args: object) -> tuple[uuid.UUID, bool]:
             outcome = next(outcomes)
             if outcome is not None:
                 raise outcome
-            return uuid.uuid4()
+            return uuid.uuid4(), False
 
     user_id = uuid.uuid4()
     limited_app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(id=user_id)

@@ -1001,7 +1001,7 @@
           "Analiz"
         ],
         "summary": "CV yükle ve analiz başlat",
-        "description": "CV dosyası diske yazılmaz ve saklanmaz; sadece SHA-256 özeti ve sayfa sayısı kaydedilir.\nSonuç için `GET /analyses/{id}` yoklanır.",
+        "description": "CV dosyası diske yazılmaz ve saklanmaz; sadece SHA-256 özeti ve sayfa sayısı kaydedilir.\nSonuç için `GET /analyses/{id}` yoklanır. Aynı CV ve pozisyonun güncel bir sonucu varsa analiz tekrar çalışmaz,\nsonuç kopyalanır ve yanıt `done` döner.",
         "operationId": "create_analysis_api_v1_analyses_post",
         "security": [
           {

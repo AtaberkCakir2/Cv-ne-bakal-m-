@@ -10,12 +10,21 @@ from decimal import Decimal
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.db.enums import AnalysisErrorCode, AnalysisStatus, LangCode, ResourceLevel, ResourceProvider, SkillCategory
-from app.db.models import Analysis, Resource, Role, Skill
+from app.db.enums import (
+    AnalysisErrorCode,
+    AnalysisStatus,
+    LangCode,
+    ResourceLevel,
+    ResourceProvider,
+    SkillCategory,
+    SkillImportance,
+    SourceType,
+)
+from app.db.models import Analysis, JobPosting, JobPostingSkill, JobSource, Resource, Role, Skill
 from app.services import analysis_runner
 from app.services.analysis_queue import QueueUnavailable
 from app.services.analysis_runner import AnalysisRunner, RetryLater
@@ -278,6 +287,7 @@ def test_success_writes_skills_and_only_resources_of_that_skill(
             MissingSkill("Taksonomide olmayan eksik", 0.5, 3),  # atılır
         ),
     )
+    refresh_stats(db_sessionmaker, role)  # istatistik boşken önbellek kullanılmaz
     analysis_id = queued(client, queue, role)
     work, store = runner(db_sessionmaker, Analyzer(output))
     store.put(analysis_id, b"%PDF")
@@ -298,6 +308,107 @@ def test_success_writes_skills_and_only_resources_of_that_skill(
     docker_resources = body["missing_skills"][0]["resources"]
     assert [(r["resource_id"], r["reason"]) for r in docker_resources] == [(own_id, "Türkçe ve kısa.")]
     assert body["missing_skills"][1]["resources"] == []
+
+    # Sonuç önbelleği: aynı CV + pozisyon tekrar yüklenince analiz çalışmaz, sonuç birebir kopyalanır.
+    again = upload(client, owner, role, queue.calls[0][1])
+    assert again.status_code == 202, again.text
+    assert again.json()["status"] == "done"
+    copy_id = uuid.UUID(again.json()["analysis_id"])
+    assert copy_id != analysis_id
+    assert len(queue.calls) == 1
+    copied = client.get(f"{URL}/{copy_id}", headers=owner).json()
+    volatile = ("analysis_id", "created_at", "completed_at")
+    assert {k: v for k, v in copied.items() if k not in volatile} == {
+        k: v for k, v in body.items() if k not in volatile
+    }
+    assert row(db_sessionmaker, copy_id).duration_ms is None  # ortalama analiz süresini düşürmesin
+    assert client.get(URL, headers=owner).json()["total"] == 2
+
+
+def refresh_stats(sessions: sessionmaker[Session], role: int) -> None:
+    """Gece işinin yerine: role yeni bir ilan ekler ve ilan istatistiklerini yeniler."""
+    tag = uuid.uuid4().hex[:6]
+    with sessions() as session:
+        source = JobSource(name=f"Kaynak {tag}", type=SourceType.API)
+        skill = Skill(canonical_name=f"Go {tag}", slug=f"go-{tag}", category=SkillCategory.DIL, synonyms=[])
+        session.add_all([source, skill])
+        session.flush()
+        posting = JobPosting(
+            source_id=source.id,
+            external_id=tag,
+            title_raw="İlan",
+            role_id=role,
+            description_clean="sahte ilan",
+            language=LangCode.TR,
+            content_hash=hashlib.sha256(tag.encode()).hexdigest(),
+        )
+        session.add(posting)
+        session.flush()
+        session.add(JobPostingSkill(posting_id=posting.id, skill_id=skill.id, importance=SkillImportance.REQUIRED))
+        session.execute(text("SELECT refresh_role_skill_stats(false)"))
+        session.commit()
+
+
+def done_analysis(
+    client: TestClient, queue: Queue, sessions: sessionmaker[Session], role: int, pdf: bytes, email: str
+) -> dict[str, str]:
+    headers = signed_in(client, email)
+    created = upload(client, headers, role, pdf)
+    assert created.json()["status"] == "queued"
+    analysis_id = uuid.UUID(created.json()["analysis_id"])
+    work, store = runner(sessions, Analyzer())
+    store.put(analysis_id, pdf)
+    work.run(analysis_id, last_attempt=False)
+    assert row(sessions, analysis_id).status is AnalysisStatus.DONE
+    return headers
+
+
+def test_cache_is_only_for_the_same_user_and_role(
+    client: TestClient, queue: Queue, role: int, db_sessionmaker: sessionmaker[Session]
+) -> None:
+    pdf = make_pdf(2)
+    refresh_stats(db_sessionmaker, role)
+    done_analysis(client, queue, db_sessionmaker, role, pdf, "ilk@example.com")
+    with db_sessionmaker() as session:
+        other_role = Role(name=f"Rol {uuid.uuid4().hex[:6]}", slug=f"rol-{uuid.uuid4().hex[:6]}", synonyms=[])
+        session.add(other_role)
+        session.commit()
+        other_role_id = other_role.id
+    # Başka kullanıcının analizi kopyalanmaz: CV'nin ona da ait olduğu varsayılamaz.
+    assert upload(client, signed_in(client, "ikinci@example.com"), role, pdf).json()["status"] == "queued"
+    first = bearer(login(client, "ilk@example.com")["access_token"])
+    assert upload(client, first, other_role_id, pdf).json()["status"] == "queued"
+    assert upload(client, first, role, make_pdf(3)).json()["status"] == "queued"
+    assert len(queue.calls) == 4
+
+
+def test_cache_expires_when_stats_are_refreshed(
+    client: TestClient, queue: Queue, role: int, db_sessionmaker: sessionmaker[Session]
+) -> None:
+    pdf = make_pdf(2)
+    refresh_stats(db_sessionmaker, role)
+    headers = done_analysis(client, queue, db_sessionmaker, role, pdf, "tazelik@example.com")
+    assert upload(client, headers, role, pdf).json()["status"] == "done"
+    refresh_stats(db_sessionmaker, role)
+    # Gece yenilemesinden sonra talep oranları değişmiş olabilir: analiz yeniden çalışır.
+    assert upload(client, headers, role, pdf).json()["status"] == "queued"
+
+
+def test_cache_needs_the_current_model_and_prompt_version(
+    client: TestClient, queue: Queue, role: int, db_sessionmaker: sessionmaker[Session]
+) -> None:
+    pdf = make_pdf(2)
+    refresh_stats(db_sessionmaker, role)
+    headers = done_analysis(client, queue, db_sessionmaker, role, pdf, "surum@example.com")
+    assert upload(client, headers, role, pdf).json()["status"] == "done"
+    other = signed_in(client, "yeni-surum@example.com")
+    created = upload(client, other, role, make_pdf(1))
+    analysis_id = uuid.UUID(created.json()["analysis_id"])
+    work, store = runner(db_sessionmaker, Analyzer(AnalysisOutput(Decimal("50"), 10, "llama3.1:8b", "v2")))
+    store.put(analysis_id, b"%PDF")
+    work.run(analysis_id, last_attempt=False)
+    # Son tamamlanan analiz yeni prompt sürümüyle: eski sürümün sonucu kopyalanmaz.
+    assert upload(client, headers, role, pdf).json()["status"] == "queued"
 
 
 def test_timeout_retries_then_fails_with_llm_timeout(
