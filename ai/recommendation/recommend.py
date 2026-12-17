@@ -137,6 +137,12 @@ class Recommendation:
     llm_error: LlmErrorCode | None = None
     rejected: int = field(default=0)  # LLM'in atılan seçimleri (listede yok, tekrar, bozuk gerekçe)
     llm_partial: bool = False  # süre doldu; LLM'in tamamladığı seçimler kullanıldı, kalan yerler kurallı
+    llm_skipped: bool = False  # LLM'e sorulacak yetkinlik vardı ama süre kalmadığı için sorulmadı (`use_llm=False`)
+
+    @property
+    def rule_only(self) -> bool:
+        """LLM gerekiyordu ama seçim yapamadı (hata veya süre yok): öneriler tamamen kurallı."""
+        return self.llm_error is not None or self.llm_skipped
 
     def missing_skills(self) -> list[dict[str, Any]]:
         """contracts/analysis_result.schema.json → missing_skills (`resources` dolu)."""
@@ -252,7 +258,8 @@ def recommend(
         fill = [Pick(r, rule_reason(r), "rule") for r in ranked.get(m.skill, []) if r.resource_id not in used]
         stat = stat_sentence(m, role_name, postings_analyzed)
         picks[m.skill] = [replace(p, reason=f"{stat} {p.reason}") for p in (own + fill)[:per_skill]]
-    return Recommendation(list(missing), picks, model_info(model, prompt), error, rejected, partial)
+    skipped = not use_llm and bool(llm_targets)
+    return Recommendation(list(missing), picks, model_info(model, prompt), error, rejected, partial, skipped)
 
 
 def _ask_llm(

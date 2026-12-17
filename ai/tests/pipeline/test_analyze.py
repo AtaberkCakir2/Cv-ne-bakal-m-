@@ -180,6 +180,8 @@ def test_llm_down_still_gives_result_from_v1_and_rules() -> None:
     assert out.stats["recommendation_llm_error"] == "LLM_TIMEOUT"
     assert {"Python", "Git"} <= {p["skill"] for p in out.result["present_skills"]}
     assert all(r["reason"] for m in out.result["missing_skills"] for r in m["resources"])
+    # Backend'in sonuç önbelleği (#294) yedek sonucu tam sonuçla karıştırmasın.
+    assert out.result["model"]["prompt_version"] == "skill_extraction:v3-yedek,recommendation:v1-yedek"
 
 
 def test_llm_timeouts_follow_the_remaining_budget() -> None:
@@ -246,6 +248,9 @@ def test_no_llm_when_budget_is_spent() -> None:
     assert ollama.bodies == []
     assert out.stats["extraction_llm_error"] == "LLM_TIMEOUT"
     assert out.result["missing_skills"][0]["resources"]  # kurallı öneri yine var
+    # Öneri LLM'i hata vermedi ama süre kalmadığı için sorulmadı: o da yedek.
+    assert out.stats["recommendation_llm_error"] is None
+    assert out.result["model"]["prompt_version"] == "skill_extraction:v3-yedek,recommendation:v1-yedek"
 
 
 @pytest.mark.parametrize(
@@ -339,6 +344,20 @@ def test_guess_lang() -> None:
 def test_prompt_version_fits_column() -> None:
     v = prompt_version({"name": "m", "prompt_version": "v12"}, {"name": "m", "prompt_version": "v12"})
     assert v == "skill_extraction:v12,recommendation:v12" and len(v) <= 60
+    worst = prompt_version(
+        {"name": "m", "prompt_version": "v12"},
+        {"name": "m", "prompt_version": "v12"},
+        extraction_fallback=True,
+        recommendation_fallback=True,
+    )
+    assert worst == "skill_extraction:v12-yedek,recommendation:v12-yedek" and len(worst) <= 60
+
+
+def test_only_the_failed_step_is_marked() -> None:
+    v = prompt_version(
+        {"name": "m", "prompt_version": "v3"}, {"name": "m", "prompt_version": "v1"}, recommendation_fallback=True
+    )
+    assert v == "skill_extraction:v3,recommendation:v1-yedek"
 
 
 class UnknownSkillOllama(FakeOllama):
@@ -411,6 +430,8 @@ def test_partial_llm_answers_are_used_and_reported() -> None:
     assert present["FastAPI"]["level"] == "beginner"  # 4 aylık staj (kılavuz), LLM'in "intermediate"ı değil
     docker = next(m for m in out.result["missing_skills"] if m["skill"] == "Docker")
     assert "Türkçe ve temelden." in docker["resources"][0]["reason"]
+    # Yarım yanıt LLM'den geldi: yedek sayılmaz, önbellekten kopyalanabilir.
+    assert out.result["model"]["prompt_version"] == "skill_extraction:v3,recommendation:v1"
 
 
 class HallucinatingPartialOllama(FakeOllama):

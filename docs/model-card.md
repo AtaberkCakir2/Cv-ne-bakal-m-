@@ -143,5 +143,9 @@ Web'de `web/src/analysis/ResultDashboard.tsx`'e aynı metni Anıl ekler. KVKK ay
   yaklaşır; bu kartın değerlendirme tablosu tam yanıtla ölçülmüştür.
 - Bağlam penceresi `OLLAMA_NUM_CTX` ile küçültülürse (ör. 4096) LLM'e uzun CV'lerin sadece başı gider (sözlük yine
   tamamını okur); değişiklikten sonra ölçüm `evaluate.py run` ile tekrarlanmalı. Pencere her analizin logunda yazar.
+- Aynı CV aynı pozisyon için tekrar yüklenirse backend sonucu yeniden üretmez, kopyalar (#294; model/prompt sürümü
+  aynıysa ve ilan istatistiği o sonuçtan sonra yenilenmediyse). LLM'in düştüğü adımlar `prompt_version`'da `-yedek`
+  ile işaretlenir (ör. `skill_extraction:v3-yedek`): bu sonuçlar tam sonuç sayılmaz, geri bildirim raporunda
+  (`geri_bildirim.py`, "LLM yolu") ayrı gösterilir.
 - Listede olmayan yetkinlikler (gold'da 81 ad) taksonomi sahibine `ai/eval/taksonomi-onerileri.md` ile iletilir.
 - Sorumlu: Burak (`ai/`).
