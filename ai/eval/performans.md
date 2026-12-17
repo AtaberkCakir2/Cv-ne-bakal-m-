@@ -82,6 +82,10 @@ Hesap (production, 24.11 ölçümü): çıkarım prompt'u ~900 token ÷ 82 token
 | Yanıt 2 sn'de kesildi (~1/3'ü; 50 CV'nin 50'si yarım) | 0,89 | 720 / 76 / 103 | %75 | 74 |
 | LLM yanıt veremedi (bugünkü production; v1) | 0,88 | 696 / 57 / 127 | %75 | 98 |
 
+17.12'de seviye kuralı düzeltildi (1 yıldan kısa iş/staj → beginner, `report.md` → "Seviye"): tam yanıtla seviye
+%74 → %87 (unknown 72 → 33), LLM yanıt veremediğinde %75 → %88 (unknown 98 → 36); F1 değişmedi
+(`results/2026-12-17-seviye-kisa.jsonl`, `-llm-yok.jsonl`).
+
 Taksonomi içi F1 üçünde de 0,94: LLM taksonomi yetkinliklerini tek başına ekleyemez (v1 bulmalı), katkısı taksonomi
 dışı adlar ve bilinmeyen seviyelerdir. Yarım yanıt bu katkının çoğunu korur. Öneri tarafında tamamlanan seçimler LLM
 gerekçesiyle, kalan yerler kurallı gerekçeyle doldurulur.

@@ -1,6 +1,7 @@
 """Deneyim süresinden seviye (etiketleme kılavuzu, ai/eval/etiketleme-kilavuzu.md → Seviye).
 
-Kılavuz: iş/staj deneyiminde ≥ 3 yıl kullanılmış → `advanced`, 1–3 yıl → `intermediate`. Bu hesabı LLM'e
+Kılavuz: iş/staj deneyiminde ≥ 3 yıl kullanılmış → `advanced`, 1–3 yıl → `intermediate`, 1 yıldan kısa →
+`beginner` (ör. 3 aylık yaz stajı). Bu hesabı LLM'e
 bırakmıyoruz (T-055, v4 deneyi: 8B model yetkinliği doğru işe bağlayıp tarih aralığından süre hesaplayamadı).
 Burada kod, deneyim bölümündeki her işin tarih aralığını okur ve o işin satırlarında geçen yetkinliklere süreyi
 verir. Aynı yetkinlik birden çok işte geçiyorsa aralıkların birleşimi alınır (çakışan aylar bir kez sayılır).
@@ -8,8 +9,8 @@ verir. Aynı yetkinlik birden çok işte geçiyorsa aralıkların birleşimi al�
     found = evidence(masked_text, matcher)        # {slug: Evidence(months, experience, project)}
     evidence_level(found.get("python"))           # "advanced" | "intermediate" | "beginner" | None
 
-1 yıldan kısa deneyim için seviye verilmez (kılavuz bir şey söylemiyor); yazılı ifade her zaman kazanır, bu
-yüzden sonuç sadece yazılı seviyesi olmayan yetkinliklere uygulanır (`extraction.llm.merge`).
+Tarihi okunamayan işte geçen yetkinliğe seviye verilmez; yazılı ifade her zaman kazanır, bu yüzden sonuç sadece
+yazılı seviyesi olmayan yetkinliklere uygulanır (`extraction.llm.merge`).
 """
 
 from __future__ import annotations
@@ -196,12 +197,14 @@ def level_from_months(months: int | None) -> Level | None:
         return "advanced"
     if months >= INTERMEDIATE_MONTHS:
         return "intermediate"
+    if months > 0:  # kılavuz: 1 yıldan kısa iş/staj (ör. 3 aylık yaz stajı) → beginner
+        return "beginner"
     return None
 
 
 def evidence_level(ev: Evidence | None) -> Level | None:
-    """Kılavuzun süre/yer kuralı: ≥ 3 yıl iş → advanced, 1–3 yıl → intermediate, sadece proje/eğitimde → beginner.
-    Deneyimde geçip süresi 1 yıldan kısa (veya okunamayan) yetkinlik için karar verilmez (None)."""
+    """Kılavuzun süre/yer kuralı: ≥ 3 yıl iş → advanced, 1–3 yıl → intermediate, 1 yıldan kısa iş veya sadece
+    proje/eğitimde → beginner. Deneyimde geçip tarihi okunamayan yetkinlik için karar verilmez (None)."""
     if ev is None:
         return None
     by_months = level_from_months(ev.months)
