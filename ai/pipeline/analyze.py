@@ -178,12 +178,27 @@ def guess_lang(text: str) -> Lang:
     return "en" if en > tr * 1.5 and en >= 5 else "tr"
 
 
-def prompt_version(extraction: ModelInfo, recommendation: ModelInfo) -> str:
+FALLBACK_SUFFIX = "-yedek"
+
+
+def prompt_version(
+    extraction: ModelInfo,
+    recommendation: ModelInfo,
+    *,
+    extraction_fallback: bool = False,
+    recommendation_fallback: bool = False,
+) -> str:
     """Analizdeki iki prompt sürümü tek alanda, ör. "skill_extraction:v3,recommendation:v1".
 
     Sözleşmede tek `model.prompt_version` alanı var (`analyses.prompt_version` varchar(60)); karar önerisi #38.
+    Adımın LLM'i sonuç üretemediyse (hata, zaman aşımı, süre kalmadı) o adımın sürümüne `-yedek` eklenir, ör.
+    "skill_extraction:v3-yedek,recommendation:v1": sonuç v1 sözlüğü / kurallı sıralamayla üretildi. Backend'in sonuç
+    önbelleği (#294) aynı sürümdeki sonucu kopyalar; işaret, yedek yoldan çıkmış bir sonucun tam sonuç yerine
+    kopyalanmasını önler. Yarım kalan yanıt (`*_llm_partial`) işaretlenmez: LLM'in tamamladığı öğeler kullanıldı.
     """
-    return f"skill_extraction:{extraction['prompt_version']},recommendation:{recommendation['prompt_version']}"
+    ext = extraction["prompt_version"] + (FALLBACK_SUFFIX if extraction_fallback else "")
+    rec = recommendation["prompt_version"] + (FALLBACK_SUFFIX if recommendation_fallback else "")
+    return f"skill_extraction:{ext},recommendation:{rec}"
 
 
 def _extract(
@@ -250,7 +265,12 @@ def _result(
         "missing_skills": rec.missing_skills(),
         "model": {
             "name": extraction.model["name"],
-            "prompt_version": prompt_version(extraction.model, rec.model),
+            "prompt_version": prompt_version(
+                extraction.model,
+                rec.model,
+                extraction_fallback=extraction.llm_error is not None,
+                recommendation_fallback=rec.rule_only,
+            ),
         },
     }
 

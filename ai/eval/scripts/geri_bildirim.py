@@ -154,6 +154,10 @@ def report(items: list[Item], masker: Callable[[str], str]) -> str:
         "",
         *_group_table(items, "Model / prompt", lambda it: it.prompt),
         "",
+        # `-yedek`: o adımın LLM'i sonuç üretemedi (ai/pipeline prompt_version). Yedek sonuçların puanı düşükse sebep
+        # prompt değil, LLM'in düşmesi veya süre: önce işçi logu ve süre bütçesine bakılır (T-056).
+        *_group_table(items, "LLM yolu", _llm_path),
+        "",
         *_group_table(items, "Hata kodu", lambda it: it.error or "(başarılı)"),
         "",
         "## Düşük ve yüksek puanlı analizler (başarılı olanlar)",
@@ -195,6 +199,12 @@ def report(items: list[Item], masker: Callable[[str], str]) -> str:
         out.append(f"   - {_summary(it)}")
         out.append(f"   - yorum: {comment}")
     return "\n".join(out) + "\n"
+
+
+def _llm_path(it: Item) -> str:
+    """Analiz LLM'le mi, yedek yolla mı (v1 sözlük / kurallı öneri) üretildi; `prompt_version`'daki `-yedek`ten."""
+    steps = [part.split(":", 1)[0] for part in it.prompt.split(" / ", 1)[-1].split(",") if part.endswith("-yedek")]
+    return "yedek: " + ", ".join(steps) if steps else "LLM"
 
 
 def _default_masker() -> Callable[[str], str]:
