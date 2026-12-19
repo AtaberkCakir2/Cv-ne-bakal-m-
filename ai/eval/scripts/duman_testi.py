@@ -1,4 +1,5 @@
-"""Uçtan uca duman testi (T-096, go-live #25): kayıt → giriş → CV yükle → sonuç → kaynak → analiz sil → hesap sil.
+"""Uçtan uca duman testi (T-096, go-live #25): kayıt → giriş → CV yükle → sonuç → kaynak → önbellek → analiz sil →
+hesap sil.
 
 Canlıya çıkış günü (18.01.2027) ve her deploy'dan sonra API'ye karşı çalıştırılır; web, masaüstü ve Android
 denemelerinden önce arka ucun bütün akışı çalışıyor mu, bir komutla görülür. Sadece standart kütüphane kullanır.
@@ -11,6 +12,8 @@ denemelerinden önce arka ucun bütün akışı çalışıyor mu, bir komutla g�
 - Hesap her çalıştırmada yeniden açılır (`duman+<zaman>@example.com`, şifre rastgele) ve sonunda silinir; adım
   yarıda kalsa da silme denenir. Şifre ve token ekrana yazılmaz.
 - `--base` zorunludur: betik yanlışlıkla production'da hesap açmasın.
+- Önbellek adımı (#294, T-056): aynı CV aynı pozisyon için tekrar yüklenir; sonuç kuyruğa girmeden `done` gelmeli ve
+  ilk sonuçla aynı olmalı. İlan istatistiği boşsa backend önbelleği kullanmaz; o ortamda `--onbellek-yok`.
 - Çıkış kodu 0: bütün adımlar geçti. 1: en az bir adım düştü (hangisi olduğu tabloda).
 """
 
@@ -115,6 +118,7 @@ class Run:
     registered: bool = False
     deleted: bool = False
     analysis_id: str | None = None
+    check_cache: bool = True
 
     def step(self, name: str, fn: Callable[[], str]) -> bool:
         start = time.monotonic()
@@ -181,6 +185,22 @@ class Run:
                 raise StepError(f"{self.timeout_s:.0f} sn içinde bitmedi (durum: {body.get('status')})")
             self.sleep(POLL_S)
 
+    def cached(self, role_id: int, first: dict[str, Any]) -> str:
+        """Aynı CV + pozisyon: backend sonucu kopyalar (POST yanıtı `done`), kopya ilk sonuçla aynıdır."""
+        data, ctype = multipart({"target_role_id": str(role_id)}, "file", "duman-testi.pdf", self.pdf)
+        body = self.expect(self.client.call("POST", "/analyses", data=data, content_type=ctype), 202)
+        copy_id = body["analysis_id"]
+        try:
+            if body.get("status") != "done":
+                raise StepError(f"önbellek kullanılmadı (durum: {body.get('status')}); ilan istatistiği boş olabilir")
+            copy = self.expect(self.client.call("GET", f"/analyses/{copy_id}"), 200)
+            if _fingerprint(copy) != _fingerprint(first):
+                raise StepError("kopya ilk sonuçtan farklı")
+            return "kuyruğa girmeden done, sonuç aynı"
+        finally:
+            # Kopya veya kuyruğa giren ikinci analiz hesapta kalmasın.
+            self.client.call("DELETE", f"/analyses/{copy_id}")
+
     def delete_analysis(self) -> str:
         self.expect(self.client.call("DELETE", f"/analyses/{self.analysis_id}"), 204)
         self.expect(self.client.call("GET", f"/analyses/{self.analysis_id}"), 404)
@@ -208,6 +228,8 @@ class Run:
             if not self.step("Sonuç", lambda: _summary(found.setdefault("result", self.result()))):
                 return False
             self.step("Kaynak önerisi", lambda: _resources(found["result"]))
+            if self.check_cache:
+                self.step("Sonuç önbelleği", lambda: self.cached(found["role"], found["result"]))
             self.step("Analizi silme", self.delete_analysis)
             return all(ok for _, ok, _, _ in self.results)
         finally:
@@ -224,6 +246,16 @@ def _summary(result: dict[str, Any]) -> str:
         raise StepError("bulunan yetkinlik yok")
     score = result.get("match_score")
     return f"uyum {score}, bulunan {len(present)}, eksik {len(missing)}"
+
+
+def _fingerprint(result: dict[str, Any]) -> tuple[Any, ...]:
+    """Sonucun kopyada aynı kalması gereken kısmı (kimlik ve tarih alanları hariç)."""
+    present = sorted(p.get("skill", "") for p in result.get("present_skills") or [])
+    missing = [
+        (m.get("skill"), [r.get("resource_id", r.get("url")) for r in m.get("resources") or []])
+        for m in result.get("missing_skills") or []
+    ]
+    return result.get("match_score"), tuple(present), tuple(str(m) for m in missing)
 
 
 def _resources(result: dict[str, Any]) -> str:
@@ -249,10 +281,24 @@ def main(argv: list[str] | None = None, *, sleep: Callable[[float], None] = time
     p.add_argument("--role", default="backend-developer", help="hedef pozisyon slug'ı")
     p.add_argument("--pdf", type=Path, default=DEFAULT_PDF, help="sentetik CV (PDF)")
     p.add_argument("--email", help="hesap e-postası (varsayılan: duman+<zaman>@example.com)")
+    p.add_argument(
+        "--onbellek-yok",
+        dest="check_cache",
+        action="store_false",
+        help="sonuç önbelleği adımını atla (ilan istatistiği boş ortam)",
+    )
     p.add_argument("--timeout", type=float, default=ANALYSIS_TIMEOUT_S, help="analiz için en fazla bekleme (sn)")
     args = p.parse_args(argv)
     email = args.email or f"duman+{time.strftime('%Y%m%d%H%M%S')}-{secrets.token_hex(3)}@example.com"
-    run = Run(Client(args.base), args.role, args.pdf.read_bytes(), email, sleep=sleep, timeout_s=args.timeout)
+    run = Run(
+        Client(args.base),
+        args.role,
+        args.pdf.read_bytes(),
+        email,
+        sleep=sleep,
+        timeout_s=args.timeout,
+        check_cache=args.check_cache,
+    )
     run.run()
     print(report(run))
     ok = run.ok()

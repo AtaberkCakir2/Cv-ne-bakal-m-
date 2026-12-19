@@ -121,7 +121,7 @@ def test_short_job_does_not_inherit_previous_duration() -> None:
     )
     found = evidence(text, default_matcher(), TODAY)
     assert evidence_level(found["python"]) == "advanced"
-    assert found["docker"].months == 3 and evidence_level(found["docker"]) is None
+    assert found["docker"].months == 3 and evidence_level(found["docker"]) == "beginner"  # 3 aylık staj
 
 
 @pytest.mark.parametrize(
