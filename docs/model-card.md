@@ -50,7 +50,7 @@ Analizde kullanılan model ve prompt sürümleri her sonuçla birlikte kaydedili
 | Yetkinlik çıkarımı F1, metinli 44 PDF | 0,90 | ≥ 0,80 |
 | Yetkinlik çıkarımı F1, taranmış 6 PDF (OCR) | 0,89 | — |
 | Metinli PDF'ler, sadece taksonomi içi yetkinlikler | 0,94 | — |
-| Seviye doğruluğu (beginner/intermediate/advanced; süre/yer kuralıyla) | %74 (önce %36) | — |
+| Seviye doğruluğu (beginner/intermediate/advanced; süre/yer kuralıyla) | %87 (17.12; önce %74, ilk %36) | — |
 | Maskeleme sonrası açıkta kalan CV sahibi adı / iletişim bilgisi (50 CV) | 0 / 0 | 0 |
 | Gecikme, çıkarım adımı, p50 / p95 (geliştirme GPU'su) | 3,6 / 5,5 sn | analiz p95 < 120 sn |
 | Gecikme, PDF'ten çıkarıma kadar, p50 / p95 (geliştirme GPU'su) | 4,7 / 6,8 sn | analiz p95 < 120 sn |
@@ -65,8 +65,9 @@ yeni mezun 0,93 · stajyer 0,90 · deneyimli 0,87. Ayrıntı ve hata analizi: `a
    6 taranmış CV'de F1 0,89 (metinli PDF'lerde 0,90), ama bu taramalar sentetik ve temiz. Tesseract düşük
    çözünürlüklü, eğik veya gölgeli taramada harf hatası yapar; yanlış okunan yetkinlik adı bulunamaz. OCR sayfa
    başına ~2–3 sn ekler.
-2. **Seviye tahmini orta düzeyde (%74).** Seviye CV'deki yazılı ifadeden, yoksa deneyim süresi ve yerinden kodla
-   (≥ 3 yıl iş → ileri, 1–3 yıl → orta, sadece proje/eğitimde → başlangıç), o da yoksa LLM'in tahmininden gelir.
+2. **Seviye tahmini yaklaşık (%87).** Seviye CV'deki yazılı ifadeden, yoksa deneyim süresi ve yerinden kodla
+   (≥ 3 yıl iş → ileri, 1–3 yıl → orta, 1 yıldan kısa iş/staj veya sadece proje/eğitim → başlangıç), o da yoksa
+   LLM'in tahmininden gelir. "Halen" süren işte 3 yıl sınırına yakın süreler (ör. 2 yıl 11 ay) en sık hata kaynağıdır.
    Tarihleri okunamayan veya alışılmadık biçimde yazılmış deneyimde ve sadece yetenek listesinde geçen yetkinlikte
    hata yapabilir; "halen" süren işin süresi analiz gününe göre hesaplanır. Seviye arayüzde gösterilir, ama uyum
    puanını etkilemez. Kullanıcıya "tahmini" olduğu söylenmeli.
@@ -142,5 +143,9 @@ Web'de `web/src/analysis/ResultDashboard.tsx`'e aynı metni Anıl ekler. KVKK ay
   yaklaşır; bu kartın değerlendirme tablosu tam yanıtla ölçülmüştür.
 - Bağlam penceresi `OLLAMA_NUM_CTX` ile küçültülürse (ör. 4096) LLM'e uzun CV'lerin sadece başı gider (sözlük yine
   tamamını okur); değişiklikten sonra ölçüm `evaluate.py run` ile tekrarlanmalı. Pencere her analizin logunda yazar.
+- Aynı CV aynı pozisyon için tekrar yüklenirse backend sonucu yeniden üretmez, kopyalar (#294; model/prompt sürümü
+  aynıysa ve ilan istatistiği o sonuçtan sonra yenilenmediyse). LLM'in düştüğü adımlar `prompt_version`'da `-yedek`
+  ile işaretlenir (ör. `skill_extraction:v3-yedek`): bu sonuçlar tam sonuç sayılmaz, geri bildirim raporunda
+  (`geri_bildirim.py`, "LLM yolu") ayrı gösterilir.
 - Listede olmayan yetkinlikler (gold'da 81 ad) taksonomi sahibine `ai/eval/taksonomi-onerileri.md` ile iletilir.
 - Sorumlu: Burak (`ai/`).

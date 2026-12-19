@@ -50,6 +50,9 @@ Deneme listesi (sentetik CV, ör. `ai/eval/dataset/synthetic/syn-004.pdf`, emül
 11. Oturum yenileme: girişten sonra API'yi yeniden başlatmadan access token'ın süresini bekle (15 dk; ya da yerel backend'i
     `ACCESS_TOKEN_TTL_MINUTES=1` ile başlat) → CV yükle: 401'den sonra token yenilenip yükleme bir kez tekrarlanıyor.
 12. Ağ yokken (emülatörde uçak modu) yükleme ve sonuç ekranı: anlaşılır hata, uygulama çökmüyor.
+13. Sonuç önbelleği (#294): 3. adımdaki CV'yi aynı pozisyon için tekrar yükle → bekleme ekranında beklemeden sonuç
+    açılıyor, sonuç ilkiyle aynı ve geçmişte iki ayrı analiz görünüyor. (İlan istatistiği boş ortamda önbellek çalışmaz;
+    analiz normal sıraya girer.)
 
 Canlı backend'e karşı (T-096, Android): `mobile/.env.local` içine `EXPO_PUBLIC_API_URL=https://api.cvnebakalim.com`
 yazılıp aynı liste tekrarlanır; hesap denemeden sonra profil ekranından silinir.

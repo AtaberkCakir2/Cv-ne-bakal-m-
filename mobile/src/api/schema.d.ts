@@ -296,7 +296,8 @@ export interface paths {
         /**
          * CV yükle ve analiz başlat
          * @description CV dosyası diske yazılmaz ve saklanmaz; sadece SHA-256 özeti ve sayfa sayısı kaydedilir.
-         *     Sonuç için `GET /analyses/{id}` yoklanır.
+         *     Sonuç için `GET /analyses/{id}` yoklanır. Aynı CV ve pozisyonun güncel bir sonucu varsa analiz tekrar çalışmaz,
+         *     sonuç kopyalanır ve yanıt `done` döner.
          */
         post: operations["create_analysis_api_v1_analyses_post"];
         delete?: never;
