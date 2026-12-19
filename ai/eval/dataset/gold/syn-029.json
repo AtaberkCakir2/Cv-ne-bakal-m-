@@ -1,6 +1,6 @@
 {
   "cv_id": "syn-029",
-  "adjudicator": "claude",
+  "adjudicator": "ataberk",
   "skills": [
     {
       "skill": "Kotlin",
@@ -14,8 +14,8 @@
     },
     {
       "skill": "Android SDK",
-      "level": "unknown",
-      "years": null
+      "level": "advanced",
+      "years": 4
     },
     {
       "skill": "Jetpack Compose",
@@ -45,6 +45,11 @@
     {
       "skill": "Unit Testing",
       "level": "intermediate",
+      "years": null
+    },
+    {
+      "skill": "Test Otomasyonu",
+      "level": "unknown",
       "years": null
     },
     {
@@ -103,5 +108,5 @@
       "years": null
     }
   ],
-  "notes": "tek etiketleyici"
+  "notes": "kontrol: +1 −0 seviye 1 (Claude yardımıyla, kılavuza göre)"
 }
