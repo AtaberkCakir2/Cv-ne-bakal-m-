@@ -320,7 +320,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** —
 - **Çıktı:** Kapanmış issue'lar
 - **Kabul kriteri:** API, web, Electron ve mobil hataları; regresyon testi.
-- **Devam notu (13.12.2026):** Yapılan: beta öncesi regresyon tabanı yenilendi (13.12.2026, main d922de2): backend 259 test geçti, atlanan yok, kapsam %97,8 (ruff, ruff format, mypy temiz); web `eslint`, `tsc -b`, `vite build`, kontrast denetimi (60 çift AA) ve yasal sayfa derlemesi temiz; Electron duman testi (`npm run smoke`) OK. İlk taban 06.12.2026'da 257 testti. Beta sırasındaki her düzeltmeden sonra aynı tur tekrarlanır. · Sıradaki adım: beta başlayınca (28.12) P0/P1 issue'ları düzelt, her düzeltmeye test ekle. · Açık sorular / engeller: T-082 başlamadan iş yok. · Branch: anil/regresyon-1312
+- **Devam notu (17.12.2026):** Yapılan: beta öncesi regresyon tabanı #286, #288, #294 sonrası yenilendi (17.12.2026, main 7e67f5a): backend 278 test geçti, atlanan yok, kapsam %97,98 (ruff, ruff format, mypy temiz); web `eslint`, `tsc -b`, `vite build`, kontrast denetimi (60 çift AA) ve yasal sayfa derlemesi temiz; Electron duman testi (`npm run smoke`) OK. Önceki tabanlar: 06.12.2026'da 257, 13.12.2026'da 259 test. Beta sırasındaki her düzeltmeden sonra aynı tur tekrarlanır. · Sıradaki adım: beta başlayınca (28.12) P0/P1 issue'ları düzelt, her düzeltmeye test ekle. · Açık sorular / engeller: T-082 başlamadan iş yok. · Branch: anil/regresyon-1312
 
 ### T-089 · Masaüstü dağıtım
 
