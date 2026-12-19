@@ -8,7 +8,7 @@
   "present_skills": [
     {
       "skill": "Unity",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.95,
       "verified": true
     },
@@ -26,7 +26,7 @@
     },
     {
       "skill": "Firebase",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.6,
       "verified": true
     },

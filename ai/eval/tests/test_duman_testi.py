@@ -28,8 +28,8 @@ RESULT: dict[str, Any] = {
 
 
 class FakeApi:
-    def __init__(self, final_status: str = "done", ready: bool = True) -> None:
-        self.final_status, self.ready = final_status, ready
+    def __init__(self, final_status: str = "done", ready: bool = True, cache: bool = True) -> None:
+        self.final_status, self.ready, self.cache = final_status, ready, cache
         self.users: dict[str, str] = {}
         self.analyses: dict[str, int] = {}  # id → kalan "processing" yoklaması
         self.uploads: list[bytes] = []
@@ -88,8 +88,11 @@ def handler_for(api: FakeApi) -> type[BaseHTTPRequestHandler]:
                 return self.reply(401, {"error": {"code": "INVALID_CREDENTIALS"}})
             if path == "/analyses" and self.authed():
                 api.uploads.append(raw)
-                api.analyses["a1"] = 2
-                return self.reply(202, {"analysis_id": "a1", "status": "queued"})
+                aid = f"a{len(api.uploads)}"
+                # #294: aynı CV + pozisyonun bitmiş sonucu varsa kuyruğa girmeden kopyalanır.
+                hit = api.cache and len(api.uploads) > 1 and api.analyses.get("a1") == 0
+                api.analyses[aid] = 0 if hit else 2
+                return self.reply(202, {"analysis_id": aid, "status": "done" if hit else "queued"})
             self.reply(401)
 
         def do_DELETE(self) -> None:  # noqa: N802
@@ -168,3 +171,25 @@ def test_api_not_ready_stops_before_creating_account(serve: Any, capsys: pytest.
 def test_base_is_required() -> None:
     with pytest.raises(SystemExit):
         duman_testi.main([])
+
+
+def test_cache_step_uploads_again_and_deletes_the_copy(serve: Any, capsys: pytest.CaptureFixture[str]) -> None:
+    api = FakeApi()
+    assert duman_testi.main(serve(api), sleep=lambda _: None) == 0
+    out = capsys.readouterr().out
+    assert "| Sonuç önbelleği | ✓ |" in out and "kuyruğa girmeden done" in out
+    assert len(api.uploads) == 2 and api.analyses == {}  # kopya da silindi
+
+
+def test_cache_miss_fails_the_step_and_cleans_up(serve: Any, capsys: pytest.CaptureFixture[str]) -> None:
+    api = FakeApi(cache=False)
+    assert duman_testi.main(serve(api), sleep=lambda _: None) == 1
+    out = capsys.readouterr().out
+    assert "| Sonuç önbelleği | ✗ |" in out and "önbellek kullanılmadı (durum: queued)" in out
+    assert api.users == {} and api.analyses == {}  # kuyruğa giren ikinci analiz ve hesap silindi
+
+
+def test_cache_step_can_be_skipped(serve: Any, capsys: pytest.CaptureFixture[str]) -> None:
+    api = FakeApi(cache=False)
+    assert duman_testi.main([*serve(api), "--onbellek-yok"], sleep=lambda _: None) == 0
+    assert "Sonuç önbelleği" not in capsys.readouterr().out and len(api.uploads) == 1

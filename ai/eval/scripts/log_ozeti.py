@@ -2,7 +2,8 @@
 
 Analiz zinciri (`pipeline.analyze_cv`) her başarılı analizden sonra süre ve LLM durumunu loglar; CV metni, ad veya
 kimlik içermez (sadece sayılar, dil ve hata kodları). Bu betik o satırları okuyup go-live #32 için gereken tabloyu
-üretir: toplam süre p50/p95 (hedef p95 < 120 sn), adım süreleri, LLM zaman aşımı ve yarım yanıt oranları.
+üretir: toplam süre p50/p95 (hedef p95 < 120 sn), adım süreleri, LLM zaman aşımı ve yarım yanıt oranları; logda
+birden çok pencere (`num_ctx`, `OLLAMA_NUM_CTX` denemesi) varsa her biri ayrı satırda.
 
     docker compose -f infra/pc/compose.yml logs --no-color --since 24h worker-ai > ai-log.txt
     python eval/scripts/log_ozeti.py ai-log.txt
@@ -151,6 +152,21 @@ def report(summary: Summary) -> str:
         lines.append(f"| {label}: süre dolunca yarım yanıt kullanıldı | {_share(partial, n)} |")
         for code, count in sorted(errors.items()):
             lines.append(f"| {label}: {code} (kurallı yedek yol) | {_share(count, n)} |")
+    windows = sorted({r["num_ctx"] for r in rs if isinstance(r.get("num_ctx"), int)})
+    if len(windows) > 1:  # OLLAMA_NUM_CTX denemesi: pencereler ayrı karşılaştırılır
+        lines += [
+            "",
+            "| Pencere (`num_ctx`) | Analiz | p50 (sn) | p95 (sn) | Yarım/zaman aşımı çıkarım |",
+            "|---|---|---|---|---|",
+        ]
+        for w in windows:
+            group = [r for r in rs if r.get("num_ctx") == w]
+            vals = _times(group, "total_s")
+            cut = sum(bool(r.get("extraction_llm_partial") or r.get("extraction_llm_error")) for r in group)
+            lines.append(
+                f"| {w} | {len(group)} | {_fmt(percentile(vals, 50))} | {_fmt(percentile(vals, 95))} | "
+                f"{_share(cut, len(group))} |"
+            )
     lines += ["", "LLM hata kodları: `LLM_TIMEOUT` süre doldu, `INTERNAL` yanıt okunamadı ya da Ollama'ya ulaşılamadı."]
     if summary.skipped:
         lines.append(f'Okunamayan "analiz tamam" satırı: {summary.skipped}.')

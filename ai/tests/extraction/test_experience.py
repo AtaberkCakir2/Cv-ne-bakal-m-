@@ -124,10 +124,13 @@ def test_overlapping_jobs_count_once() -> None:
 def test_level_rules() -> None:
     assert level_from_months(36) == "advanced"
     assert level_from_months(12) == "intermediate"
-    assert level_from_months(11) is None
+    assert level_from_months(11) == "beginner"  # kılavuz: 1 yıldan kısa iş/staj
+    assert level_from_months(1) == "beginner"
+    assert level_from_months(0) is None and level_from_months(None) is None
     assert evidence_level(Evidence(months=40, experience=True)) == "advanced"
-    assert evidence_level(Evidence(months=3, experience=True)) is None  # kısa staj: karar yok
-    assert evidence_level(Evidence(months=3, experience=True, project=True)) is None
+    assert evidence_level(Evidence(months=3, experience=True)) == "beginner"  # 3 aylık staj
+    assert evidence_level(Evidence(months=3, experience=True, project=True)) == "beginner"
+    assert evidence_level(Evidence(experience=True)) is None  # tarihi okunamayan iş: karar yok
     assert evidence_level(Evidence(project=True)) == "beginner"
     assert evidence_level(None) is None
 
@@ -147,7 +150,7 @@ def test_v2_level_order_written_then_evidence_then_llm() -> None:
     level = {s.slug: s.level for s in result.skills}
     assert level["docker"] == "beginner"  # yazılı "(temel)" süreden önce gelir
     assert level["fastapi"] == "advanced"  # 58 ay iş: LLM'in tahmini değişir
-    assert level["react"] == "advanced"  # 3 aylık staj: karar yok, LLM'inki kalır
+    assert level["react"] == "beginner"  # 3 aylık staj (kılavuz: 1 yıldan kısa → beginner), LLM'inki değişir
     assert level["vue"] == "beginner"  # sadece kişisel projede
     assert level["python"] == "advanced"  # sadece listede: LLM'inki kalır
 
