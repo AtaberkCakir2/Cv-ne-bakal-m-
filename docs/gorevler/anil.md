@@ -386,12 +386,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-100 · Proje retrospektifi ve v1.1 yol haritası
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 25.01.2027 – 31.01.2027 · **Öncelik:** P2 · **Efor:** 2 saat · **Alan:** Proje Yönetimi
 - **Bağımlılık:** T-097 (Ataberk)
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Yol haritası
 - **Kabul kriteri:** Ne iyi gitti / ne kötü gitti; v1.1 planı (iOS, LinkedIn PDF içe aktarma, mülakat soruları, öğrenme ilerleme takibi).
+- **Devam notu (20.12.2026):** Yapılan: v1.1 aday listesi taslağı `docs/surum/v1.1-adaylari.md` (daha önce v1.1'e bırakılanlar, bilinen sınırlamalar, sözleşmede olup kodda olmayan uçlar; kaynaklarıyla). · Sıradaki adım: beta raporundan (10.01) P2/P3 ve önerileri, hypercare'den (T-097) bulguları eklemek; retrospektif toplantısında kapsamı ekipçe seçmek. · Açık sorular / engeller: T-097 (Ataberk). · Branch: anil/v11-adaylari
 
 ---
 
