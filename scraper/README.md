@@ -99,7 +99,8 @@ Her gece **03:00 (İstanbul)** Celery beat `collector.nightly` görevini başlat
 | User-Agent | Kimliğini belirten **tek** UA (`CvneBakalim-Bot/…`). Dönüşümlü/sahte UA kullanılmaz: `kaynak-uygunluk.md` kural 3-4 |
 | Bir kaynak düşerse | Diğerleri devam eder; her kaynak `scrape_runs`'a ayrı yazılır (`success` / `partial` / `failed`) |
 | 403 veya tekrarlara rağmen 429 | Kaynak `job_sources.is_active = false` yapılır ve sonraki geceler atlanır (kural 3). Durum incelenip elle açılır: `UPDATE job_sources SET is_active = true WHERE name = '…'` |
-| Üst üste binme | Redis kilidi: elle tetikleme ile beat çakışırsa ikincisi atlanır. Süre sınırı 3 saat |
+| Üst üste binme | Redis kilidi (2 dk süreli, toplama sürerken 30 sn'de bir yenilenir): ikinci bir işçi toplama başlatmaya kalkarsa ~2 dk bekler, kilit düşmezse atlar. Toplamanın süre sınırı 3 saat |
+| İşçi toplama sürerken kapanırsa (deploy, PC kapanması) | Yeni işçi açılışta toplamayı yeniden kuyruğa koyar; ölü işçinin kilidi en geç 2 dk'da düşer ve zincir baştan çalışır (kayıtlı ilanlar yeniden eklenmez). `running` kalan `scrape_runs` satırı `failed` olur, `error_log`: "Yarıda kesildi…" |
 
 **Elle çalıştırma** (Celery olmadan, aynı zincir):
 
@@ -115,7 +116,7 @@ docker compose --profile data up -d worker-data          # repo kökünde; imaj 
 celery -A collector.tasks worker -B -Q data --concurrency 1 --loglevel INFO
 ```
 
-Windows'ta `-B` çalışmaz; işçi ve beat ayrı başlatılır: `celery -A collector.tasks worker -Q data --pool solo` ve `celery -A collector.tasks beat`. Elle tetikleme: `celery -A collector.tasks call collector.nightly --queue data`. Son 03:00'ten sonra zaten toplama yapıldıysa görev atlanır (beat ve açılış telafisi aynı geceyi iki kez kuyruğa koyabilir); yine de toplamak için `--kwargs '{"force": true}'`.
+Windows'ta `-B` çalışmaz; işçi ve beat ayrı başlatılır: `celery -A collector.tasks worker -Q data --pool solo` ve `celery -A collector.tasks beat`. Elle tetikleme: `celery -A collector.tasks call collector.nightly --queue data`. Son 03:00'ten sonra zaten toplama yapıldıysa (yarıda kesilen sayılmaz) görev atlanır (beat ve açılış telafisi aynı geceyi iki kez kuyruğa koyabilir); yine de toplamak için `--kwargs '{"force": true}'`.
 
 `make up` worker-data'yı **başlatmaz**: üç geliştiricinin bilgisayarı her gece aynı kaynaklara gitmesin. Sunucuda (staging/production, T-035) `--profile data` ile açılır.
 
