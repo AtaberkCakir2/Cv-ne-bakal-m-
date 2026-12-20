@@ -49,11 +49,14 @@ def _tokens(pair: TokenPair) -> TokenOut:
     dependencies=[AuthRateLimit],
     status_code=201,
     response_model=RegisterOut,
-    summary="Kayıt + KVKK rızaları",
+    summary="Kayıt + KVKK onayları",
     responses={409: {"description": "E-posta kayıtlı", **_PROBLEM}, 422: {"description": "Eksik onay", **_PROBLEM}},
 )
 def register(body: RegisterIn, request: Request, auth: Auth) -> RegisterOut:
-    """Doğrulama bağlantısı e-postayla gönderilir. Üç onay da zorunludur."""
+    """E-posta servisi varsa doğrulama bağlantısı e-postayla gönderilir.
+
+    KVKK aydınlatma ve kullanım koşulları onayı zorunludur; açık rıza istenmez (karar #45).
+    """
     try:
         user = auth.register(
             email=str(body.email),
