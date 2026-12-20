@@ -7,7 +7,7 @@ Web arayüzünün derlenmiş hâlini (`web/dist`) bir masaüstü penceresinde a�
 - **Adres:** Sayfalar `file://` yerine `app://careerai` adresinden sunulur (`main.cjs` → `serve`). React Router olduğu gibi çalışır, oturum (`localStorage`) bu kökene bağlı kalır. Bilinmeyen yol `index.html`'e düşer; `web/dist` dışına çıkılamaz.
 - **Güvenlik (Electron güvenlik kontrol listesi):**
   - `contextIsolation` açık, `nodeIntegration` kapalı, `sandbox` açık. Preload yok; sayfanın Node erişimi yok.
-  - CSP her yanıtta: betikler sadece uygulamanın kendisinden; tema için olan satır içi betiğe özetle izin verilir. Bağlantılar sadece HTTPS (geliştirmede `127.0.0.1` de).
+  - CSP her yanıtta: betikler sadece uygulamanın kendisinden (tema betiği de ayrı dosya: `public/tema.js`; ileride satır içi betik eklenirse ona özetle izin verilir, ama web'deki nginx CSP'si engeller). Bağlantılar sadece HTTPS (geliştirmede `127.0.0.1` de).
   - Uygulama dışındaki bağlantılar (kaynak siteleri, ilan kaynakları) sistem tarayıcısında açılır. Yeni pencere ve webview açılamaz.
   - Kamera, mikrofon, konum ve bildirim izinleri reddedilir.
   - Paketli uygulamada Electron Fuses ile `ELECTRON_RUN_AS_NODE`, `NODE_OPTIONS` ve `--inspect` kapalı. Geliştirme adresi (`CAREERAI_DEV_URL`) okunmaz.
