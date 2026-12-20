@@ -21,7 +21,7 @@ Sayılar `backend/scripts/beta_olcum.py` çıktısından alınır (komutlar §6)
 | Sonucun doğruluğu (E1, 1–5) | … (n=…) | bilgi amaçlı | — |
 | Açık `beta` hatası | P0 … · P1 … · P2 … · P3 … | P0 = 0 | … |
 
-**Kendi CV'si / örnek CV:** `--grup` çıktısına göre SUS ve E1 iki grup için ayrı: kendi CV'si … (n=…), örnek CV … (n=…). Örnek CV sonuçları sentetik test setine yakın olduğu için ayrı yorumlanır (TÜBİTAK taslağı R5).
+**Kendi CV'si / örnek CV (E7):** `--grup "hangi cv"` çıktısına göre SUS ve E1 iki grup için ayrı: kendi CV'si … (n=…), örnek CV … (n=…). Örnek CV sonuçları sentetik test setine yakın olduğu için ayrı yorumlanır (TÜBİTAK taslağı R5).
 
 ## 3. En sık yaşanan 5 sorun
 
@@ -48,10 +48,11 @@ P2/P3 ve beta içinde yetişmeyen işler; T-100 yol haritasına aktarılır.
 ## 6. Yöntem ve sınırlılıklar
 
 - Ölçüm komutları (backend/ klasöründe; CSV'ler kişisel veri içermez, repoya konmaz):
-  - `python scripts/beta_olcum.py --anket anket.csv --grup "hangi özgeçmiş"`
+  - `python scripts/beta_olcum.py --anket anket.csv --grup "hangi cv"` (aynı komut `--grup "platform"` ile E4'e göre de çalıştırılabilir)
   - `python scripts/beta_olcum.py --gozlem gozlem.csv`
   - `python scripts/beta_olcum.py --analiz 2026-12-28 2027-01-10` (production veritabanı)
   - `gh issue list --label beta --state all --limit 200 --json number,title,state,labels`
+- Serbest metin soruları (E5, E6) betikte basılmaz; rapora elle, kişisel bilgiden temizlenerek alınır.
 - SUS maddeleri ekibin kendi çevirisidir ve ayrıca geçerlenmedi (plan §8).
 - Etik kurul başvurusu yapılmadı (karar #47); sonuçlar bilimsel yayında kullanılmaz.
 - Katılımcılar gönüllü öğrencilerdir; örneklem rastgele değildir ve küçüktür.

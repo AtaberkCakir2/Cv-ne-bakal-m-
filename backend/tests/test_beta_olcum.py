@@ -117,19 +117,53 @@ def test_main_secimsiz_hata(b: Any) -> None:
 def test_ek_soru_ozetleri(b: Any) -> None:
     satirlar = [
         {
-            "Zaman damgası": "28.12.2026 10:00",
+            "Zaman damgası": "10:00",
             "S1": "4",
-            "E1 doğru geldi mi": "4 = Katılıyorum",
-            "E3 önerir misin": "Evet",
+            "E1": "4 = Katılıyorum",
+            "E3": "Evet",
+            "Sınıfın": "2",
+            "E5 En çok zorlandığın": "Yok",
         },
-        {"Zaman damgası": "28.12.2026 11:00", "S1": "3", "E1 doğru geldi mi": "5", "E3 önerir misin": "Belki"},
-        {"Zaman damgası": "28.12.2026 12:00", "S1": "2", "E1 doğru geldi mi": "", "E3 önerir misin": "Evet"},
+        {"Zaman damgası": "11:00", "S1": "3", "E1": "5", "E3": "Belki", "Sınıfın": "4", "E5 En çok zorlandığın": "Yok"},
+        {"Zaman damgası": "12:00", "S1": "2", "E1": "", "E3": "Evet", "Sınıfın": "4", "E5 En çok zorlandığın": "Yok"},
     ]
-    ozetler = {o.soru: o for o in b.ek_soru_ozetleri(satirlar, ["S1"])}
-    assert set(ozetler) == {"E1 doğru geldi mi", "E3 önerir misin"}  # zaman damgası her satırda farklı: atlanır
-    assert ozetler["E1 doğru geldi mi"].n == 2
-    assert ozetler["E1 doğru geldi mi"].ortalama == pytest.approx(4.5)
-    assert ozetler["E3 önerir misin"].dagilim == {"Evet": 2, "Belki": 1}
+    sutunlar = b.ozetlenecek_sutunlar(satirlar, ["S1"])
+    # zaman damgası her satırda farklı, serbest metin (E5) hiç basılmaz
+    assert sutunlar == ["E1", "E3", "Sınıfın"]
+    ozetler = {o.soru: o for o in b.ek_soru_ozetleri(satirlar, sutunlar)}
+    assert ozetler["E1"].n == 2
+    assert ozetler["E1"].ortalama == pytest.approx(4.5)
+    assert ozetler["E3"].ortalama is None
+    assert ozetler["E3"].dagilim == {"Evet": 2, "Belki": 1}
+    # 1–4 cevaplı bir soru ölçek sanılsa bile dağılımı da verilir
+    assert ozetler["Sınıfın"].dagilim == {"4": 2, "2": 1}
+
+
+def test_kucuk_grupta_soru_kaybolmaz(b: Any) -> None:
+    satirlar = [{"E3": "Evet"}, {"E3": "Evet"}, {"E3": "Hayır"}]
+    sutunlar = b.ozetlenecek_sutunlar(satirlar, [])
+    tek = b.ek_soru_ozetleri(satirlar[2:], sutunlar)
+    assert tek[0].dagilim == {"Hayır": 1} and tek[0].n == 1
+
+
+def test_norm_turkce_buyuk_i(b: Any) -> None:
+    assert b.grup_sutunu(["E7. Hangi özgeçmişi kullandın?"], "HANGİ ÖZGEÇMİŞ") == "E7. Hangi özgeçmişi kullandın?"
+
+
+def test_main_cp1254_csv(b: Any, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    csv_yolu = tmp_path / "anket.csv"
+    basliklar = [f"S{i}" for i in range(1, 11)] + ["E4 Hangi platformu kullandın?"]
+    satirlar = [["4", "2"] * 5 + ["Web"], ["4", "2"] * 5 + ["Web"]]
+    csv_yolu.write_bytes(("\n".join(";".join(s) for s in [basliklar, *satirlar]) + "\n").encode("cp1254"))
+    assert b.main(["--anket", str(csv_yolu)]) == 0
+    assert "E4 Hangi platformu kullandın?: Web 2 (n=2)" in capsys.readouterr().out
+
+
+def test_main_grup_bulunamazsa_hata(b: Any, tmp_path: Path) -> None:
+    csv_yolu = tmp_path / "anket.csv"
+    csv_yolu.write_text(",".join(f"S{i}" for i in range(1, 11)) + "\n" + ",".join(["3"] * 10) + "\n", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        b.main(["--anket", str(csv_yolu), "--grup", "hangi özgeçmiş"])
 
 
 def test_main_anket_grup(b: Any, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -145,11 +179,12 @@ def test_main_anket_grup(b: Any, tmp_path: Path, capsys: pytest.CaptureFixture[s
     assert b.main(["--anket", str(csv_yolu), "--grup", "hangi özgeçmiş"]) == 0
     cikti = capsys.readouterr().out
     assert "3 geçerli anket" in cikti
-    assert "E1: ortalama 3.67 / 5 (n=3)" in cikti
+    assert "E1: ortalama 3.67 / 5 · 2 1, 4 1, 5 1 (n=3)" in cikti
     assert "Kendi özgeçmişim 2, Verilen örnek özgeçmiş 1 (n=3)" in cikti
     assert "[Hangi özgeçmişi kullandınız?: Kendi özgeçmişim] 2 anket" in cikti
-    assert "  E1: ortalama 4.50 / 5 (n=2)" in cikti
+    assert "    E1: ortalama 4.50 / 5 · 4 1, 5 1 (n=2)" in cikti
     assert "[Hangi özgeçmişi kullandınız?: Verilen örnek özgeçmiş] 1 anket" in cikti
+    assert cikti.count("Hangi özgeçmişi kullandınız?:") == 3  # alt gruplarda grup sütunu tekrar özetlenmez
 
 
 def test_grup_sadece_anketle(b: Any) -> None:
