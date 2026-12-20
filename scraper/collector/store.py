@@ -12,7 +12,7 @@ from itertools import islice
 
 from app.db.enums import LangCode, ScrapeStatus, SourceType
 from app.db.models import JobPosting, JobSource, ScrapeRun
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import StatementError
 from sqlalchemy.orm import Session
@@ -21,6 +21,9 @@ from collector.posting import Posting, SourceInfo
 
 BATCH_SIZE = 200
 MAX_ERROR_LOG = 2000
+# Yarıda kesilen çalışmanın error_log'u. last_run() kesilen toplamayı bundan tanır; metin değişirse eski satırlar
+# normal hata sayılır.
+INTERRUPTED = "Yarıda kesildi: işçi toplama sürerken kapandı"
 
 
 @dataclass
@@ -120,6 +123,43 @@ def run_import(session: Session, info: SourceInfo, postings: Iterable[Posting], 
         session.add(run)
         session.commit()
     return result
+
+
+@dataclass(frozen=True)
+class LastRun:
+    started_at: datetime
+    interrupted: bool  # işçi bu çalışma sürerken kapandı: gece zinciri tamamlanmadı
+
+
+def last_run(session: Session) -> LastRun | None:
+    """En son başlayan çalışma. Kaynaklar sırayla toplandığı için gecenin yarıda kesildiğini son satır gösterir:
+    kesilmeden önce biten kaynakların satırları `success` kalır, onlara bakıp gece tamamlandı denemez.
+    """
+    row = session.execute(
+        select(ScrapeRun.started_at, ScrapeRun.status, ScrapeRun.error_log)
+        .order_by(ScrapeRun.started_at.desc(), ScrapeRun.id.desc())
+        .limit(1)
+    ).first()
+    if row is None:
+        return None
+    closed = row.status == ScrapeStatus.FAILED and row.error_log == INTERRUPTED
+    return LastRun(row.started_at, closed or row.status == ScrapeStatus.RUNNING)
+
+
+def close_interrupted(session: Session) -> list[int]:
+    """`running` kalmış satırları başarısız olarak kapatır, id'lerini döner.
+
+    Süreç öldürülünce run_import'un `finally`'si çalışmaz ve satır sonsuza kadar `running` kalır. Sadece gece kilidi
+    alınmışken çağrılır (collector/tasks.py): yoksa süren toplamanın satırı da kapanır.
+    """
+    closed = session.scalars(
+        update(ScrapeRun)
+        .where(ScrapeRun.status == ScrapeStatus.RUNNING)
+        .values(status=ScrapeStatus.FAILED, finished_at=datetime.now(UTC), errors=1, error_log=INTERRUPTED)
+        .returning(ScrapeRun.id)
+    ).all()
+    session.commit()
+    return sorted(closed)
 
 
 def source_counts(session: Session) -> list[tuple[str, int, int]]:

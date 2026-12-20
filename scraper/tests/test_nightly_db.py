@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from collector.http import PoliteClient
 from collector.nightly import NightlySource, known_ids, run_nightly
 from collector.posting import Posting, SourceInfo
-from collector.store import run_import
+from collector.store import INTERRUPTED, close_interrupted, last_run, run_import
 from collector.taxonomy import load_roles, load_skills, seed
 
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
@@ -182,3 +182,45 @@ def test_expired_postings_are_deactivated_every_night(factory: Callable[[], Sess
 
     # Ertesi gece kapatılacak yeni ilan yok; pasif ilan geri açılmaz.
     assert run_nightly(factory, [good("kaynak-a")], jitter=None).expired == 0
+
+
+def test_interrupted_night_is_closed_and_collected_again(factory: Callable[[], Session]) -> None:
+    """İşçi ikinci kaynakta öldürüldü: ilkinin satırı success, ikincininki running kaldı, normalize çalışmadı."""
+    first = posting("1", "Python, Django and PostgreSQL for our backend")
+    with factory() as s:
+        assert last_run(s) is None
+        run_import(s, info("kaynak-a"), [first])
+        done = last_run(s)
+        assert done is not None and not done.interrupted
+        run_import(s, info("kaynak-b"), [])
+        s.execute(
+            update(ScrapeRun)
+            .where(ScrapeRun.source_id == select(JobSource.id).where(JobSource.name == "kaynak-b").scalar_subquery())
+            .values(status=ScrapeStatus.RUNNING, finished_at=None)
+        )
+        s.commit()
+
+        cut = last_run(s)
+        assert cut is not None and cut.interrupted
+        assert len(close_interrupted(s)) == 1
+        assert close_interrupted(s) == []  # bitmiş satırlara dokunmaz
+        closed = last_run(s)
+        assert closed == cut  # kapatılan satır da kesilmiş sayılır, gece yeniden toplanır
+        assert runs(s) == {"kaynak-a": ScrapeStatus.SUCCESS, "kaynak-b": ScrapeStatus.FAILED}
+        row = s.scalars(select(ScrapeRun).where(ScrapeRun.status == ScrapeStatus.FAILED)).one()
+        assert row.finished_at is not None and row.error_log == INTERRUPTED
+
+    # Yeni ilan gelmese de kesilen toplamanın eklediği ilan normalize edilir.
+    report = run_nightly(factory, [good("kaynak-a", first), good("kaynak-b")], jitter=None)
+    assert report.ok and report.inserted == 0 and report.normalized
+    with factory() as s:
+        assert s.scalar(select(JobPosting.role_id).where(JobPosting.external_id == "1")) is not None
+        after = last_run(s)
+        assert after is not None and not after.interrupted
+
+
+def test_failed_source_does_not_count_as_interrupted(factory: Callable[[], Session]) -> None:
+    run_nightly(factory, [failing("bozuk", http_error(500))], jitter=None)
+    with factory() as s:
+        last = last_run(s)
+    assert last is not None and not last.interrupted
