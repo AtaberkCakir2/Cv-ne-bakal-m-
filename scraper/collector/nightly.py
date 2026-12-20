@@ -20,7 +20,7 @@ from collector import taxonomy
 from collector.http import PoliteClient
 from collector.posting import Posting, SourceInfo
 from collector.sources import arbeitnow, himalayas, hn, jobicy, remoteok, remotive
-from collector.store import RunResult, error_summary, run_import
+from collector.store import RunResult, error_summary, last_run, run_import
 from etl import expire, stats
 from etl.pipeline import normalize
 
@@ -140,6 +140,8 @@ def run_nightly(
     jitter: tuple[float, float] | None = JITTER_S,
 ) -> NightlyReport:
     report = NightlyReport()
+    with session_factory() as session:
+        previous = last_run(session)
     for src in sources:
         outcome = _collect(session_factory, src, jitter)
         log.info("%s: %s, +%d", outcome.name, outcome.status, outcome.result.inserted)
@@ -149,7 +151,8 @@ def run_nightly(
     with session_factory() as session:
         report.expired = expire.deactivate_expired(session)
     # Yeni ilan yoksa normalize gereksiz; ama 6 aylık pencere her gün kaydığı için istatistik yine yenilenir.
-    if report.inserted:
+    # Önceki toplama yarıda kesildiyse onun eklediği ilanlar normalize edilmemiştir: yeni ilan gelmese de çalışır.
+    if report.inserted or (previous is not None and previous.interrupted):
         with session_factory() as session:
             normalize(session, taxonomy.load_skills(), taxonomy.load_roles())
         report.normalized = True

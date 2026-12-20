@@ -1,12 +1,18 @@
 """Kaçan gece toplamasının ve haftalık link kontrolünün açılışta telafisi (T-075, R-18, go-live #35)."""
 
+import threading
+import time
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from typing import Any
 from zoneinfo import ZoneInfo
 
 import pytest
+from redis.lock import Lock
 
 from collector import tasks
+from collector.store import LastRun
 
 IST = ZoneInfo("Europe/Istanbul")
 
@@ -50,29 +56,6 @@ class _FakeSession:
 
     def scalar(self, _query: Any) -> datetime | None:
         return self.last
-
-
-def test_worker_start_queues_missed_nightly(monkeypatch: pytest.MonkeyPatch) -> None:
-    queued: list[dict[str, Any]] = []
-    monkeypatch.setattr(tasks, "get_sessionmaker", lambda: lambda: _FakeSession(None))
-    monkeypatch.setattr(tasks.nightly, "apply_async", lambda **kw: queued.append(kw))
-
-    tasks._catch_up_missed_nightly()
-
-    assert queued == [{"expires": 6 * 3600}]
-
-
-def test_worker_start_survives_db_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    def broken() -> Any:
-        raise OSError("veritabanı yok")
-
-    queued: list[object] = []
-    monkeypatch.setattr(tasks, "get_sessionmaker", broken)
-    monkeypatch.setattr(tasks.nightly, "apply_async", lambda **kw: queued.append(kw))
-
-    tasks._catch_up_missed_nightly()  # hata fırlatmaz
-
-    assert queued == []
 
 
 @pytest.mark.parametrize(
@@ -145,16 +128,36 @@ def test_nightly_slot(now: datetime, slot: datetime) -> None:
     assert tasks.nightly_slot(now) == slot
 
 
-class _FakeLock:
-    def __init__(self, free: bool = True) -> None:
-        self.free = free
-        self.released = False
+class _FakeRedis:
+    """Bellekte SET NX PX; kilit redis-py'nin gerçek Lock sınıfıdır (sahiplik, süre, iş parçacığı davranışı)."""
 
-    def acquire(self) -> bool:
-        return self.free
+    def __init__(self) -> None:
+        self.keys: dict[str, tuple[Any, float]] = {}
 
-    def release(self) -> None:
-        self.released = True
+    def set(self, name: str, value: Any, nx: bool = False, px: int = 0) -> bool:
+        if nx and self._owner(name) is not None:
+            return False
+        self.keys[name] = (value, time.monotonic() + px / 1000)
+        return True
+
+    def lock(self, name: str, **kw: Any) -> Lock:
+        return Lock(self, name, **{**kw, "sleep": 0.01})
+
+    def _owner(self, name: str) -> Any:
+        value, expires = self.keys.get(name, (None, 0.0))
+        return value if time.monotonic() < expires else None
+
+    def register_script(self, script: str) -> Callable[..., int]:
+        return partial(self._run_script, script)  # partial: Lock bunu sınıfta tutar, düz fonksiyon metoda dönüşürdü
+
+    def _run_script(self, script: str, *, keys: list[str], args: list[Any], client: "_FakeRedis") -> int:
+        if client._owner(keys[0]) != args[0]:
+            return 0
+        if script == Lock.LUA_RELEASE_SCRIPT:
+            del client.keys[keys[0]]
+        else:
+            client.keys[keys[0]] = (args[0], time.monotonic() + int(args[1]) / 1000)
+        return 1
 
 
 class _FakeReport:
@@ -167,57 +170,178 @@ class _FakeReport:
         return "özet"
 
 
-@pytest.fixture
-def nightly_env(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
-    env: dict[str, Any] = {"lock": _FakeLock(), "runs": 0, "last": None}
+DONE = {"inserted": 3, "expired": 1, "stats_rows": 7, "ok": True}
+SKIPPED = {"skipped": True}
 
-    class _FakeRedis:
-        @staticmethod
-        def from_url(_url: str) -> Any:
-            return type("R", (), {"lock": lambda self, *a, **kw: env["lock"]})()
 
-    def fake_run(_sessionmaker: Any) -> _FakeReport:
-        env["runs"] += 1
+class _Env:
+    """Redis ve scrape_runs'un sadece gece görevinin gördüğü kadarı."""
+
+    def __init__(self) -> None:
+        self.redis = _FakeRedis()
+        self.last: LastRun | None = None
+        self.open_rows = 0  # `running` duran scrape_runs satırları
+        self.runs = 0
+        self.queued: list[dict[str, Any]] = []
+        self.during: Callable[[], None] = lambda: None  # toplama sürerken olanlar
+
+    def collect(self, _sessionmaker: Any) -> _FakeReport:
+        self.runs += 1
+        self.last = LastRun(datetime.now(UTC), interrupted=False)
+        self.during()
         return _FakeReport()
 
-    monkeypatch.setattr(tasks, "Redis", _FakeRedis)
+    def close(self) -> None:
+        self.open_rows = 0
+
+    def kill_worker_mid_run(self, started_at: datetime) -> None:
+        """Toplama sürerken işçi öldürüldü: kilit bırakılmadı, satır `running` kaldı."""
+        assert self.redis.lock(tasks.LOCK_KEY, timeout=tasks.LOCK_TTL_S).acquire()
+        self.last = LastRun(started_at, interrupted=True)
+        self.open_rows = 1
+
+    def locked(self) -> bool:
+        return self.redis._owner(tasks.LOCK_KEY) is not None
+
+
+@pytest.fixture
+def env(monkeypatch: pytest.MonkeyPatch) -> _Env:
+    e = _Env()
+    for script in ("lua_release", "lua_extend", "lua_reacquire"):
+        monkeypatch.setattr(Lock, script, None)  # sınıfta önbelleklenir; sahte istemcininki test dışına sızmasın
+    monkeypatch.setattr(tasks, "Redis", type("R", (), {"from_url": staticmethod(lambda _url: e.redis)}))
+    monkeypatch.setattr(tasks, "LOCK_TTL_S", 1.0)
+    monkeypatch.setattr(tasks, "LOCK_RENEW_S", 0.05)
+    monkeypatch.setattr(tasks, "LOCK_WAIT_S", 1.3)
     monkeypatch.setattr(tasks, "get_sessionmaker", lambda: None)
-    monkeypatch.setattr(tasks, "run_nightly", fake_run)
-    monkeypatch.setattr(tasks, "_last_nightly_start", lambda: env["last"])
-    return env
+    monkeypatch.setattr(tasks, "run_nightly", e.collect)
+    monkeypatch.setattr(tasks, "_last_run", lambda: e.last)
+    monkeypatch.setattr(tasks, "_close_interrupted_runs", e.close)
+    monkeypatch.setattr(tasks.nightly, "apply_async", lambda **kw: e.queued.append(kw))
+    return e
 
 
-def test_nightly_skips_when_tonight_already_collected(nightly_env: dict[str, Any]) -> None:
+def test_nightly_skips_when_tonight_already_collected(env: _Env) -> None:
     # Telafi 03:23'te bu geceyi topladı; beat'in görevi ardından gelince tekrar toplamaz.
-    nightly_env["last"] = datetime.now(UTC)
+    env.last = LastRun(datetime.now(UTC), interrupted=False)
 
-    assert tasks.nightly() == {"skipped": True}
-    assert nightly_env["runs"] == 0
-    assert nightly_env["lock"].released
-
-
-def test_nightly_runs_when_last_collection_is_before_slot(nightly_env: dict[str, Any]) -> None:
-    nightly_env["last"] = tasks.nightly_slot(datetime.now(UTC)) - timedelta(minutes=1)
-
-    assert tasks.nightly() == {"inserted": 3, "expired": 1, "stats_rows": 7, "ok": True}
-    assert nightly_env["runs"] == 1
-    assert nightly_env["lock"].released
+    assert tasks.nightly() == SKIPPED
+    assert env.runs == 0
+    assert not env.locked()
 
 
-def test_nightly_runs_on_fresh_install(nightly_env: dict[str, Any]) -> None:
-    assert tasks.nightly()["inserted"] == 3
-    assert nightly_env["runs"] == 1
+def test_nightly_runs_when_last_collection_is_before_slot(env: _Env) -> None:
+    env.last = LastRun(tasks.nightly_slot(datetime.now(UTC)) - timedelta(minutes=1), interrupted=False)
+
+    assert tasks.nightly() == DONE
+    assert env.runs == 1
+    assert not env.locked()
 
 
-def test_nightly_force_collects_again(nightly_env: dict[str, Any]) -> None:
-    nightly_env["last"] = datetime.now(UTC)
-
-    assert tasks.nightly(force=True)["inserted"] == 3
-    assert nightly_env["runs"] == 1
+def test_nightly_runs_on_fresh_install(env: _Env) -> None:
+    assert tasks.nightly() == DONE
+    assert env.runs == 1
 
 
-def test_nightly_skips_when_locked(nightly_env: dict[str, Any]) -> None:
-    nightly_env["lock"] = _FakeLock(free=False)
+def test_nightly_force_collects_again(env: _Env) -> None:
+    env.last = LastRun(datetime.now(UTC), interrupted=False)
 
-    assert tasks.nightly() == {"skipped": True}
-    assert nightly_env["runs"] == 0
+    assert tasks.nightly(force=True) == DONE
+    assert env.runs == 1
+
+
+def test_worker_start_queues_missed_nightly(env: _Env) -> None:
+    tasks._catch_up_missed_nightly()
+
+    assert env.queued == [{"expires": 6 * 3600}]
+
+
+def test_worker_start_survives_db_error(env: _Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    def broken() -> Any:
+        raise OSError("veritabanı yok")
+
+    monkeypatch.setattr(tasks, "_last_run", broken)
+
+    tasks._catch_up_missed_nightly()  # hata fırlatmaz
+
+    assert env.queued == []
+
+
+# --- İşçi toplama sürerken kapandı (16.12.2026: deploy konteyneri yeniledi, o gecenin toplaması kayboldu) ---
+
+
+def test_interrupted_run_is_collected_again_on_worker_start(env: _Env) -> None:
+    env.kill_worker_mid_run(datetime.now(UTC) - timedelta(minutes=3))
+
+    tasks._catch_up_missed_nightly()
+
+    # Kilit henüz düşmedi: toplamanın sürüp sürmediği bilinmiyor, satıra dokunulmaz ama görev kuyruğa girer.
+    assert env.queued == [{"expires": 6 * 3600}]
+    assert env.open_rows == 1
+    # Kuyrukta beat'in görevi de var: ilki ölü kilidin düşmesini bekleyip toplar, ikincisi atlanır.
+    assert [tasks.nightly(), tasks.nightly()] == [DONE, SKIPPED]
+    assert env.runs == 1
+    assert env.open_rows == 0
+    assert not env.locked()
+
+
+def test_interrupted_run_is_queued_even_right_after_the_slot(env: _Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    # 03:00 görevi 03:02'de öldü, işçi 03:05'te açıldı: beat bu geceyi bir daha tetiklemez, 10 dk beklenmez.
+    env.kill_worker_mid_run(ist(16, 3, 0))
+    monkeypatch.setattr(
+        tasks, "datetime", type("D", (datetime,), {"now": classmethod(lambda cls, tz=None: ist(16, 3, 5))})
+    )
+
+    tasks._catch_up_missed_nightly()
+
+    assert env.queued == [{"expires": 6 * 3600}]
+
+
+def test_worker_start_closes_stale_row_without_collecting_again(env: _Env) -> None:
+    # Eski bir geceden `running` kalan satır (production, id 139); bu gecenin toplaması yapılmış.
+    env.open_rows = 1
+    env.last = LastRun(datetime.now(UTC), interrupted=False)
+
+    tasks._catch_up_missed_nightly()
+
+    assert env.open_rows == 0
+    assert env.queued == []
+    assert not env.locked()
+
+
+def test_running_collection_blocks_a_second_one(env: _Env) -> None:
+    """Gerçekten süren toplamanın kilidi süresinden (LOCK_TTL_S) uzun sürse de düşmez; ikinci işçi atlar."""
+    started, finish = threading.Event(), threading.Event()
+
+    def during() -> None:
+        env.open_rows, env.last = 1, LastRun(datetime.now(UTC), interrupted=True)  # süren satır da `running`dir
+        started.set()
+        assert finish.wait(10)
+
+    env.during = during
+    results: list[dict[str, Any]] = []
+    first = threading.Thread(target=lambda: results.append(tasks.nightly()))
+    first.start()
+    assert started.wait(10)
+    try:
+        tasks._catch_up_missed_nightly()  # ikinci işçi açıldı
+        assert tasks.nightly() == SKIPPED  # LOCK_WAIT_S > LOCK_TTL_S bekledi, kilit yenilendiği için alamadı
+        assert env.open_rows == 1  # süren toplamanın satırı kapatılmadı
+    finally:
+        finish.set()
+        first.join(10)
+
+    assert results == [DONE]
+    assert env.runs == 1
+    assert not env.locked()
+
+
+def test_lost_lock_does_not_fail_the_collection(env: _Env) -> None:
+    # PC toplama sırasında uykuya geçti, kilidin süresi doldu.
+    def during() -> None:
+        env.redis.keys.clear()
+        time.sleep(0.2)
+
+    env.during = during
+
+    assert tasks.nightly() == DONE
