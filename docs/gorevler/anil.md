@@ -189,7 +189,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** —
 - **Çıktı:** Auth ekranları
 - **Kabul kriteri:** Form doğrulama, hata mesajları, token yenileme (otomatik), KVKK/açık rıza onay kutuları zorunlu.
-- **Not:** Ekranlar: giriş, kayıt (3 zorunlu onay), şifremi unuttum, şifre sıfırlama, e-posta doğrulama; korumalı sayfalar girişe yönlendirir (`?sonra=`). Token otomatik yenilenir (`web/src/auth/session.ts`: süresi bitmeden ve 401 gelince, tek seferde). Gerçek backend (#24) ile uçtan uca denendi. Onay metni sürümü şimdilik `2026-10-taslak`; metinler T-065 ile kesinleşince değişecek.
+- **Not:** Ekranlar: giriş, kayıt (2 zorunlu onay, karar #45), şifremi unuttum, şifre sıfırlama, e-posta doğrulama; korumalı sayfalar girişe yönlendirir (`?sonra=`). Token otomatik yenilenir (`web/src/auth/session.ts`: süresi bitmeden ve 401 gelince, tek seferde). Gerçek backend (#24) ile uçtan uca denendi. Onay metni sürümü şimdilik `2026-10-taslak`; metinler T-065 ile kesinleşince değişecek.
 
 ### T-052 · CV yükleme ve analiz bekleme ekranı
 
@@ -382,7 +382,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Çıktı:** Sunum dosyası
 - **Kabul kriteri:** Jüri sunumu; canlı demo + yedek video; herkesin kendi modülünü anlattığı bölümler.
 - **Not:** Tarih bölüm takvimine göre güncellenmeli.
-- **Devam notu (14.12.2026):** Yapılan: demo akışı, A/B/C planları, demo öncesi LLM kontrolü (analiz `done` olsa da `LLM_TIMEOUT` olabilir, R-01), yedek video farkları ve prova listesi `docs/sunum/final-demo.md`. · Sıradaki adım: T-098 netleşince sunum metni ve slaytlar; production'da analiz işçisi açılınca LLM kontrolü ve süre ölçümü. · Açık sorular / engeller: sunum tarihi (bölüm takvimi), R-01 (Burak). · Branch: anil/final-demo-plani
+- **Devam notu (20.12.2026):** Yapılan: demo akışı, A/B/C planları ve prova listesi `docs/sunum/final-demo.md` (14.12); slayt slayt akış (12 slayt, anlatan ve süre) ve her slaytın konuşma metni `docs/sunum/final-sunum.md` (20.12). Her sayının yanında repodaki kaynağı var; ölçülmemiş olanlar `[eksik: …]` (production analiz süresi, öneri alakalılığı, beta sonuçları, T-100 yol haritası). · Sıradaki adım: T-098 netleşince `[eksik]` yerleri doldur, tarihli sayıları sunum haftasında tazele, slayt dosyası; Burak ve Ataberk kendi slaytlarının (6, 7) metnini düzeltsin. · Açık sorular / engeller: sunum tarihi ve süre (bölüm takvimi), R-01 (Burak). · Branch: anil/final-sunum
 
 ### T-100 · Proje retrospektifi ve v1.1 yol haritası
 
