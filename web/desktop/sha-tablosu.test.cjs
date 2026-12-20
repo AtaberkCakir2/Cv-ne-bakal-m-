@@ -13,10 +13,10 @@ test("Windows ve macOS SHA256SUMS'tan tablo", () => {
   const satirlar = [
     ...satirlariOku(`${A}  CvneBakalim-Setup-1.0.0.exe\n`),
     ...satirlariOku(
-      `${B} *CvneBakalim-1.0.0-x64.dmg\r\n${C}  CvneBakalim-1.0.0-arm64.dmg\n${C}  CvneBakalim-1.0.0-arm64-mac.zip\n`,
+      `${B} *CvneBakalim-1.0.0-x64.dmg\r\n${C}  CvneBakalim-1.0.0-arm64.dmg\n${C}  CvneBakalim-1.0.0-arm64.zip\n`,
     ),
   ];
-  const s = tablo(satirlar);
+  const s = tablo(satirlar, "1.0.0");
   assert.equal(s.surum, "1.0.0");
   assert.deepEqual(s.eksik, []);
   const satir = s.md.split("\n");
@@ -39,4 +39,13 @@ test("farklı sürümler ve bozuk satır hata verir", () => {
   );
   assert.throws(() => satirlariOku("xyz  dosya.exe"), /okunamadı/);
   assert.throws(() => tablo(satirlariOku(`${A}  latest.yml\n`)), /bulunamadı/);
+});
+
+test("package.json sürümüyle uyuşmazlık ve çift dosya hata verir", () => {
+  const satirlar = satirlariOku(`${A}  CvneBakalim-Setup-0.9.1.exe\n`);
+  assert.throws(() => tablo(satirlar, "1.0.0"), /package\.json/);
+  assert.throws(
+    () => tablo(satirlariOku(`${A}  CvneBakalim-Setup-1.0.0.exe\n${B}  CvneBakalim-Setup-1.0.0.exe\n`)),
+    /birden çok dosya/,
+  );
 });
