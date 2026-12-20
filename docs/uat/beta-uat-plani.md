@@ -69,6 +69,12 @@ Senaryolar TÜBİTAK taslağıyla aynıdır. Başarı ölçütü önceden yazıl
 
 Hedef: her görevde tamamlanma oranı ≥ %90 (yardımsız). Bir görevde %70'in altına düşülürse o ekran için iyileştirme P1 olarak açılır.
 
+**G1 için yedek (e-posta gönderimi production'da açık değilse).** Doğrulama ve şifre sıfırlama e-postaları ancak SMTP göndericisi (#315) birleşip production'a e-posta sağlayıcısının ayarları girilince gider (go-live #26). Bu yapılmadan beta başlarsa hiçbir katılımcı G1'i tamamlayamaz ve ölçüm ürün hakkında bilgi vermez. Bu yüzden 27.12 provasında doğrulama e-postası gelen kutusuna (spam dışında) ulaşmazsa beta boyunca:
+
+- G1 katılımcıya "Uygulamaya kayıt ol ve giriş yap." diye okunur; tamamlanma ölçütü "Hesap açıldı ve giriş yapıldı" olur. Kayıt ekranı zaten "Doğrulamadan da giriş yapabilirsin" der; diğer görevler doğrulama istemez.
+- Gözlemci katılımcıya e-posta beklememesini söyler. Şifresini unutan katılımcıya "Şifremi unuttum" yerine yeni hesap açtırılır (sıfırlama e-postası da gitmez).
+- Beta raporunda G1'in doğrulama adımı olmadan ölçüldüğü sınırlılık olarak yazılır. E-posta beta sırasında açılırsa o günden sonraki oturumlarda G1 asıl metniyle okunur ve iki grup raporda ayrı verilir.
+
 ## 6. Hata bildirme ve triyaj
 
 **Kanallar:**
@@ -140,4 +146,5 @@ Serbest metin cevaplarında kişisel bilgi varsa rapora alınmadan silinir.
 |---|---|---|
 | ~~Kayıt ve anket formu aracı~~ Kapandı: Google Forms (karar #50) | Ekip | 15.12 |
 | Oturumların yüz yüze mi çevrim içi mi yapılacağı | Ekip | 21.12 |
+| G1 asıl metniyle mi yedek metniyle mi okunacak (§5): production'da doğrulama e-postası ulaşıyor mu | Anıl (#315, e-posta sağlayıcısı hesabı); Ataberk (production ayarları) | 27.12 prova |
 | ~~`iletisim@cvnebakalim.com` gelen kutusunu kimin okuyacağı~~ Kapandı: e-posta yok, bildirimler GitHub Issues'ta (karar #48) | Ekip, go-live #47 | 15.12 |
