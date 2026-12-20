@@ -106,7 +106,7 @@ Beta süresince gelen her bildirim issue'su `beta` etiketiyle işaretlenir; içi
 
 ## 8. Anket
 
-Anket, kayıt formuyla bağlantısı olmayan ayrı bir çevrim içi formdur. Ayarlarında e-posta toplama ve giriş zorunluluğu kapalıdır. Hangi form aracının kullanılacağına ekip karar verir.
+Anket, kayıt formuyla bağlantısı olmayan ayrı bir çevrim içi formdur. Ayarlarında e-posta toplama ve giriş zorunluluğu kapalıdır. Form aracı Google Forms'tur (karar #50).
 
 **Sistem Kullanılabilirlik Ölçeği (SUS, Brooke 1996).** 1 = Kesinlikle katılmıyorum … 5 = Kesinlikle katılıyorum. Aşağıdaki ifadeler ekibin kendi çevirisidir ve kesindir (19.11.2026, ekip kararı: yayımlanmış bir Türkçe uyarlama kullanılmıyor). Çevirinin ayrıca geçerlenmediği beta raporunda ve final raporunda sınırlılık olarak belirtilir. TÜBİTAK Ek 2'deki SUS bölümüne de aynı 10 madde konur.
 
@@ -138,6 +138,6 @@ Serbest metin cevaplarında kişisel bilgi varsa rapora alınmadan silinir.
 
 | Konu | Kim karar verir | Ne zamana |
 |---|---|---|
-| Kayıt ve anket formu aracı | Ekip | 15.12 |
+| ~~Kayıt ve anket formu aracı~~ Kapandı: Google Forms (karar #50) | Ekip | 15.12 |
 | Oturumların yüz yüze mi çevrim içi mi yapılacağı | Ekip | 21.12 |
 | ~~`iletisim@cvnebakalim.com` gelen kutusunu kimin okuyacağı~~ Kapandı: e-posta yok, bildirimler GitHub Issues'ta (karar #48) | Ekip, go-live #47 | 15.12 |
