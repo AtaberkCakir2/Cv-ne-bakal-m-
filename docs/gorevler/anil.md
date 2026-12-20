@@ -363,6 +363,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Ataberk, Burak
 - **Çıktı:** İmzalı checklist + Go/No-Go kararı
 - **Kabul kriteri:** "Go-Live Kontrol Listesi" sayfasındaki tüm maddeler Tamamlandı; eksik madde varsa Go/No-Go toplantısında karar.
+- **Not:** 20.12.2026: ön doğrulama `docs/go-live.md` "Güncelleme (20.12.2026, Anıl)" bölümünde: #47 Uygun; #12'de web CSP'si eksik (tema betiği `web/public/tema.js`'e taşındı, nginx satırı Ataberk'te); #9, #10, #11, #38 production denemesi `canli_dogrulama.py` için iki test hesabı bekliyor.
 
 ### T-095 · Play Store üretim yayını
 
