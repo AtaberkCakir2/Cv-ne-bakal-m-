@@ -405,3 +405,4 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Sprint notları
 - **Kabul kriteri:** Her sprint başında planlama (1 sa), sonunda demo + retro (1 sa); haftalık 15 dk durum toplantısı. Notlar wiki'de.
+- **Devam notu (20.12.2026):** Yapılan: repoda wiki kapalı ve sprint notu yoktu; `docs/sprint/sprint-ozetleri.md` açıldı. Sprint 0–4 için kayıtlardan çıkarılanlar yazıldı (plan hedefi ve kilometre taşı, görev durumları, sprint başına merge edilen PR, kararlar); planlama/demo/retro notları boş (`…`), toplantıya katılanlar doldurur. · Sıradaki adım: Sprint 4 sonunda (27.12) ve sonraki sprintlerde aynı yöntemle güncellemek (dosyanın sonundaki "Güncelleme" bölümü). · Açık sorular / engeller: geçmiş toplantıların notları ekipte varsa (mesajlaşma grubu vb.) dosyaya aktarılmalı. · Branch: anil/sprint-ozetleri
