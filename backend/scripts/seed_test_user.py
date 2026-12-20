@@ -5,7 +5,7 @@ Kullanım (backend/ klasöründe, servisler `make up` ile açıkken):
 
 Bilgiler ortam değişkenlerinden (.env) okunur: E2E_TEST_EMAIL, E2E_TEST_PASSWORD.
 - E-posta @example.com ile bitmelidir (gerçek bir adrese e-posta gitmesin).
-- Kullanıcı varsa şifresi bu değere çekilir; e-postası doğrulanmış ve üç KVKK onayı verilmiş olur.
+- Kullanıcı varsa şifresi bu değere çekilir; e-postası doğrulanmış ve bütün onay türleri (açık rıza da) verilmiş olur.
 - Sadece local/test ortamında çalışır.
 """
 
