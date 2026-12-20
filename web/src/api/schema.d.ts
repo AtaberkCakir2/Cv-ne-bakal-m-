@@ -54,7 +54,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Kayıt + KVKK rızaları
+         * Kayıt + KVKK onayları
          * @description Doğrulama bağlantısı e-postayla gönderilir.
          *
          *     KVKK aydınlatma ve kullanım koşulları onayı zorunludur; açık rıza istenmez (karar #45).

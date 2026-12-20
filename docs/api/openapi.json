@@ -75,7 +75,7 @@
         "tags": [
           "Kimlik doğrulama"
         ],
-        "summary": "Kayıt + KVKK rızaları",
+        "summary": "Kayıt + KVKK onayları",
         "description": "Doğrulama bağlantısı e-postayla gönderilir.\n\nKVKK aydınlatma ve kullanım koşulları onayı zorunludur; açık rıza istenmez (karar #45).",
         "operationId": "register_api_v1_auth_register_post",
         "requestBody": {
