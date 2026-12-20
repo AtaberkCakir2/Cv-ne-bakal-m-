@@ -11,8 +11,13 @@ const LINKS = [
   { to: "/yukle", label: "CV yükle" },
   { to: "/gecmis", label: "Geçmiş" },
   { to: "/profil", label: "Profil" },
-  { to: "/durum", label: "Durum" },
-  { to: "/tasarim", label: "Tasarım" },
+  // Geliştirici sayfaları kullanıcıya gösterilmez (production ve masaüstü derlemesi); adresle açılmaya devam eder.
+  ...(import.meta.env.DEV
+    ? [
+        { to: "/durum", label: "Durum" },
+        { to: "/tasarim", label: "Tasarım" },
+      ]
+    : []),
 ];
 
 export function Layout() {

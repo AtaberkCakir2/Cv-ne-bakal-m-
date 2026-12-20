@@ -10,8 +10,8 @@ import { ResetPasswordPage } from "./pages/auth/ResetPasswordPage";
 import { VerifyEmailPage } from "./pages/auth/VerifyEmailPage";
 import { DesignSystemPage } from "./pages/DesignSystemPage";
 import { HistoryPage } from "./pages/HistoryPage";
+import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { StatusPage } from "./pages/StatusPage";
 import { UploadPage } from "./pages/UploadPage";
@@ -26,7 +26,7 @@ export const router = createBrowserRouter([
     path: "/",
     element: <Layout />,
     children: [
-      { index: true, element: <PlaceholderPage title="Cv'ne Bakalım!" note="CV'ni hedef pozisyonla karşılaştır." /> },
+      { index: true, element: <HomePage /> },
       { path: "giris", element: <LoginPage /> },
       { path: "kayit", element: <RegisterPage /> },
       { path: "sifremi-unuttum", element: <ForgotPasswordPage /> },
@@ -35,13 +35,13 @@ export const router = createBrowserRouter([
       {
         element: <RequireAuth />,
         children: [
-          { path: "pozisyon", element: <PlaceholderPage title="Hedef pozisyon" /> },
           { path: "yukle", element: <UploadPage /> },
           { path: "analiz/:id", element: <AnalysisPage /> },
           { path: "gecmis", element: <HistoryPage /> },
           { path: "profil", element: <ProfilePage /> },
         ],
       },
+      // Geliştirici sayfaları: adresle açılır, menüde sadece geliştirme sunucusunda görünür (Layout).
       { path: "durum", element: <StatusPage /> },
       { path: "tasarim", element: <DesignSystemPage /> },
       { path: "*", element: <NotFoundPage /> },
