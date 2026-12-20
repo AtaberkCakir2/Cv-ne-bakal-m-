@@ -2,12 +2,15 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yakındır; sürümler [SemVer](https://semver.org/lang/tr/) ile numaralanır. Bağımlılık güncellemeleri (Dependabot) listelenmez.
 
-> **TASLAK (T-092):** Bu bölüm 24.10.2026 – 17.12.2026 arasında `main`'e birleşen PR başlıklarından üretildi. Kod dondurmada (13–15.01.2027) son PR'lar eklenir, başlık `## [1.0.0] - 2027-01-18` olur ve sürüm notu `docs/surum/v1.0.0.md`'den alınır.
+> **TASLAK (T-092):** Bu bölüm 24.10.2026 – 20.12.2026 arasında `main`'e birleşen PR başlıklarından üretildi. Kod dondurmada (13–15.01.2027) son PR'lar eklenir, başlık `## [1.0.0] - 2027-01-18` olur ve sürüm notu `docs/surum/v1.0.0.md`'den alınır.
 
 ## [Yayımlanmadı]
 
-### Yeni özellikler (97)
+### Yeni özellikler (100)
 
+- ai: ölçüm günü sabit, kulüp/CTF kaydı iş sayılmaz, "kalite" Kali Linux değil; taksonomi raporuna eş anlamlı hataları (T-055, T-019) ([#303](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/303))
+- ai: yedek yoldan çıkan sonuç prompt_version'da işaretlenir; duman testine önbellek adımı, geri bildirimde LLM yolu (T-056) ([#300](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/300))
+- ai: taksonomi önerileri raporu, logda num_ctx ve pencere karşılaştırması, yarım yanıt doğrulama testi (T-019, T-056) ([#296](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/296))
 - ai: production süre ölçümü için log özeti, OLLAMA_NUM_CTX; mobil silme metni #288'e uyarlandı (T-056, T-061, T-062) ([#295](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/295))
 - sonuç önbelleği (aynı CV + pozisyon tekrar analiz edilmez) ([#294](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/294))
 - ai: T-096 için uçtan uca API duman testi betiği ([#291](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/291))
@@ -106,8 +109,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 - web: tıklanabilir wireframe prototipi (T-021) ([#5](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/5))
 - T-019 değerlendirme veri seti altyapısı ([#3](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/3))
 
-### Hata düzeltmeleri (47)
+### Hata düzeltmeleri (48)
 
+- ai: 1 yıldan kısa iş/staj deneyimi beginner seviyesi verir (kılavuz); seviye doğruluğu %74 → %87 (T-055) ([#302](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/302))
 - ai: LLM yanıtı akışla okunur, süre dolunca tamamlanan kısım kullanılır; analiz bütçesi 110 sn (T-056, go-live #32) ([#293](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/293))
 - infra: deploy dökümleri en fazla 7 gün tutulur (#214) ([#292](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/292))
 - web: Hata bildir GitHub Issues'a yönlenir (karar #48) ([#286](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/286))
@@ -200,8 +204,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 - Ataberk/db modeller ([#15](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/15))
 - Anil/gorev listeleri ([#1](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/1))
 
-### Belgeler (53)
+### Belgeler (57)
 
+- ai: T-019 gold kontrolü, Ataberk'in 4 CV'si (karar #43) ([#304](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/304))
+- beta formları Google Forms'ta (T-078, karar #50) ([#301](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/301))
+- gorevler: T-084 regresyon tabanı yenilendi (17.12) ([#299](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/299))
+- CHANGELOG 17.12'ye kadar güncellendi (T-092) ([#298](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/298))
 - T-019 değerlendirme veri seti (50 sentetik CV + gold) ve T-055 model değerlendirme raporu ([#289](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/289))
 - KVKK başvurusu sadece uygulama içinden (karar #48) ([#287](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/287))
 - yasal: Android ifadesi kaldırıldı (karar #46) ([#285](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/285))
