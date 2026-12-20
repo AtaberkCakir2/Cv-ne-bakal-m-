@@ -52,7 +52,7 @@ def _tokens(pair: TokenPair) -> TokenOut:
     summary="Kayıt + KVKK rızaları",
     responses={409: {"description": "E-posta kayıtlı", **_PROBLEM}, 422: {"description": "Eksik onay", **_PROBLEM}},
 )
-def register(body: RegisterIn, request: Request, auth: Auth) -> RegisterOut:
+def register(body: RegisterIn, request: Request, auth: Auth, settings: AppSettings) -> RegisterOut:
     """Doğrulama bağlantısı e-postayla gönderilir. Üç onay da zorunludur."""
     try:
         user = auth.register(
@@ -64,7 +64,7 @@ def register(body: RegisterIn, request: Request, auth: Auth) -> RegisterOut:
         )
     except AuthError as exc:
         _raise(exc)
-    return RegisterOut(user_id=user.id)
+    return RegisterOut(user_id=user.id, verification_email_sent=settings.email_available)
 
 
 @router.post(
@@ -125,9 +125,21 @@ def verify_email(body: TokenIn, auth: Auth) -> Response:
     return Response(status_code=204)
 
 
-@router.post("/forgot-password", status_code=202, summary="Şifre sıfırlama e-postası", dependencies=[AuthRateLimit])
-def forgot_password(body: EmailIn, auth: Auth) -> Response:
-    """E-posta kayıtlı olsun olmasın 202 döner (hesap var mı yok mu belli edilmez)."""
+@router.post(
+    "/forgot-password",
+    status_code=202,
+    summary="Şifre sıfırlama e-postası",
+    dependencies=[AuthRateLimit],
+    responses={503: {"description": "E-posta servisi yok; sıfırlama bağlantısı gönderilemez", **_PROBLEM}},
+)
+def forgot_password(body: EmailIn, auth: Auth, settings: AppSettings) -> Response:
+    """E-posta kayıtlı olsun olmasın 202 döner (hesap var mı yok mu belli edilmez).
+
+    E-posta servisi yoksa (SMTP_HOST boş, local/test dışı) her adres için 503: bağlantı gitmeyecekken "gönderdik"
+    denmez. Karar e-posta adresine bakmadan verilir, hesabın varlığını belli etmez.
+    """
+    if not settings.email_available:
+        raise HTTPException(503, "Şifre sıfırlama şu an kullanılamıyor: e-posta gönderemiyoruz.")
     auth.forgot_password(str(body.email))
     return Response(status_code=202)
 

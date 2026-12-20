@@ -92,6 +92,11 @@ class Settings(BaseSettings):
         return bool(self.smtp_host)
 
     @property
+    def email_available(self) -> bool:
+        """Doğrulama ve sıfırlama bağlantıları kullanıcıya ulaşır mı: SMTP var ya da local/test (outbox + log)."""
+        return self.email_enabled or self.is_explicit_dev
+
+    @property
     def is_production(self) -> bool:
         return self.environment == "production"
 
