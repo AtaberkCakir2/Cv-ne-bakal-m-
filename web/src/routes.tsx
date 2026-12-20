@@ -19,7 +19,7 @@ import { UploadPage } from "./pages/UploadPage";
 /**
  * Ekranlar web/prototip (T-021 wireframe) ile aynı adları kullanır. E-posta bağlantılarının yolları
  * (/e-posta-dogrula, /sifre-sifirla) backend ile aynı olmalı (backend/app/services/auth.py).
- * Electron (file://) için createHashRouter'a geçmek yeterli olacak.
+ * Electron aynı yönlendiriciyi app://careerai/ üzerinden kullanır (web/desktop/main.cjs).
  */
 export const router = createBrowserRouter([
   {

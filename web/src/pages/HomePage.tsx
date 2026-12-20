@@ -12,7 +12,7 @@ export function HomePage() {
   if (session) return <Navigate to="/yukle" replace />;
 
   return (
-    <Card title="Cv'ne Bakalım!" headingLevel={1}>
+    <Card title="Cv'ne Bakalım!" headingLevel={1} className="narrow-card">
       <div className="stack">
         <p>
           CV'ni hedeflediğin pozisyonun güncel iş ilanlarıyla karşılaştırır, eksik yetkinliklerini ve bunları kapatacak
