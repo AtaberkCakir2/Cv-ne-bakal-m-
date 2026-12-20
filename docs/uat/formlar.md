@@ -81,7 +81,6 @@ Her katılımcı için bir kez doldurulur. Görev metinleri ve "tamamlandı" öl
 | Platform | Web / Windows / macOS / Mobil (bilgisayarda emülatör) |
 | CV | Kendi CV'si / Örnek CV |
 | Seçilen pozisyon | Kısa yanıt (uygulamadaki ad) |
-| G1 metni | Asıl (e-posta doğrulamalı) / Yedek (doğrulamasız); planın 5. bölümü |
 | G1 … G6 sonucu (her görev ayrı soru) | Yardımsız tamamlandı / Yardımla tamamlandı / Tamamlanamadı / Ölçülmedi (G6, planın 5. bölümündeki yeni hesap durumu) |
 | G1 … G6 süresi | Sayı (saniye); G3'te analiz bekleme süresi **hariç** |
 | G3 analiz bekleme süresi | Sayı (saniye): "Analiz başladı" anından sonuç ekranına kadar |
@@ -134,7 +133,7 @@ Kısa duyuru plandaki (§2) metindir. Kanala göre uzun hâlleri:
 >
 > - Yanına [Windows / macOS bilgisayar] al (kayıtta seçtiğin).
 > - Kendi CV'ni PDF olarak getirebilirsin; istemezsen örnek CV veririz. CV'n kaydedilmez.
-> - Oturumda yeni bir hesap açacaksın. E-postana doğrulama bağlantısı gelirse oturumda açabilmen için e-posta hesabına (ör. telefondan) erişebilmen iyi olur.
+> - Oturumda yeni bir hesap açacaksın; e-posta doğrulaması yok, e-posta hesabına erişmen gerekmez.
 >
 > Gelemeyeceksen bu e-postayı yanıtla, başka bir saat ayarlayalım.
 
