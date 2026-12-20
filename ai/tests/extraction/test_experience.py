@@ -163,3 +163,36 @@ def test_v2_fallback_also_uses_evidence() -> None:
     result = extract_skills_v2(CV_TR, "tr", transport=broken, today=TODAY)
     assert result.llm_error == "INTERNAL"
     assert {s.slug: s.level for s in result.skills}["fastapi"] == "advanced"
+
+
+@pytest.mark.parametrize(
+    ("head", "activity"),
+    [
+        ("CTF Takımı Üyesi — Örnek Üniversitesi Siber Güvenlik Kulübü 2024 – halen", True),
+        ("IEEE Student Branch, Committee Member Sep 2023 – present", True),
+        ("Hackathon 2. si · 48 saat", True),
+        ("Gönüllü Web Sorumlusu — Örnek Kulübü Ekim 2024 – halen", False),  # kılavuz: gönüllü iş iştir
+        ("System Admin (volunteer) — Student Club Sep 2024 – present", False),
+        ("Backend Geliştirici — Örnek A.Ş. 2021 – 2024", False),
+        ("Clubhouse Engineer — Örnek Inc. 2020 – 2024", False),  # kelimenin parçası değil
+    ],
+)
+def test_club_and_ctf_entries_are_not_jobs(head: str, activity: bool) -> None:
+    from extraction.experience import is_activity
+
+    assert is_activity(head) is activity
+
+
+@pytest.mark.skipif(not DEFAULT_TAXONOMY.is_file(), reason="scraper/taxonomy/skills.csv yok")
+def test_club_membership_gives_beginner_not_duration() -> None:
+    """Deneyim bölümündeki kulüp kaydı: süre (35 ay) seviye vermez, proje gibi beginner."""
+    text = (
+        "DENEYİM VE ETKİNLİKLER\n"
+        "CTF Takımı Üyesi — Örnek Üniversitesi Siber Güvenlik Kulübü\n2024 – halen\n"
+        "• Burp Suite ile web soruları çözdüm.\n"
+        "Backend Stajyeri — Örnek A.Ş.\nHaziran 2025 – Eylül 2025\n"
+        "• Docker ile servisleri paketledim.\n"
+    )
+    found = evidence(text, default_matcher(), TODAY)
+    assert found["burp-suite"].months == 0 and evidence_level(found["burp-suite"]) == "beginner"
+    assert found["docker"].months == 4 and evidence_level(found["docker"]) == "beginner"

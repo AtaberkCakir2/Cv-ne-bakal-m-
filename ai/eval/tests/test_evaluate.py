@@ -124,3 +124,24 @@ def test_report_counts_ocr_cvs_separately(tmp_path: Path, monkeypatch: pytest.Mo
     assert "| Metinli PDF'ler | 1 | 1,00 | 1,00 | **1,00** | 1 | 0 | 0 |" in out
     assert "| Taranmış PDF'ler (OCR) | 1 | 1,00 | 0,50 | **0,67** | 1 | 0 | 1 |" in out
     assert "| Toplam, taranmış (OCR dahil) | 12,0 | 12,0 | 12,0 |" in out
+
+
+def test_ongoing_job_is_measured_at_gold_date(monkeypatch: pytest.MonkeyPatch) -> None:
+    """ "Halen" süren iş gold'un etiket gününe göre sayılır; sonuç takvimle kaymaz (Ocak 2024 – halen: 35 ay)."""
+    from datetime import date
+
+    import extraction.llm as llm
+
+    seen: list[date | None] = []
+
+    def fake_extract(text: str, lang: str, **kw: object) -> object:
+        seen.append(kw.get("today"))  # type: ignore[arg-type]
+        raise RuntimeError("dur")
+
+    monkeypatch.setattr(llm, "extract_skills_v2", fake_extract)
+    pdf = (EVAL_DIR / "dataset" / "synthetic" / "syn-004.pdf").read_bytes()
+    for today in (None, date(2027, 1, 18)):
+        with pytest.raises(RuntimeError):
+            e.analyze(pdf, model=None, today=today)
+    assert seen == [e.GOLD_DATE, date(2027, 1, 18)]
+    assert e.GOLD_DATE == date(2026, 11, 29)

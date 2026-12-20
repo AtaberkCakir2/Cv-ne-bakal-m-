@@ -50,3 +50,53 @@ def test_partial_match_is_shown(tmp_path: Path) -> None:
     if found["sql injection"].matched_as is None:  # taksonomi dosyası yoksa (CI'da scraper/ hep var)
         return
     assert "SQL" in found["sql injection"].matched_as
+
+
+class _Skill:
+    def __init__(self, name: str) -> None:
+        self.canonical_name = name
+
+
+class _Mention:
+    def __init__(self, name: str, start: int, end: int) -> None:
+        self.skill, self.start, self.end = _Skill(name), start, end
+
+
+class _Matcher:
+    """ "UI" ve "Docker" yazımlarını bulan sahte sözlük."""
+
+    def mentions(self, text: str, lang: str) -> list[_Mention]:
+        out = []
+        for word, name in (("UI", "UI/UX Tasarım"), ("Docker", "Docker")):
+            i = text.find(word)
+            if i >= 0:
+                out.append(_Mention(name, i, i + len(word)))
+        return out
+
+
+def test_synonym_issues_show_matched_form_and_misses(tmp_path: Path) -> None:
+    root = dataset(tmp_path)
+    (root / "cv_specs").mkdir()
+    spec = {"language": "en", "header": {"name": "Gizli Ad"}, "main": ["Wrote UI tests.", "Docker images."]}
+    (root / "cv_specs" / "syn-1.json").write_text(json.dumps(spec), encoding="utf-8")
+    records: list[dict[str, object]] = [
+        {
+            "cv_id": "syn-1",
+            "skills": [
+                {"skill": "UI/UX Tasarım", "source": "v1", "verified": True},  # gold'da yok: yanlış pozitif
+                {"skill": "Kotlin", "source": "both", "verified": True},
+                {"skill": "Docker", "source": "llm", "verified": True},  # LLM'in: eş anlamlı sorunu değil
+            ],
+        }
+    ]
+    extra, missed = t.synonym_issues(root, records, _Matcher())
+    assert [(i.skill, dict(i.forms)) for i in extra] == [("UI/UX Tasarım", {"UI": 1})]
+    assert missed == []  # Kotlin bulundu; ?Room/?MVVM taksonomi dışı, sayılmaz
+    text = t.synonym_report(extra, missed, "eval/results/x.jsonl")
+    assert '| UI/UX Tasarım | 1 | "UI" |' in text and "Gizli Ad" not in text
+
+
+def test_missed_taxonomy_skill_is_listed(tmp_path: Path) -> None:
+    root = dataset(tmp_path)
+    extra, missed = t.synonym_issues(root, [{"cv_id": "syn-1", "skills": []}], _Matcher())
+    assert extra == [] and [(i.skill, i.cvs) for i in missed] == [("Kotlin", {"syn-1"})]

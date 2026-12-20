@@ -73,5 +73,17 @@ def test_service_communication_is_not_a_soft_skill() -> None:
     assert found("servisler arası iletişimde RabbitMQ") == []
 
 
+def test_quality_is_not_kali_linux() -> None:
+    """ "kalite" = Kali + "te" değil (eş anlamlı hatası raporu, 17.12.2026); "Kali'de" ve "Kali Linux" bulunur."""
+    kali = Matcher([skill("Kali Linux", "kali")])
+
+    def names(text: str) -> list[str]:
+        return [m.skill.canonical_name for m in kali.mentions(text, "tr")]
+
+    assert names("Yazılım kalitesine meraklıyım, kalite güvence ekibinde çalıştım.") == []
+    assert names("Kali'de pratik yaptım") == ["Kali Linux"]
+    assert names("Kali Linux ile zafiyet taraması") == ["Kali Linux"]
+
+
 def test_inflection_only_in_turkish_text() -> None:
     assert found("Kotlinde", "en") == []

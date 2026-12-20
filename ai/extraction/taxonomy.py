@@ -56,8 +56,9 @@ _TR_SUFFIX = "(?:" + "|".join(sorted(set(_TR_SUFFIXES), key=lambda s: (-len(s), 
 _SOFTEN = {"k": "ğ", "p": "b", "t": "d", "ç": "c"}
 _VOWELS = "aeıioöuü"
 _MIN_INFLECTED = 4
-# Ekli biçimi çoğunlukla başka anlamda geçen adlar: "servisler arası iletişimde" bir beceri değil.
-_NO_INFLECT = frozenset({"iletişim"})
+# Ekli biçimi çoğunlukla başka anlamda geçen adlar: "servisler arası iletişimde" bir beceri değil; "kalite" Kali + "te"
+# değil (17.12.2026, eş anlamlı hatası raporu). Kesme işaretli yazım ("Kali'de") eksiz desenle yine bulunur.
+_NO_INFLECT = frozenset({"iletişim", "kali"})
 # Uzunluğu değiştirmeyen İngiliz → Amerikan yazımı ("optimisation" → "optimization").
 _BRITISH = re.compile(r"(?<=[a-z])is(ations?|ed|ing)\b")
 
