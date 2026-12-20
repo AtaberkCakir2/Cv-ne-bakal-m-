@@ -16,7 +16,7 @@ Bu plan T-082'nin (beta yürütme, 28.12.2026 – 10.01.2027) nasıl yapılacağ
 |---|---|---|
 | 15.12 | Etik kurul başvurusu yapılmıyor (karar #47): beta ürün kullanılabilirlik ve hata bulma testidir, SUS sonuçları bilimsel yayında kullanılmaz | Ekip |
 | 15.12 – 21.12 | Katılımcı duyurusu (§2), kayıt formu, onam formu ve anketin son hali | Anıl |
-| 27.12 | Prova: ekipten biri tüm senaryoları production'da baştan sona dener. Senaryo metinlerindeki belirsizlikler düzeltilir | Anıl, Burak |
+| 27.12 | Prova: ekipten biri tüm senaryoları production'da baştan sona dener. Senaryo metinlerindeki belirsizlikler düzeltilir. Doğrulama e-postasının ulaşıp ulaşmadığına bakılır, G1 metni seçilir (§5) | Anıl, Burak |
 | 28.12 – 10.01 | Beta oturumları (§4), her gün hata triyajı (§6) | Anıl |
 | 28.12 – 10.01 | Hata düzeltmeleri (T-084 ve ekibin ilgili görevleri) | Herkes |
 | 10.01 | Beta raporu (§7) ve çıkış kararı | Anıl |
@@ -69,11 +69,11 @@ Senaryolar TÜBİTAK taslağıyla aynıdır. Başarı ölçütü önceden yazıl
 
 Hedef: her görevde tamamlanma oranı ≥ %90 (yardımsız). Bir görevde %70'in altına düşülürse o ekran için iyileştirme P1 olarak açılır.
 
-**G1 için yedek (e-posta gönderimi production'da açık değilse).** Doğrulama ve şifre sıfırlama e-postaları ancak SMTP göndericisi (#315) birleşip production'a e-posta sağlayıcısının ayarları girilince gider (go-live #26). Bu yapılmadan beta başlarsa hiçbir katılımcı G1'i tamamlayamaz ve ölçüm ürün hakkında bilgi vermez. Bu yüzden 27.12 provasında doğrulama e-postası gelen kutusuna (spam dışında) ulaşmazsa beta boyunca:
+**G1 için yedek (e-posta gönderimi production'da açık değilse).** Doğrulama ve şifre sıfırlama e-postaları ancak SMTP göndericisi (PR #315) birleşip production'a e-posta sağlayıcısının ayarları girilince gider (go-live #26). Bu yapılmadan beta başlarsa hiçbir katılımcı G1'i tamamlayamaz ve ölçüm ürün hakkında bilgi vermez. Bu yüzden 27.12 provasında doğrulama e-postası Gmail ve Outlook'ta gelen kutusuna (spam klasörüne değil) ulaşmazsa beta boyunca:
 
-- G1 katılımcıya "Uygulamaya kayıt ol ve giriş yap." diye okunur; tamamlanma ölçütü "Hesap açıldı ve giriş yapıldı" olur. Kayıt ekranı zaten "Doğrulamadan da giriş yapabilirsin" der; diğer görevler doğrulama istemez.
-- Gözlemci katılımcıya e-posta beklememesini söyler. Şifresini unutan katılımcıya "Şifremi unuttum" yerine yeni hesap açtırılır (sıfırlama e-postası da gitmez).
-- Beta raporunda G1'in doğrulama adımı olmadan ölçüldüğü sınırlılık olarak yazılır. E-posta beta sırasında açılırsa o günden sonraki oturumlarda G1 asıl metniyle okunur ve iki grup raporda ayrı verilir.
+- G1 katılımcıya "Uygulamaya kayıt ol ve giriş yap. Doğrulama e-postası gelmeyecek, beklemene gerek yok." diye okunur; ikinci cümle görev metninin parçasıdır, ipucu sayılmaz. Tamamlanma ölçütü "Hesap açıldı ve giriş yapıldı" olur. Kayıttan sonra çıkan kart "Doğrulamadan da giriş yapabilirsin" der; diğer görevler doğrulama istemez. Profil'deki "E-posta doğrulandı mı? Hayır" satırı bu durumda beklenen davranıştır, hata olarak not edilmez.
+- Sıfırlama e-postası da gitmediği için şifresini unutan katılımcı hesabına giremez. Oturumda olursa katılımcı **başka bir e-posta adresiyle** yeni hesap açar (aynı adresle ikinci hesap açılamaz) ve G6 o katılımcıda "ölçülmedi" sayılır. Girilemeyen eski hesap beta sonunda ekip tarafından veri tabanından silinir; gözlemci eski adresi gözlemci kaydına değil, ekip içi silme listesine yazar.
+- Bu, TÜBİTAK taslağındaki G1 senaryosundan bir sapmadır. G1'in ≥ %90 hedefi asıl ve yedek metin için ayrı hesaplanır; beta raporunda G1'in doğrulama adımı olmadan ölçüldüğü sınırlılık olarak yazılır. E-posta beta sırasında açılırsa Anıl provadaki kontrolü tekrarlar; ulaştığı doğrulandıktan sonra başlayan oturumlarda G1 asıl metniyle okunur ve iki grup raporda ayrı verilir (gözlemci kaydında "G1 metni" alanı, [formlar.md](formlar.md) C).
 
 ## 6. Hata bildirme ve triyaj
 
@@ -106,7 +106,7 @@ Beta süresince gelen her bildirim issue'su `beta` etiketiyle işaretlenir; içi
 | Sonucun doğruluğu (katılımcı görüşü) | Ek soru E1, 1–5 ortalama | Bilgi amaçlı (TÜBİTAK taslağı §2.6) |
 | Açık hata | Derecelere göre `beta` issue sayısı | P0 = 0 |
 
-10.01'de `docs/uat/beta-raporu.md` yazılır: katılımcı sayısı, yukarıdaki tablo, en sık yaşanan 5 sorun ve ne yapıldığı, v1.1'e kalanlar. Rapor go-live kararına (T-093) ve final raporuna (T-098) girdi olur.
+10.01'de `docs/uat/beta-raporu.md` yazılır: katılımcı sayısı, yukarıdaki tablo, en sık yaşanan 5 sorun ve ne yapıldığı, v1.1'e kalanlar; G1 yedek metinle ölçüldüyse bu sınırlılık (§5). Rapor go-live kararına (T-093) ve final raporuna (T-098) girdi olur.
 
 **Çıkış kararı:** Ölçütler sağlanmazsa 11.01'de ekip toplanır. Kalan P0 için v1.0.0 kod dondurmasından (T-092, 13.01) önce düzeltme planı yapılır. SUS 70'in altındaysa en düşük puan alan görevlerin ekranları önceliklendirilir; canlıya çıkış ertelenmez, sonuç raporda tartışılır.
 
@@ -146,5 +146,5 @@ Serbest metin cevaplarında kişisel bilgi varsa rapora alınmadan silinir.
 |---|---|---|
 | ~~Kayıt ve anket formu aracı~~ Kapandı: Google Forms (karar #50) | Ekip | 15.12 |
 | Oturumların yüz yüze mi çevrim içi mi yapılacağı | Ekip | 21.12 |
-| G1 asıl metniyle mi yedek metniyle mi okunacak (§5): production'da doğrulama e-postası ulaşıyor mu | Anıl (#315, e-posta sağlayıcısı hesabı); Ataberk (production ayarları) | 27.12 prova |
+| G1 asıl metniyle mi yedek metniyle mi okunacak (§5): production'da doğrulama e-postası ulaşıyor mu | Anıl, provada kontrol eder (önkoşul: PR #315, e-posta sağlayıcısı hesabı, Ataberk'in production ayarları) | 27.12 prova |
 | ~~`iletisim@cvnebakalim.com` gelen kutusunu kimin okuyacağı~~ Kapandı: e-posta yok, bildirimler GitHub Issues'ta (karar #48) | Ekip, go-live #47 | 15.12 |
