@@ -27,7 +27,8 @@ export function RegisterScreen({ navigation }: ScreenProps<"Register">) {
   const [errors, setErrors] = useState<Errors<FieldName>>({});
   const [formError, setFormError] = useState<string>();
   const [pending, setPending] = useState(false);
-  const [done, setDone] = useState(false);
+  // Kayıt tamam; e-posta servisi yoksa doğrulama bağlantısı gitmez (verification_email_sent false, karar #51).
+  const [done, setDone] = useState<{ emailSent: boolean } | null>(null);
 
   async function submit() {
     const next: Errors<FieldName> = {
@@ -42,7 +43,7 @@ export function RegisterScreen({ navigation }: ScreenProps<"Register">) {
     if (hasErrors(next)) return;
     setPending(true);
     try {
-      const { response, error } = await api.POST("/api/v1/auth/register", {
+      const { data, response, error } = await api.POST("/api/v1/auth/register", {
         body: {
           email: email.trim(),
           password,
@@ -51,7 +52,7 @@ export function RegisterScreen({ navigation }: ScreenProps<"Register">) {
         },
       });
       if (response.ok) {
-        setDone(true);
+        setDone({ emailSent: data?.verification_email_sent ?? true });
         return;
       }
       const { consents, ...rest } = fieldErrors(error);
@@ -62,6 +63,19 @@ export function RegisterScreen({ navigation }: ScreenProps<"Register">) {
     } finally {
       setPending(false);
     }
+  }
+
+  if (done && !done.emailSent) {
+    return (
+      <Screen>
+        <Title>Hesabın oluşturuldu</Title>
+        <Alert tone="success">Hesabın oluşturuldu. Şimdi giriş yapabilirsin.</Alert>
+        <Button
+          title="Giriş ekranına git"
+          onPress={() => navigation.navigate("Login", { notice: "Hesabın hazır, giriş yapabilirsin." })}
+        />
+      </Screen>
+    );
   }
 
   if (done) {
