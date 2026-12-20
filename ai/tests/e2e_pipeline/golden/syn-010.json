@@ -49,6 +49,12 @@
       "verified": true
     },
     {
+      "skill": "CI/CD",
+      "level": "beginner",
+      "confidence": 0.6,
+      "verified": true
+    },
+    {
       "skill": "Agile",
       "level": "beginner",
       "confidence": 0.6,
