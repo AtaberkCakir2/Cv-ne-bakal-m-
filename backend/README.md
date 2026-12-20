@@ -100,7 +100,7 @@ Starlette, 1 MB'ı aşan yüklemeleri varsayılan olarak geçici disk dosyasına
 
 | Metot | Yol | Not |
 |---|---|---|
-| POST | `/api/v1/auth/register` | Üç KVKK onayı zorunlu; doğrulama e-postası gider |
+| POST | `/api/v1/auth/register` | KVKK aydınlatma ve kullanım koşulları onayı zorunlu, açık rıza istenmez (karar #45); doğrulama e-postası gider |
 | POST | `/api/v1/auth/login` | `{access_token, refresh_token, token_type, expires_in}` |
 | POST | `/api/v1/auth/refresh` | Refresh token tek kullanımlık; kullanılmış token tekrar gelirse bütün oturumlar kapanır |
 | POST | `/api/v1/auth/logout` | Refresh token iptali |
