@@ -27,6 +27,7 @@ import time
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +35,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import DEFAULT_DATASET, EVAL_DIR, use_utf8_stdout  # noqa: E402
 
 RESULTS = EVAL_DIR / "results"
+# "Halen" süren işin bitişi: gold'un etiketlendiği gün (son kontrol 29.11.2026). Bugünün tarihi kullanılırsa sonuç
+# takvimle kayar: "Ocak 2024 – halen" etiketlenirken 35 ay (intermediate), Aralık'ta 36 ay (advanced) olur.
+GOLD_DATE = date(2026, 11, 29)
 F1_TARGET = 0.80
 
 
@@ -133,6 +137,7 @@ def analyze(
     prompt: str | None = None,
     detector: Any = None,
     llm_timeout: float | None = None,
+    today: date | None = None,
     clock: Callable[[], float] = time.perf_counter,
 ) -> dict[str, Any]:
     """`pipeline.analyze_cv` 1-3. adımları; ham metin bu fonksiyondan çıkmaz."""
@@ -163,7 +168,12 @@ def analyze(
     # llm_timeout: yavaş makineyi taklit eder (go-live #32); süre dolunca yanıtın tamamlanmış kısmı kullanılır.
     transport = ollama_transport(timeout=llm_timeout) if llm_timeout else None
     result = extract_skills_v2(
-        masked.text, lang, transport=transport, model=model, prompt=get_prompt("skill_extraction", prompt)
+        masked.text,
+        lang,
+        transport=transport,
+        model=model,
+        prompt=get_prompt("skill_extraction", prompt),
+        today=today or GOLD_DATE,
     )
     t3 = clock()
     return {
@@ -193,6 +203,7 @@ def run(
     limit: int | None,
     ner: bool,
     llm_timeout: float | None = None,
+    today: date | None = None,
 ) -> Path:
     from pii.ner import default_detector
 
@@ -208,7 +219,10 @@ def run(
         record = {
             "cv_id": row["cv_id"],
             "ner": detector is not None,
-            **analyze(pdf.read_bytes(), model=model, prompt=prompt, detector=detector, llm_timeout=llm_timeout),
+            "today": (today or GOLD_DATE).isoformat(),
+            **analyze(
+                pdf.read_bytes(), model=model, prompt=prompt, detector=detector, llm_timeout=llm_timeout, today=today
+            ),
         }
         with out.open("a", encoding="utf-8") as f:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
@@ -363,6 +377,11 @@ def main(argv: list[str] | None = None) -> int:
         type=float,
         help="çıkarım çağrısının süresi (sn); yavaş makineyi taklit eder, süre dolunca yarım yanıt kullanılır",
     )
+    r.add_argument(
+        "--today",
+        type=date.fromisoformat,
+        help=f'"halen" süren işlerin bitiş günü (YYYY-AA-GG); varsayılan gold etiket günü {GOLD_DATE.isoformat()}',
+    )
     p = sub.add_parser("report", help="sonuç dosyasını gold'a göre puanlar")
     p.add_argument("--tag", required=True)
     args = parser.parse_args(argv)
@@ -376,6 +395,7 @@ def main(argv: list[str] | None = None) -> int:
                 limit=args.limit,
                 ner=not args.no_ner,
                 llm_timeout=args.llm_timeout,
+                today=args.today,
             )
         )
     else:

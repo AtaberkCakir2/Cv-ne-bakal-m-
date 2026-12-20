@@ -167,22 +167,57 @@ def jobs(text: str, today: date) -> list[Job]:
 
 
 def evidence(text: str, matcher: Matcher, today: date | None = None) -> dict[str, Evidence]:
-    """{slug: Evidence}. Sadece deneyim, proje ve eğitim bölümlerinde geçen yetkinlikler."""
+    """{slug: Evidence}. Sadece deneyim, proje ve eğitim bölümlerinde geçen yetkinlikler.
+
+    Deneyim bölümündeki öğrenci kulübü, topluluk, CTF takımı veya hackathon kaydı iş değildir (kılavuz: süreye göre
+    seviye sadece iş, staj veya gönüllü iş için): orada geçen yetkinlik proje gibi sayılır, süresi seviye vermez."""
     today = today or current_date()
+    all_jobs = jobs(text, today)
+    activities = [(j.start, j.end) for j in all_jobs if is_activity(_head(text, j))]
+
+    def in_activity(at: int) -> bool:
+        return any(a <= at < b for a, b in activities)
+
     out: dict[str, Evidence] = {}
     for kind, begin, finish in sections(text):
         if kind in ("experience", "project", "education"):
             for mention in matcher.mentions(text[begin:finish]):
                 ev = out.setdefault(mention.skill.slug, Evidence())
-                ev.experience |= kind == "experience"
-                ev.project |= kind != "experience"
+                work = kind == "experience" and not in_activity(begin + mention.start)
+                ev.experience |= work
+                ev.project |= not work
     months: dict[str, set[int]] = {}
-    for job in jobs(text, today):
+    for job in all_jobs:
+        if (job.start, job.end) in activities:
+            continue
         for mention in matcher.mentions(text[job.start : job.end]):
             months.setdefault(mention.skill.slug, set()).update(job.months)
     for slug, ms in months.items():
         out[slug].months = len(ms)
     return out
+
+
+# İş değil, okul/topluluk etkinliği: "CTF Takımı Üyesi — … Siber Güvenlik Kulübü", "IEEE Student Branch", "Hackathon".
+_ACTIVITY = re.compile(
+    r"(?<!\w)(?:kulüb\w*|kulüp\w*|topluluğ\w*|topluluk\w*|club|society|student\s+(?:chapter|branch)|ctf|hackathon\w*"
+    r"|game\s*jam)(?!\w)",
+    re.IGNORECASE,
+)
+
+
+_VOLUNTEER = re.compile(r"(?<!\w)(?:gönüllü\w*|volunteer\w*)(?!\w)", re.IGNORECASE)
+
+
+def is_activity(head: str) -> bool:
+    """İş başlığı satırı (tarih satırı dahil) bir kulüp/topluluk/CTF/hackathon kaydı mı. Kulüpte gönüllü görev
+    ("Gönüllü Web Sorumlusu — … Kulübü") iştir: kılavuz gönüllü işi iş sayar."""
+    return bool(_ACTIVITY.search(head)) and not _VOLUNTEER.search(head)
+
+
+def _head(text: str, job: Job) -> str:
+    """İşin ilk iki satırı: başlık ve (ayrı satırdaysa) tarih satırı. Madde işaretli satırlar dahil değil."""
+    lines = text[job.start : job.end].split("\n")
+    return " ".join(ln for ln in lines[:2] if not _BULLET.match(ln))
 
 
 def skill_months(text: str, matcher: Matcher, today: date | None = None) -> dict[str, int]:
