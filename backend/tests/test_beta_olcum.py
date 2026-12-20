@@ -112,3 +112,46 @@ def test_main_noktali_virgullu_csv(b: Any, tmp_path: Path, capsys: pytest.Captur
 def test_main_secimsiz_hata(b: Any) -> None:
     with pytest.raises(SystemExit):
         b.main([])
+
+
+def test_ek_soru_ozetleri(b: Any) -> None:
+    satirlar = [
+        {
+            "Zaman damgası": "28.12.2026 10:00",
+            "S1": "4",
+            "E1 doğru geldi mi": "4 = Katılıyorum",
+            "E3 önerir misin": "Evet",
+        },
+        {"Zaman damgası": "28.12.2026 11:00", "S1": "3", "E1 doğru geldi mi": "5", "E3 önerir misin": "Belki"},
+        {"Zaman damgası": "28.12.2026 12:00", "S1": "2", "E1 doğru geldi mi": "", "E3 önerir misin": "Evet"},
+    ]
+    ozetler = {o.soru: o for o in b.ek_soru_ozetleri(satirlar, ["S1"])}
+    assert set(ozetler) == {"E1 doğru geldi mi", "E3 önerir misin"}  # zaman damgası her satırda farklı: atlanır
+    assert ozetler["E1 doğru geldi mi"].n == 2
+    assert ozetler["E1 doğru geldi mi"].ortalama == pytest.approx(4.5)
+    assert ozetler["E3 önerir misin"].dagilim == {"Evet": 2, "Belki": 1}
+
+
+def test_main_anket_grup(b: Any, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    csv_yolu = tmp_path / "anket.csv"
+    basliklar = [f"S{i}" for i in range(1, 11)] + ["Hangi özgeçmişi kullandınız?", "E1"]
+    satirlar = [
+        ["4", "2"] * 5 + ["Kendi özgeçmişim", "4"],
+        ["5", "1"] * 5 + ["Verilen örnek özgeçmiş", "2"],
+        ["3"] * 10 + ["Kendi özgeçmişim", "5"],
+    ]
+    metin = "\n".join(",".join(s) for s in [basliklar, *satirlar]) + "\n"
+    csv_yolu.write_text(metin, encoding="utf-8")
+    assert b.main(["--anket", str(csv_yolu), "--grup", "hangi özgeçmiş"]) == 0
+    cikti = capsys.readouterr().out
+    assert "3 geçerli anket" in cikti
+    assert "E1: ortalama 3.67 / 5 (n=3)" in cikti
+    assert "Kendi özgeçmişim 2, Verilen örnek özgeçmiş 1 (n=3)" in cikti
+    assert "[Hangi özgeçmişi kullandınız?: Kendi özgeçmişim] 2 anket" in cikti
+    assert "  E1: ortalama 4.50 / 5 (n=2)" in cikti
+    assert "[Hangi özgeçmişi kullandınız?: Verilen örnek özgeçmiş] 1 anket" in cikti
+
+
+def test_grup_sadece_anketle(b: Any) -> None:
+    with pytest.raises(SystemExit):
+        b.main(["--grup", "x", "--analiz", "2026-12-28", "2027-01-10"])
