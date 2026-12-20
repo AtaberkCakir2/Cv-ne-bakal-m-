@@ -1,7 +1,7 @@
 {
   "name": "careerai-desktop",
   "productName": "Cv'ne Bakalım!",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "private": true,
   "description": "Cv'ne Bakalım! masaüstü uygulaması (Electron, T-059)",
   "author": "Cv'ne Bakalım! ekibi",
@@ -11,6 +11,8 @@
     "start": "electron .",
     "smoke": "electron . --smoke",
     "check:api": "node check-api.cjs",
+    "sha-tablosu": "node sha-tablosu.cjs",
+    "test": "node --test sha-tablosu.test.cjs",
     "dist:win": "npm run check:api && npm run web && electron-builder --win nsis",
     "dist:mac": "npm run check:api && npm run web && electron-builder --mac",
     "release:win": "npm run check:api && npm run web && electron-builder --win nsis --publish always",

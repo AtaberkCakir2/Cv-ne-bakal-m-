@@ -165,7 +165,7 @@ for (const p of PAGES) {
   anyDraft ||= draft;
   const html = render(body.replace(/\[([^\][\n`]+)\](?![(:[])/g, '<mark class="todo">[$1]</mark>'), p.file);
   mkdirSync(join(OUT, p.slug), { recursive: true });
-  writeFileSync(join(OUT, p.slug, "index.html"), page({ title: `${title} · Cv'ne Bakalım!`, bodyHtml: html, draft, depth: 1 }));
+  writeFileSync(join(OUT, p.slug, "index.html"), page({ title: title.includes("Cv'ne Bakalım!") ? title : `${title} · Cv'ne Bakalım!`, bodyHtml: html, draft, depth: 1 }));
 }
 // Ana sayfadaki bağlantılar alt klasörden değil kökten: "../x/" yerine "x/".
 const homeHtml = render(HOME, "ana sayfa").replaceAll('href="../', 'href="');
