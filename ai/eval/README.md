@@ -136,13 +136,14 @@ python ai/eval/scripts/generate_cvs.py --only syn-014
 
 Etiketleyiciler arası F1 0,85'in altındaysa kılavuz yetersiz demektir; kılavuz güncellenip etiketleme tekrar gözden geçirilir. Modelden bunu beklemek de anlamsız olur (hedef F1 ≥ 0,80).
 
-**Model değerlendirmesi (T-055):** `evaluate.py run --tag <ad>` CV'leri üretimdeki çıkarım zincirinden geçirir (Ollama gerekir), `evaluate.py report --tag <ad>` gold'a göre kesinlik/duyarlılık/F1, seviye doğruluğu ve gecikmeyi basar. Sonuçlar [`results/`](results/), rapor [`report.md`](report.md).
+**Model değerlendirmesi (T-055):** `evaluate.py run --tag <ad>` CV'leri üretimdeki çıkarım zincirinden geçirir (Ollama gerekir), `evaluate.py report --tag <ad>` gold'a göre kesinlik/duyarlılık/F1, seviye doğruluğu ve gecikmeyi basar. Sonuçlar [`results/`](results/), rapor [`report.md`](report.md). "Halen" süren işlerin süresi gold'un etiketlendiği güne (29.11.2026, `evaluate.GOLD_DATE`) göre hesaplanır; bugünün tarihi kullanılsaydı sonuç takvimle kayardı ("Ocak 2024 – halen" Kasım'da 35 ay, Aralık'ta 36 ay = advanced). Başka bir gün için `--today YYYY-AA-GG`. Taksonomi önerileri ve eş anlamlı kaynaklı hatalar: `taksonomi_onerileri.py --out taksonomi-onerileri.md --results results/<ad>.jsonl`.
 
 ## Uçtan uca duman testi (T-096)
 
 Deploy'dan sonra ve canlıya çıkış günü, API'nin bütün akışını tek komutla dener: hazır mı → pozisyonlar → kayıt →
-giriş → sentetik CV yükleme → sonuç (kuyruk dahil en fazla 360 sn, `--timeout`) → kaynak bağlantıları → analizi
-silme → hesabı silme.
+giriş → sentetik CV yükleme → sonuç (kuyruk dahil en fazla 360 sn, `--timeout`) → kaynak bağlantıları → sonuç
+önbelleği (aynı CV tekrar yüklenir, kuyruğa girmeden `done` gelmeli; ilan istatistiği boş ortamda `--onbellek-yok`)
+→ analizi silme → hesabı silme.
 
 ```bash
 python ai/eval/scripts/duman_testi.py --base https://api.cvnebakalim.com

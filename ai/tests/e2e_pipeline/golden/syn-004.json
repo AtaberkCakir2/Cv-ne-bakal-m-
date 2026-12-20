@@ -20,13 +20,13 @@
     },
     {
       "skill": "PostgreSQL",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "Spring Boot",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.85,
       "verified": true
     },
@@ -38,25 +38,25 @@
     },
     {
       "skill": "Docker",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.85,
       "verified": true
     },
     {
       "skill": "Jenkins",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.6,
       "verified": true
     },
     {
       "skill": "Unit Testing",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.6,
       "verified": true
     },
     {
       "skill": "JUnit",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.6,
       "verified": true
     },
