@@ -53,7 +53,7 @@ def _tokens(pair: TokenPair) -> TokenOut:
     responses={409: {"description": "E-posta kayıtlı", **_PROBLEM}, 422: {"description": "Eksik onay", **_PROBLEM}},
 )
 def register(body: RegisterIn, request: Request, auth: Auth) -> RegisterOut:
-    """Doğrulama bağlantısı e-postayla gönderilir.
+    """E-posta servisi varsa doğrulama bağlantısı e-postayla gönderilir.
 
     KVKK aydınlatma ve kullanım koşulları onayı zorunludur; açık rıza istenmez (karar #45).
     """
