@@ -1,6 +1,6 @@
 {
   "cv_id": "syn-014",
-  "adjudicator": "claude",
+  "adjudicator": "ataberk",
   "skills": [
     {
       "skill": "Java",
@@ -43,7 +43,7 @@
       "years": null
     },
     {
-      "skill": "Swagger UI",
+      "skill": "OpenAPI",
       "level": "beginner",
       "years": null
     },
@@ -88,5 +88,5 @@
       "years": null
     }
   ],
-  "notes": "tek etiketleyici"
+  "notes": "kontrol: +1 −1 seviye 0 (Claude karşılaştırdı, Ataberk CV'yi okuyup onayladı)"
 }
