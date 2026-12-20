@@ -1,5 +1,6 @@
 """Uygulama ayarları. Değerler ortam değişkenlerinden veya repo kökündeki .env dosyasından okunur."""
 
+from email.utils import parseaddr
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -108,8 +109,14 @@ class Settings(BaseSettings):
     def _secret_must_be_set_outside_local(self) -> "Settings":
         if self.environment not in ("local", "test") and self.jwt_secret == DEV_JWT_SECRET:
             raise ValueError("JWT_SECRET ayarlanmamış: local/test dışında geliştirme anahtarı kullanılamaz.")
-        if self.smtp_host and not self.smtp_from:
-            raise ValueError("SMTP_HOST verilmiş ama SMTP_FROM boş: gönderen adresi gerekli.")
+        if self.smtp_host:
+            if not self.smtp_from or "@" not in parseaddr(self.smtp_from)[1]:
+                raise ValueError("SMTP_HOST verilmiş ama SMTP_FROM geçerli bir adres değil (ör. 'Ad <adres@alan>').")
+            if bool(self.smtp_username) != bool(self.smtp_password):
+                raise ValueError("SMTP_USERNAME ve SMTP_PASSWORD birlikte verilmeli.")
+            if not self.is_explicit_dev and not self.frontend_url.startswith("https://"):
+                # Boş ya da http kalırsa e-postadaki bağlantı çalışmaz ve kimse fark etmez.
+                raise ValueError("E-posta açıkken FRONTEND_URL https:// ile başlamalı (e-postadaki bağlantılar).")
         if (
             self.environment not in ("local", "test")
             and self.cv_redis_url

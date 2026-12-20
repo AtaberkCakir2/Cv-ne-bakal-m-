@@ -124,7 +124,7 @@ Starlette, 1 MB'ı aşan yüklemeleri varsayılan olarak geçici disk dosyasına
   | `SMTP_FROM` | boş | `SMTP_HOST` varsa zorunlu, ör. `Cv'ne Bakalım! <adres>`; sağlayıcıda doğrulanmış gönderen olmalı |
   | `SMTP_TIMEOUT_S` | `10` | Saniye |
 
-  Gönderim hatası isteği bozmaz: kayıt ve şifre sıfırlama yine başarılı döner, hata alıcı adresi olmadan loglanır; kullanıcı "Şifremi unuttum" ile yeni bağlantı isteyebilir (sıfırlama e-postayı da doğrulanmış sayar).
+  Gönderim istekten ayrı, iki iş parçacıklı küçük bir havuzda yapılır: yavaş sağlayıcı API'yi kilitlemez, "Şifremi unuttum" yanıt süresi hesabın varlığını belli etmez. Gönderim hatası isteği bozmaz; hata alıcı adresi olmadan loglanır, kullanıcı "Şifremi unuttum" ile yeni bağlantı isteyebilir (sıfırlama e-postayı da doğrulanmış sayar). Aynı adrese dakikada 1, saatte 5 iletiden fazlası gitmez. `SMTP_HOST` verilince `SMTP_FROM` geçerli bir adres olmalı, `SMTP_USERNAME` ile `SMTP_PASSWORD` birlikte verilmeli ve local/test dışında `FRONTEND_URL` `https://` ile başlamalı; yoksa uygulama açılmaz.
   `SMTP_HOST` boşsa iletiler bellekte tutulur (`OutboxEmailSender`, en fazla son 100 ileti; e-posta gitmez). local/test dışında açılışta uyarı loglanır. `ENVIRONMENT=local` iken bağlantılar API loguna yazılır.
 
 ### Kalıcı test kullanıcısı
