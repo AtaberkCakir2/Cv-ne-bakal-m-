@@ -135,7 +135,7 @@ python -m collector export-taxonomy --out taxonomy.json # ai/eval biçiminde JSO
 python -m collector map-esco --csv skills_en.csv        # ESCO URI eşlemesi (ESCO indirme dosyası)
 ```
 
-374 yetkinlik, 12 pozisyon; kurallar ve kapsam analizi: [taxonomy/README.md](taxonomy/README.md).
+395 yetkinlik, 12 pozisyon; kurallar ve kapsam analizi: [taxonomy/README.md](taxonomy/README.md).
 
 ## Test ve kod kalitesi
 
