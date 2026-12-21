@@ -1,5 +1,7 @@
 # Beta / UAT planı (T-078)
 
+> **Karar #52 (21.12.2026, öneri):** Katılımcılı beta yapılmıyor. Kayıt ve gözlemci formları ile katılımcı oturumları iptal; T-082, 28.12–10.01 arasında ekip içi kabul testi olarak yürütülür: üç ekip üyesi production'da §5'teki G1–G6 senaryolarını kendi test hesaplarıyla dener, hatalar §6'daki gibi `beta` etiketli issue olur. Çıkış ölçütü: açık P0 = 0 ve analiz başarı oranı ≥ %95; SUS (§8) ve görev tamamlama oranları ölçülmez. Aşağıdaki katılımcı, onam ve anket bölümleri bilgi için duruyor.
+
 Bu plan T-082'nin (beta yürütme, 28.12.2026 – 10.01.2027) nasıl yapılacağını tanımlar. Yöntem, TÜBİTAK taslağındaki kullanılabilirlik çalışmasıyla ([2209a-basvuru-taslagi.md §2.6](../tubitak/2209a-basvuru-taslagi.md)) ve karar #21 ile aynıdır. Etik kurul başvurusu yapılmadığı için (karar #47) sonuçlar T-082'nin çıkış ölçütü ve bitirme raporu için kullanılır, bilimsel yayında kullanılmaz.
 
 | | |

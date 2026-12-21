@@ -280,13 +280,12 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-078 · Beta / UAT planı ve beta kullanıcı toplama
 
-- **Durum:** Devam Ediyor
+- **Durum:** İptal (karar #52: katılımcılı beta yapılmıyor; plan, senaryolar ve hata bildirme kanalı hazırlandı ve ekip içi kabul testinde kullanılıyor)
 - **Tarih:** 21.12.2026 – 27.12.2026 · **Öncelik:** P0 · **Efor:** 6 saat · **Alan:** Test & QA
 - **Bağımlılık:** T-053
 - **Destek:** Ataberk, Burak
 - **Çıktı:** UAT planı
 - **Kabul kriteri:** 20-30 öğrenci beta kullanıcısı; test senaryoları; geri bildirim formu + SUS anketi; hata bildirme kanalı.
-- **Devam notu (19.12.2026):** Yapılan: UAT planı `docs/uat/beta-uat-plani.md` (karar #46'ya uygun: ortam web + Windows + macOS, mobil sadece gözlemci bilgisayarında emülatörde ve ölçüme katılmaz); web'de her sayfada "Hata bildir" bağlantısı (`web/src/support.ts`); form ve duyuru metinleri `docs/uat/formlar.md`. Form aracı Google Forms (karar #50): kayıt formu (A, onam B sayfasıyla) 19.12'de yayına alındı ve yanıt alıyor; gözlemci kaydı (C) taslak, kapalı. Duyuru bölüm gruplarından yapılıyor (danışman e-postası yok). · Sıradaki adım: 21.12'de kayıt sayısına bakmak (15'in altındaysa duyuruyu tekrarlamak, çevrim içi oturum eklemek); 28.12'den önce gözlemci formunu açmak, kayıt olanlara oturum daveti. · Açık sorular / engeller: duyuru planlanan 15.12'den geç yapıldı; `iletisim@` gelen kutusunu kimin okuyacağı (ekip). · Branch: anil/beta-google-forms
 
 ### T-080 · API dokümantasyonu ve README'ler
 
@@ -310,6 +309,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Beta raporu
 - **Kabul kriteri:** 2 hafta; günlük hata triyajı. Çıkış kriteri: kritik (P0) hata = 0, SUS ≥ 70, analiz başarı oranı ≥ %95.
+- **Not:** 21.12.2026: karar #52 (öneri) ile katılımcısız: üç ekip üyesi 28.12–10.01 arasında production'da G1–G6 senaryolarını dener, hatalar `beta` etiketli issue olur. Çıkış ölçütü: açık P0 = 0, analiz başarı oranı ≥ %95; SUS ölçülmez.
 - **Devam notu (08.12.2026):** Yapılan: ölçüm betiği `backend/scripts/beta_olcum.py` (SUS ortalaması + %95 GA ve Bangor 2008 aralığı, eksik maddeli anketleri dışarıda bırakır; gözlemci kaydından G1–G6 sonuç dağılımı ve medyan süre; `--analiz BAS BIT` ile production'da done/(done+failed)); testleri `backend/tests/test_beta_olcum.py`, `backend/tests/auth/test_beta_olcum_db.py`. 08.12'de formların (docs/uat/formlar.md, plan §8) başlıklarıyla sahte CSV'lerle denendi, SUS elle hesapla aynı; Türkçe Excel'in noktalı virgüllü CSV'si artık tanınıyor. 20.12.2026: SUS dışındaki anket soruları da özetleniyor (1–5 sorularda ortalama, az seçeneklilerde dağılım; E1–E3, Ek 2 Bölüm C), `--grup "hangi özgeçmiş"` ile kendi CV'si / örnek CV ayrı raporlanıyor; rapor şablonu `docs/uat/beta-raporu.md`. · Sıradaki adım: beta başlayınca (28.12) günlük triyaj (plan §6), bitince (10.01) betikle ölçüm ve şablonu doldurmak. · Açık sorular / engeller: T-075 (Ataberk) bitmeli. · Branch: anil/beta-ek-sorular
 
 ### T-084 · Beta hata düzeltmeleri — Backend ve istemciler
