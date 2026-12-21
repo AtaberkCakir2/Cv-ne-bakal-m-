@@ -2,9 +2,10 @@
 
 > Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (24.10.2026). Bu dosya ile Excel çelişirse bu dosya geçerlidir; değişiklikler PR ile buraya işlenir.
 
-- **Go / No-Go toplantısı:** 15.01.2027
-- **Canlıya çıkış (v1.0.0):** 18.01.2027
-- **Hypercare (yakın izleme):** 18–31.01.2027, günlük kontrolü Ataberk yapar (nöbet çizelgesi yok, karar #41)
+- **Go / No-Go toplantısı:** 24.12.2026 (karar #52; eskiden 15.01.2027)
+- **Canlıya çıkış (v1.0.0):** 25.12.2026 (karar #52; eskiden 18.01.2027)
+- **Hypercare (yakın izleme):** 25–28.12.2026, günlük kontrolü Ataberk yapar (nöbet çizelgesi yok, karar #41). Proje 28.12.2026'da biter; sonrasında izleme ve SLO taahhüdü yok (karar #52)
+- **Beta / kullanıcı testi:** yapılmaz (karar #53)
 - **Barındırma:** production Ataberk'in PC'sinde Docker Compose ile çalışır, alan adına Cloudflare Tunnel ile bağlanır (karar #30). Sistem PC açıkken erişilebilir; hocalara sunum bu PC üzerinden alan adıyla yapılır.
 
 **Kural:** Kritik (★) maddelerin tamamı tamamlanmadan canlıya çıkılmaz. Tamamlanan maddeyi `[x]` olarak işaretleyin (PR ile).
@@ -194,7 +195,7 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 | 46 Kullanıcı rehberi / SSS | Anıl | Uygun | 03.12: tanıtım sayfası `https://cvnebakalim.com/` yayında; SSS'de imzasız kurulum uyarısı maddesi ve `/kurulum/` rehberine bağlantı var |
 | 47 Destek e-postası | Anıl | Kısmen | Anıl'ın ön kontrolü: adresin posta alıp almadığı belirsiz |
 | 49 ★ Rollback 15 dk | Ataberk | Uygun | 21.11 provası 146 sn. 08.12: worker-ai'lı sürüme deploy 116 sn, önceki sürüme dönüş 59 sn; servis listesi değişen sürüme dönüşte önce `git checkout <eski>` gerekiyor (`docs/runbook/operasyon.md` 2. bölüm). v1.0.0 adayıyla Ocak'ta tekrarlanacak |
-| 50 Go/No-Go toplantısı | Anıl | Henüz zamanı değil | 15.01.2027 |
+| 50 Go/No-Go toplantısı | Anıl | Henüz zamanı değil | 24.12.2026 (karar #52) |
 
 **Ataberk'in kendi açıkları (canlıdan önce):** #2 nmap (başka cihazdan), #51 telefon paylaşımı denemesi, #1 BitLocker (canlıdan hemen önce), #25 için `worker-ai` servisi (T-057'den sonra).
 
