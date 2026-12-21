@@ -9,6 +9,7 @@ Gerekli: pymupdf, python-docx, Google Chrome, Times New Roman yazı tipi.
 """
 
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -180,6 +181,7 @@ INNER_TOPS = [4, 8, 12, 16, 20, 24]
 
 def h(text: str) -> str:
     t = html.escape(text)
+    t = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", t)
     t = re.sub(r"\*([^*]+)\*", r"<i>\1</i>", t)
     t = t.replace("`", "")
     return re.sub(r"(\[DOLDUR[^\]]*\])", r"<mark>\1</mark>", t)
@@ -361,7 +363,7 @@ def set_font(run, size: float = 12, bold: bool | None = None, italic: bool | Non
 
 
 def add_text(par, text: str, size: float = 12, bold: bool | None = None) -> None:
-    for part in re.split(r"(\*[^*]+\*|\[DOLDUR[^\]]*\])", text.replace("`", "")):
+    for part in re.split(r"(\*\*[^*]+\*\*|\*[^*]+\*|\[DOLDUR[^\]]*\])", text.replace("`", "")):
         if not part:
             continue
         if part.startswith("[DOLDUR"):
@@ -370,6 +372,8 @@ def add_text(par, text: str, size: float = 12, bold: bool | None = None) -> None
             highlight = OxmlElement("w:highlight")
             highlight.set(qn("w:val"), "yellow")
             run._element.get_or_add_rPr().append(highlight)
+        elif part.startswith("**"):
+            set_font(par.add_run(part[2:-2]), size, True)
         elif part.startswith("*"):
             set_font(par.add_run(part[1:-1]), size, bold, True)
         else:
@@ -627,8 +631,11 @@ def load_figures(path: Path) -> dict[int, tuple[Path, float, bool]]:
 
     Görsel yolları repo köküne göredir (mutlak yol da olur); genişlik cm, yatay sayfa isteğe bağlı.
     """
-    data = json.loads(path.read_text(encoding="utf-8"))
-    return {int(k): (REPO / v["gorsel"], float(v["genislik"]), bool(v.get("yatay", False))) for k, v in data.items()}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return {int(k): (REPO / v["gorsel"], float(v["genislik"]), bool(v.get("yatay", False))) for k, v in data.items()}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise SystemExit(f"Şekil tablosu okunamadı ({path}): {e!r}") from e
 
 
 def raster(img: Path, width: float, land: bool, tmp: Path) -> Path:
@@ -639,7 +646,7 @@ def raster(img: Path, width: float, land: bool, tmp: Path) -> Path:
         rect = svg[0].rect
         width_cm = min(width, (13.7 if land else 20.5) * rect.width / rect.height)
         zoom = width_cm / 2.54 * 300 / rect.width
-        png = tmp / f"{img.stem}.png"
+        png = tmp / f"{img.stem}-{hashlib.sha1(str(img.resolve()).encode()).hexdigest()[:8]}.png"
         svg[0].get_pixmap(matrix=fitz.Matrix(zoom, zoom)).save(png)
     return png
 
@@ -668,6 +675,10 @@ def main() -> int:
     where.add_argument("--teslim", type=Path, help="öğrenci numaralı basılacak kopya için repo dışı klasör")
     args = parser.parse_args()
 
+    if args.kaynak and args.rapor == "ara" and not (args.cikti or args.ad or args.teslim):
+        raise SystemExit("--kaynak ile --rapor final ya da --cikti/--ad verin: ara raporun çıktıları üzerine yazılmasın.")
+    if args.ad and Path(args.ad).name != args.ad:
+        raise SystemExit("--ad sadece dosya adı olmalı (klasör ayırıcısı olmadan).")
     source, OUT, FILE_NAME, FIGURES = RAPORLAR[args.rapor]
     source = args.kaynak or source
     OUT = (args.cikti or OUT).resolve()
@@ -681,6 +692,8 @@ def main() -> int:
         OUT = args.teslim.resolve()
         if REPO in OUT.parents or OUT == REPO:
             raise SystemExit("Teslim klasörü repo dışında olmalı: öğrenci numaraları commit'lenmesin.")
+        if not (OUT / "kapak.json").is_file():
+            raise SystemExit(f"Öğrenci numaraları için {OUT / 'kapak.json'} gerekli.")
         numbers = json.loads((OUT / "kapak.json").read_text(encoding="utf-8"))
         for name, number in numbers.items():
             marker = f"{name} ([DOLDUR: öğrenci no])"
