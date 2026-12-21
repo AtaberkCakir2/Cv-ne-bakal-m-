@@ -318,9 +318,8 @@ adlarda kurallar daha çok BERTurk'e dayanır.
 
 ## Eksikler (T-055 bitmeden)
 
-1. **Gold kontrolü (T-019, karar #43):** Burak'ın 4 CV'si bitti (10.12 ve 15.12 ölçümlerine dahil); Ataberk ve Anıl 3–4'er CV
-   kontrol edecek. Bitince `evaluate.py report --tag 2026-12-15-llama3.1-8b-v3` tekrar çalıştırılır; `run` tekrarı
-   gerekmez, çünkü model çıktısı değişmez.
+1. **Gold kontrolü (T-019, karar #43):** 8/50 CV insan kontrolünden geçti (Burak 4, Ataberk 4); görev 21.12.2026'da bu
+   oranla kapatıldı. Kalan 42 CV'nin etiketi yalnızca Claude'undur; sonuçlar bu sınırlılıkla okunmalıdır.
 2. **Öneri alakalılığı:** 3 değerlendirici, 1–5 ölçeği, hedef ≥ 4,0. Form ve hesaplama betiği hazır
    ([`relevance/README.md`](relevance/README.md), `scripts/relevance.py`): 10 CV prova ortamında analiz edilir,
    üç kişi formu ayrı ayrı doldurur, `relevance.py score` sonucu bu rapora yazılır.

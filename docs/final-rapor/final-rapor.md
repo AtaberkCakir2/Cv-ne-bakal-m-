@@ -504,9 +504,9 @@ birleştirilmiştir (21.12.2026; bağımlılık güncellemeleri dahil).
 | Üye | Sorumluluk | Biten görev | Biten iş (saat) |
 |---|---|---|---|
 | Ataberk Çakır | Veri toplama, veri tabanı, altyapı | 33 / 36 | 259 / 279 |
-| Burak Doğan | Yapay zekâ modülleri, mobil | 20 / 27 | 183 / 254 |
+| Burak Doğan | Yapay zekâ modülleri, mobil | 21 / 27 | 195 / 254 |
 | Anıl Akyıl | Arka uç, web arayüzü | 25 / 34 | 224 / 286 |
-| Toplam | | 78 / 97 | 666 / 819 |
+| Toplam | | 79 / 97 | 678 / 819 |
 
 <!-- Sayılar docs/gorevler/<isim>.md "Durum" ve "Efor" satırlarından (İptal hariç); teslimden önce tekrar sayılacak. -->
 
