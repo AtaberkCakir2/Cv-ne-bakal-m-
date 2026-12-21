@@ -724,10 +724,10 @@ açılmakta, kullanıcının seçimi tarayıcıda saklanmaktadır. Bir betik, ik
 metinde 4,5:1, kenarlık, odak halkası ve grafikte 3:1. Form alanları etiket, ipucu ve hata mesajını ekran okuyucuya
 bağlamakta, grafiklerdeki değerler metin olarak da yazılmaktadır. Bütün ekranlar ve yasal sayfalar 20 Aralık 2026'da,
 yeni karşılama sayfası 21 Aralık 2026'da axe-core 4.14'ün WCAG 2.2 AA (World Wide Web Consortium, 2024) için otomatik
-kurallarıyla açık ve koyu temada taranmış, bu kurallarda ihlal bulunmamıştır; ekran okuyucuyla elle deneme yapılmamış,
-e-posta değişikliğinden sonraki kayıt ekranı bu taramaya girmemiştir [DOLDUR: kod dondurmadaki son taramanın tarihi ve
-sonucu].
-<!-- kaynak: docs/gorevler/anil.md T-022, T-084 (21.12.2026 devam notu: axe-core 4.14, WCAG 2.2 AA, açık ve koyu tema);
+kurallarıyla açık ve koyu temada taranmış, bu kurallarda ihlal bulunmamıştır. Kod dondurmada (21 Aralık 2026) tarama
+tekrarlanmış; e-posta servisi olmadan çalışan kayıt sonrası ve şifre sıfırlama ekranları dahil web ve yasal sitedeki 42
+taramada ihlal bulunmamıştır. Ekran okuyucuyla elle deneme yapılmamıştır.
+<!-- kaynak: docs/gorevler/anil.md T-022, T-084 (21.12.2026 devam notu: axe-core 4.14, WCAG 2.2 AA, açık ve koyu tema); docs/go-live.md "Güncelleme (21.12.2026, Anıl — kod dondurma, T-093)" (axe-core 4.14.1, main 9c5c552, 42 tarama, 0 ihlal; #344);
 web/src/ui/ (tokens.css, bileşenler); node web/scripts/check-contrast.mjs (21.12.2026: "60 renk çifti AA kontrastını
 geçiyor"; PAIRS: 30 çift × iki tema, 23'ü 4,5, 7'si 3 eşiğiyle); web/README.md "Tasarım sistemi"; docs/surum/v1.0.0.md
 "Nasıl denendi" yorumu (#315 sonrası kayıt ekranı taranmadı). Tarama elle çalıştırıldı, depoda betiği yok. -->
