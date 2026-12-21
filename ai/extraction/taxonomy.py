@@ -4,7 +4,9 @@
 etiketlenmezse eşleştirmede yapay eksikler çıkar. Kural değişikliği iki tarafı birlikte etkiler (Burak + Ataberk onayı).
 Kurallar:
 - kelime sınırı: "Java" "JavaScript" içinde bulunmaz; "C++", ".NET", "Node.js" gibi noktalama içeren adlar çalışır;
-- `case_sensitive` yetkinliğin adı sadece yazıldığı gibi eşleşir ("Go", "SOLID"); eş anlamlıları harf duyarsızdır;
+- `case_sensitive` yetkinliğin adı sadece yazıldığı gibi eşleşir ("Go", "SOLID"); eş anlamlıları harf duyarsızdır.
+  Büyük harf içeren bir eş anlamlı ise yazıldığı gibi eşleşir: Express.js'in "Express" eş anlamlısı "Node.js
+  (Express)"te bulunur, "express delivery" fiilinde bulunmaz (küçük harfli eş anlamlılar eskisi gibi harf duyarsız);
 - Türkçe metin iki katlamayla denenir ("İ" → "i"; "I" hem "ı" hem "i"), çünkü teknoloji adları Latin I ile yazılır;
 - çakışan geçişlerde en uzun eşleşme kalır ("Objective-C" C değil, "Ruby on Rails" Ruby değil);
 - çok kelimeli adın kelimeleri arasındaki boşluk bir satır sonu da olabilir (PDF'te satır kayması: "performans⏎
@@ -126,7 +128,10 @@ class Matcher:
             else:
                 self._by_term.setdefault(fold(s.canonical_name), s)
             for syn in s.synonyms:
-                self._by_term.setdefault(fold(syn), s)
+                if syn != syn.lower():  # büyük harfli eş anlamlı: yazıldığı gibi ("Express")
+                    self._by_exact.setdefault(syn, s)
+                else:
+                    self._by_term.setdefault(fold(syn), s)
         self._folded = re.compile(f"{_BEFORE}({_alternation(self._by_term)}){_AFTER}")
         self._exact = re.compile(f"{_BEFORE}({_alternation(self._by_exact)}){_AFTER}") if self._by_exact else None
         # Türkçe ekli biçim: ad (yumuşamış son sesle de) + ek. Yumuşamış kök ("liderliğ") sadece ünlüyle başlayan
@@ -157,7 +162,10 @@ class Matcher:
                 for m in self._inflected.finditer(variants[0])
             ]
         if self._exact:
-            found += [Mention(self._by_exact[m.group(1)], m.start(), m.end()) for m in self._exact.finditer(text)]
+            found += [
+                Mention(self._by_exact[" ".join(m.group(1).split())], m.start(), m.end())
+                for m in self._exact.finditer(text)
+            ]
         found.sort(key=lambda m: (m.start, -(m.end - m.start)))
         result: list[Mention] = []
         for m in found:

@@ -1,10 +1,12 @@
 """Uygulama ayarları. Değerler ortam değişkenlerinden veya repo kökündeki .env dosyasından okunur."""
 
+from email.utils import parseaddr
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import Field, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -51,6 +53,18 @@ class Settings(BaseSettings):
     # E-postadaki doğrulama / sıfırlama bağlantılarının açılacağı web arayüzü adresi
     frontend_url: str = "http://127.0.0.1:5173"
 
+    # E-posta (doğrulama, şifre sıfırlama; go-live #26). SMTP_HOST boşsa e-posta gönderilmez, iletiler bellekte kalır
+    # (local'de bağlantı loga yazılır). Sağlayıcıdan bağımsız: işlemsel e-posta servisinin SMTP bilgileri verilir.
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    # starttls: 587 (önerilen); ssl: 465 (baştan TLS). Şifrelenmemiş bağlantı desteklenmez.
+    smtp_security: Literal["starttls", "ssl"] = "starttls"
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    # Gönderen, ör. "Cv'ne Bakalım! <adres@saglayici.com>". Sağlayıcıda doğrulanmış bir adres olmalı.
+    smtp_from: str | None = None
+    smtp_timeout_s: float = 10.0
+
     # İstek sınırları (T-050, app/core/rate_limit.py). Sayaçlar redis_url'deki Redis'te tutulur.
     rate_limit_enabled: bool = True
     rate_limit_general_per_minute: int = 100
@@ -74,6 +88,15 @@ class Settings(BaseSettings):
         return urlsplit(self.redis_url)._replace(path="/1").geturl() if self.is_explicit_dev else None
 
     @property
+    def email_enabled(self) -> bool:
+        return bool(self.smtp_host)
+
+    @property
+    def email_available(self) -> bool:
+        """Doğrulama ve sıfırlama bağlantıları kullanıcıya ulaşır mı: SMTP var ya da local/test (outbox + log)."""
+        return self.email_enabled or self.is_explicit_dev
+
+    @property
     def is_production(self) -> bool:
         return self.environment == "production"
 
@@ -91,6 +114,14 @@ class Settings(BaseSettings):
     def _secret_must_be_set_outside_local(self) -> "Settings":
         if self.environment not in ("local", "test") and self.jwt_secret == DEV_JWT_SECRET:
             raise ValueError("JWT_SECRET ayarlanmamış: local/test dışında geliştirme anahtarı kullanılamaz.")
+        if self.smtp_host:
+            if not self.smtp_from or "@" not in parseaddr(self.smtp_from)[1]:
+                raise ValueError("SMTP_HOST verilmiş ama SMTP_FROM geçerli bir adres değil (ör. 'Ad <adres@alan>').")
+            if bool(self.smtp_username) != bool(self.smtp_password):
+                raise ValueError("SMTP_USERNAME ve SMTP_PASSWORD birlikte verilmeli.")
+            if not self.is_explicit_dev and not self.frontend_url.startswith("https://"):
+                # Boş ya da http kalırsa e-postadaki bağlantı çalışmaz ve kimse fark etmez.
+                raise ValueError("E-posta açıkken FRONTEND_URL https:// ile başlamalı (e-postadaki bağlantılar).")
         if (
             self.environment not in ("local", "test")
             and self.cv_redis_url

@@ -100,7 +100,7 @@ Starlette, 1 MB'ı aşan yüklemeleri varsayılan olarak geçici disk dosyasına
 
 | Metot | Yol | Not |
 |---|---|---|
-| POST | `/api/v1/auth/register` | Üç KVKK onayı zorunlu; doğrulama e-postası gider |
+| POST | `/api/v1/auth/register` | KVKK aydınlatma ve kullanım koşulları onayı zorunlu, açık rıza istenmez (karar #45); e-posta servisi varsa doğrulama e-postası gider |
 | POST | `/api/v1/auth/login` | `{access_token, refresh_token, token_type, expires_in}` |
 | POST | `/api/v1/auth/refresh` | Refresh token tek kullanımlık; kullanılmış token tekrar gelirse bütün oturumlar kapanır |
 | POST | `/api/v1/auth/logout` | Refresh token iptali |
@@ -113,7 +113,19 @@ Starlette, 1 MB'ı aşan yüklemeleri varsayılan olarak geçici disk dosyasına
 - **Lokal geliştirmede `.env`'e `ENVIRONMENT=local` yazın.** Ortam açıkça `local`/`test` yazılmazsa ve `JWT_SECRET` verilmezse giriş/kayıt çalışmaz (repodaki geliştirme anahtarıyla token üretilmez); `/health` açık kalır. `ENVIRONMENT=production` iken `JWT_SECRET` verilmezse uygulama hiç açılmaz.
 - Production'da `.env`: `JWT_SECRET` ve `IP_HASH_SECRET` (ikisi de en az 32 karakter, farklı, rastgele).
 - Bilinen sınırlar: aynı refresh token'la eşzamanlı iki yenileme oturumları kapatır (istemci yenilemeyi tek seferde yapmalı); ayrıntı `app/services/auth.py` başında.
-- **E-posta:** Gerçek e-posta servisi henüz yok. İletiler bellekte tutulur (`OutboxEmailSender`, en fazla son 100 ileti; gitmez, staging'de doğrulama ve sıfırlama e-postası ulaşmaz); `ENVIRONMENT=local` iken doğrulama ve sıfırlama bağlantıları API loguna yazılır.
+- **E-posta (go-live #26):** `SMTP_HOST` verilirse doğrulama ve sıfırlama e-postaları SMTP ile gider (`SmtpEmailSender`). Sağlayıcıdan bağımsızdır; işlemsel e-posta servisinin SMTP bilgileri verilir:
+
+  | Değişken | Varsayılan | Not |
+  |---|---|---|
+  | `SMTP_HOST` | boş | Boşsa e-posta gönderilmez (aşağıya bakın) |
+  | `SMTP_PORT` | `587` | `SMTP_SECURITY=ssl` ise genelde `465` |
+  | `SMTP_SECURITY` | `starttls` | `starttls` veya `ssl`; şifrelenmemiş bağlantı yok |
+  | `SMTP_USERNAME`, `SMTP_PASSWORD` | boş | Sağlayıcının SMTP kullanıcısı ve anahtarı; ikisi de boşsa giriş yapılmaz |
+  | `SMTP_FROM` | boş | `SMTP_HOST` varsa zorunlu, ör. `Cv'ne Bakalım! <adres>`; sağlayıcıda doğrulanmış gönderen olmalı |
+  | `SMTP_TIMEOUT_S` | `10` | Saniye |
+
+  Gönderim istekten ayrı, iki iş parçacıklı küçük bir havuzda yapılır: yavaş sağlayıcı API'yi kilitlemez, "Şifremi unuttum" yanıt süresi hesabın varlığını belli etmez. Gönderim hatası isteği bozmaz; hata alıcı adresi olmadan loglanır, kullanıcı "Şifremi unuttum" ile yeni bağlantı isteyebilir (sıfırlama e-postayı da doğrulanmış sayar). Aynı adrese dakikada 1, saatte 5 iletiden fazlası gitmez. `SMTP_HOST` verilince `SMTP_FROM` geçerli bir adres olmalı, `SMTP_USERNAME` ile `SMTP_PASSWORD` birlikte verilmeli ve local/test dışında `FRONTEND_URL` `https://` ile başlamalı; yoksa uygulama açılmaz.
+  `SMTP_HOST` boşsa iletiler bellekte tutulur (`OutboxEmailSender`, en fazla son 100 ileti; e-posta gitmez). local/test dışında açılışta uyarı loglanır. `ENVIRONMENT=local` iken bağlantılar API loguna yazılır.
 
 ### Kalıcı test kullanıcısı
 

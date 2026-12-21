@@ -171,7 +171,7 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 | 23 Grafana panosu | Ataberk | Kısmen | `careerai.json` panosu yüklü (CPU, RAM, disk, kuyruk). Analiz süresi paneli analiz işçisi gelene kadar boş |
 | 24 Loglarda kişisel veri yok | Ataberk | Uygun (örneklem) | Son 72 saatin api ve worker-data loglarında e-posta biçiminde metin 0 satır |
 | 25 ★ Uçtan uca akış production'da | Burak | **Değil** | Production'da analiz işçisi yok. 12.12: işçi imajı `ai/Dockerfile` (#176) ve backend bağlantısı (`AiAnalyzer`, `backend/app/services/analyzer.py`) main'de; 08.12'de prova ortamında `worker-ai` ile uçtan uca analiz `done` (#51). Kalan: `infra/pc/compose.yml`'e `worker-ai` eklenip production'a alınması (T-057, Ataberk) |
-| 26 ★ Doğrulama/sıfırlama e-postaları | Anıl | Ölçülmedi | Anıl'ın ön kontrolündeki durum değişmedi |
+| 26 ★ Doğrulama/sıfırlama e-postaları | Anıl | Kabul edilen risk (karar #51, öneri) | v1.0'da e-posta gönderilmiyor: web (ve 0.9.2'den itibaren masaüstü) kayıt ekranı bunu söylüyor, şifre sıfırlama 503 "kullanılamıyor" diyor; mobil metni Burak'ta. SMTP desteği hazır (#315); açmak için sağlayıcı hesabı ve `infra/pc/compose.yml` satırları gerekir |
 | 27 Hata ekranları | Anıl | Uygun (yerel) | Anıl'ın ön kontrolü; production'da analiz hatası ekranları T-057 sonrası |
 | 28 Electron kurulumu | Anıl | Kısmen | Anıl'ın ön kontrolü: temiz Windows ve macOS eksik |
 | 29 Otomatik güncelleme | Anıl | Kısmen | Yayın deposu açıldı (`cvnebakalim-surumler`, public). 09.12: Windows'ta 0.9.0 → 0.9.1 doğrulandı (fark indirmesi, kapanışta kurulum, yeniden açılışta güncel; T-059). macOS'ta denenemedi (Mac erişimi yok; imzasız uygulamada güncelleme elle `.dmg` ile, `docs/kurulum/masaustu-kurulum.md`). v1.0.0 → v1.0.1 testi yapılmadı |
@@ -210,6 +210,16 @@ Sorumlusu Anıl olan maddelerde kuru çalıştırmadan sonra değişenler. Kutul
 | 29 Otomatik güncelleme | Kısmen | Karar #36 ile sürüm deposu (`cvnebakalim-surumler`) public; ilk yayın v1.0.0-rc ile, v1.0.0 → v1.0.1 testi ondan sonra |
 | 41, 42, 43 Play Store | İptal | Karar #46: mobil uygulama mağazaya çıkmıyor, bilgisayarda çalıştırılarak gösteriliyor |
 | 9, 10, 11, 12, 38 Production denemeleri | Kısmen (araç hazır, 15.12) | `backend/scripts/canli_dogrulama.py` production API'sinde iki test hesabıyla (`CANLI_A_*`, `CANLI_B_*` ortam değişkenleri) IDOR'u, kötü dosya setini (PDF olmayan, imzasız, bozuk, şifreli, 6 sayfa, 5 MB üstü), giriş sınırını (429 + Retry-After), güvenlik başlıklarını, CORS'u (`app://careerai`, `https://app.cvnebakalim.com`, izinsiz origin) ve veri dışa aktarımını dener; hesap silmez. Production API açılınca (T-057) çalıştırılıp bu satırlar güncellenecek. securityheaders.com ve hesap silmenin elle denemesi ayrıca |
+
+### Güncelleme (20.12.2026, Anıl)
+
+Hesap gerektirmeyen production denemeleri ve yerel test sonuçları. Kutular işaretlenmedi.
+
+| Madde | Durum | Kanıt / eksik |
+|---|---|---|
+| 47 Hata bildirme | Uygun | Web ve masaüstündeki "Hata bildir" bağlantısı GitHub Issues'a gidiyor (#286, `web/src/support.ts`); repo public olduğu için kullanıcılar sayfayı açabiliyor. Canlı yasal sayfalarda (`/aydinlatma/`, `/gizlilik/`, `/kullanim-kosullari/`, `/hesap-silme/`) `iletisim@` ve `kvkk@` geçmiyor (curl ile bakıldı) |
+| 12 CORS, güvenlik başlıkları | Kısmen | **API:** HSTS, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, CSP `default-src 'none'` var. CORS ön isteği: `https://app.cvnebakalim.com` ve `app://careerai` → 200 + izin başlığı, yabancı origin → 400. **Web (`app.cvnebakalim.com`):** HSTS, `X-Frame-Options`, `nosniff`, `Referrer-Policy` var, **CSP yok**. Engel olan satır içi tema betiği `web/public/tema.js` dosyasına taşındı; derlenmiş web aşağıdaki başlıkla yerelde denendi (giriş sayfası, tema, tasarım sayfası, API isteği): konsolda CSP ihlali yok; masaüstü duman testi OK. Kalan (Ataberk, `infra/pc/web/Dockerfile` nginx ayarı, iki `location` bloğuna da): `add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.cvnebakalim.com; form-action 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'" always;` |
+| 9, 10, 11, 38 | Kısmen | Yerel: backend testlerinin tamamı Docker'la çalıştı, 278 geçti, kapsama %98 (IDOR: `test_result_of_another_user_is_404`, `test_export_shows_only_my_data`; yükleme: `test_more_than_five_pages_is_rejected`, `test_request_over_limit_is_rejected_before_reading_body`; rate limit: `tests/test_rate_limit.py`, `test_rate_limit_counter_window_and_retry_after`; silme/dışa aktarma: `tests/auth/test_users.py`). Production denemesi hâlâ `canli_dogrulama.py` için iki test hesabı bekliyor |
 
 ## Hizmet seviyesi hedefleri (SLO)
 
