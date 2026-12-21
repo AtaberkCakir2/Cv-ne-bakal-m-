@@ -55,6 +55,17 @@ CATCH_UP_GRACE = timedelta(minutes=10)
 # Link kontrolü haftalık (pazar 07:00). PC o saatte kapalıysa kaçar; son kontrol bundan eskiyse açılışta yapılır.
 CHECK_EVERY = timedelta(days=7)
 
+# Analiz işçisi aynı Redis'i kullanır ve 10 dk (visibility_timeout) onaylanmayan mesajı kuyruğa geri koyar. Varsayılan
+# "unacked" anahtarı ortak olduğu için uzun bir işin arkasında bekleyen veri görevini de kaybolmuş sayıyordu:
+# 20.12.2026'da 14 dk'lık link kontrolü her turda kendini yeniden kuyruğa koydu. Veri işçisinin kaydı bu yüzden ayrı.
+# Süre, bekleyen görevin önündeki en uzun işten (SOFT_LIMIT_S + 600) uzun olmalı; yoksa işçi aynı şeyi kendine yapar.
+BROKER_OPTIONS = {
+    "unacked_key": "unacked.data",
+    "unacked_index_key": "unacked_index.data",
+    "unacked_mutex_key": "unacked_mutex.data",
+    "visibility_timeout": SOFT_LIMIT_S + 3600,
+}
+
 app = Celery("careerai-data", broker=get_settings().redis_url)
 app.conf.update(
     timezone="Europe/Istanbul",
@@ -64,6 +75,7 @@ app.conf.update(
     worker_prefetch_multiplier=1,
     task_ignore_result=True,  # sonuç scrape_runs'ta; Redis'te tutulmaz
     broker_connection_retry_on_startup=True,
+    broker_transport_options=BROKER_OPTIONS,
     beat_schedule={
         "gece-toplama": {
             "task": NIGHTLY_TASK,

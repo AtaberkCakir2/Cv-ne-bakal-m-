@@ -1,6 +1,6 @@
 # Cv'ne Bakalım! Gizlilik Politikası
 
-**Sürüm:** 2026-12 · **Son güncelleme:** 06.12.2026
+**Sürüm:** 2026-12 · **Son güncelleme:** 21.12.2026
 
 ## Kısaca
 
@@ -44,7 +44,7 @@ Hesabınız açık olduğu sürece. Hesabınızı veya bir analizi sildiğinizde
 
 ## Hesabınızı ve verilerinizi silme
 
-Uygulamada **Profil → Hesabını sil**. Ayrıntılar ve uygulamaya giremiyorsanız izleyeceğiniz adım: [Hesap silme](hesap-silme.md). Hesap bilgileri, analizler ve onay kayıtları hemen, işlem kayıtları 180 gün içinde, yedekler en geç 40 gün içinde silinir; süreler hesabın silindiği tarihten itibaren işler. Tablo halinde: [Aydınlatma Metni, bölüm 5](aydinlatma-metni.md#5-ne-kadar-süre-saklıyoruz).
+Uygulamada **Profil → Hesabını sil**. Ayrıntılar ve uygulamaya giremiyorsanız ne olacağı: [Hesap silme](hesap-silme.md). Hesap bilgileri, analizler ve onay kayıtları hemen, işlem kayıtları 180 gün içinde, yedekler en geç 40 gün içinde silinir; süreler hesabın silindiği tarihten itibaren işler. Tablo halinde: [Aydınlatma Metni, bölüm 5](aydinlatma-metni.md#5-ne-kadar-süre-saklıyoruz).
 
 ## Güvenlik
 
@@ -60,4 +60,4 @@ Veri sorumlusu: Ataberk Çakır, Burak Doğan ve Anıl Akyıl (Cv'ne Bakalım! p
 
 ## Değişiklikler
 
-Politika değişirse bu sayfada yeni sürüm yayımlanır; önemli değişiklikleri e-postayla veya uygulama içinde bildiririz.
+Politika değişirse bu sayfada yeni sürüm yayımlanır; önemli değişiklikleri uygulama içinde ve cvnebakalim.com'da duyururuz.
