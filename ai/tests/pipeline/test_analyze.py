@@ -249,7 +249,7 @@ def test_no_llm_when_budget_is_spent() -> None:
     assert out.stats["extraction_llm_error"] == "LLM_TIMEOUT"
     assert out.result["missing_skills"][0]["resources"]  # kurallı öneri yine var
     # Öneri LLM'i hata vermedi ama süre kalmadığı için sorulmadı: o da yedek.
-    assert out.stats["recommendation_llm_error"] is None
+    assert out.stats["recommendation_llm_error"] is None and out.stats["recommendation_llm_skipped"] is True
     assert out.result["model"]["prompt_version"] == "skill_extraction:v3-yedek,recommendation:v1-yedek"
 
 
@@ -426,6 +426,7 @@ def test_partial_llm_answers_are_used_and_reported() -> None:
     out, _, _ = run(ollama=PartialOllama())
     assert out.stats["extraction_llm_error"] is None and out.stats["extraction_llm_partial"] is True
     assert out.stats["recommendation_llm_error"] is None and out.stats["recommendation_llm_partial"] is True
+    assert out.stats["recommendation_llm_skipped"] is False  # soruldu, yanıt yarım kaldı
     present = {p["skill"]: p for p in out.result["present_skills"]}
     assert present["FastAPI"]["level"] == "beginner"  # 4 aylık staj (kılavuz), LLM'in "intermediate"ı değil
     docker = next(m for m in out.result["missing_skills"] if m["skill"] == "Docker")
