@@ -176,8 +176,6 @@ OWASP: Açık Dünya Çapında Uygulama Güvenliği Projesi (*Open Worldwide App
 
 PDF: Taşınabilir belge biçimi (*portable document format*)
 
-RAG: Geri getirme destekli üretim (*retrieval-augmented generation*)
-
 RFC: Yorum talebi (*request for comments*)
 
 SHA-256: 256 bitlik güvenli özet algoritması (*secure hash algorithm*)
@@ -188,9 +186,9 @@ SQL: Yapılandırılmış sorgu dili (*structured query language*)
 
 SSE: Sunucu gönderimli olaylar (*server-sent events*)
 
-TOML: Bir yapılandırma dosyası biçimi (*Tom's obvious, minimal language*)
+SUS: Sistem kullanılabilirlik ölçeği (*system usability scale*)
 
-TÜBİTAK: Türkiye Bilimsel ve Teknolojik Araştırma Kurumu
+TOML: Bir yapılandırma dosyası biçimi (*Tom's obvious, minimal language*)
 
 USB: Evrensel seri veri yolu (*universal serial bus*)
 
@@ -225,7 +223,8 @@ mobil uygulama geliştirilmiş, ancak yayımlanmamıştır (Bölüm 4.5).
 Yöntem olarak ilanlar kullanım koşullarına uygun kaynaklardan toplanmakta, normalize edilerek pozisyon bazlı talep
 istatistiklerine dönüştürülmekte, özgeçmişten çıkarılan yetkinlikler bu istatistiklerle karşılaştırılmaktadır. Başarı,
 gerçek kişilere ait veri kullanılmadan hazırlanan 50 sentetik özgeçmişle ölçülmüştür. Çalışma üç kişilik ekiple, her
-değişikliğin ekip incelemesinden ve otomatik denetimlerden geçirildiği bir süreçle yürütülmüştür. Bölüm 2'de ilgili
+değişikliğin değişiklik isteğiyle ve en az bir ekip üyesinin onayıyla ana dala alındığı, otomatik denetimlerin bu
+isteklerde çalıştırıldığı bir süreçle yürütülmüştür. Bölüm 2'de ilgili
 çalışmalar, Bölüm 3'te sistem tasarımı ve yöntem, Bölüm 4'te uygulama, Bölüm 5'te değerlendirme sonuçları ele alınmış,
 Bölüm 6'da sonuçlar, sınırlılıklar ve gelecek çalışmalar değerlendirilmiştir.
 
@@ -262,8 +261,8 @@ kariyer siteleri ve üniversite kariyer merkezleri ise daha çok ilan listeleme 
 
 Cv'ne Bakalım! bu uygulamalardan, yetkinlik açığını ilan verisindeki talep oranıyla göstermesi, uyum puanını
 açıklanabilir bir kuralla hesaplaması ve doğrudan doğrulanmış eğitim kaynağına yönlendirmesiyle ayrılmaktadır.
-Taksonomi ve özgeçmiş işleme Türkçe ve İngilizce için tasarlanmış; özgeçmiş dış bir servise gönderilmeden, kişisel
-verileri maskelenmiş olarak ekibin sunucusundaki yerel dil modeliyle işlenmektedir.
+Taksonomi ve özgeçmiş işleme Türkçe ve İngilizce için tasarlanmış; özgeçmiş dış bir yapay zekâ servisine gönderilmeden,
+kişisel verileri maskelenmiş olarak ekibin sunucusundaki yerel dil modeliyle işlenmektedir.
 
 # 3. SİSTEM TASARIMI VE YÖNTEM
 
@@ -274,16 +273,19 @@ analiz işçisi, yerel dil modeli sunucusu (Ollama), PostgreSQL ve pgvector veri
 toplayıcıdan oluşmaktadır. Yapay zekâ analizi işlemcide dakikalar sürebildiği için istek içinde değil, kuyruk işi
 olarak çalıştırılmakta, istemci ilerlemeyi yoklamaktadır. Yüklenen özgeçmiş, kalıcılığı kapatılmış ayrı bir Redis
 örneğinde yalnızca bellekte tutulmakta, analiz bittiğinde silinmekte (geçici bir hatada yeniden deneme için kısa süre
-daha tutulmakta) ve her durumda en geç bir saat içinde süresi dolarak silinmektedir; diske hiç yazılmamaktadır. Tüm
-servisler ekip bilgisayarında Docker Compose ile çalışmakta, dışarıya port açılmadan Cloudflare Tunnel üzerinden
-HTTPS ile erişilmektedir; izleme, log toplama ve şifreli yedekleme de aynı ortamda yer almaktadır [DOLDUR: canlı
+daha tutulmakta) ve her durumda en geç bir saat içinde süresi dolarak silinmektedir; diske hiç yazılmamaktadır. Uygulama
+servisleri (API, analiz işçisi, dil modeli sunucusu, veri tabanı, Redis ve veri toplayıcı) ekip bilgisayarında Docker
+Compose ile çalışmakta, dışarıya port açılmadan Cloudflare Tunnel üzerinden HTTPS ile erişilmektedir; izleme ve log
+toplama da aynı ortamda yer almaktadır. Veri tabanının şifreli yedekleri Backblaze B2'nin Avrupa Birliği'ndeki
+sunucularında, tanıtım sayfası ve yasal metinler Cloudflare Pages'te, masaüstü kurulum dosyaları ise ayrı bir GitHub
+sürüm deposunda tutulmaktadır [DOLDUR: canlı
 ortamın ayrıntıları Bölüm 4.6'da (Ataberk)]. Bileşenler Şekil 1'de, analiz akışı Şekil 2'de, kullanım durumları
 Şekil 3'te gösterilmiştir.
 
 Analiz akışında özgeçmiş yüklenmekte, PDF metni çıkarılmakta (taranmış belgede optik karakter tanıma), kişisel veriler
 maskelenmekte, yetkinlikler çıkarılmakta, taksonomi dışı adlar için vektör gösterimleri üretilmekte, ilan
 istatistikleriyle eşleştirme yapılmakta ve doğrulanmış kaynaklardan öneri oluşturulmaktadır. Sonuç veri tabanına
-yazılmakta; veri tabanında özgeçmişten yalnızca SHA-256 özeti ve çıkarılan yetkinlikler kalmaktadır.
+yazılmakta; veri tabanında özgeçmişten yalnızca SHA-256 özeti, sayfa sayısı ve çıkarılan yetkinlikler kalmaktadır.
 
 [Görsel: `docs/diagrams/component-deployment.md`]
 
@@ -327,8 +329,8 @@ PDF önce pdfplumber ile kelime ve koordinatlarıyla okunmakta, sayfadaki kelime
 bulunarak çok sütunlu tasarımlar okuma sırasına dizilmektedir. pdfplumber hata verirse veya çok az metin çıkarırsa
 PyMuPDF denenmektedir. Metin 200 karakterin altında kalırsa belge taranmış kabul edilmekte, sayfalar 300 DPI
 görüntüye çevrilerek Tesseract'a (Smith, 2007; Türkçe ve İngilizce dil paketleri) verilmektedir. Görüntüler de diske yazılmamakta,
-Tesseract'a standart girdiden aktarılmaktadır. Dosya en çok 5 MB ve 5 sayfa olabilir; şifreli, bozuk veya PDF olmayan
-dosyalar kullanıcıya anlaşılır bir hata koduyla reddedilmektedir. Sızma testinde bulunan kaynak tüketme saldırılarına
+Tesseract'a standart girdiden aktarılmaktadır. Dosya en çok 5 MB ve 5 sayfa olabilir; açılış şifreli, bozuk veya PDF
+olmayan dosyalar kullanıcıya anlaşılır bir hata koduyla reddedilmektedir. Sızma testinde bulunan kaynak tüketme saldırılarına
 karşı açılmış içerik boyutu ve metin uzunluğu ayrıca sınırlandırılmıştır (bkz. 5.5).
 
 ### 3.2.2. Kişisel Verilerin Maskelenmesi
@@ -805,7 +807,7 @@ testleri ve tip denetimiyle sınanmış, emülatörde veya cihazda uçtan uca de
 ## 4.7. Ekip İçi İş Bölümü
 
 Ekip üyelerinin sorumluluk alanları ve ilerlemeleri Tablo 4'te verilmiştir. İptal edilen görevler (mağaza yayınına
-bağlı mobil görevler, karar #46) sayıma katılmamıştır. Proje boyunca ana dala 281 değişiklik isteği
+bağlı mobil görevler, karar #46) sayıma katılmamıştır. Proje boyunca ana dala 289 değişiklik isteği
 birleştirilmiştir (21.12.2026; bağımlılık güncellemeleri dahil).
 
 **Tablo 4. Sorumluluk alanları ve ilerleme (21 Aralık 2026)**
@@ -931,17 +933,20 @@ analiz işçisinin her analizden sonra yazdığı, özgeçmiş metni içermeyen 
 dil modelinin tam, yarım veya zaman aşımıyla bittiği) hesaplanmaktadır. [DOLDUR: üretim bilgisayarında değişiklik
 sonrası p50 / p95 ve yarım yanıt oranı.]
 
-Eşzamanlı kullanımda belirleyici olan kuyrukta beklemedir. Akışlı yanıttan önce, 08.12.2026'da prova ortamında 20
-kullanıcıyla 30 dakika süren yük testinde API yanıt süresi p95 80,5 ms (hedef 300 ms) ve hata oranı %0 iken 11 analiz
+Eşzamanlı kullanımda belirleyici olan kuyrukta beklemedir. Akışlı yanıttan önce, 08.12.2026'da prova ortamında istek
+sınırları kapatılarak 20 kullanıcıyla 30 dakika süren yük testinde analiz uçları dışındaki API isteklerinin yanıt süresi
+p95 80,5 ms (hedef 300 ms) ve hata oranı %0 iken 11 analiz
 tamamlanmış, kuyrukta bekleme medyan 748, p95 1.461 saniye olmuştur. Bekleyen özgeçmişler bellekte tutulduğu için
-kuyruk 8 analizle sınırlıdır; testte 270 yükleme "kuyruk dolu, sonra tekrar deneyin" yanıtı almıştır. İşçi aynı anda tek analiz yürüttüğü için bekleme,
+kuyruk 8 analizle sınırlıdır; testte 270 yükleme, hata sayılmayan "kuyruk dolu, sonra tekrar deneyin" (503) yanıtını almıştır. İşçi aynı anda tek analiz yürüttüğü için bekleme,
 sıradaki analiz sayısı ve analiz süresiyle birlikte artmaktadır; 110 saniyelik bütçeyle yük testi tekrarlanmamıştır.
 
 Aynı özgeçmiş aynı pozisyon için tekrar yüklendiğinde analiz yeniden çalıştırılmamaktadır: aynı kullanıcının aynı
 özgeçmiş özeti (SHA-256) ve pozisyon için, güncel model ve istem sürümüyle üretilmiş ve ilan istatistikleri o tarihten
 sonra yenilenmemiş bir sonucu varsa, sonuç kuyruğa iş konmadan kopyalanmakta ve kullanıcı beklemeden sonuca
-ulaşmaktadır. Dil modelinin düştüğü adımlarda istem sürümüne "-yedek" eki yazıldığından, dil modeli olmadan üretilmiş
-bir sonuç tam sonuç yerine kopyalanmamaktadır. Önbellekten dönen sonuçlar yukarıdaki süre ölçümüne girmemektedir.
+ulaşmaktadır. Dil modelinin sonuç üretemediği adımlarda istem sürümüne "-yedek" eki yazılmaktadır. Güncel sürüm son tamamlanan
+analizin sürümü olarak alındığından, son analiz tam yanıtla üretildiğinde dil modeli olmadan üretilmiş sonuçlar
+kopyalanmamakta; ancak son analiz de yedek yoldan üretilmişse yedek sonuçlar ilan istatistikleri yenilenene kadar
+kopyalanabilmektedir. Yedek sonuçların önbellekten tamamen ayrılması sonraki sürüme bırakılmıştır. Önbellekten dönen sonuçlar yukarıdaki süre ölçümüne girmemektedir.
 
 ## 5.5. Güvenlik
 
@@ -952,7 +957,8 @@ kelime yığını içeren tek bir sayfa ise 25 saniye ve 580 MB tüketmekteydi. 
 içinde reddedilir hale getirilmiştir. Ayrıca bağlam penceresini aşan uzun metinlerde dil modeli sunucusunun sistem
 talimatını sessizce kestiği, bunun da prompt injection korumasını zayıflattığı görülmüş; dil modeline giden metin
 16.000 karakterle (ölçülen 5.664 token) sınırlandırılmıştır. Başkasının analizine erişim ve belirteç manipülasyonu
-arka uç testleriyle doğrulanmaktadır. [DOLDUR: OWASP ZAP baseline sonucu.]
+yerel arka uç testleriyle doğrulanmakta; üretimde test hesabı açılmadığı için canlı ortamda ayrıca denenmemiştir
+(Bölüm 4.3). [DOLDUR: OWASP ZAP baseline sonucu.]
 
 # 6. SONUÇ VE GELECEK ÇALIŞMALAR
 
@@ -975,7 +981,7 @@ taksonomi doğrulamasıyla birleştirildiğinde, 50 sentetik özgeçmişte yetki
 üzerinde ölçülmüştür; Türkçe (0,94) ve İngilizce (0,92) özgeçmişler arasında belirgin fark yoktur. Kişisel veriler dil
 modeline gitmeden maskelenmiş, değerlendirme setinde maskelemeden sonra açıkta kalan ad ve iletişim bilgisi
 bulunmamıştır. Öneri bağlantıları yalnızca doğrulanmış kaynak havuzundan alındığı için uydurma bağlantı üretilmemiştir.
-Böylece kişisel veriyi dışarı göndermeden ve dış bir yapay zekâ servisine bağlı kalmadan özgeçmiş analizi
+Böylece özgeçmişi dış bir yapay zekâ servisine göndermeden ve böyle bir servise bağlı kalmadan özgeçmiş analizi
 yapılabildiği gösterilmiştir. Seviye tahmininin dil modelinden alınması yetersiz kalmış (%36); süre ve yerin kodla
 hesaplanmasıyla %72'ye, sonraki yazım kurallarıyla %74'e, kısa staj ve kulüp kurallarıyla %88–89'a çıkmıştır. Bu, dil modelinin metinden çıkarım yapmakta güçlü, sayısal kurala uymakta ise zayıf
 olduğunu ve böyle adımların kodla yapılmasının daha güvenilir olduğunu göstermektedir.
@@ -993,7 +999,11 @@ cümle içinde anlatılan dolaylı yetkinlikler kaçabilir; taksonomide olmayan 
 farklı ad, ör. Room, SHAP, Trivy) uyum puanına katkı vermemektedir; çok sütunlu belgelerde ve kötü kaliteli taramalarda doğruluk
 düşüktür. Analizler sırayla yürütüldüğü için eşzamanlı kullanımda bekleme uzamaktadır (Bölüm 5.4). v1.0 sürümünde
 e-posta gönderilmediğinden (karar #51) e-posta adresinin sahipliği doğrulanmamakta, şifresini unutan kullanıcı hesabına
-yeniden erişememektedir; bu, bilinçli olarak kabul edilmiş bir risktir. Uyum puanı
+yeniden erişememektedir; bu, bilinçli olarak kabul edilmiş bir risktir. Masaüstü kurulum dosyaları imzasızdır ve
+macOS'ta otomatik güncelleme yoktur; macOS kurulumu ve ekran okuyucuyla kullanım denenmemiş, güvenlik denetimleri
+üretimde test hesabı açılmadığı için yalnızca yerel testlerle yapılmıştır. Yasal metinler hukukçu tarafından
+incelenmemiş, uygulama trafiğinin yurt dışındaki Cloudflare sunucularından geçmesi kabul edilen bir risk olarak
+bırakılmıştır (Bölüm 3.4, 4.3, 4.4). Uyum puanı
 bir pozisyonun ilanlarında en sık istenen yetkinliklere sahip olma derecesini göstermekte, işe uygunluğu veya işe
 alınma olasılığını ölçmemektedir; bu durum kullanıcıya sonuç ekranında açıkça belirtilmektedir.
 
@@ -1005,8 +1015,8 @@ alınma olasılığını ölçmemektedir; bu durum kullanıcıya sonuç ekranın
 
 • Gerçek kullanıcılarla kullanılabilirlik testi ve toplanan geri bildirimlerle prompt ve eşiklerin ayarlanması.
 
-• E-posta adresinin doğrulanması ve şifre sıfırlama: arka uçta desteği hazırdır, bir e-posta servisinin
-bağlanması yeterlidir (karar #51).
+• E-posta adresinin doğrulanması ve şifre sıfırlama: arka uç ve web arayüzünde desteği hazırdır; bir e-posta
+servisinin bağlanması ve aydınlatma metninin bu servisi içerecek biçimde güncellenmesi yeterlidir (karar #51).
 
 • Eşzamanlı kullanımda kuyruk bekleme süresinin kısaltılması; bugünkü donanımda işçi sayısını artırmak dil
 modelini yavaşlattığından bu, daha güçlü bir grafik işlemci gerektirmektedir.
