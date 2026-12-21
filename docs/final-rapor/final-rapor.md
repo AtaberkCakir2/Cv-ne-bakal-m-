@@ -24,7 +24,7 @@ Anıl AKYIL
 BİTİRME PROJESİ
 
 İSTANBUL
-Ocak 2027
+Aralık 2026
 
 ---
 
@@ -45,7 +45,7 @@ Bitirme Projesi
 Danışman: Prof. Dr. Yaşar HOŞCAN
 
 İstanbul
-Ocak 2027
+Aralık 2026
 
 <!-- Öğrenci numaraları repoya yazılmaz (kişisel veri, CLAUDE.md kural 4); ara rapordaki gibi teslim kopyasında
 doldurulur. -->
@@ -61,7 +61,7 @@ Ataberk ÇAKIR, Burak DOĞAN, Anıl AKYIL
 
 Yapay Zekâ Destekli Kariyer ve Eğitim Yönlendirme Sistemi
 
-Bitirme Projesi, İstanbul, 2027
+Bitirme Projesi, İstanbul, 2026
 
 Yazılım sektöründe işverenlerin aradığı teknolojiler hızla değişmekte, öğrenciler ise hangi yetkinliğe öncelik
 vermeleri gerektiğini nesnel verilere dayanarak belirlemekte zorlanmaktadır. Bu projede geliştirilen Cv'ne Bakalım!,
@@ -87,7 +87,7 @@ Ataberk ÇAKIR, Burak DOĞAN, Anıl AKYIL
 
 AI-Assisted Career and Education Guidance System
 
-Graduation Project, Istanbul, 2027
+Graduation Project, Istanbul, 2026
 
 In the software industry, the technologies employers require change quickly, and students find it difficult to decide
 on objective grounds which skills to prioritize. Cv'ne Bakalım!, developed in this project, compares a student's
@@ -670,7 +670,8 @@ olduğunu ve böyle adımların kodla yapılmasının daha güvenilir olduğunu 
 ## 6.2. Sınırlılıklar
 
 Sistemin bilinen sınırlılıkları ve yanlılık riskleri model kartında (`docs/model-card.md`) ayrıntılı olarak
-verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır; taksonomi ve
+verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır; sistem dış
+kullanıcılarla denenmemiş, kullanılabilirliği (ör. SUS anketiyle) ölçülmemiştir (karar #53); taksonomi ve
 kurallar aynı setteki hatalara bakılarak iyileştirildiği için ölçülen F1 iyimserdir; ilanlar
 uzaktan çalışma sitelerinden ve İngilizcedir, yerel iş piyasasını eksik temsil edebilir; seviye tahmini yaklaşıktır (%88);
 cümle içinde anlatılan dolaylı yetkinlikler kaçabilir; taksonomide olmayan yetkinlikler (değerlendirme setinde 60
@@ -687,7 +688,7 @@ alınma olasılığını ölçmemektedir; bu durum kullanıcıya sonuç ekranın
 
 • Türkiye'deki iş ilanı kaynaklarıyla izinli veri paylaşımı ve yerel talep istatistikleri.
 
-• Kullanıcı geri bildirimleriyle prompt ve eşiklerin düzenli ayarlanması (T-086).
+• Gerçek kullanıcılarla kullanılabilirlik testi ve toplanan geri bildirimlerle prompt ve eşiklerin ayarlanması.
 
 • E-posta adresinin doğrulanması ve şifre sıfırlama: arka uçta desteği hazırdır, bir e-posta servisinin
 bağlanması yeterlidir (karar #51).
