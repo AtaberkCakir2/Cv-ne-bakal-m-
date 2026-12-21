@@ -2,3 +2,16 @@
 # 21.11.2026: restic 0.20.0 ile istisna kalmadı (yüksek/kritik açık 0); 0.19.1'in 21 Go kütüphanesi istisnası silindi.
 # Yeni istisna gerekirse: CVE kimliği + "exp:YYYY-AA-GG" (süre dolunca tarama yeniden kırmızı olur) ve gerekçe yorumu.
 # exp tarihi geçince: restic yeni sürüm çıkarmış mı bakın, Dockerfile'daki sürümü yükseltin, kalanları gözden geçirin.
+
+# 22.12.2026 (go-live #8): 21.12.2026 zamanlanmış taramasında /usr/bin/restic'te 5 CVE için 6 yüksek bulgu
+# (CVE-2026-97044 hem stdlib'de hem x/net'te). Hepsi restic 0.20.0 ikilisinin derlendiği Go 1.27.4 standart
+# kütüphanesinde ve golang.org/x/net v0.62.0'da (düzeltme: Go 1.27.5, x/net 0.64.0); restic'in daha yeni sürümü yok
+# (0.20.0, 19.11.2026). Yedek konteyneri sadece Backblaze B2'ye HTTPS ile bağlanan bir istemci: port açmıyor, HTTP
+# sunucusu çalıştırmıyor, proxy kullanmıyor; dışarıdan gelen bir istek yok. İstemci tarafındaki bir açık ancak TLS ile
+# doğrulanmış B2 yanıtıyla tetiklenebilir. Kalıcı çözüm: restic'i çok aşamalı derlemeyle yeni Go'yla derlemek.
+# restic yeni sürüm çıkarınca Dockerfile yükseltilip bu satırlar silinir.
+CVE-2026-97044 exp:2027-01-31
+CVE-2026-97048 exp:2027-01-31
+CVE-2026-97049 exp:2027-01-31
+CVE-2026-97050 exp:2027-01-31
+CVE-2026-97053 exp:2027-01-31
