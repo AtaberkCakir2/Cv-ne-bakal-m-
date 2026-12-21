@@ -278,8 +278,8 @@ servisleri (API, analiz işçisi, dil modeli sunucusu, veri tabanı, Redis ve ve
 Compose ile çalışmakta, dışarıya port açılmadan Cloudflare Tunnel üzerinden HTTPS ile erişilmektedir; izleme ve log
 toplama da aynı ortamda yer almaktadır. Veri tabanının şifreli yedekleri Backblaze B2'nin Avrupa Birliği'ndeki
 sunucularında, tanıtım sayfası ve yasal metinler Cloudflare Pages'te, masaüstü kurulum dosyaları ise ayrı bir GitHub
-sürüm deposunda tutulmaktadır [DOLDUR: canlı
-ortamın ayrıntıları Bölüm 4.6'da (Ataberk)]. Bileşenler Şekil 1'de, analiz akışı Şekil 2'de, kullanım durumları
+sürüm deposunda tutulmaktadır; canlı
+ortamın ayrıntıları Bölüm 4.6'dadır. Bileşenler Şekil 1'de, analiz akışı Şekil 2'de, kullanım durumları
 Şekil 3'te gösterilmiştir.
 
 Analiz akışında özgeçmiş yüklenmekte, PDF metni çıkarılmakta (taranmış belgede optik karakter tanıma), kişisel veriler
@@ -412,8 +412,8 @@ yetkinlik başına bir kaynak seçmekte, kalan kaynaklar Türkçe, başlangıç 
 
 Tüm dil modeli çağrıları sunucudaki Ollama üzerinden yerel olarak yapılmakta, dış yapay zekâ servisi
 kullanılmamaktadır. Model ara raporda verilen ön kıyas sonucunda seçilmiştir (Llama 3.1 8B Instruct, 4 bit nicemleme).
-Tekrarlanabilirlik için sıcaklık 0,1 ve sabit tohum değeri kullanılmaktadır. Performans için model 30 dakika bellekte
-tutulmakta, iki çağrıda bağlam penceresi aynı (8.192 token) tutularak modelin yeniden yüklenmesi önlenmekte ve çıktı
+Tekrarlanabilirlik için sıcaklık 0,1 ve sabit tohum değeri kullanılmaktadır. Performans için model bellekte tutulmakta
+(varsayılan 30 dakika, üretimde sürekli), iki çağrıda bağlam penceresi aynı (8.192 token) tutularak modelin yeniden yüklenmesi önlenmekte ve çıktı
 uzunluğu sınırlanmaktadır. Modelin yanıtı parça parça (akış olarak) okunmakta; süre dolduğunda bağlantı kapatılarak
 modelin üretimi durdurulmakta ve o ana kadar tamamlanmış öğeler kullanılmaktadır (bkz. 5.4).
 
@@ -526,7 +526,59 @@ kullanılmamakta, özgeçmiş analizi yerel olarak çalışan açık kaynak bir 
 
 ## 4.1. Veri Toplama ve İşleme
 
-[DOLDUR: Ataberk]
+<!-- 22.12.2026 (Anıl): bölüm repodaki belgelerden yazıldı; Ataberk'in kontrolü bekleniyor. -->
+Veri kaynaklarının robots.txt dosyaları ve kullanım koşulları proje başında incelenmiştir. Öncelik resmî API'lere, açık
+veri setlerine ve otomatik erişime izin veren sitelere verilmiş; otomatik erişimi yasaklayan sitelerden veri alınmamış,
+bot korumalarını aşma girişiminde bulunulmamıştır. İncelemede Türk iş ilanı sitelerinin hiçbirinin yazılı izin olmadan
+kullanılamayacağı görülmüştür. Üretim ortamında her gece altı kaynağın resmî API'sinden ilan toplanmaktadır: Hacker
+News (aylık iş ilanı başlıkları), Himalayas, Remote OK, Remotive, Jobicy ve Arbeitnow. Her kaynağın istediği atıf
+(kaynak adı ve kaynağın sitesine bağlantı) arayüzde gösterilmektedir. EMSCAD açık veri seti (Vidros vd., 2017) yedek olarak
+tutulmakta, gece akışında kullanılmamaktadır. Toplayıcı kimliğini belirten tek bir kullanıcı aracısı kullanmakta,
+istekler arasında 3–5 saniye rastgele beklemekte (kaynağın kendi alt sınırı daha büyükse onu uygulamakta), 429 ve
+sunucu hatalarında 5, 10, 20 ve 40 saniyelik üstel geri çekilmeyle en çok dört kez tekrar denemektedir.
+<!-- kaynak: scraper/kaynak-uygunluk.md; scraper/collector/nightly.py (NIGHTLY_SOURCES); scraper/README.md "İlan havuzu",
+"Gece toplaması"; docs/go-live.md #40;
+docs/kararlar.md #8, #25, #34 -->
+
+Ham ilanlar ortak bir normalizasyon hattından geçmektedir. HTML temizlenmekte, dil (Türkçe veya İngilizce) tespit
+edilmekte, ilan metnindeki e-posta, telefon, kişisel profil bağlantısı ve işe alımcı adı gibi kişisel veriler
+maskelenmektedir. Pozisyon yalnızca ilan başlığından atanmakta, "Software Engineer" gibi genel başlıklar boş
+bırakılmaktadır; yetkinliklerden pozisyon tahmin edilseydi o pozisyonun talep oranları yapay olarak yükselirdi.
+Yetkinlikler özgeçmiş tarafıyla aynı eşleyiciyle ve en uzun eşleşme kuralıyla etiketlenmekte ("Ruby on Rails" Ruby
+sayılmamakta), "tercih sebebi" bölümlerindekiler tercih edilen olarak işaretlenmektedir. İki ayrı eşleyiciden ortak
+eşleyiciye geçildiğinde gerçek veride 248 hatalı bağ silinmiştir. Birebir aynı metinler içerik özetiyle, aynı şirket ve
+pozisyondaki benzer ilanlar Jaccard benzerliğiyle (eşik 0,9; Broder, 1997) ayıklanmaktadır.
+<!-- kaynak: scraper/README.md "Normalizasyon / ETL"; docs/kararlar.md #28; docs/gorevler/ataberk.md T-033 -->
+
+Her pozisyon ve yetkinlik çifti için talep oranı, son altı ayın aktif ve pozisyonu belli ilanlarından hesaplanmaktadır:
+yetkinliği isteyen ilan sayısının pozisyondaki toplam ilana oranı. 50'den az ilanla hesaplanan pozisyonlar kullanıcıya
+düşük güven uyarısıyla gösterilmektedir. İstatistik, okumayı kesmeden yenilenebilen bir
+somutlaştırılmış görünümde tutulmaktadır. Toplama, normalizasyon ve istatistik yenileme her gece saat 03.00'te Celery
+zamanlayıcısıyla zincir olarak çalışmaktadır. Bilgisayar o saatte kapalıysa kaçan toplama açılışta telafi edilmekte;
+son 03.00'ten sonra toplama yapıldıysa yenisi başlatılmamakta, iki toplamanın aynı anda çalışmasını ise bir kilit
+önlemektedir.
+<!-- kaynak: docs/veritabani.md "role_skill_stats"; scraper/README.md "Gece toplaması"; scraper/collector/tasks.py;
+docs/kararlar.md #23, #39 -->
+
+Yetkinlik taksonomisi ESCO sınıflandırması (Avrupa Komisyonu, t.y.) ve elle derlenen teknoloji listesinden
+oluşturulmuştur. Taksonomide sekiz kategoride 395 yetkinlik, Türkçe ve İngilizce eş anlamlılar ve 12 pozisyon bulunmakta;
+61 yetkinlik ESCO kavramına bağlıdır. Adı sıradan bir kelime olan teknolojiler (Go, Swift, Unity) yalnızca yazıldığı
+biçimiyle eşleşmektedir. 20 Aralık 2026'daki güncellemede en az bir pozisyonun ilanlarının yaklaşık %5'inde istenen 21
+yetkinlik eklenmiş, "ui" ve "monitoring" gibi yanlış eşleşmeye yol açan yazımlar çıkarılmıştır; örneğin "ui"
+çıkarıldığında arayüz tasarımı yetkinliğinin frontend ilanlarındaki talep oranı %63'ten %21'e düşmüştür. Eğitim kaynağı
+havuzu YouTube Data API v3 ve elle derlenen bağlantılardan oluşmakta; her kaynak için dil, seviye, süre ve ücretsiz olup
+olmadığı tutulmakta, bağlantılar haftalık olarak denetlenmekte ve ölü bağlantı pasife alınmaktadır.
+<!-- kaynak: scraper/taxonomy/README.md (395 yetkinlik, 61 ESCO, "20.12.2026 düzeltmesi"); docs/gorevler/ataberk.md T-046;
+scraper/kaynak-uygunluk.md "YouTube Data API v3" -->
+
+Üretim veri tabanında 24 Kasım 2026'da 3.105 aktif ilan ve 1.695 canlı eğitim kaynağı bulunmaktaydı; 20 Aralık 2026'da
+aktif ve pozisyonu belli ilan sayısı 3.876'dır. Gece toplaması, bilgisayarın açık olduğu 18–24 Kasım 2026 arasındaki
+altı günde 42 çalışmada hatasız tamamlanmış, bilgisayarın kapalı kaldığı geceler açılışta telafi edilmiştir. Bağlantı
+denetiminde ölü bağlantı oranı %0,24'tür (24 Kasım 2026; hedef < %2). İlanların neredeyse tamamı İngilizcedir ve uzaktan
+çalışma ilanı ağırlıklıdır; oyun geliştirici gibi bazı pozisyonlarda ilan sayısı düşük güven eşiğinin çok altındadır (20 Aralık
+2026'da dokuz ilan).
+<!-- kaynak: docs/go-live.md #16, #34, #35 (kuru çalıştırma 24.11.2026); scraper/taxonomy/README.md "20.12.2026 düzeltmesi";
+docs/model-card.md "Yanlılık riskleri" -->
 
 ## 4.2. Yapay Zekâ Modülleri
 
@@ -804,7 +856,65 @@ testleri ve tip denetimiyle sınanmış, emülatörde veya cihazda uçtan uca de
 
 ## 4.6. Canlı Ortam ve Altyapı
 
-[DOLDUR: Ataberk]
+<!-- 22.12.2026 (Anıl): bölüm repodaki belgelerden yazıldı; Ataberk'in kontrolü bekleniyor. -->
+Fizibilite raporunda sistemin kiralık bir sanal sunucuda çalışması planlanmıştı. 6 Kasım 2026'da sunucu
+kiralanmamasına, sistemin bir ekip üyesinin bilgisayarında (i7-9750H, 32 GB bellek, GTX 1650 4 GB grafik işlemci,
+Windows 10 Pro) Docker Compose ile çalıştırılmasına karar verilmiştir (karar #30). Gerekçe, projenin amacının çalışan
+sistemi göstermek olması ve kira bedelinin bu kullanım için gereksiz bulunmasıdır. Üretim ortamının Compose tanımı 18
+servisten oluşmaktadır: tünel istemcisi, API, web sunucusu,
+yapay zekâ işçisi, veri işçisi, PostgreSQL, iş kuyruğu Redis'i, yalnızca bellekte çalışan ve özgeçmiş baytlarını tutan
+ikinci bir Redis, yedekleme ve Ollama; izleme için Prometheus, Grafana, Loki, Alloy ve dört dışa aktarıcı. Her serviste
+bellek sınırı ve yeniden başlatma politikası tanımlıdır; bellek sınırlarının toplamı yaklaşık 18,5 GB'tır ve Docker'a ayrılan 20 GB'ın altında kalmaktadır.
+<!-- kaynak: docs/kararlar.md #30; docs/mimari.md "Teknoloji kararları"; infra/pc/compose.yml (mem_limit toplamı 18.944 MiB) -->
+
+Bilgisayar alan adına Cloudflare Tunnel ile bağlanmaktadır; hiçbir servis bilgisayarın ağına port açmamakta, Grafana
+yalnızca yerel adreste dinlemektedir. Web uygulaması app.cvnebakalim.com, API api.cvnebakalim.com adresinden
+sunulmakta; tanıtım ve yasal sayfalar ise bilgisayar kapalıyken de açık kalması için
+Cloudflare Pages'te cvnebakalim.com adresinde durmaktadır. TLS sertifikası Cloudflare tarafından verilmekte, HTTP
+istekleri HTTPS'e yönlendirilmekte, en düşük TLS sürümü 1.2'dir; SSL Labs testinde api.cvnebakalim.com'un dört IP
+adresinin hepsi A+ almıştır (27 Kasım 2026). Aynı ağdaki başka bir cihazdan yapılan port taramasında açık port bulunmamıştır (5 Aralık 2026). Yönetim
+paneli ayrıca Cloudflare Access ile korunmaktadır.
+<!-- kaynak: infra/pc/deploy.md §3; docs/kararlar.md #42; docs/go-live.md #2, #3, #14, #52 -->
+
+Ana dala yapılan her birleştirmede, sürekli entegrasyon yeşil olunca API, web, veri işçisi ve yapay zekâ işçisi imajları
+üretilip GitHub Container Registry'ye gönderilmektedir. Üretim ortamı bilgisayarda bir sürüm etiketiyle dağıtım
+betiği çalıştırılarak güncellenmektedir: betik imajları çekmekte, veri tabanının dökümünü almakta, veri tabanı geçişlerini uygulamakta, en az yetkili uygulama ve
+izleme rollerinin yetkilerini yenilemekte ve servisleri yeniden başlatmaktadır. Provalar aynı bilgisayarda geçici bir
+Compose projesinde yapılmaktadır. Üretim dökümüyle yapılan provalarda yeni sürüme geçiş ve veri bozulmasından sonra
+önceki imaja ve dökümden yüklemeye dönüş 146 saniyede (21 Kasım 2026), yapay zekâ işçili sürüme dağıtım 116, önceki
+sürüme dönüş (servis listesi değiştiği için önce eski sürümün dağıtım betiğine geçilerek) 59 saniyede tamamlanmıştır
+(8 Aralık 2026); hedef 15 dakikadır.
+<!-- kaynak: .github/workflows/deploy.yml; infra/pc/deploy.md §4, §5; docs/runbook/operasyon.md 2. bölüm;
+docs/go-live.md #49; docs/gorevler/ataberk.md T-091 -->
+
+İzleme bilgisayarın içinde yapılmaktadır. Prometheus sistem, Redis ve PostgreSQL ölçümlerini ve sağlık problarını,
+Loki ve Alloy ise logları toplamakta; Grafana panosunda işlemci, bellek, disk, kuyruk derinliği ve analiz süresi panelleri
+bulunmaktadır.
+Ana dalda 13 uyarı kuralı tanımlıdır; bildirim gönderilmemekte, tetiklenen uyarılar panonun en üstünde görünmektedir
+(karar #32). Dış prob API adresini alan adı üzerinden yoklamaktadır: 27 Kasım 2026'daki denemede tünel bilerek
+durdurulduğunda dış prob bir dakika içinde düşmüş, uyarı beş dakika sonra tetiklenmiş, tünel açıldıktan 55 saniye sonra
+kapanmıştır.
+<!-- kaynak: infra/monitoring/prometheus/alerts.yml; docs/kararlar.md #32; docs/go-live.md #21, #23 -->
+
+Veri tabanı her gün saat 02.00'de yedeklenmektedir: döküm diske yazılmadan restic ile şifrelenerek Backblaze B2'nin
+Avrupa Birliği'ndeki sunucusuna gönderilmekte, son yedi günlük ve dört haftalık yedek tutulmaktadır. Bilgisayar o saatte
+kapalıysa kaçan yedek açılışta alınmakta, haftada bir depodaki verinin %10'u okunup doğrulanmaktadır. Üretim
+bilgisayarında yedekten geri yükleme denemesi 12 saniyede tamamlanmış, karşılaştırılan 11 tablonun satır sayıları eşleşmiştir; başka bir
+bilgisayara geri yükleme tatbikatı yapılmamış, prosedür felaket kurtarma belgesinde yazılı bırakılmıştır (karar #37;
+hedefler: kurtarma süresi 4 saatten, veri kaybı 24 saatten az). Her pazartesi çalışan güvenlik taramasında sır taraması
+(gitleaks, tüm geçmiş), bağımlılık açıkları (pip-audit, npm audit) ve imaj taraması (Trivy) yapılmaktadır. 21 Aralık
+2026 taramasında yedek imajındaki restic 0.20.0 ikilisinde, derlendiği Go sürümünden gelen altı yüksek seviyeli bulgu
+çıkmıştır; restic'in daha yeni sürümü olmadığı ve yedek konteyneri yalnızca dışarıya bağlanan bir istemci olduğu için
+bu bulgular gerekçesiyle süreli istisnaya alınmıştır.
+<!-- 22.12.2026: istisna infra/backup/.trivyignore PR'ında (anil/trivy-restic); birleşmezse son cümle düzeltilmeli. -->
+<!-- kaynak: infra/backup/README.md; infra/backup/backup.sh; docs/runbook/felaket-kurtarma.md; docs/go-live.md #7, #8,
+#19, #20; .github/workflows/security.yml -->
+
+Bu düzenin bedeli, sistemin yalnızca bilgisayar açıkken erişilebilir olmasıdır: bilgisayar kapalıyken API ve web
+uygulaması 530 hatası dönmekte, tanıtım ve yasal sayfalar açık kalmaktadır. 28 Aralık 2026'dan sonra sistem bilgisayar
+açık olduğu sürece çalışmakta, düzenli izleme ve hizmet seviyesi taahhüdü bulunmamaktadır (karar #52). [DOLDUR: v1.0.0
+sürümünün üretime alındığı tarih ve sürüm etiketi (Ataberk, T-094).]
+<!-- kaynak: docs/kararlar.md #52 (#339 ile); docs/go-live.md #21, #52 "Güncelleme (06.12.2026)" -->
 
 ## 4.7. Ekip İçi İş Bölümü
 
@@ -971,7 +1081,12 @@ doğrulanmış kaynaklara yönlendiren bir sistem geliştirmektir. Bu amaçla il
 kaynaklardan toplanmış, iki dilli bir taksonomiyle etiketlenmiş ve pozisyon bazlı talep istatistiklerine
 dönüştürülmüş; özgeçmiş tarafında metin çıkarma, kişisel veri maskeleme, yetkinlik çıkarımı, eşleştirme ve kaynak
 önerisinden oluşan bir analiz hattı kurulmuş; sistem web ve masaüstü istemcileriyle kullanıma sunulmuştur.
-[DOLDUR: veri ve canlı ortam sonuçları (Ataberk).]
+Gece toplaması altı kaynaktan çalışmakta, bilgisayarın açık
+olduğu altı günde 42 çalışmanın tamamı hatasız bitmiştir; üretimde 3.876 aktif ve pozisyonu belli ilan (20 Aralık 2026)
+ve 1.695 canlı eğitim kaynağı (24 Kasım 2026) bulunmakta, ölü bağlantı oranı %0,24'tür. Sistem sunucu kiralanmadan ekip
+bilgisayarında, dışarıya port açılmadan HTTPS ile çalışmakta; veri tabanı her gün şifreli olarak bilgisayar dışına
+yedeklenmekte, önceki sürüme dönüş provalarda 59–146 saniyede tamamlanmıştır (Bölüm 4.1, 4.6).
+<!-- 22.12.2026 (Anıl): Bölüm 4.1 ve 4.6'daki sayılardan; Ataberk'in kontrolü bekleniyor. -->
 
 Arka uçta yüklenen özgeçmiş diske veya veri tabanına yazılmadan yalnızca bellekte işlenmekte, hesap ve analiz silme
 istekleri anında ve kalıcı olarak yerine getirilmektedir. Arka uçtaki 301 otomatik testin tamamı geçmiş, kod kapsamı
@@ -1049,7 +1164,13 @@ işçi tarafı hazırlanmış, gereken veri tabanı değişikliği bu sürüme y
 • Masaüstü kurulum dosyalarının Windows ve macOS'ta kod imzalamayla dağıtılması: SmartScreen ve Gatekeeper
 uyarılarını kaldırır, macOS'ta da otomatik güncellemeyi mümkün kılar (Bölüm 4.4).
 
-• [DOLDUR: mobil, veri toplama ve altyapı (Burak, Ataberk).]
+• Sistemin ekip bilgisayarı yerine sürekli açık bir sunucuda çalıştırılması: bugün bilgisayar kapalıyken API ve web
+uygulamasına erişilememektedir (Bölüm 4.6).
+
+• Mobil uygulamanın Google Play'de yayımlanması ve iOS sürümü (v1.0'da mağaza kayıtları kapsamdan çıkarılmıştır, karar
+#46); web ve masaüstündeki hata bildirme bağlantısının mobil uygulamaya da eklenmesi.
+<!-- 22.12.2026 (Anıl): docs/surum/v1.1-adaylari.md madde 1, 8, 11, 12; Burak ve Ataberk'in kontrolü bekleniyor. -->
+
 <!-- kaynak: docs/surum/v1.1-adaylari.md madde 2, 4, 7, 9, 10, 16 (#345); docs/surum/v1.0.0.md "Bilinen sınırlamalar"
 (sonuç önbelleği); #297 (işçi tarafı, migration yetişmedi); docs/kurulum/masaustu-kurulum.md -->
 
