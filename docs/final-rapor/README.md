@@ -24,5 +24,5 @@
   yetkinliği dahil: 395 yetkinlik, gold'da taksonomi dışı 60 ad), #337'nin
   gold düzeltmeleriyle puanlandı (828 yetkinlik); öneri alakalılığı puanlaması bitince 5.3 güncellenir.
   Production süresi (5.4, özet) `ai/eval/scripts/log_ozeti.py` çıktısından doldurulur.
-- Tablo 2 (iş bölümü) görev dosyalarındaki durum ve efor satırlarından sayıldı (İptal hariç); teslimden önce tekrar
+- Tablo 4 (iş bölümü) görev dosyalarındaki durum ve efor satırlarından sayıldı (İptal hariç); teslimden önce tekrar
   sayılır; birleştirilen değişiklik sayısı GitHub'da `is:pr is:merged base:main` aramasından. Kaynaklar ara rapor ve yapay zekâ kaynaklarının birleşimidir (alfabetik); diğer bölümlerin kaynakları eklenir.
