@@ -320,7 +320,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** —
 - **Çıktı:** Kapanmış issue'lar
 - **Kabul kriteri:** API, web, Electron ve mobil hataları; regresyon testi.
-- **Devam notu (17.12.2026):** Yapılan: beta öncesi regresyon tabanı #303, #304 sonrası yenilendi (20.12.2026, main 0175b6a): backend 278 test geçti, atlanan yok, kapsam %97,98 (ruff, ruff format, mypy temiz); 17.12.2026 (main 7e67f5a) tabanıyla aynı; web `eslint`, `tsc -b`, `vite build`, kontrast denetimi (60 çift AA) ve yasal sayfa derlemesi temiz; Electron duman testi (`npm run smoke`) OK. Önceki tabanlar: 06.12.2026'da 257, 13.12.2026'da 259 test. Beta sırasındaki her düzeltmeden sonra aynı tur tekrarlanır. · Sıradaki adım: beta başlayınca (28.12) P0/P1 issue'ları düzelt, her düzeltmeye test ekle. · Açık sorular / engeller: T-082 başlamadan iş yok. · Branch: anil/regresyon-1312
+- **Devam notu (21.12.2026):** Yapılan: beta öncesi regresyon tabanı #305–#319 sonrası yenilendi (21.12.2026, main 6f5aaaa): backend 285 test geçti, atlanan yok, kapsam %97,98 (ruff, ruff format, mypy temiz); web `eslint`, `tsc -b`, `vite build`, kontrast denetimi (60 çift AA) ve yasal sayfa derlemesi temiz; Electron duman testi (`npm run smoke`) ve `sha-tablosu` testleri (4) OK. 20.12.2026'da web ve yasal sitenin bütün ekranları axe-core 4.14 ile açık ve koyu temada tarandı (WCAG 2.2 AA): ihlal yok. Önceki tabanlar: 06.12.2026'da 257, 13.12.2026'da 259, 17.12 ve 20.12.2026'da 278 test. Beta sırasındaki her düzeltmeden sonra aynı tur tekrarlanır. · Sıradaki adım: beta başlayınca (28.12) P0/P1 issue'ları düzelt, her düzeltmeye test ekle. · Açık sorular / engeller: T-082 başlamadan iş yok. · Branch: anil/regresyon-1312
 
 ### T-089 · Masaüstü dağıtım
 
