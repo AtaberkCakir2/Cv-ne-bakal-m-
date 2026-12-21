@@ -1,6 +1,6 @@
 # Cv'ne Bakalım! Kişisel Verilerin İşlenmesine İlişkin Aydınlatma Metni
 
-**Sürüm:** 2026-12 · **Yürürlük:** 06.12.2026
+**Sürüm:** 2026-12 · **Yürürlük:** 06.12.2026 · **Son güncelleme:** 21.12.2026
 
 Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi uyarınca, Cv'ne Bakalım! uygulamasını (web ve masaüstü) kullanırken kişisel verilerinizin nasıl işlendiğini açıklar.
 
@@ -38,7 +38,7 @@ Verileriniz, uygulama arayüzünden doldurduğunuz formlar ve yüklediğiniz dos
 | Hesap oluşturma, giriş, şifre sıfırlama, e-posta doğrulama | (c) Sözleşmenin kurulması ve ifası |
 | CV analizi: yetkinlik çıkarımı, ilanlarla karşılaştırma, kaynak önerisi, geçmiş analizlerin gösterilmesi | (c) Sözleşmenin kurulması ve ifası |
 | Hesap ve sistem güvenliği, kötüye kullanımın önlenmesi, işlem kayıtları, uygulama hatalarının tespiti | (f) Meşru menfaat |
-| Doğrulama ve şifre sıfırlama e-postalarının gönderilmesi | (c) Sözleşmenin kurulması ve ifası |
+| Doğrulama ve şifre sıfırlama e-postalarının gönderilmesi (e-posta gönderimi açıldığında) | (c) Sözleşmenin kurulması ve ifası |
 | Onaylarınızın ispatı, hukuki taleplere cevap | (e) Bir hakkın tesisi, kullanılması veya korunması |
 | Hizmet kalitesinin ölçülmesi (puan/yorum, analiz süresi) | (f) Meşru menfaat |
 
@@ -55,7 +55,7 @@ Uygulama ve veritabanı, proje ekibinden bir üyeye ait, Türkiye'de bulunan bir
 | Cloudflare, Inc. | Alan adı, DNS, HTTPS bağlantısı ve uygulamaya erişim tüneli (Cloudflare Tunnel); tanıtım ve yasal sayfaların yayını (Cloudflare Pages) | Uygulamayla aranızdaki trafiğin tamamı: IP adresiniz, istekleriniz ve yüklediğiniz CV dosyası dahil. Bağlantı şifrelidir; ancak HTTPS Cloudflare'in sunucularında açılıp tünelle yeniden şifrelendiği için içerik aktarım sırasında Cloudflare'in sistemlerinden geçer. Cloudflare, veri işleme şartlarına (Data Processing Addendum) göre bu veriyi sadece hizmeti sunmak için işler. | ABD; trafik Cloudflare'in size en yakın veri merkezinden geçer |
 | Backblaze, Inc. (Backblaze B2) | Şifreli günlük yedek | Veritabanı yedeği (bizim tarafımızda şifrelenir; sağlayıcı içeriği okuyamaz) | AB, EU Central bölgesi (Amsterdam, Hollanda); şirket ABD merkezli |
 
-Doğrulama ve şifre sıfırlama e-postaları için henüz bir gönderim servisi kullanılmıyor; servis seçildiğinde bu tabloya eklenir ve metnin yeni sürümü yayımlanır.
+Şu anda doğrulama ve şifre sıfırlama e-postaları gönderilmez; bir gönderim servisi kullanılmaz. E-posta gönderimi açılırsa servis bu tabloya eklenir ve metnin yeni sürümü yayımlanır.
 
 Yetkili kamu kurum ve kuruluşlarına, kanunen zorunlu olduğu hallerde ve istenen ölçüde aktarılabilir.
 
@@ -69,7 +69,7 @@ Cloudflare ABD merkezli olduğu için bu paylaşım KVKK md. 9 kapsamında yurt 
 | Hesap bilgileri, analiz sonuçları, onay kayıtları | Hesabınız açık olduğu sürece. Hesabınızı sildiğinizde hemen kalıcı olarak silinir (onay kayıtları dahil). |
 | Tek bir analizi sildiğinizde | Hemen kalıcı olarak silinir |
 | Oturum kayıtları | 7 gün geçerli; süresi dolan kayıtlar en geç 1 gün içinde silinir |
-| E-posta doğrulama / şifre sıfırlama bağlantıları | 24 saat / 1 saat geçerli; kullanıldıktan sonra geçersiz, süresi dolunca en geç 1 gün içinde silinir |
+| E-posta doğrulama / şifre sıfırlama bağlantıları | 24 saat / 1 saat geçerli; kullanıldıktan sonra geçersiz, süresi dolunca en geç 1 gün içinde silinir. Şu anda doğrulama bağlantısı kayıtta oluşturulur ama gönderilmez. |
 | İşlem kayıtları | 180 gün. Hesabınızı sildiğinizde kayıtların hesabınızla bağı hemen koparılır; IP adresinin tuzlanmış özeti bu süre boyunca kayıtta kalabilir ve bu haliyle de kişisel veri sayılır. |
 | Şifreli yedekler | En fazla 35 gün (son 7 günün günlük ve son 4 haftanın haftalık yedeği tutulur); silinen veriler, hesabın veya analizin silindiği tarihten itibaren en geç 40 gün içinde yedeklerden de çıkar |
 
@@ -90,4 +90,4 @@ haklarına sahipsiniz.
 
 Uygulama içinden de: **Profil → Verilerim** bölümünden verilerinizi indirebilir, **Geçmiş** sayfasından analizlerinizi, **Profil → Hesabını sil** ile hesabınızı silebilirsiniz.
 
-**Başvuru:** Başvurular yalnızca uygulama üzerinden alınır: hesabınıza giriş yaparak yukarıdaki adımları kullanabilirsiniz. Hesabınıza giremiyorsanız giriş sayfasındaki **Şifremi unuttum** adımıyla şifrenizi yenileyip aynı adımları izleyin. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır (işlemin ayrıca bir maliyet gerektirmesi halinde Kurul'un belirlediği tarife uygulanabilir). Başvurunuzun reddedilmesi, cevabı yetersiz bulmanız veya süresinde cevap verilmemesi halinde, cevabı öğrendiğiniz tarihten itibaren 30 gün, her halde başvuru tarihinden itibaren 60 gün içinde Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz (KVKK md. 14).
+**Başvuru:** Başvurular yalnızca uygulama üzerinden alınır: hesabınıza giriş yaparak yukarıdaki adımları kullanabilirsiniz. Şu anda şifre sıfırlama yoktur ve e-posta adresleri doğrulanmaz. Bu nedenle giriş yapılamayan bir hesabın size ait olduğunu doğrulayamayız; kimliğiniz doğrulanamadığında, verilerin başkasına açıklanmasını veya yanlışlıkla silinmesini önlemek için o hesaba ilişkin talebinizi yerine getiremeyebiliriz. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır (işlemin ayrıca bir maliyet gerektirmesi halinde Kurul'un belirlediği tarife uygulanabilir). Başvurunuzun reddedilmesi, cevabı yetersiz bulmanız veya süresinde cevap verilmemesi halinde, cevabı öğrendiğiniz tarihten itibaren 30 gün, her halde başvuru tarihinden itibaren 60 gün içinde Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz (KVKK md. 14).

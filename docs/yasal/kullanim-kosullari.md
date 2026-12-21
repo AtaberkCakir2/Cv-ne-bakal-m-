@@ -1,6 +1,6 @@
 # Cv'ne Bakalım! Kullanım Koşulları
 
-**Sürüm:** 2026-12 · **Yürürlük:** 06.12.2026
+**Sürüm:** 2026-12 · **Yürürlük:** 06.12.2026 · **Son güncelleme:** 21.12.2026
 
 Bu koşullar, Cv'ne Bakalım! uygulamasını (web ve masaüstü; birlikte "Hizmet") kullanmanızı düzenler. Hesap oluştururken bu koşulları kabul etmiş olursunuz.
 
@@ -44,7 +44,7 @@ Hizmeti korumak için istek sayısı sınırlandırılabilir (ör. belirli süre
 
 ## 7. Hizmetin sürekliliği
 
-Hizmet bir öğrenci projesi olarak sunulur; kesintisiz veya hatasız çalışacağı garanti edilmez; bakım için geçici olarak durdurulabilir. Hizmeti sonlandırma kararı alınırsa, en az 30 gün önce e-postayla bildirilir ve bu sürede verilerinizi indirebilirsiniz.
+Hizmet bir öğrenci projesi olarak sunulur; kesintisiz veya hatasız çalışacağı garanti edilmez; bakım için geçici olarak durdurulabilir. Hizmeti sonlandırma kararı alınırsa, en az 30 gün önce uygulama içinde ve cvnebakalim.com'da duyurulur ve bu sürede verilerinizi indirebilirsiniz.
 
 ## 8. Sorumluluğun sınırı
 
