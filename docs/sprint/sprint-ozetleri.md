@@ -4,10 +4,10 @@ T-005'in çıktısı sprint notlarıdır; kabul kriterinde "notlar wiki'de" yaz�
 
 Bu dosyada iki tür bilgi var:
 
-- **Kayıtlardan çıkarılanlar** (20.12.2026'da derlendi): sprint tarihleri ve hedefleri (`docs/plan/` Sprint Takvimi), görev durumları (`docs/gorevler/*.md`, main), merge edilen PR sayıları (GitHub, birleşme tarihine göre) ve kararlar (`docs/kararlar.md`, karar tarihine göre; "Öneri" durumunda olanlar dahil, güncel durumları orada). Görevler, görev dosyasında hangi sprint başlığı altındaysa orada sayılır; o görevin işinin bir kısmı sonraki sprintlere taşmış olabilir.
+- **Kayıtlardan çıkarılanlar** (20.12.2026'da derlendi, 21.12.2026'da güncellendi): sprint tarihleri ve hedefleri (`docs/plan/` Sprint Takvimi), görev durumları (`docs/gorevler/*.md`, main), merge edilen PR sayıları (GitHub, birleşme tarihine göre) ve kararlar (`docs/kararlar.md`, karar tarihine göre; "Öneri" durumunda olanlar dahil, güncel durumları orada). Görevler, görev dosyasında hangi sprint başlığı altındaysa orada sayılır; o görevin işinin bir kısmı sonraki sprintlere taşmış olabilir.
 - **Toplantı notları** (planlama, demo, retro): toplantıya katılanlar doldurur. Boş bırakılan yerler `…` ile gösterilir; kayıtta olmayan bir şey yazılmaz.
 
-Sprintler iki haftalıktır ve pazartesi başlar; Sprint 6 üç haftadır (canlıya çıkış + hypercare).
+Planda sprintler iki haftalıktır ve pazartesi başlar; Sprint 6 üç haftadır (canlıya çıkış + hypercare). Karar #52 ile Sprint 4 28.12.2026'da biten son sprint oldu, Sprint 5 ve 6 iptal edildi.
 
 ## Toplam (21.12.2026)
 
@@ -74,26 +74,24 @@ Sprintler iki haftalıktır ve pazartesi başlar; Sprint 6 üç haftadır (canl�
 
 **Hedef (plan):** Sertleştirme: test, güvenlik, production ortamı. **Kilometre taşı (plan):** Play Store kapalı test başlangıcı (21.12.2026). Karar #46 ile iptal oldu.
 
-**Gerçekleşen (20.12.2026'ya kadar, kayıtlardan):**
+**Gerçekleşen (kayıtlardan; görevler 20.12, PR ve kararlar 21.12.2026'ya kadar):**
 
 - Görevler: 13 görevden 9'u tamamlandı, 1'i iptal (T-076). Devam eden: T-056 çıkarım performansı, T-062 mobil ekranlar (Burak), T-078 beta planı ve katılımcı toplama (Anıl).
 - Production ortamı (T-075), E2E (T-071), yük testi (T-072), sızma testi (T-073) ve mimari doküman (T-079) bitti.
-- Merge edilen PR: 45 (Anıl 20, Burak 14, Ataberk 6, diğer 5).
-- Kararlar: #47 (beta için etik kurul başvurusu yok), #48 (alan adında e-posta kurulmaz), #49 (silme anında ve kalıcı), #50 (beta formları Google Forms'ta).
+- Merge edilen PR: 73 (Anıl 40, Burak 19, Ataberk 9, diğer 5).
+- Kararlar: #47 (beta için etik kurul başvurusu yok), #48 (alan adında e-posta kurulmaz), #49 (silme anında ve kalıcı), #50 (beta formları Google Forms'ta), #51 (v1.0'da e-posta gönderilmez), #52–#54 (proje 28.12'de biter, beta yapılmaz, TÜBİTAK projesi yürütülmez; #339).
 
 **Toplantı notları:** Planlama: … · Demo: … · Retro: …
 
 ## Sprint 5 · 28.12.2026 – 10.01.2027
 
-**İptal (karar #52, #53):** proje 28.12.2026'da biter, beta yapılmaz. Kod dondurma (22.12), Go/No-Go (24.12), v1.0.0 (25.12) ve hypercare (25–28.12) Sprint 4'e girdi.
+**İptal (karar #52, #53):** proje 28.12.2026'da biter, beta yapılmaz.
 
 **Hedef (plan):** Beta / UAT ve hata düzeltme. **Kilometre taşı:** beta kapanışı (10.01.2027).
 
-Sprint sonunda doldurulur. Beta sonuçları: [`docs/uat/beta-raporu.md`](../uat/beta-raporu.md).
-
 ## Sprint 6 · 11.01 – 31.01.2027
 
-**İptal (karar #52):** canlıya çıkış 25.12.2026'ya çekildi.
+**İptal (karar #52):** canlıya çıkış 25.12.2026'ya çekildi; kod dondurma (22.12), Go/No-Go (24.12), v1.0.0 (25.12) ve hypercare (25–28.12) Sprint 4'e girdi.
 
 **Hedef (plan):** Go-live + hypercare + final teslim. **Kilometre taşı:** canlıya çıkış (18.01.2027).
 

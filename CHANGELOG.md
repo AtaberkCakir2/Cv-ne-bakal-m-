@@ -6,11 +6,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 
 ## [Yayımlanmadı]
 
-### Yeni özellikler (107)
+### Yeni özellikler (108)
 
 - docs: rapor üreticisi final raporu için parametreli (T-098) ([#341](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/341))
 - ai: büyük harfli eş anlamlı yazıldığı gibi eşleşir ("Express" → Express.js, fiil değil) (T-017, T-055) ([#324](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/324))
 - ai: öneri LLM'i süre yüzünden atlanınca stats'ta recommendation_llm_skipped (T-056) ([#322](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/322))
+- backend: e-posta: SMTP desteği + servis yokken dürüst kayıt ve şifre sıfırlama (karar #51, go-live #26) ([#315](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/315))
 - web: ana sayfa yer tutucu yerine karşılama, geliştirici sayfaları menüden çıktı (T-084) ([#314](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/314))
 - desktop: SHA256SUMS'tan indirme tablosu üreten betik (T-089, T-092) ([#311](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/311))
 - backend: beta ölçümünde ek sorular, grup kırılımı ve rapor şablonu (T-082) ([#310](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/310))
