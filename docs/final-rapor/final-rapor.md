@@ -75,7 +75,7 @@ metni saklanmamakta, dış yapay zekâ servisi kullanılmamaktadır. 50 sentetik
 çıkarımı F1 0,93 (hedef 0,80), seviye doğruluğu %88 olarak ölçülmüş; maskelemeden sonra açıkta kalan ad ve iletişim
 bilgisi bulunmamış, uydurma kaynak bağlantısı üretilmemiştir. Üretim bilgisayarında dil modeli yavaş kaldığı için
 yanıtı süre dolduğunda tamamlanan kısmıyla kullanılmakta, analiz 110 saniyelik bir bütçeyle sınırlanmaktadır; bu
-durumda da F1 0,92 olmaktadır [DOLDUR: üretimde ölçülen p95]. Sistem web, masaüstü ve Android istemcileriyle [DOLDUR: yayın tarihi ve sürümü] yayımlanmıştır.
+durumda da F1 0,92 olmaktadır [DOLDUR: üretimde ölçülen p95]. Sistem web ve masaüstü istemcileriyle [DOLDUR: yayın tarihi ve sürümü] yayımlanmıştır.
 
 Anahtar Kelimeler: Yetkinlik çıkarımı, iş ilanı analizi, yerel dil modeli, kişisel verilerin korunması, kariyer yönlendirme
 
@@ -102,7 +102,7 @@ service is used. On an evaluation set of 50 synthetic résumés, skill extractio
 were produced. Because the language model is slow on the production computer, the completed part of its streamed answer
 is used when the time limit is reached and analysis is bounded by a 110-second budget; F1 remains 0.92 in that
 case [DOLDUR: measured production p95]. The
-system was released with web, desktop and Android clients [DOLDUR: release date and version].
+system was released with web and desktop clients [DOLDUR: release date and version].
 
 Keywords: Skill extraction, job posting analysis, local language model, personal data protection, career guidance
 
@@ -177,8 +177,8 @@ Sistemin özgün yönleri üç başlıkta toplanmaktadır: (1) bir eleme aracı 
 aracı olarak konumlanması, (2) dil modelinin bağlantı üretmemesi ve yalnızca doğrulanmış veri tabanındaki
 kaynaklardan seçim yapması, (3) özgeçmişlerin dış yapay zekâ servislerine gönderilmemesi, dil modelinin ekip
 bilgisayarında yerel olarak çalıştırılması. Kapsam, yazılım ve veri alanındaki 12 hedef pozisyon ile Türkçe ve
-İngilizce özgeçmişlerle sınırlıdır. Sistem web, masaüstü (Windows ve macOS) ve Android istemcileriyle kullanılmaktadır;
-mobil uygulama mağazalarda yayımlanmamakta, Android emülatöründe gösterilmektedir (karar #46).
+İngilizce özgeçmişlerle sınırlıdır. Sistem web ve masaüstü (Windows ve macOS) istemcileriyle kullanılmaktadır;
+mobil uygulama geliştirilmiş, ancak yayımlanmamıştır (Bölüm 4.5).
 
 Yöntem olarak ilanlar kullanım koşullarına uygun kaynaklardan toplanmakta, normalize edilerek pozisyon bazlı talep
 istatistiklerine dönüştürülmekte, özgeçmişten çıkarılan yetkinlikler bu istatistiklerle karşılaştırılmaktadır. Başarı,
@@ -486,9 +486,8 @@ kullanıcıya hissettirilmeden yenilenmektedir. Seçilen özgeçmişin uygulama 
 silinmekte; bağlantı kesilmesi ve zaman aşımı gibi durumlarda anlaşılır bir hata mesajı gösterilmektedir. Mobil
 uygulamada 23 birim testi bulunmaktadır. Sonuç ekranında puanın tahmini
 olduğunu ve işe alınma olasılığını göstermediğini belirten bir sorumluluk reddi gösterilmektedir (bkz. 6.2).
-Ekip kararıyla (karar #46) mobil uygulama mağazalarda yayımlanmamakta, Android emülatöründe (Expo) çalıştırılarak
-gösterilmektedir; mağaza kayıtları ve kapalı test kapsamdan çıkarılmıştır. [DOLDUR: Android emülatöründe uçtan uca
-deneme sonucu (T-061, T-062).]
+Mobil uygulama yayımlanmamıştır; mağaza kayıtları ve kapalı test kapsamdan çıkarılmıştır (karar #46). Uygulama birim
+testleri ve tip denetimiyle sınanmış, emülatörde veya cihazda uçtan uca denenmemiştir.
 
 ## 4.6. Canlı Ortam ve Altyapı
 
@@ -505,9 +504,9 @@ birleştirilmiştir (21.12.2026; bağımlılık güncellemeleri dahil).
 | Üye | Sorumluluk | Biten görev | Biten iş (saat) |
 |---|---|---|---|
 | Ataberk Çakır | Veri toplama, veri tabanı, altyapı | 33 / 36 | 259 / 279 |
-| Burak Doğan | Yapay zekâ modülleri, mobil | 18 / 27 | 159 / 254 |
+| Burak Doğan | Yapay zekâ modülleri, mobil | 20 / 27 | 183 / 254 |
 | Anıl Akyıl | Arka uç, web arayüzü | 25 / 34 | 224 / 286 |
-| Toplam | | 76 / 97 | 642 / 819 |
+| Toplam | | 78 / 97 | 666 / 819 |
 
 <!-- Sayılar docs/gorevler/<isim>.md "Durum" ve "Efor" satırlarından (İptal hariç); teslimden önce tekrar sayılacak. -->
 
@@ -654,7 +653,7 @@ Bu çalışmanın amacı, öğrencinin özgeçmişini güncel iş ilanlarıyla k
 doğrulanmış kaynaklara yönlendiren bir sistem geliştirmektir. Bu amaçla ilanlar kullanım koşullarına uygun
 kaynaklardan toplanmış, iki dilli bir taksonomiyle etiketlenmiş ve pozisyon bazlı talep istatistiklerine
 dönüştürülmüş; özgeçmiş tarafında metin çıkarma, kişisel veri maskeleme, yetkinlik çıkarımı, eşleştirme ve kaynak
-önerisinden oluşan bir analiz hattı kurulmuş; sistem web, masaüstü ve Android istemcileriyle kullanıma sunulmuştur.
+önerisinden oluşan bir analiz hattı kurulmuş; sistem web ve masaüstü istemcileriyle kullanıma sunulmuştur.
 [DOLDUR: veri, arka uç ve canlı ortam sonuçları (Ataberk, Anıl).]
 
 Yapay zekâ analiz hattında, yerel olarak çalışan 8 milyar parametreli bir dil modeli sözlük tabanlı çıkarım ve
@@ -671,7 +670,8 @@ olduğunu ve böyle adımların kodla yapılmasının daha güvenilir olduğunu 
 
 Sistemin bilinen sınırlılıkları ve yanlılık riskleri model kartında (`docs/model-card.md`) ayrıntılı olarak
 verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır; sistem dış
-kullanıcılarla denenmemiş, kullanılabilirliği (ör. SUS anketiyle) ölçülmemiştir (karar #53); taksonomi ve
+kullanıcılarla denenmemiş, kullanılabilirliği (ör. SUS anketiyle) ölçülmemiştir (karar #53); mobil uygulama
+emülatörde veya cihazda uçtan uca denenmemiştir; taksonomi ve
 kurallar aynı setteki hatalara bakılarak iyileştirildiği için ölçülen F1 iyimserdir; ilanlar
 uzaktan çalışma sitelerinden ve İngilizcedir, yerel iş piyasasını eksik temsil edebilir; seviye tahmini yaklaşıktır (%88);
 cümle içinde anlatılan dolaylı yetkinlikler kaçabilir; taksonomide olmayan yetkinlikler (değerlendirme setinde 60
