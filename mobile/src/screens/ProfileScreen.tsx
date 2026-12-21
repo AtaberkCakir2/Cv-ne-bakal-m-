@@ -99,7 +99,7 @@ function AccountSection({ profile, roles, onSaved }: { profile: Profile; roles: 
   return (
     <Section title="Hesap bilgileri">
       <Body>E-posta: {profile.email}</Body>
-      <Body muted>{profile.is_verified ? "E-postan doğrulandı." : "E-postan doğrulanmadı; e-postandaki bağlantıyı aç."}</Body>
+      <Body muted>{profile.is_verified ? "E-postan doğrulandı." : "E-postan doğrulanmadı."}</Body>
       {error && <Alert tone="error">{error}</Alert>}
       <Field
         label="Ad soyad (isteğe bağlı)"

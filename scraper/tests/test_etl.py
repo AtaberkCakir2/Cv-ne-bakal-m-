@@ -167,6 +167,38 @@ def test_synonyms_map_to_canonical() -> None:
     assert "PostgreSQL" in tags("postgres, psql")
 
 
+@pytest.mark.parametrize(
+    ("text", "dropped"),
+    [
+        ("Write UI tests and build reusable UI components.", "UI/UX Tasarım"),
+        ("You will improve the user experience with UX designers.", "UI/UX Tasarım"),
+        ("Own the monitoring and support of our services.", "Gözlemlenebilirlik"),
+        ("Runs on elastic cloud infrastructure.", "Elasticsearch"),
+        ("Build and operate our core data platform.", "Core Data"),
+        ("Room to grow with regular expo visits.", "Expo"),
+    ],
+)
+def test_common_phrases_are_not_skills(text: str, dropped: str) -> None:
+    # 20.12.2026: "UI" yüzünden frontend ilanlarının %63'ü UI/UX Tasarım istiyor görünüyordu (taxonomy/README.md).
+    assert dropped not in tags(text)
+
+
+@pytest.mark.parametrize(
+    ("text", "kept"),
+    [
+        ("Strong UI/UX design background.", "UI/UX Tasarım"),
+        ("Set up observability and monitoring tools.", "Gözlemlenebilirlik"),
+        ("Run the suite in CI on every commit.", "CI/CD"),
+        ("Threat modeling and incident response.", "Tehdit Modelleme"),
+        ("Android with Kotlin, Coroutines and MVVM.", "Kotlin Coroutines"),
+        ("iOS persistence with Core Data.", "Core Data"),
+        ("Map detections to MITRE ATT&CK.", "MITRE ATT&CK"),
+    ],
+)
+def test_reviewed_terms_are_found(text: str, kept: str) -> None:
+    assert kept in tags(text)
+
+
 def test_preferred_section_and_inline() -> None:
     text = (
         "Requirements:\n\n- Python\n- PostgreSQL\n\nNice to have:\n\n- Kubernetes\n- Terraform\n\n"
