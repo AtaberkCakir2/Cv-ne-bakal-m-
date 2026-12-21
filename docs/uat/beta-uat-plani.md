@@ -136,6 +136,7 @@ Anket, kayıt formuyla bağlantısı olmayan ayrı bir çevrim içi formdur. Aya
 - E4. Hangi platformu kullandın? (Web / Windows / macOS)
 - E5. En çok zorlandığın şey neydi? (serbest metin)
 - E6. Eklenmesini istediğin bir şey var mı? (serbest metin)
+- E7. Görevlerde hangi CV'yi kullandın? (Kendi CV'm / Verilen örnek CV) — TÜBİTAK Ek 2 A-5 ile aynı: örnek CV sonuçları sentetik test setine yakın olduğu için SUS ve E1 iki grup için ayrı da raporlanır (`beta_olcum.py --grup "hangi cv"`).
 
 Serbest metin cevaplarında kişisel bilgi varsa rapora alınmadan silinir.
 

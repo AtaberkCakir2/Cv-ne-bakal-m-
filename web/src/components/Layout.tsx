@@ -7,12 +7,18 @@ import { useSession } from "../auth/useSession";
 import { bugReportHref } from "../support";
 import { ThemeToggle } from "../ui";
 
+// `auth`: oturum yokken gösterilmez (tıklanınca zaten giriş ekranına gider; ilk ekranda kafa karıştırmasın).
 const LINKS = [
-  { to: "/yukle", label: "CV yükle" },
-  { to: "/gecmis", label: "Geçmiş" },
-  { to: "/profil", label: "Profil" },
-  { to: "/durum", label: "Durum" },
-  { to: "/tasarim", label: "Tasarım" },
+  { to: "/yukle", label: "CV yükle", auth: true },
+  { to: "/gecmis", label: "Geçmiş", auth: true },
+  { to: "/profil", label: "Profil", auth: true },
+  // Geliştirici sayfaları kullanıcıya gösterilmez (production ve masaüstü derlemesi); adresle açılmaya devam eder.
+  ...(import.meta.env.DEV
+    ? [
+        { to: "/durum", label: "Durum" },
+        { to: "/tasarim", label: "Tasarım" },
+      ]
+    : []),
 ];
 
 export function Layout() {
@@ -41,7 +47,7 @@ export function Layout() {
           Cv'ne Bakalım!
         </NavLink>
         <nav>
-          {LINKS.map((l) => (
+          {LINKS.filter((l) => session || !("auth" in l)).map((l) => (
             <NavLink key={l.to} to={l.to}>
               {l.label}
             </NavLink>
