@@ -26,7 +26,7 @@ dependencies = [
     "pyjwt[crypto]>=2.9",
     "email-validator>=2.2",
     # Yönetim paneli (T-063 — Ataberk, app/admin/). itsdangerous: panel oturum çerezi (Starlette SessionMiddleware).
-    "sqladmin==0.32.0",
+    "sqladmin==0.34.0",
     "itsdangerous>=2.2",
     "babel>=2.16",  # panelin Türkçe arayüzü (SQLAdmin çevirileri)
 ]
@@ -36,8 +36,8 @@ dev = [
     "pytest>=8.3",
     # Sabit sürüm: CI ve herkesin bilgisayarı aynı kuralları uygulasın (infra/ci.md, "yerelde geçiyor CI'da düşüyor").
     # Güncellerken: sürümü burada artır, `ruff format .` + `mypy app tests` çalıştır, aynı PR'da gönder.
-    "ruff==0.17.6",
-    "mypy==2.4.1",
+    "ruff==0.17.8",
+    "mypy==2.5.0",
     # T-069: kapsam ölçümü ve TEST_DATABASE_URL / TEST_REDIS_URL verilmediğinde geçici PostgreSQL ve Redis (Docker).
     "pytest-cov==7.1.0",
     "testcontainers[postgres,redis]==4.15.0",
