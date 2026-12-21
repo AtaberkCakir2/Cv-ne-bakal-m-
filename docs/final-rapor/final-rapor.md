@@ -6,7 +6,11 @@ Bölüm sahipleri: yapay zekâ ve mobil (Burak) bu taslakta yazıldı; veri ve a
 bölümleri [DOLDUR] olarak bırakıldı. Sayılar kaynağıyla birlikte verildi; T-055 son ölçümünde güncellenecek.
 -->
 
-<!-- Tablo ve şekil numaraları bu taslağa göre; diğer bölümlere tablo eklenirse yeniden numaralanacak. -->
+<!-- Tablo ve şekil numaraları bu taslağa göre; diğer bölümlere tablo eklenirse yeniden numaralanacak.
+21.12.2026 (Anıl): 4.3 ve 4.4'e Tablo 2 ve 3 eklendi; iş bölümü, yetkinlik çıkarımı ve süre tabloları 4, 5 ve 6 oldu. -->
+
+<!-- Anıl'ın bölümlerindeki (3.4, 4.3, 4.4) sayılar origin/main 9c5c552 (21.12.2026) koduna ve o gün yapılan
+ölçümlere göredir; her paragrafın kaynağı sonundaki yorumdadır. -->
 
 <!-- DIŞ KAPAK -->
 
@@ -120,11 +124,15 @@ Keywords: Skill extraction, job posting analysis, local language model, personal
 
 # KISALTMALAR DİZİNİ
 
-<!-- Yapay zekâ bölümlerinde geçenler; diğer bölümlerinkiler eklenecek. -->
+<!-- Yapay zekâ, kişisel veri, arka uç ve web bölümlerinde geçenler; diğer bölümlerinkiler eklenecek. -->
+
+ABD: Amerika Birleşik Devletleri
 
 API: Uygulama programlama arayüzü (*application programming interface*)
 
 BERT: Dönüştürücülerden çift yönlü kodlayıcı gösterimleri (*bidirectional encoder representations from transformers*)
+
+CSP: İçerik güvenlik politikası (*content security policy*)
 
 DPI: İnç başına nokta (*dots per inch*)
 
@@ -132,17 +140,27 @@ ESCO: Avrupa beceri, yeterlilik ve meslek sınıflandırması (*European Skills,
 
 HNSW: Hiyerarşik gezinilebilir küçük dünya (*hierarchical navigable small world*)
 
+HSTS: HTTP katı aktarım güvenliği (*HTTP strict transport security*)
+
 HTTPS: Güvenli hiper metin aktarım protokolü (*hypertext transfer protocol secure*)
 
 IBAN: Uluslararası banka hesap numarası (*international bank account number*)
 
 IDF: Ters belge sıklığı (*inverse document frequency*)
 
+IDOR: Nesneye güvensiz doğrudan başvuru (*insecure direct object reference*)
+
+IP: İnternet protokolü (*internet protocol*)
+
 JSON: JavaScript nesne gösterimi (*JavaScript object notation*)
+
+JWT: JSON web belirteci (*JSON web token*)
 
 KVKK: Kişisel Verilerin Korunması Kanunu
 
 NER: İsim varlığı tanıma (*named entity recognition*)
+
+NSIS: Nullsoft betikli kurulum sistemi (*Nullsoft scriptable install system*)
 
 OCR: Optik karakter tanıma (*optical character recognition*)
 
@@ -152,11 +170,19 @@ PDF: Taşınabilir belge biçimi (*portable document format*)
 
 RAG: Geri getirme destekli üretim (*retrieval-augmented generation*)
 
+RFC: Yorum talebi (*request for comments*)
+
 SHA-256: 256 bitlik güvenli özet algoritması (*secure hash algorithm*)
+
+SMTP: Basit posta aktarım protokolü (*simple mail transfer protocol*)
+
+SSE: Sunucu gönderimli olaylar (*server-sent events*)
 
 TÜBİTAK: Türkiye Bilimsel ve Teknolojik Araştırma Kurumu
 
 UUID: Evrensel benzersiz tanımlayıcı (*universally unique identifier*)
+
+WCAG: Web içeriği erişilebilirlik yönergeleri (*web content accessibility guidelines*)
 
 ---
 
@@ -389,7 +415,9 @@ kaydında yalnızca SHA-256 özeti, sayfa sayısı ve çıkarılan yetkinlikler 
 
 ## 3.4. Kişisel Verilerin Korunması
 
-<!-- TASLAK (21.12.2026, Burak): ara rapor 3.4 + kararlar #9, #45, #48, #49. Hukuki ifadeleri Anıl okuyacak. -->
+<!-- TASLAK (21.12.2026, Burak): ara rapor 3.4 + kararlar #9, #45, #48, #49. Hukuki ifadeleri Anıl okuyacak.
+21.12.2026 (Anıl): kararlara (#45, #48, #49, #51), koda ve yasal metinlerin 21.12.2026 hâline (#334) göre düzeltildi;
+3. ve 4. madde ile son paragraf değişti, diğer maddeler aynı. -->
 
 Proje genelinde aşağıdaki kurallar uygulanmaktadır:
 
@@ -397,19 +425,47 @@ Proje genelinde aşağıdaki kurallar uygulanmaktadır:
 
 • Kişisel veriler dil modeline gitmeden önce maskelenir ve dış yapay zekâ servisi kullanılmaz.
 
-• Analiz hizmetin kendisi olduğu için hukuki sebep sözleşmenin ifasıdır. Kayıtta aydınlatma metni ve kullanım
-koşulları onayı zorunludur, açık rıza istenmez (karar #45). Onaylar metin sürümüyle birlikte kaydedilir.
+• Analiz hizmetin kendisi olduğu için hukuki sebep sözleşmenin ifasıdır (KVKK md. 5/2-c); hesap ve sistem güvenliği
+için tutulan işlem kayıtları meşru menfaate dayanır. Kayıtta aydınlatma metninin okunduğunun ve kullanım koşullarının
+kabul edildiğinin işaretlenmesi zorunludur, açık rıza istenmez (karar #45). Onaylar metin sürümü, tarih ve IP adresinin
+anahtarlı özetiyle kaydedilir; IP adresi açık olarak saklanmaz.
 
-• Kullanıcı verilerini uygulama içinden indirebilir. Hesap ve analiz silme anında ve kalıcıdır; ara raporda planlanan 30
-günlük bekletme kaldırılmıştır (karar #49). İşlem kayıtlarının kişiyle bağı silme anında koparılır ve bu kayıtlar 180
-gün sonra silinir; veriler şifreli yedeklerden en geç 40 günde çıkar.
+• Kullanıcı verilerini uygulama içinden indirebilir. Hesap ve analiz silme anında ve kalıcıdır; hesap silme için şifre
+yeniden istenir ve ara raporda planlanan 30 günlük bekletme kaldırılmıştır (karar #49). İşlem kayıtlarının kişiyle bağı
+silme anında koparılır ve bu kayıtlar (IP adresinin anahtarlı özeti dahil) 180 gün sonra silinir; veriler şifreli
+yedeklerden en geç 40 günde çıkar.
 
 • Kullanım koşulları otomatik erişimi yasaklayan sitelerden ilan toplanmaz (karar #8).
 
 • Değerlendirme setinde gerçek kişilere ait özgeçmiş kullanılmaz; set sentetiktir (karar #20).
 
-Yasal metinler ekip tarafından hazırlanmış, hukukçu tarafından incelenmemiştir; bu durum kabul edilen bir risk olarak
-kaydedilmiştir (karar #45).
+<!-- kaynak: docs/kararlar.md #9, #45, #49; backend/app/services/auth.py (REQUIRED_CONSENTS); backend/app/core/security.py
+hash_ip (HMAC-SHA256); backend/app/services/users.py (delete_account şifre ister, AUDIT_RETENTION = 180 gün);
+docs/yasal/aydinlatma-metni.md §3 (amaç ve hukuki sebep tablosu), §5 (saklama süreleri) -->
+
+Aydınlatma metni, gizlilik politikası, kullanım koşulları ve hesap silme sayfası 2026-12 sürümüyle 6 Aralık 2026'da
+yürürlüğe girmiş, son olarak 21 Aralık 2026'da e-posta gönderilmemesine göre güncellenmiştir. Metinler ekip tarafından
+hazırlanmış, hukukçu tarafından incelenmemiştir; bu durum kabul edilen bir risk olarak kaydedilmiştir (karar #45). Aynı
+kararda kabul edilen diğer risk yurt dışına aktarımdır: yüklenen özgeçmiş dahil uygulama trafiği şifreli bağlantıyla ABD
+merkezli Cloudflare'in sunucularından geçmekte, şifreli yedekler Backblaze'in Avrupa Birliği'ndeki sunucularında
+tutulmaktadır. Bu aktarım şirketlerin Avrupa Birliği standart sözleşme hükümlerine dayanan veri işleme şartlarına
+dayanmakta, KVKK md. 9'da öngörülen standart sözleşme ayrıca imzalanmamıştır. Özgeçmişe kullanıcının kendi koyduğu özel
+nitelikli kişisel veriler için sözleşmenin ifası hukuki sebep olmadığından metinler bu verilerin özgeçmişe konmamasını
+istemektedir; bu veriler de saklanmamaktadır.
+
+<!-- kaynak: docs/yasal/aydinlatma-metni.md (Sürüm 2026-12, Yürürlük 06.12.2026, Son güncelleme 21.12.2026; §2, §4);
+docs/yasal/kullanim-kosullari.md, gizlilik-politikasi.md, hesap-silme.md (Son güncelleme 21.12.2026); docs/kararlar.md #45
+"Kabul edilen riskler"; git log e2a6c9b (#334) -->
+
+Alan adında e-posta adresi kurulmadığı için (karar #48) KVKK md. 11 kapsamındaki başvurular uygulama içinden
+alınmaktadır: kullanıcı verilerini Profil ekranından indirebilmekte, analizlerini ve hesabını silebilmektedir. E-posta
+adresleri doğrulanmadığı ve şifre sıfırlama bulunmadığı için (karar #51) giriş yapılamayan bir hesabın başvurana ait
+olduğu doğrulanamamaktadır; metinler bu durumda o hesaba ilişkin talebin yerine getirilemeyebileceğini açıkça
+belirtmektedir.
+
+<!-- kaynak: docs/kararlar.md #48, #51; docs/yasal/aydinlatma-metni.md §6 "Başvuru"; docs/yasal/hesap-silme.md
+"Uygulamaya giremiyorsanız"; git log e2a6c9b (#334). Kararlar #45, #48, #49 ve #51 kararlar.md'de hâlâ "öneri"
+durumunda; ekip onayı işlenince bu not silinir. -->
 
 ## 3.5. Değerlendirme Yöntemi
 
@@ -470,11 +526,226 @@ isteğinde otomatik olarak çalışmaktadır.
 
 ## 4.3. Arka Uç
 
-[DOLDUR: Anıl]
+<!-- 21.12.2026, Anıl. Ara rapor 4.4'ün devamı. -->
+
+Arka uç, Python 3.12 ve FastAPI ile geliştirilmiş katmanlı bir uygulamadır: yönlendiriciler yalnızca istek ve yanıtı,
+servisler iş mantığını, depo sınıfları veri erişimini üstlenmekte, yönlendirici veri tabanına doğrudan erişmemektedir.
+Veri tabanı modelleri, geçişler ve yönetim paneli Ataberk tarafından geliştirilmiştir (Bölüm 3.3). API'nin 24 ucu /api/v1
+altında beş grupta toplanmıştır (Tablo 2). Hatalar RFC 7807 biçiminde (Nottingham ve Wilde, 2016) döndürülmekte, her
+yanıtta bir istek kimliği bulunmakta ve loglar bu kimlikle JSON biçiminde yazılmaktadır; loglara e-posta, telefon veya
+özgeçmiş içeriği yazılmamaktadır. API'nin OpenAPI tanımı depoda tutulmakta, web ve mobil istemcilerin tipleri bu
+tanımdan üretilmekte ve tanım koddan farklılaşırsa testler başarısız olmaktadır.
+<!-- kaynak: backend/README.md "Yapı", "Kurallar"; backend/app/core/logging.py, errors.py, middleware.py;
+backend/tests/test_openapi.py; docs/api/openapi.json (9c5c552: 24 metot-yol çifti); CLAUDE.md klasör sahipliği
+(backend/app/db, backend/app/admin: Ataberk) -->
+
+**Tablo 2. API uç noktaları**
+
+| Grup | Uçlar | Kimlik | İşlev |
+|---|---|---|---|
+| Sistem | GET /health, GET /health/ready | Hayır | Canlılık; veri tabanı, Redis ve Ollama hazırlığı |
+| Kimlik doğrulama | POST /auth/register, /login, /refresh, /logout, /verify-email, /forgot-password, /reset-password | Hayır | Kayıt ve onaylar, belirteç verme ve yenileme, e-posta bağlantıları |
+| Kullanıcı | GET, PATCH, DELETE /users/me; GET, POST /users/me/consents; DELETE /users/me/consents/{tür}; GET /users/me/export | Evet | Profil ve hedef pozisyon, sürümlü onaylar, verileri indirme, hesap silme |
+| Analiz | GET, POST /analyses; GET, DELETE /analyses/{id}; POST /analyses/{id}/feedback | Evet | Özgeçmiş yükleme, durum ve sonuç, geçmiş, silme, geri bildirim |
+| Katalog | GET /roles, /roles/{slug}/skills, /skills/{slug}/resources | Hayır | Pozisyonlar, en çok istenen yetkinlikler, eğitim kaynakları |
+
+<!-- kaynak: docs/api/openapi.json (paths, security; 9c5c552); backend/README.md "Endpoint'ler" -->
+
+Kimlik doğrulamada parolalar argon2id ile özetlenmektedir. Girişte 15 dakika geçerli bir erişim belirteci (JWT; Jones vd.,
+2015) ile yedi gün geçerli bir yenileme belirteci verilmektedir. Yenileme belirtecinin veri tabanında yalnızca SHA-256
+özeti tutulmakta ve belirteç her kullanımda yenisiyle değiştirilmektedir (rotasyon). Kullanılmış bir yenileme belirteci
+tekrar gelirse çalınmış olabileceği varsayılarak kullanıcının bütün oturumları kapatılmakta; şifre sıfırlandığında da
+aynısı yapılmaktadır. Giriş ve şifremi unuttum yanıtları e-posta adresinin kayıtlı olup olmadığını belli etmemekte,
+kullanıcı bulunmadığında da parola doğrulaması çalıştırılarak yanıt süreleri eşitlenmektedir. Rol (kullanıcı veya
+yönetici) her istekte veri tabanından okunmaktadır.
+<!-- kaynak: backend/app/core/security.py (argon2id, _DUMMY_HASH, SHA-256); backend/app/services/auth.py (refresh,
+login, reset_password); backend/app/core/config.py (access_token_ttl_minutes = 15, refresh_token_ttl_days = 7);
+backend/README.md "Kimlik doğrulama (T-037)"; docs/gorevler/anil.md T-037 -->
+
+E-posta doğrulama ve şifre sıfırlama, tek kullanımlık bağlantılarla (24 saat ve 60 dakika geçerli) ve sağlayıcıdan
+bağımsız bir SMTP göndericisiyle kodda tamamlanmıştır. Ancak ekip bu iş için yeni bir e-posta servisi hesabı açmamaya
+karar verdiğinden v1.0 sürümünde e-posta gönderilmemektedir (karar #51). Arka uç bu durumda kullanıcıyı yanıltmayacak
+biçimde davranmaktadır: kayıt doğrulamasız tamamlanmakta ve yanıtta doğrulama e-postası gönderilmediği belirtilmekte,
+şifre sıfırlama isteği ise "şu an kullanılamıyor" açıklamasıyla 503 yanıtı almaktadır. Gönderimi açmak için sağlayıcı
+bilgilerinin ortam değişkenleriyle verilmesi yeterlidir. Bu kararın bedeli, şifresini unutan kullanıcının hesabına
+yeniden girememesi ve e-posta adresinin sahipliğinin doğrulanmamasıdır (Bölüm 6.2).
+<!-- kaynak: backend/app/core/config.py (verify_email_ttl_hours = 24, reset_password_ttl_minutes = 60);
+backend/app/services/email.py; backend/app/api/routers/auth.py (register: verification_email_sent, forgot_password: 503);
+web/src/pages/auth/RegisterPage.tsx; docs/kararlar.md #51 (20.12.2026, öneri); git log f8d6862 (#315) -->
+
+Özgeçmiş yükleme ucu dosyayı yalnızca bellekte işlemektedir: 5 MB'ı (64 KB'lık form payıyla) aşan istek gövdesi
+okunmadan reddedilmekte, dosyanın geçici diske de yazılmadığı bir testle denetlenmektedir. Dosyanın PDF olduğu,
+bildirilen türün yanında ilk baytlarından da denetlenmekte; boş, bozuk, açılış şifreli veya beş sayfadan uzun dosyalar
+hata koduyla reddedilmektedir. Geçerli dosyanın SHA-256 özeti ve sayfa sayısı analiz kaydına yazılmakta, baytlar
+kalıcılığı kapatılmış ayrı bir Redis örneğinde en çok bir saat tutulmakta, Celery kuyruğuna yalnızca analiz kimliği
+verilmektedir. API hemen 202 yanıtıyla analiz kimliğini döndürmekte, istemci durumu (sırada, işleniyor, tamamlandı,
+başarısız) yoklamaktadır; API sözleşmesindeki sunucu gönderimli olaylar (SSE) yoklama yeterli görüldüğü için
+uygulanmamıştır.
+<!-- kaynak: backend/app/core/uploads.py (MAX_PDF_BYTES, MAX_UPLOAD_REQUEST_BYTES, keep_uploads_in_memory);
+backend/app/services/cv_validation.py; backend/tests/test_analyses_upload.py::test_upload_is_never_written_to_disk;
+backend/app/services/analysis_queue.py; backend/app/core/config.py (analysis_cv_ttl_s = 3600);
+backend/app/api/routers/analyses.py (status_code=202); contracts/api.md; docs/surum/v1.1-adaylari.md madde 13 -->
+
+Analiz işçisi, dil modelinin belleği nedeniyle aynı anda tek analiz yürüterek analiz hattını (Bölüm 3.2) çağırmaktadır.
+Görev 180 saniyeyle sınırlıdır ve geçici hatalarda bir kez daha denenmekte, işçi durduğu için askıda kalan analiz 65
+dakika sonra başarısız sayılmaktadır. İşçi sonucu yazarken yapay zekâ çıktısını yeniden doğrulamaktadır: yetkinlik adları
+taksonomiyle eşlenmekte, önerilen kaynak yalnızca veri tabanında varsa ve o eksik yetkinliğe aitse kaydedilmekte, hata
+mesajları özgeçmiş parçası içerebileceği için loga yalnızca türleriyle yazılmaktadır. Özgeçmiş baytları analiz
+bittiğinde, hata ve süre aşımında da silinmektedir. Bekleyen özgeçmişler bellekte tutulduğu için kuyruk sekiz analizle
+sınırlanmıştır; kuyruk doluyken API bekleme süresiyle birlikte 503 döndürmekte, başlamayan analiz geçmişte görünmemekte ve
+saatlik analiz hakkından düşülmemektedir. Aynı kullanıcı aynı özgeçmişi aynı pozisyon için tekrar yüklediğinde sonuç,
+kuyruğa iş konmadan önceki analizinden kopyalanmaktadır (sonuç önbelleği; koşulları Bölüm 5.4'te).
+<!-- kaynak: backend/app/worker/celery_app.py (eşzamanlılık 1), tasks.py (max_retries=1, soft_time_limit);
+backend/app/core/config.py (analysis_timeout_s = 180, analysis_stale_after_s = 3900, analysis_queue_limit = 8);
+backend/app/services/analysis_runner.py (_write_details, _forget); backend/app/repositories/analyses.py copy_cached;
+CHANGELOG.md #127, #251, #294 -->
+
+Kullanıcı uçları profili ve hedef pozisyonu, sürümlü onay kayıtlarını (Bölüm 3.4), verilerin indirilmesini ve hesap
+silmeyi kapsamaktadır. İndirilen JSON dosyası profil, onaylar, oturumlar, analizler (yetkinlikler ve önerilen
+kaynaklarla) ve işlem kayıtlarını içermektedir. Hesap silme şifrenin yeniden girilmesini istemekte; kullanıcı satırı hemen
+silinmekte, analizler, onaylar, oturumlar ve geri bildirimler veri tabanındaki basamaklı silmeyle birlikte gitmekte,
+işlem kayıtlarının kullanıcıyla bağı koparılmaktadır. Tek bir analiz silindiğinde de kayıt hemen kalıcı olarak
+silinmekte, işlenirken silinen analizin sonucu yazılmamaktadır (karar #49). Süresi dolan belirteçler ve 180 günden eski
+işlem kayıtları günlük bir betikle silinmektedir.
+<!-- kaynak: backend/app/services/users.py (export, delete_account, purge_expired_records); backend/app/repositories/
+analyses.py delete_owned; backend/app/services/analysis_runner.py _finish; docs/kararlar.md #49; CHANGELOG.md #288;
+docs/go-live.md "Rutin operasyonlar"; docs/gorevler/anil.md T-049 -->
+
+İstek sınırları Redis'teki sabit pencereli sayaçlarla uygulanmaktadır: IP başına dakikada 100 genel istek; giriş, kayıt
+ve şifre işlemleri için ortak olarak dakikada 10 istek; kullanıcı başına saatte beş analiz. Sınır aşıldığında 429 yanıtı
+ve bekleme süresi döndürülmekte, sayaç anahtarında IP adresi yalnızca anahtarlı özetiyle yer almaktadır. Üretimde API
+Cloudflare Tunnel arkasında çalıştığı için istemcinin IP'si yalnızca Compose ağındaki tünel istemcisinden gelen
+yönlendirme başlığına güvenilerek alınmaktadır. Kullanıcı verisi okuyan her sorgu kullanıcı kimliğiyle sınırlanmakta,
+başkasının analizine yapılan okuma, silme ve geri bildirim istekleri 404 almaktadır. API yanıtlarındaki HSTS, CSP ve
+diğer güvenlik başlıkları Cloudflare kurallarıyla eklenmektedir (Ataberk).
+<!-- kaynak: backend/README.md "İstek sınırları (T-050)"; backend/app/core/rate_limit.py; infra/pc/compose.yml
+(FORWARDED_ALLOW_IPS = COMPOSE_SUBNET); backend/app/repositories/analyses.py _owned;
+backend/tests/auth/test_analyses_results.py (test_result_of_another_user_is_404,
+test_feedback_needs_a_finished_own_analysis); docs/guvenlik-raporu.md G-5; docs/go-live.md "Güncelleme (20.12.2026,
+Anıl)" madde 12 -->
+
+Arka uçta 301 otomatik test bulunmaktadır. Docker açıkken testler testcontainers ile geçici PostgreSQL (pgvector) ve Redis
+örnekleri başlatarak gerçek servislerle çalışmakta; 21 Aralık 2026'daki çalıştırmada tamamı geçmiş, kod kapsamı %97,95
+ölçülmüştür (kapsam %70'in altına düşerse çalıştırma başarısız sayılır). Testler belirteç rotasyonunu, yükleme
+sınırlarını, her analiz ucunda başkasının verisine erişimi (IDOR), istek sınırlarını, sonuç önbelleğini, dışa aktarma ve
+silmeyi ve kayıttan hesap silmeye kadar uçtan uca bir senaryoyu kapsamakta; kod stili (ruff) ve tip denetimiyle (mypy)
+birlikte her değişiklik isteğinde çalışmaktadır. Yük testinde API'nin yanıt süresi p95 80,5 ms ölçülmüştür (Bölüm
+5.4). Üretim ortamında aynı denetimleri (başkasının analizine erişim, kötü dosya seti, giriş sınırı, güvenlik başlıkları)
+yapan canlı doğrulama betiğinin sonucu: [DOLDUR: backend/scripts/canli_dogrulama.py üretim sonucu; iki test hesabı
+gerekiyor (go-live #9–#11, #38)].
+<!-- kaynak: pytest, backend/ (21.12.2026, origin/main 9c5c552 koduyla, testcontainers ile): "301 passed",
+"Total coverage: 97.95%"; backend/pyproject.toml (fail_under = 70); .github/workflows/ci.yml "Backend (ruff, mypy,
+pytest + migration)"; backend/tests/test_analyses_upload.py; backend/tests/auth/test_analyses_queue.py::
+test_end_to_end_register_upload_analyze_result_feedback_delete; tests/yuk/README.md; docs/go-live.md "Güncelleme
+(20.12.2026, Anıl)" -->
 
 ## 4.4. Web ve Masaüstü Arayüzü
 
-[DOLDUR: Anıl]
+<!-- 21.12.2026, Anıl. Ara rapor 4.5'in devamı. -->
+
+Web arayüzü React 19, TypeScript ve Vite ile geliştirilmiş; sayfa geçişleri React Router, sunucu verisinin önbelleklenmesi
+TanStack Query ile yapılmaktadır. API istemcisinin yol, gövde ve yanıt tipleri arka ucun OpenAPI tanımından üretildiği
+için arka uçta değişen bir uçla uyumsuz istemci kodu derlenmemektedir. Oturum tek bir modülde yönetilmektedir: erişim
+belirteci süresi dolmadan veya 401 yanıtı geldiğinde tek seferde yenilenmekte, korumalı sayfalar oturum yoksa giriş
+ekranına yönlendirmekte ve girişten sonra kullanıcıyı kaldığı sayfaya döndürmektedir. Ekranlar ara rapordaki
+tıklanabilir prototipin adlarıyla geliştirilmiştir (Tablo 3).
+<!-- kaynak: web/package.json (react ^19.3.1, react-router-dom ^7.18.7, @tanstack/react-query ^5.108.7, vite ^6.0.3,
+typescript ~5.9.3, openapi-fetch, openapi-typescript); web/README.md; web/src/auth/session.ts, RequireAuth.tsx;
+web/src/routes.tsx; docs/gorevler/anil.md T-040, T-051 -->
+
+**Tablo 3. Web arayüzünün ekranları**
+
+| Ekran | Yol | İçerik |
+|---|---|---|
+| Karşılama | / | Kısa tanıtım, kayıt ve giriş; oturum açıksa yükleme ekranına geçilir |
+| Giriş ve kayıt | /giris, /kayit | Form doğrulama, iki zorunlu onay ve yasal metin bağlantıları |
+| Şifre ve e-posta işlemleri | /sifremi-unuttum, /sifre-sifirla, /e-posta-dogrula | Şifre sıfırlama ve e-posta doğrulama; v1.0'da e-posta gönderilmediği için kullanılamıyor |
+| Özgeçmiş yükleme | /yukle | Hedef pozisyon, sürükle-bırak, gönderimden önce dosya denetimi |
+| Analiz | /analiz/:id | Bekleme ve durum yoklama, ardından sonuç panosu |
+| Geçmiş | /gecmis | Önceki analizler; açma, tekrar deneme, onaylı silme |
+| Profil | /profil | Hesap bilgileri ve hedef pozisyon, onay kayıtları, verileri indirme, şifreyle hesap silme |
+| Bulunamadı | Diğer yollar | Ana sayfaya dönüş bağlantısı |
+
+<!-- kaynak: web/src/routes.tsx; web/src/pages/ (HomePage, auth/, UploadPage, AnalysisPage, HistoryPage, ProfilePage,
+NotFoundPage). Geliştirici sayfaları (/durum, /tasarim) menüde yok (#314), tabloya alınmadı. -->
+
+Kullanıcı karşılama sayfasından kayıt olmakta, hedef pozisyonu seçip özgeçmişini yüklemekte ve analiz bitene kadar
+bekleme ekranında kalmaktadır. Yükleme ekranı dosyanın boyutunu ve PDF imzasını göndermeden önce denetlemekte, ilanı az
+olan pozisyonlarda oranların daha az güvenilir olduğunu belirtmekte, sunucunun 413, 415, 422, 429 ve 503 yanıtlarını
+Türkçe ve gerektiğinde kalan bekleme süresiyle açıklamaktadır. Bekleme ekranı durumu üç saniyede bir yoklamakta, yedi
+dakikayı aşan analizde uyarı vermekte, hata koduna göre ipucu ve tekrar deneme seçeneği sunmaktadır. Sonuç panosunda uyum
+puanı halkası, bulunan yetkinlikler (taksonomide olmayanlar "tahmini" etiketiyle), eksik yetkinliklerin talep çubukları
+ve "150 ilanın %75'i" biçimindeki ifadeler, öncelik sırasıyla kaynak kartları ve ayrıntı penceresi, 1–5 yıldızlı geri
+bildirim, ilan kaynaklarının ve ESCO'nun atfı ile puanın işe alınma olasılığını göstermediğini belirten sorumluluk reddi
+yer almaktadır. Her sayfadaki "Hata bildir" bağlantısı, kişisel bilgi yazılmaması uyarısıyla GitHub'da bir kayıt
+açmaktadır (karar #48).
+<!-- kaynak: docs/gorevler/anil.md T-052, T-053; web/src/pages/UploadPage.tsx (lowData, 413/415/422/429/503,
+Retry-After); web/src/pages/AnalysisPage.tsx (POLL_MS = 3000, SLOW_AFTER_S = 7 * 60); web/src/analysis/
+ResultDashboard.tsx, SourceAttribution.tsx; web/src/support.ts; CHANGELOG.md #218, #286 -->
+
+Tasarım sistemi Figma yerine doğrudan kodda kurulmuştur: renk, yazı boyutu ve boşluk değerleri tek bir CSS değişkenleri
+dosyasından gelmekte; buton, kart, form alanı, onay kutusu, uyarı, etiket, ilerleme çubuğu, puan halkası, talep çubuğu,
+yıldız puanı ve iletişim penceresi bileşenleri bu değerlerle yazılmıştır. Açık ve koyu tema sistem tercihine göre
+açılmakta, kullanıcının seçimi tarayıcıda saklanmaktadır. Bir betik, iki temadaki 60 metin ve arka plan renk çiftinin
+WCAG AA kontrast eşiğini geçtiğini denetlemektedir. Form alanları etiket, ipucu ve hata mesajını ekran okuyucuya
+bağlamakta, grafiklerdeki değerler metin olarak da yazılmaktadır. Bütün ekranlar ve yasal sayfalar 20 Aralık 2026'da,
+yeni karşılama sayfası 21 Aralık 2026'da axe-core 4.14 ile WCAG 2.2 AA kurallarına (World Wide Web Consortium, 2024) göre
+açık ve koyu temada taranmış, ihlal bulunmamıştır; e-posta değişikliğinden sonraki kayıt ekranı bu taramaya girmemiştir
+[DOLDUR: kod dondurmadaki son taramanın tarihi ve sonucu].
+<!-- kaynak: docs/gorevler/anil.md T-022, T-084 (21.12.2026 devam notu: axe-core 4.14, WCAG 2.2 AA, açık ve koyu tema);
+web/src/ui/ (tokens.css, bileşenler); node web/scripts/check-contrast.mjs (21.12.2026: "60 renk çifti AA kontrastını
+geçiyor"); web/README.md "Tasarım sistemi"; docs/surum/v1.0.0.md "Nasıl denendi" yorumu (#315 sonrası kayıt ekranı
+taranmadı). Tarama elle çalıştırıldı, depoda betiği yok. -->
+
+Web kodu her değişiklik isteğinde ESLint ve TypeScript denetiminden geçmektedir. Kayıt, özgeçmiş yükleme, sonuç, kaynak
+açma ve hesap silme adımlarını tarayıcıda deneyen Playwright testi (Ataberk) her gece geçici bir ortamda çalışmakta; 27
+Kasım – 21 Aralık 2026 arasındaki 24 gece çalışmasının tamamı başarılı olmuştur.
+<!-- kaynak: .github/workflows/ci.yml "Web (eslint, tsc)"; tests/e2e/kritik-akis.spec.ts; GitHub Actions API,
+e2e.yml, event=schedule (21.12.2026 sorgusu): 27.11–21.12 arası 24 çalışma, hepsi success (03.12'de çalışma yok;
+24–26.11 ve 18.11 başarısız) -->
+
+Kayıtlı temayı ilk çizimden önce uygulayan küçük betik, yalnızca uygulamanın kendi dosyalarından betik çalıştırılmasına
+izin veren sıkı bir içerik güvenlik politikasının (CSP) engellememesi için sayfa içinden ayrı bir dosyaya taşınmıştır;
+derlenmiş arayüz bu politikayla yerelde denenmiş, ihlal görülmemiştir. Üretimdeki web sunucusu HSTS, X-Frame-Options,
+X-Content-Type-Options ve Referrer-Policy başlıklarını göndermekte, CSP başlığı ise 21 Aralık 2026 itibarıyla web
+sunucusu yapılandırmasına eklenmemiştir [DOLDUR: CSP başlığı üretime eklendiyse tarihi (go-live #12, Ataberk)].
+<!-- kaynak: CHANGELOG.md #309; web/public/tema.js; docs/go-live.md "Güncelleme (20.12.2026, Anıl)" madde 12;
+infra/pc/web/Dockerfile (9c5c552: CSP satırı yok) -->
+
+Aydınlatma metni, gizlilik politikası, kullanım koşulları, hesap silme sayfası ve masaüstü kurulum rehberi Markdown
+kaynaklarından bir betikle statik HTML'e derlenmekte ve Cloudflare Pages'te yayımlanmaktadır; böylece bu sayfalar
+uygulamanın çalıştığı bilgisayar kapalıyken de açılmaktadır. Metinlerin tek kaynağı depodaki Markdown dosyalarıdır,
+kayıt ekranındaki metin bağlantıları bu sayfalara gitmektedir.
+<!-- kaynak: web/yasal-site/build.mjs (PAGES); docs/gorevler/anil.md T-065; docs/go-live.md #52 (06.12.2026
+güncellemesi); web/README.md (VITE_LEGAL_URL) -->
+
+Masaüstü uygulaması, web arayüzünün derlenmiş hâlini Electron 44 ile Windows ve macOS için paketlemekte, ayrı bir arayüz
+kodu içermemektedir. Sayfalar file:// yerine özel bir app://careerai adresinden sunulduğu için yönlendirme ve oturum
+web'deki gibi çalışmaktadır. Electron'un güvenlik önerilerine uygun olarak bağlam yalıtımı ve kum havuzu açık, Node.js
+entegrasyonu kapalıdır; her yanıta CSP eklenmekte, uygulama dışındaki bağlantılar sistem tarayıcısında açılmakta, kamera,
+mikrofon ve konum izinleri reddedilmekte, paketli uygulamada Node olarak çalıştırma ve hata ayıklama bayrakları Electron
+Fuses ile kapatılmaktadır. Windows kurulum dosyası (NSIS) ile Intel ve Apple Silicon için macOS disk görüntüleri bir
+GitHub Actions iş akışında derlenmektedir. Paketli uygulama bir duman testi kipinde açılıp ana sayfanın çizildiği, sayfada
+Node erişimi olmadığı ve CSP'nin her dosyada bulunduğu denetlenmekte, dosyaların SHA-256 özetleri üretilmektedir; sürüm
+notundaki indirme tablosu bu özet dosyalarından bir betikle hazırlanmaktadır.
+<!-- kaynak: web/desktop/package.json (electron 44.9.1, electron-builder 26.17.0, electron-updater 6.8.10, nsis, dmg
+x64/arm64, electronFuses); web/desktop/main.cjs; web/desktop/README.md "Nasıl çalışıyor?"; .github/workflows/
+desktop.yml (--smoke, SHA256SUMS); CHANGELOG.md #212, #311; docs/gorevler/anil.md T-059 -->
+
+Kurulum dosyaları, kararın verildiği tarihte kaynak kod deposu özel olduğu için ayrı ve herkese açık bir sürüm deposundan
+dağıtılmaktadır (karar #36); dosyalar önce taslak olarak yüklenmekte, yayın yetkisi tek kişide tutulmaktadır. Uygulama
+açılışta electron-updater ile bu depoyu denetlemekte, yeni sürümü indirip kapanışta kurmaktadır; Windows'ta 0.9.0'dan
+0.9.1'e otomatik güncelleme 9 Aralık 2026'da doğrulanmıştır. Kod imzalama sertifikası bütçede olmadığı için kurulum
+dosyaları imzasızdır: Windows SmartScreen ve macOS Gatekeeper uyarı göstermekte, imzasız uygulama macOS'ta kendiliğinden
+güncellenemediği için Mac kullanıcıları yeni sürümü elle kurmaktadır. Bu uyarılar, SHA-256 doğrulaması ve sorun giderme
+yasal sitede yayımlanan kurulum rehberinde anlatılmıştır. Sürüm deposunda 0.9.0 (6 Aralık), 0.9.1 (9 Aralık) ve e-posta
+değişikliğini içeren 0.9.2 sürümleri bulunmaktadır. Ekipte Mac olmadığı için macOS'ta yalnızca iş akışındaki duman testi
+yapılmış, kurulum ve güncelleme denenmemiştir; Windows kurulum sihirbazı da temiz bir makinede denenmemiştir. [DOLDUR:
+v1.0.0 masaüstü sürümünün yayın tarihi.]
+<!-- kaynak: docs/kararlar.md #36 (öneri durumunda; sürüm deposu açıldı); web/desktop/README.md "Kurulum dosyası";
+docs/gorevler/anil.md T-059, T-089; docs/kurulum/masaustu-kurulum.md; git ls-remote --tags
+github.com/AtaberkCakir2/cvnebakalim-surumler (21.12.2026: v0.9.0, v0.9.1, v0.9.2); CHANGELOG.md #316; docs/kararlar.md
+#51 (0.9.2); docs/go-live.md madde 28, 29 -->
 
 ## 4.5. Mobil Uygulama
 
@@ -495,11 +766,11 @@ testleri ve tip denetimiyle sınanmış, emülatörde veya cihazda uçtan uca de
 
 ## 4.7. Ekip İçi İş Bölümü
 
-Ekip üyelerinin sorumluluk alanları ve ilerlemeleri Tablo 2'de verilmiştir. İptal edilen görevler (mağaza yayınına
+Ekip üyelerinin sorumluluk alanları ve ilerlemeleri Tablo 4'te verilmiştir. İptal edilen görevler (mağaza yayınına
 bağlı mobil görevler, karar #46) sayıma katılmamıştır. Proje boyunca ana dala 281 değişiklik isteği
 birleştirilmiştir (21.12.2026; bağımlılık güncellemeleri dahil).
 
-**Tablo 2. Sorumluluk alanları ve ilerleme (21 Aralık 2026)**
+**Tablo 4. Sorumluluk alanları ve ilerleme (21 Aralık 2026)**
 
 | Üye | Sorumluluk | Biten görev | Biten iş (saat) |
 |---|---|---|---|
@@ -516,10 +787,10 @@ birleştirilmiştir (21.12.2026; bağımlılık güncellemeleri dahil).
 
 ## 5.1. Yetkinlik Çıkarımı
 
-Yetkinlik çıkarımının sonuçları Tablo 3'te verilmiştir. 50 özgeçmişin tamamında F1 0,93 ile hedefin (0,80)
+Yetkinlik çıkarımının sonuçları Tablo 5'te verilmiştir. 50 özgeçmişin tamamında F1 0,93 ile hedefin (0,80)
 üzerindedir. Hattın kullandığı taksonomi içi yetkinliklerde F1 0,96'ya çıkmaktadır.
 
-**Tablo 3. Yetkinlik çıkarımı sonuçları (50 sentetik özgeçmiş, 828 gold yetkinlik, 21.12.2026)**
+**Tablo 5. Yetkinlik çıkarımı sonuçları (50 sentetik özgeçmiş, 828 gold yetkinlik, 21.12.2026)**
 
 | Kapsam | Özgeçmiş | Kesinlik | Duyarlılık | F1 |
 |---|---|---|---|---|
@@ -590,10 +861,10 @@ durum testlerle doğrulanmaktadır. Öneri alakalılığı [DOLDUR: üç değerl
 
 ## 5.4. Süre
 
-Analiz süreleri Tablo 4'te verilmiştir. Ölçümler geliştirici dizüstü bilgisayarında (RTX 4060 8 GB grafik işlemci; işlemci ölçümünde model grafik
+Analiz süreleri Tablo 6'da verilmiştir. Ölçümler geliştirici dizüstü bilgisayarında (RTX 4060 8 GB grafik işlemci; işlemci ölçümünde model grafik
 işlemciye yüklenmeden) ve golden testin 10 özgeçmişiyle yapılmıştır.
 
-**Tablo 4. Analiz süresi (saniye)**
+**Tablo 6. Analiz süresi (saniye)**
 
 | | Grafik işlemci | İşlemci |
 |---|---|---|
@@ -732,6 +1003,9 @@ Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y. J., Ma
 hallucination in natural language generation. *ACM Computing Surveys*, 55(12), 1-38. Erişim adresi:
 https://doi.org/10.1145/3571730.
 
+Jones, M., Bradley, J. & Sakimura, N. (2015). *JSON Web Token (JWT)* (RFC 7519). Internet Engineering Task Force.
+Erişim adresi: https://doi.org/10.17487/RFC7519.
+
 Khaouja, I., Kassou, I. & Ghogho, M. (2021). A survey on skill identification from online job ads. *IEEE Access*, 9,
 118134-118153. Erişim adresi: https://doi.org/10.1109/ACCESS.2021.3106120.
 
@@ -742,6 +1016,9 @@ Neural Information Processing Systems*, 33, 9459-9474. Erişim adresi: https://d
 Malkov, Y. A. & Yashunin, D. A. (2020). Efficient and robust approximate nearest neighbor search using hierarchical
 navigable small world graphs. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 42(4), 824-836. Erişim
 adresi: https://doi.org/10.1109/TPAMI.2018.2889473.
+
+Nottingham, M. & Wilde, E. (2016). *Problem details for HTTP APIs* (RFC 7807). Internet Engineering Task Force. Erişim
+adresi: https://doi.org/10.17487/RFC7807.
 
 Reimers, N. & Gurevych, I. (2019). Sentence-BERT: Sentence embeddings using Siamese BERT-networks. *Proceedings of the
 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on
@@ -766,10 +1043,19 @@ https://doi.org/10.3390/fi9010006.
 Wang, L., Yang, N., Huang, X., Yang, L., Majumder, R. & Wei, F. (2024). Multilingual E5 text embeddings: A technical
 report (arXiv:2402.05672). *arXiv*. Erişim adresi: https://doi.org/10.48550/arXiv.2402.05672.
 
+World Wide Web Consortium. (2024). *Web content accessibility guidelines (WCAG) 2.2* (W3C Önerisi, 12 Aralık 2024).
+Erişim adresi: https://www.w3.org/TR/WCAG22/. Erişim tarihi: 21 Aralık 2026.
+
 Zhang, M., Jensen, K. N., Sonniks, S. D. & Plank, B. (2022). SkillSpan: Hard and soft skill extraction from English
 job postings. *Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational
 Linguistics: Human Language Technologies* içinde (ss. 4962-4984). Erişim adresi:
 https://doi.org/10.18653/v1/2022.naacl-main.366.
 
 <!-- 15.12.2026: künyeler yayıncı kayıtlarından teyit edildi (arXiv sayfaları, Crossref 10.1109/ICDAR.2007.4376991,
-DataCite 10.5281/zenodo.3770924 ve 10.57967/hf/0949). Lewis vd. (2020) ara rapor kaynaklarında var. -->
+DataCite 10.5281/zenodo.3770924 ve 10.57967/hf/0949). Lewis vd. (2020) ara rapor kaynaklarında var.
+21.12.2026 (Anıl): arka uç ve web bölümleri için Jones vd. (2015) ve Nottingham ve Wilde (2016) rfc-editor.org metinlerinden
+(yazar, başlık, tarih), World Wide Web Consortium (2024) w3.org/TR/WCAG22 sayfasından teyit edildi; iki RFC DOI'si
+doi.org'da rfc-editor.org/info sayfalarına çözülüyor. -->
+
+<!-- Karar numaraları docs/kararlar.md'ye göredir. Karar #52–#54 21.12.2026'da yalnızca origin/ataberk/takvim-kararlari
+dalında var, main'de yok (Anıl'ın kontrolü). -->
