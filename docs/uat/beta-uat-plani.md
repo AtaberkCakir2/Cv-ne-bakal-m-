@@ -60,7 +60,7 @@ Senaryolar TÜBİTAK taslağıyla aynıdır. Başarı ölçütü önceden yazıl
 
 | # | Görev (katılımcıya okunan metin) | Tamamlandı sayılması için |
 |---|---|---|
-| G1 | "Uygulamaya kayıt ol ve e-posta adresini doğrula." | Hesap açıldı ve doğrulama bağlantısıyla giriş yapıldı |
+| G1 | "Uygulamaya kayıt ol ve giriş yap." | Hesap açıldı ve giriş yapıldı |
 | G2 | "Staj aradığın pozisyonu hedef olarak seç." | Katılımcının söylediği pozisyon seçili |
 | G3 | "CV'ni yükle ve analizin bitmesini bekle." | Sonuç ekranı açıldı (bekleme süresi ayrıca not edilir) |
 | G4 | "Sonucuna bakarak bana söyle: uyum puanın kaç, en öncelikli eksik yetkinliğin ne, bu yetkinlik ilanların yüzde kaçında isteniyor?" | Üç cevabın üçü de ekrandakiyle aynı |
@@ -68,6 +68,11 @@ Senaryolar TÜBİTAK taslağıyla aynıdır. Başarı ölçütü önceden yazıl
 | G6 | "Daha önce yaptığın analizi bul, sonra hesabına ait verileri indir veya sil." | Geçmiş listesinden analiz açıldı ve veri indirme ya da silme tamamlandı |
 
 Hedef: her görevde tamamlanma oranı ≥ %90 (yardımsız). Bir görevde %70'in altına düşülürse o ekran için iyileştirme P1 olarak açılır.
+
+**G1 ve e-posta (karar #51).** v1.0'da e-posta gönderilmez: kayıt doğrulaması zorunlu değildir ve şifre sıfırlama kullanılamaz. Bu yüzden G1, TÜBİTAK taslağındaki "kayıt ol ve e-posta adresini doğrula" yerine "kayıt ol ve giriş yap" olarak ölçülür; bu sapma beta raporunda sınırlılık olarak yazılır.
+
+- Kayıttan sonra çıkan kart "Hesabın oluşturuldu. Şimdi giriş yapabilirsin." der; doğrulama e-postası beklenmez. Profil'deki "E-posta doğrulandı mı? Hayır" satırı beklenen davranıştır, hata olarak not edilmez.
+- Şifresini unutan katılımcı hesabına giremez ("Şifremi unuttum" şu an kullanılamıyor der). Oturumda olursa katılımcı **başka bir e-posta adresiyle** yeni hesap açar (aynı adresle ikinci hesap açılamaz) ve G6 o katılımcıda "ölçülmedi" sayılır. Girilemeyen eski hesap beta sonunda ekip tarafından veri tabanından silinir; gözlemci eski adresi gözlemci kaydına değil, ekip içi silme listesine yazar.
 
 ## 6. Hata bildirme ve triyaj
 
@@ -100,7 +105,7 @@ Beta süresince gelen her bildirim issue'su `beta` etiketiyle işaretlenir; içi
 | Sonucun doğruluğu (katılımcı görüşü) | Ek soru E1, 1–5 ortalama | Bilgi amaçlı (TÜBİTAK taslağı §2.6) |
 | Açık hata | Derecelere göre `beta` issue sayısı | P0 = 0 |
 
-10.01'de `docs/uat/beta-raporu.md` yazılır: katılımcı sayısı, yukarıdaki tablo, en sık yaşanan 5 sorun ve ne yapıldığı, v1.1'e kalanlar. Rapor go-live kararına (T-093) ve final raporuna (T-098) girdi olur.
+10.01'de `docs/uat/beta-raporu.md` yazılır: katılımcı sayısı, yukarıdaki tablo, en sık yaşanan 5 sorun ve ne yapıldığı, v1.1'e kalanlar; G1'in doğrulamasız ölçüldüğü sınırlılık (§5). Rapor go-live kararına (T-093) ve final raporuna (T-098) girdi olur.
 
 **Çıkış kararı:** Ölçütler sağlanmazsa 11.01'de ekip toplanır. Kalan P0 için v1.0.0 kod dondurmasından (T-092, 13.01) önce düzeltme planı yapılır. SUS 70'in altındaysa en düşük puan alan görevlerin ekranları önceliklendirilir; canlıya çıkış ertelenmez, sonuç raporda tartışılır.
 
@@ -131,6 +136,7 @@ Anket, kayıt formuyla bağlantısı olmayan ayrı bir çevrim içi formdur. Aya
 - E4. Hangi platformu kullandın? (Web / Windows / macOS)
 - E5. En çok zorlandığın şey neydi? (serbest metin)
 - E6. Eklenmesini istediğin bir şey var mı? (serbest metin)
+- E7. Görevlerde hangi CV'yi kullandın? (Kendi CV'm / Verilen örnek CV) — TÜBİTAK Ek 2 A-5 ile aynı: örnek CV sonuçları sentetik test setine yakın olduğu için SUS ve E1 iki grup için ayrı da raporlanır (`beta_olcum.py --grup "hangi cv"`).
 
 Serbest metin cevaplarında kişisel bilgi varsa rapora alınmadan silinir.
 
@@ -140,4 +146,5 @@ Serbest metin cevaplarında kişisel bilgi varsa rapora alınmadan silinir.
 |---|---|---|
 | ~~Kayıt ve anket formu aracı~~ Kapandı: Google Forms (karar #50) | Ekip | 15.12 |
 | Oturumların yüz yüze mi çevrim içi mi yapılacağı | Ekip | 21.12 |
+| ~~G1'in e-posta doğrulamasıyla mı ölçüleceği~~ Kapandı: e-posta yok, G1 "kayıt ol ve giriş yap" (karar #51, §5) | Anıl | 20.12 |
 | ~~`iletisim@cvnebakalim.com` gelen kutusunu kimin okuyacağı~~ Kapandı: e-posta yok, bildirimler GitHub Issues'ta (karar #48) | Ekip, go-live #47 | 15.12 |

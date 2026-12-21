@@ -8,6 +8,11 @@ Kullanım (backend/ klasöründe):
   plandaki madde metnini içeriyorsa. Cevaplar ``4`` veya ``4 = Katılıyorum`` biçiminde olabilir.
 - ``--gozlem``: gözlemci kaydı formunun CSV'si (docs/uat/formlar.md, bölüm C). Görev sütunları "G1 … sonucu" ve
   "G1 … süresi" başlıklarından bulunur.
+- ``--anket`` ile SUS dışındaki sorular da özetlenir: hep 1–5 cevaplı sütunlarda ortalama (plan §8 E1, E2; Ek 2
+  Bölüm C), en çok 6 farklı cevabı olan sütunlarda dağılım (E3, "hangi özgeçmiş"). Zaman damgası, katılımcı kodu ve
+  serbest metin gibi çok farklı cevaplı sütunlar atlanır.
+- ``--grup METIN``: anket sonuçlarını başlığı bu metni içeren sütunun cevaplarına göre ayrıca verir (ör. Ek 2 A-5,
+  "hangi özgeçmiş": kendi CV'si / örnek CV ayrı raporlanır).
 - ``--analiz``: verilen tarihler arasında (bitiş günü dahil) oluşturulan analizlerde done / (done + failed).
 
 CSV dosyaları kişisel veri içermemeli (anket anonim, gözlem kaydında sadece katılımcı kodu); betik dosyaya
@@ -18,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import math
 import re
 import statistics
@@ -56,7 +62,8 @@ SONUCLAR = ("Yardımsız tamamlandı", "Yardımla tamamlandı", "Tamamlanamadı"
 
 
 def _norm(s: str) -> str:
-    return " ".join(s.casefold().split())
+    # casefold "İ"yi "i̇" (i + nokta) yapar; önce düz "i"ye çevrilir ki "HANGİ" ile "hangi" eşleşsin.
+    return " ".join(s.replace("İ", "i").casefold().split())
 
 
 def sus_sutunlari(basliklar: Sequence[str]) -> list[str]:
@@ -150,6 +157,80 @@ def gorev_ozetleri(satirlar: Sequence[dict[str, str]]) -> list[GorevOzeti]:
     return ozetler
 
 
+# Dağılımı verilecek sütunda en fazla bu kadar farklı cevap olabilir; fazlası (zaman damgası, kod, metin) atlanır.
+_EN_COK_SECENEK = 6
+# Serbest metin soruları (plan §8 E5, E6) hiç basılmaz: kişisel bilgi içerebilir, rapora elle ve temizlenerek alınır.
+SERBEST_METIN = ("en çok zorlandığın", "eklenmesini istediğin")
+
+
+@dataclass(frozen=True)
+class EkSoruOzeti:
+    soru: str
+    n: int
+    ortalama: float | None  # bütün cevaplar 1–5 ise
+    dagilim: dict[
+        str, int
+    ]  # seçenek → sayı (çoktan aza); 1–5 sorularda da verilir (ör. "Sınıfın" 1–4 cevaplı olabilir)
+
+
+def ozetlenecek_sutunlar(satirlar: Sequence[dict[str, str]], haric: Iterable[str]) -> list[str]:
+    """Tüm anketlere bakarak özetlenecek sütunlar: hep 1–5 cevaplı ya da az ve tekrar eden seçenekli olanlar.
+
+    Alt gruplarda aynı liste kullanılır; küçük bir grupta cevaplar tekrar etmiyor diye soru kaybolmaz.
+    """
+    if not satirlar:
+        return []
+    atla = set(haric)
+    secilen = []
+    for sutun in satirlar[0]:
+        if sutun in atla or any(m in _norm(sutun) for m in SERBEST_METIN):
+            continue
+        dolu = [d for s in satirlar if (d := (s.get(sutun) or "").strip())]
+        if not dolu:
+            continue
+        farkli = len(set(dolu))
+        if all(cevap(d) is not None for d in dolu) or (farkli <= _EN_COK_SECENEK and farkli < len(dolu)):
+            secilen.append(sutun)
+    return secilen
+
+
+def ek_soru_ozetleri(satirlar: Sequence[dict[str, str]], sutunlar: Iterable[str]) -> list[EkSoruOzeti]:
+    """Verilen sütunların özeti: dağılım, bütün cevaplar 1–5 ise ortalama da."""
+    ozetler = []
+    for sutun in sutunlar:
+        dolu = [d for s in satirlar if (d := (s.get(sutun) or "").strip())]
+        sayilar: dict[str, int] = {}
+        for d in dolu:
+            sayilar[d] = sayilar.get(d, 0) + 1
+        puanlar = [cevap(d) for d in dolu]
+        ortalama = statistics.fmean(p for p in puanlar if p is not None) if dolu and None not in puanlar else None
+        sirali = dict(sorted(sayilar.items(), key=lambda kv: (-kv[1], kv[0])))
+        ozetler.append(EkSoruOzeti(sutun, len(dolu), ortalama, sirali))
+    return ozetler
+
+
+def grup_sutunu(basliklar: Sequence[str], metin: str) -> str:
+    eslesen = [b for b in basliklar if _norm(metin) in _norm(b)]
+    if len(eslesen) != 1:
+        raise ValueError(f"--grup {metin!r} için {len(eslesen)} sütun bulundu (beklenen 1)")
+    return eslesen[0]
+
+
+def _anket_yazdir(satirlar: Sequence[dict[str, str]], sus: Sequence[str], ek: Sequence[str], girinti: str = "") -> None:
+    ozet = sus_ozeti(sus_puani([cevap(s[c]) for c in sus]) for s in satirlar)
+    print(f"{girinti}SUS: {ozet.n} geçerli anket ({ozet.eksik} eksik maddeli, ortalamaya katılmadı)")
+    if ozet.ortalama is not None:
+        aralik = f", %95 GA {ozet.alt:.1f}–{ozet.ust:.1f}" if ozet.alt is not None else ""
+        print(f"{girinti}  ortalama {ozet.ortalama:.1f}{aralik} → {kabul_edilebilirlik(ozet.ortalama)} (hedef ≥ 70)")
+    ekler = ek_soru_ozetleri(satirlar, ek)
+    if ekler:
+        print(f"{girinti}Diğer sorular:")
+    for e in ekler:
+        dagilim = ", ".join(f"{k} {v}" for k, v in e.dagilim.items()) or "cevap yok"
+        ortalama = f"ortalama {e.ortalama:.2f} / 5 · " if e.ortalama is not None else ""
+        print(f"{girinti}  {e.soru}: {ortalama}{dagilim} (n={e.n})")
+
+
 def _medyan(satirlar: Sequence[dict[str, str]], sutun: str) -> float | None:
     degerler = []
     for s in satirlar:
@@ -164,11 +245,14 @@ def _oku(yol: Path) -> list[dict[str, str]]:
     # utf-8-sig: Google Forms / Excel dışa aktarımının başındaki BOM.
     # Türkçe Excel "CSV" kaydı ayraç olarak noktalı virgül kullanır; tanınmazsa tüm satır tek sütun olur ve sonuçlar
     # sessizce 0 çıkar. Ayraç başlık satırından seçilir.
-    with yol.open(encoding="utf-8-sig", newline="") as f:
-        baslik = f.readline()
-        f.seek(0)
-        ayrac = ";" if baslik.count(";") > baslik.count(",") else ","
-        return list(csv.DictReader(f, delimiter=ayrac))
+    # Türkçe Excel'in "CSV (virgülle ayrılmış)" kaydı UTF-8 değil Windows-1254'tür; UTF-8 okunamazsa ona dönülür.
+    try:
+        metin = yol.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError:
+        metin = yol.read_text(encoding="cp1254")
+    baslik = metin.split("\n", 1)[0]
+    ayrac = ";" if baslik.count(";") > baslik.count(",") else ","
+    return list(csv.DictReader(io.StringIO(metin, newline=""), delimiter=ayrac))
 
 
 def analiz_sayilari(session: Session, baslangic: date, bitis: date) -> tuple[int, int]:
@@ -203,20 +287,33 @@ def _yuzde(pay: int, payda: int) -> str:
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
     ap.add_argument("--anket", type=Path, help="anket CSV'si (SUS)")
+    ap.add_argument("--grup", metavar="METIN", help="anket sonuçlarını bu başlıklı sütunun cevaplarına göre de ver")
     ap.add_argument("--gozlem", type=Path, help="gözlemci kaydı CSV'si")
     ap.add_argument("--analiz", nargs=2, type=date.fromisoformat, metavar=("BASLANGIC", "BITIS"))
     args = ap.parse_args(argv)
     if not (args.anket or args.gozlem or args.analiz):
         ap.error("en az bir ölçüm seçin: --anket, --gozlem veya --analiz")
 
+    if args.grup and not args.anket:
+        ap.error("--grup sadece --anket ile kullanılır")
+
     if args.anket:
         satirlar = _oku(args.anket)
-        sutunlar = sus_sutunlari(list(satirlar[0]) if satirlar else [])
-        ozet = sus_ozeti(sus_puani([cevap(s[c]) for c in sutunlar]) for s in satirlar)
-        print(f"SUS: {ozet.n} geçerli anket ({ozet.eksik} eksik maddeli, ortalamaya katılmadı)")
-        if ozet.ortalama is not None:
-            aralik = f", %95 GA {ozet.alt:.1f}–{ozet.ust:.1f}" if ozet.alt is not None else ""
-            print(f"  ortalama {ozet.ortalama:.1f}{aralik} → {kabul_edilebilirlik(ozet.ortalama)} (hedef ≥ 70)")
+        basliklar = list(satirlar[0]) if satirlar else []
+        try:
+            sus = sus_sutunlari(basliklar)
+            sutun = grup_sutunu(basliklar, args.grup) if args.grup else None
+        except ValueError as e:
+            ap.error(str(e))
+        ek = ozetlenecek_sutunlar(satirlar, sus)
+        _anket_yazdir(satirlar, sus, ek)
+        if sutun is not None:
+            gruplar: dict[str, list[dict[str, str]]] = {}
+            for s in satirlar:
+                gruplar.setdefault((s.get(sutun) or "").strip() or "(boş)", []).append(s)
+            for ad, grup in sorted(gruplar.items()):
+                print(f"\n[{sutun}: {ad}] {len(grup)} anket")
+                _anket_yazdir(grup, sus, [c for c in ek if c != sutun], "  ")
 
     if args.gozlem:
         print("Görevler (yardımsız / yardımla / tamamlanamadı · medyan süre):")

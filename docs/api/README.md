@@ -24,7 +24,7 @@ Windows'ta adreslerde `localhost` yerine `127.0.0.1` yazın (`localhost` önce I
 ## Kimlik doğrulama
 
 1. `POST /auth/register`: e-posta, şifre (8-128 karakter) ve iki zorunlu onay (`kvkk_aydinlatma`, `kullanim_kosullari`; `acik_riza` istenmez, gönderilirse kaydedilir, karar #45). Doğrulama bağlantısı e-postayla gider. E-postayı doğrulamadan da giriş yapılabilir.
-   - **Şimdilik gerçek e-posta gönderilmiyor** (e-posta servisi seçilmedi). `ENVIRONMENT=local` iken doğrulama ve sıfırlama bağlantıları API loguna yazılır.
+   - E-posta, `SMTP_HOST` ayarlanmışsa gider (`backend/README.md`, go-live #26). v1.0 production'da ayarlanmaz (karar #51): kayıt yanıtında `verification_email_sent` `false` döner, `POST /auth/forgot-password` her adres için 503 döner. local/test'te `true`; `ENVIRONMENT=local` iken bağlantılar API loguna yazılır.
 2. `POST /auth/login` → `access_token` (15 dk), `refresh_token` (7 gün), `expires_in` (saniye).
 3. Korumalı her istekte: `Authorization: Bearer <access_token>`.
 4. Access token'ın süresi dolunca veya 401 gelince `POST /auth/refresh` ile yeni bir çift alınır.

@@ -73,7 +73,7 @@ function AccountCard({ profile }: { profile: Profile }) {
         <dt>E-posta</dt>
         <dd>{profile.email}</dd>
         <dt>E-posta doğrulandı mı?</dt>
-        <dd>{profile.is_verified ? "Evet" : "Hayır, e-postandaki bağlantıyı aç."}</dd>
+        <dd>{profile.is_verified ? "Evet" : "Hayır"}</dd>
       </dl>
       <form onSubmit={submit} noValidate>
         {save.isError && <Alert tone="error">{problemMessage(save.error)}</Alert>}

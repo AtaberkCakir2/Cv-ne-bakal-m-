@@ -4,6 +4,8 @@
 OpenAPI dokümanı: http://127.0.0.1:8000/docs · Ayrıntılı rehber: docs/api/README.md
 """
 
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -18,7 +20,7 @@ from app.core.rate_limit import GeneralRateLimitMiddleware, Limit, MemoryCounter
 from app.core.uploads import UploadSizeLimitMiddleware, keep_uploads_in_memory
 from app.db.session import get_sessionmaker
 from app.services.analysis_queue import build_analysis_queue
-from app.services.email import OutboxEmailSender
+from app.services.email import EmailSender, OutboxEmailSender, SmtpEmailSender
 
 API_DESCRIPTION = """Cv'ne Bakalım! REST API. Sözleşme: `contracts/api.md` · Rehber ve örnek akış: `docs/api/README.md`.
 
@@ -40,6 +42,19 @@ OPENAPI_TAGS = [
         "description": "Hedef pozisyonlar, en çok istenen yetkinlikler, eğitim kaynakları. Giriş gerekmez.",
     },
 ]
+
+
+logger = logging.getLogger(__name__)
+
+
+def build_email_sender(settings: Settings) -> EmailSender:
+    """SMTP ayarlıysa gerçek gönderici; değilse iletiler bellekte kalır (local'de bağlantı loglanır)."""
+    if settings.email_enabled:
+        return SmtpEmailSender(settings)
+    if not settings.is_explicit_dev:
+        # Kayıt ve şifre sıfırlama çalışır ama kullanıcıya e-posta gitmez (go-live #26).
+        logger.warning("SMTP_HOST ayarlanmamış: doğrulama ve şifre sıfırlama e-postaları gönderilmiyor.")
+    return OutboxEmailSender(log_links=settings.is_explicit_dev and settings.environment == "local")
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -89,8 +104,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(RequestContextMiddleware)
 
     app.state.analysis_queue = build_analysis_queue(settings)
-    # GEÇİCİ: gerçek e-posta servisi seçilene kadar iletiler bellekte; bağlantı sadece local'de loglanır.
-    app.state.email_sender = OutboxEmailSender(log_links=settings.is_explicit_dev and settings.environment == "local")
+    app.state.email_sender = build_email_sender(settings)
 
     app.include_router(health.router, prefix=settings.api_prefix)
     app.include_router(auth.router, prefix=settings.api_prefix)

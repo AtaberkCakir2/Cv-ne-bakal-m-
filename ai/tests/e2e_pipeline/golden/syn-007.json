@@ -43,6 +43,12 @@
       "verified": true
     },
     {
+      "skill": "MVVM",
+      "level": "beginner",
+      "confidence": 0.6,
+      "verified": true
+    },
+    {
       "skill": "Firebase",
       "level": "beginner",
       "confidence": 0.85,
@@ -58,6 +64,12 @@
       "skill": "REST API",
       "level": "beginner",
       "confidence": 0.85,
+      "verified": true
+    },
+    {
+      "skill": "Liderlik",
+      "level": "beginner",
+      "confidence": 0.6,
       "verified": true
     },
     {

@@ -13,6 +13,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.api.deps import AdminUser
+from app.core.config import get_settings
 from app.core.security import create_access_token, hash_ip
 from app.db.enums import UserRole
 from app.db.models import Consent, RefreshToken, User
@@ -304,3 +305,28 @@ def test_email_is_sent_only_after_data_is_committed(
     register(client)
     client.post(f"{API}/auth/forgot-password", json={"email": EMAIL})
     assert seen == [True, True]
+
+
+# --- E-posta servisi yokken (production'da SMTP_HOST boş; go-live #26)
+
+
+def test_register_says_verification_email_was_sent_in_test_env(client: TestClient, auth_app: FastAPI) -> None:
+    response = client.post(f"{API}/auth/register", json={"email": EMAIL, "password": PASSWORD, "consents": CONSENTS})
+    assert response.status_code == 201
+    assert response.json()["verification_email_sent"] is True
+
+
+def test_without_email_service_register_says_so_and_reset_is_unavailable(client: TestClient, auth_app: FastAPI) -> None:
+    no_email = TEST_SETTINGS.model_copy(update={"environment": "staging", "smtp_host": None})
+    assert not no_email.email_available
+    auth_app.dependency_overrides[get_settings] = lambda: no_email
+    response = client.post(f"{API}/auth/register", json={"email": EMAIL, "password": PASSWORD, "consents": CONSENTS})
+    assert response.status_code == 201
+    assert response.json()["verification_email_sent"] is False
+    # Kayıtlı ve kayıtsız adres aynı yanıtı alır: hesabın varlığı belli olmaz.
+    for email in (EMAIL, "yok@example.com"):
+        reset = client.post(f"{API}/auth/forgot-password", json={"email": email})
+        assert reset.status_code == 503
+        assert "kullanılamıyor" in reset.json()["detail"]
+    # Sıfırlama bağlantısı üretilmedi: outbox'ta sadece kayıttaki doğrulama iletisi var.
+    assert ["doğrula" in m.subject for m in auth_app.state.email_sender.outbox] == [True]

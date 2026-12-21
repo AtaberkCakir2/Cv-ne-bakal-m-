@@ -7,23 +7,29 @@ Analiz işçisinden (Burak, ai/) ayrı bir uygulama ve `data` kuyruğu: uzun top
 """
 
 import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
+from threading import Event, Thread
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging
-from app.db.models import Resource, ScrapeRun
+from app.db.models import Resource
 from app.db.session import get_sessionmaker
 from celery import Celery
 from celery.schedules import crontab
 from celery.signals import setup_logging, worker_ready
 from redis import Redis
+from redis.exceptions import LockError, RedisError
+from redis.lock import Lock
 from sqlalchemy import func, select
 
 from collector import resources, taxonomy, youtube
 from collector.http import PoliteClient
 from collector.nightly import run_nightly
+from collector.store import LastRun, close_interrupted, last_run
 
 log = logging.getLogger(__name__)
 # httpx her isteği INFO'da yazar (gecede yüzlerce satır); hatalar zaten nightly.py'de kaynak adıyla loglanır.
@@ -36,6 +42,12 @@ RESOURCES_CHECK_TASK = "collector.resources_check"
 # HN 2 aylık başlıkta yeni yorumlar + 20 Himalayas isteği, 3-5 sn arayla: olağan gece < 1 saat.
 SOFT_LIMIT_S = 3 * 3600
 LOCK_KEY = "careerai:lock:nightly"
+# Kilit kısa süreli alınır ve toplama sürerken yenilenir: işçi öldürülürse (deploy, PC kapanması) bırakılamayan kilit
+# en geç LOCK_TTL_S sonra kendiliğinden düşer, süren toplamanınki ise düşmez. Yenileme üst üste 3 kez kaçabilir.
+LOCK_TTL_S = 120
+LOCK_RENEW_S = 30
+# Kilit doluysa sahibinin yaşayıp yaşamadığı ancak beklenerek anlaşılır: bu sürede düşmediyse toplama gerçekten sürüyor.
+LOCK_WAIT_S = LOCK_TTL_S + 10
 TZ = ZoneInfo("Europe/Istanbul")
 NIGHTLY_HOUR = 3
 # Saatin hemen ardından açılan işçide beat zaten tetikler; telafi ikinci kez kuyruğa koymasın.
@@ -124,10 +136,52 @@ def ran_since(last_started: datetime | None, slot: datetime) -> bool:
     return last_started >= slot
 
 
-def _last_nightly_start() -> datetime | None:
+def _renew_lock(lock: Lock, stop: Event) -> None:
+    while not stop.wait(LOCK_RENEW_S):
+        try:
+            lock.reacquire()
+        except LockError:
+            # PC uykuya geçip döndüyse süre dolmuştur. Toplama kesilmez: işçi tek eşzamanlı, ikincisi kuyrukta bekler.
+            log.warning("Gece toplamasının kilidi düşmüş, toplama kilitsiz sürüyor")
+            return
+        except RedisError:
+            log.warning("Gece toplamasının kilidi yenilenemedi, yeniden denenecek", exc_info=True)
+
+
+@contextmanager
+def _nightly_lock(wait_s: float) -> Iterator[bool]:
+    """Gece kilidi; en çok `wait_s` beklenir, alınamazsa False verir. Blok sürdükçe arka planda yenilenir."""
+    # thread_local=False: kilidi görev alır, yenileyen ayrı iş parçacığıdır; varsayılanda sahibini göremez.
+    lock = Redis.from_url(get_settings().redis_url).lock(LOCK_KEY, timeout=LOCK_TTL_S, sleep=1, thread_local=False)
+    if not lock.acquire(blocking_timeout=wait_s):
+        yield False
+        return
+    stop = Event()
+    renewer = Thread(target=_renew_lock, args=(lock, stop), name="gece-kilidi", daemon=True)
+    renewer.start()
+    try:
+        yield True
+    finally:
+        stop.set()
+        renewer.join()
+        try:
+            lock.release()
+        except RedisError:
+            # Toplama bitti; kilit bırakılamasa da süresi dolunca düşer, görev bu yüzden hatalı sayılmasın.
+            log.warning("Gece toplamasının kilidi bırakılamadı", exc_info=True)
+
+
+def _last_run() -> LastRun | None:
     with get_sessionmaker()() as session:
-        last: datetime | None = session.scalar(select(func.max(ScrapeRun.started_at)))
-    return last
+        return last_run(session)
+
+
+def _close_interrupted_runs() -> None:
+    """Kilit elimizdeyken çağrılır: o sırada `running` duran satırın sahibi artık yaşamıyordur."""
+    with get_sessionmaker()() as session:
+        closed = close_interrupted(session)
+    if closed:
+        log.warning("Yarıda kesilen toplama kayıtları başarısız olarak kapatıldı (scrape_runs: %s)", closed)
 
 
 @worker_ready.connect
@@ -137,15 +191,27 @@ def _catch_up_missed_nightly(**_: Any) -> None:
     Beat'e güvenilmez: zamanlama dosyası yoksa veya bozulduysa kaçan zamanı hiç tetiklemez. Dosya sağlamsa beat
     açılışta kaçan 03:00'ü kendisi de tetikler (22.11.2026, production): aynı gece iki görev kuyruğa girer. İkincisi
     `nightly()` içindeki dilim kontrolüyle atlanır. Veritabanına ulaşılamazsa işçi yine açılır, sadece uyarı yazılır.
+
+    Önceki işçi toplama sürerken kapandıysa (16.12.2026, deploy) toplama yeniden kuyruğa konur. 03:00'ten hemen sonra
+    açılsa da beklenmez: beat'in 03:00 görevi kesilen toplamayla birlikte gitti. Yarım kalan kayıt kilit boşsa burada,
+    doluysa (ölü işçinin kilidi henüz düşmedi) `nightly()` kilidi alınca kapatılır.
     """
     try:
-        last = _last_nightly_start()
+        with _nightly_lock(wait_s=0) as idle:
+            if idle:
+                _close_interrupted_runs()
+        last = _last_run()
     except Exception:
         log.exception("Kaçan gece toplaması kontrol edilemedi")
         return
-    if missed_nightly(last, datetime.now(UTC)):
-        log.warning("Gece toplaması kaçmış (son başlangıç: %s), şimdi başlatılıyor", last)
-        nightly.apply_async(expires=6 * 3600)
+    started = last.started_at if last else None
+    if last is not None and last.interrupted:
+        log.warning("Son toplama yarıda kalmış (başlangıç: %s), yeniden kuyruğa kondu", started)
+    elif missed_nightly(started, datetime.now(UTC)):
+        log.warning("Gece toplaması kaçmış (son başlangıç: %s), şimdi başlatılıyor", started)
+    else:
+        return
+    nightly.apply_async(expires=6 * 3600)
 
 
 def missed_link_check(last_checked: datetime | None, now: datetime) -> bool:
@@ -182,21 +248,21 @@ def nightly(force: bool = False) -> dict[str, Any]:
     """Gece zinciri. Son 03:00'ten sonra zaten toplama yapıldıysa atlanır (beat + açılış telafisi aynı geceyi iki kez
     kuyruğa koyabilir; işçi tek eşzamanlı olduğu için kilit ikincisini durdurmaz). Elle yeniden toplamak için
     `force=True`: `celery -A collector.tasks call collector.nightly --queue data --kwargs '{"force": true}'`.
+
+    Yarıda kesilen toplama yapılmış sayılmaz, baştan tekrarlanır (kayıtlı ilanlar yeniden eklenmez).
     """
-    # Elle tetikleme ile beat aynı anda düşerse iki toplama üst üste binmesin.
-    lock = Redis.from_url(get_settings().redis_url).lock(LOCK_KEY, timeout=SOFT_LIMIT_S + 600, blocking=False)
-    if not lock.acquire():
-        log.warning("Gece toplaması zaten çalışıyor, atlandı")
-        return {"skipped": True}
-    try:
-        if not force:
-            last = _last_nightly_start()
-            if ran_since(last, nightly_slot(datetime.now(UTC))):
-                log.info("Bu geceki toplama zaten yapıldı (son başlangıç: %s), atlandı", last)
+    # İkinci bir işçi varsa iki toplama üst üste binmesin.
+    with _nightly_lock(LOCK_WAIT_S) as acquired:
+        if not acquired:
+            log.warning("Gece toplaması zaten çalışıyor, atlandı")
+            return {"skipped": True}
+        _close_interrupted_runs()
+        last = _last_run()
+        if not force and last is not None and not last.interrupted:
+            if ran_since(last.started_at, nightly_slot(datetime.now(UTC))):
+                log.info("Bu geceki toplama zaten yapıldı (son başlangıç: %s), atlandı", last.started_at)
                 return {"skipped": True}
         report = run_nightly(get_sessionmaker())
-    finally:
-        lock.release()
     log.info("Gece toplaması bitti\n%s", report.summary())
     if not report.ok:
         # İzleme (T-066) Celery'nin hata kaydından uyarı üretecek; kaynak düşmesi sessiz kalmasın.

@@ -19,10 +19,13 @@ Gizlilik (CLAUDE.md kural 5, karar #9):
 
 Süre: analiz işçisinin sınırı 180 sn. Zincir `budget_s` içinde kalmaya çalışır: çıkarım en fazla
 `EXTRACT_MAX_SECONDS` bekler (öneriye süre kalsın; bozuk yanıttaki ikinci deneme de bu sınırın içindedir), her LLM
-çağrısının zaman aşımı kalan süreye göre kısalır; öneri
-için yeterli süre kalmadıysa LLM atlanır, kurallı öneri yapılır. LLM yanıtı süre dolunca kesilirse tamamlanmış
-öğeler kullanılır (`extraction_llm_partial`, `recommendation_llm_partial`). LLM düşerse (zaman aşımı, Ollama kapalı)
-çıkarım v1 sözlük sonucuyla, öneri kurallı sıralamayla devam eder; analiz yine `done` olur.
+çağrısının zaman aşımı kalan süreye göre kısalır; öneri için yeterli süre kalmadıysa LLM atlanır, kurallı öneri
+yapılır (`recommendation_llm_skipped`). LLM yanıtı süre dolunca kesilirse tamamlanmış öğeler kullanılır
+(`extraction_llm_partial`, `recommendation_llm_partial`). LLM düşerse (zaman aşımı, Ollama kapalı) çıkarım v1 sözlük
+sonucuyla, öneri kurallı sıralamayla devam eder; analiz yine `done` olur.
+
+Sonuç yedek yolla mı üretildi (önbelleğe alınmamalı): `extraction_llm_error`, `recommendation_llm_error`,
+`recommendation_llm_skipped` veya `embedding_failed` doluysa. `prompt_version`'daki `-yedek` eki de aynı bilgiyi taşır.
 """
 
 from __future__ import annotations
@@ -161,6 +164,7 @@ def analyze_cv(
         recommend_s=round(clock() - t, 1),
         recommendation_llm_error=rec.llm_error,
         recommendation_llm_partial=rec.llm_partial,
+        recommendation_llm_skipped=rec.llm_skipped,  # süre kalmadığı için sorulmadı (hata değil ama yedek)
         present=len(extraction.skills),
         missing=len(result.missing),
         low_data=result.low_data,
