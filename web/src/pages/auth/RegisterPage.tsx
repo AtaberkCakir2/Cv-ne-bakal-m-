@@ -30,7 +30,8 @@ export function RegisterPage() {
   const [errors, setErrors] = useState<Errors<Field>>({});
   const [formError, setFormError] = useState<string>();
   const [pending, setPending] = useState(false);
-  const [done, setDone] = useState(false);
+  // Kayıt tamam; e-posta servisi yoksa backend doğrulama bağlantısı göndermez (verification_email_sent false).
+  const [done, setDone] = useState<{ emailSent: boolean } | null>(null);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -50,7 +51,7 @@ export function RegisterPage() {
     }
     setPending(true);
     try {
-      const { response, error } = await api.POST("/api/v1/auth/register", {
+      const { data, response, error } = await api.POST("/api/v1/auth/register", {
         body: {
           email: email.trim(),
           password,
@@ -59,7 +60,7 @@ export function RegisterPage() {
         },
       });
       if (response.ok) {
-        setDone(true);
+        setDone({ emailSent: data?.verification_email_sent ?? true });
         return;
       }
       // Backend onay hatasını tek "consents" alanıyla döner; ilk kutuya bağlanır ki odak bir yere gitsin.
@@ -72,6 +73,17 @@ export function RegisterPage() {
     } finally {
       setPending(false);
     }
+  }
+
+  if (done && !done.emailSent) {
+    return (
+      <Card title="Hesabın oluşturuldu" className="auth-card" headingLevel={1} focusTitle>
+        <Alert tone="success" live>
+          Hesabın oluşturuldu. Şimdi giriş yapabilirsin.
+        </Alert>
+        <Link to="/giris">Giriş ekranına git</Link>
+      </Card>
+    );
   }
 
   if (done) {

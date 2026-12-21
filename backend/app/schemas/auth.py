@@ -58,6 +58,9 @@ class RegisterIn(BaseModel):
 
 class RegisterOut(BaseModel):
     user_id: uuid.UUID
+    # false: e-posta servisi yok, doğrulama bağlantısı gitmedi (istemci "e-postanı kontrol et" demez). Giriş için
+    # doğrulama gerekmez.
+    verification_email_sent: bool
 
 
 class LoginIn(BaseModel):
