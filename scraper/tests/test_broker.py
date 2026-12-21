@@ -9,7 +9,7 @@ UNACKED_KEYS = ("unacked_key", "unacked_index_key", "unacked_mutex_key")
 
 def _channel_settings(celery_app) -> dict[str, object]:  # type: ignore[no-untyped-def]
     """Kombu kanalının gerçekten kullandığı değerler (seçenek adı yanlışsa varsayılan görünür). Redis'e bağlanmaz."""
-    from kombu.transport.redis import Channel  # type: ignore[import-untyped]
+    from kombu.transport.redis import Channel
 
     options = celery_app.conf.broker_transport_options
     names = (*UNACKED_KEYS, "visibility_timeout")
