@@ -103,8 +103,8 @@
       "verified": true
     },
     {
-      "skill": "Gözlemlenebilirlik",
-      "level": "unknown",
+      "skill": "vLLM",
+      "level": "advanced",
       "confidence": 0.6,
       "verified": true
     },
