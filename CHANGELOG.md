@@ -2,7 +2,7 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yakındır; sürümler [SemVer](https://semver.org/lang/tr/) ile numaralanır. Bağımlılık güncellemeleri (Dependabot) listelenmez.
 
-> **TASLAK (T-092):** Bu bölüm 24.10.2026 – 21.12.2026 arasında `main`'e birleşen PR başlıklarından üretildi. Kod dondurmada (13–15.01.2027) son PR'lar eklenir, başlık `## [1.0.0] - 2027-01-18` olur ve sürüm notu `docs/surum/v1.0.0.md`'den alınır.
+> **TASLAK (T-092):** Bu bölüm 24.10.2026 – 21.12.2026 arasında `main`'e birleşen PR başlıklarından üretildi. Kod dondurmada (22.12.2026, karar #52) son PR'lar eklenir, başlık `## [1.0.0] - 2026-12-25` olur ve sürüm notu `docs/surum/v1.0.0.md`'den alınır.
 
 ## [Yayımlanmadı]
 
