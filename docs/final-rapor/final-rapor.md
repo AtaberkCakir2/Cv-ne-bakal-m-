@@ -1,5 +1,5 @@
 <!--
-TASLAK (T-098). Teslim: [DOLDUR: tarih]. Yapı ara sınav raporuyla (docs/ara-rapor) ve LEE Tez ve Proje Yazım
+TASLAK (T-098). Teslim: 28.12.2026. Yapı ara sınav raporuyla (docs/ara-rapor) ve LEE Tez ve Proje Yazım
 Kılavuzu'yla (Eylül 2022) aynıdır; Word'e aktarma ve biçim kuralları docs/ara-rapor/README.md'de.
 [DOLDUR: ...] ile işaretli yerler bilinmiyor veya ilgili ekip üyesi yazacak; tahminle doldurulmadı.
 Bölüm sahipleri: yapay zekâ ve mobil (Burak) bu taslakta yazıldı; veri ve altyapı (Ataberk), arka uç ve web (Anıl)
@@ -1035,7 +1035,23 @@ başlıklarıyla ince ayarı.
 • Üretim bilgisayarında dil modelinin tamamının grafik belleğine sığması (daha büyük belleği olan bir grafik işlemci
 veya daha küçük bir model): bugünkü donanımda yanıtın bir kısmı süre sınırına takılmaktadır (Bölüm 5.4).
 
-• [DOLDUR: diğer modüller.]
+• Kullanıcının çıkarılan yetkinlikleri ve seviyeleri sonuç panosunda elle düzeltebilmesi; çıkarım doğruluğunun
+düşük kaldığı özgeçmişlerde kullanıcıya düzeltme yolu sunar ve düzeltmeler değerlendirme verisine geri bildirim
+olarak katılabilir.
+
+• Önerilen kaynaklarda tamamlandı işaretiyle öğrenme ilerlemesinin izlenmesi ve eksik yetkinliklerin zamanla
+kapanmasının gösterilmesi; LinkedIn'den dışa aktarılan PDF'in özgeçmiş olarak içe aktarılması ve mülakat hazırlığı.
+
+• Dil modelinin yanıt veremediği adımlarda kurallı yedek yolla üretilen sonuçların sonuç önbelleğinden ayrılması:
+işçi tarafı hazırlanmış, gereken veri tabanı değişikliği bu sürüme yetişmemiştir. Bugün böyle bir sonuç, aynı
+özgeçmiş aynı pozisyon için yeniden yüklendiğinde ilan istatistikleri yenilenene kadar tekrar gösterilebilmektedir.
+
+• Masaüstü kurulum dosyalarının Windows ve macOS'ta kod imzalamayla dağıtılması: SmartScreen ve Gatekeeper
+uyarılarını kaldırır, macOS'ta da otomatik güncellemeyi mümkün kılar (Bölüm 4.4).
+
+• [DOLDUR: mobil, veri toplama ve altyapı (Burak, Ataberk).]
+<!-- kaynak: docs/surum/v1.1-adaylari.md madde 2, 4, 7, 9, 10, 16 (#345); docs/surum/v1.0.0.md "Bilinen sınırlamalar"
+(sonuç önbelleği); #297 (işçi tarafı, migration yetişmedi); docs/kurulum/masaustu-kurulum.md -->
 
 # KAYNAKLAR
 
