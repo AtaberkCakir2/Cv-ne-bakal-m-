@@ -37,6 +37,10 @@
 > ad ekliyor, 42 fazla ad da getiriyor. Aşağıdaki tablolar 16–17.12 ölçümüdür. Sonuçlar:
 > [`tam`](results/2026-12-21-taksonomi-308.jsonl), [`2 sn`](results/2026-12-21-taksonomi-308-2sn.jsonl),
 > [`LLM yok`](results/2026-12-21-taksonomi-308-llm-yok.jsonl).
+>
+> **#337 sonrası (gold 828 yetkinlik, taksonomi dışı 60 ad):** aynı dosyalar yeniden puanlandı. Tam yanıt F1 **0,93**
+> (782 / 80 / 46), yarım yanıt 0,92 (759 / 58 / 69), LLM yok 0,92 (742 / 38 / 86); taksonomi içi 0,96; seviye %88 / %88 / %89.
+> Anıl'ın 4 CV'sinin karşılaştırmasını Claude yaptı, CV'leri insan okumadı; insan kontrolü oranı 8/50 kalır.
 
 ## Özet
 

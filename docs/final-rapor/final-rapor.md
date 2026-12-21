@@ -72,7 +72,7 @@ yetkinlikler sözlük tabanlı bir yöntemle yerel olarak çalışan 8 milyar pa
 çıkarılmaktadır. Uyum puanı dil modeli yerine talep oranı ve ters belge sıklığına dayanan açıklanabilir bir kuralla
 hesaplanmakta, kaynak bağlantıları yalnızca doğrulanmış bir veri tabanından alınmaktadır. Özgeçmiş dosyası ve ham
 metni saklanmamakta, dış yapay zekâ servisi kullanılmamaktadır. 50 sentetik özgeçmişlik değerlendirme setinde yetkinlik
-çıkarımı F1 0,93 (hedef 0,80), seviye doğruluğu %89 olarak ölçülmüş; maskelemeden sonra açıkta kalan ad ve iletişim
+çıkarımı F1 0,93 (hedef 0,80), seviye doğruluğu %88 olarak ölçülmüş; maskelemeden sonra açıkta kalan ad ve iletişim
 bilgisi bulunmamış, uydurma kaynak bağlantısı üretilmemiştir. Üretim bilgisayarında dil modeli yavaş kaldığı için
 yanıtı süre dolduğunda tamamlanan kısmıyla kullanılmakta, analiz 110 saniyelik bir bütçeyle sınırlanmaktadır; bu
 durumda da F1 0,92 olmaktadır [DOLDUR: üretimde ölçülen p95]. Sistem web, masaüstü ve Android istemcileriyle [DOLDUR: yayın tarihi ve sürümü] yayımlanmıştır.
@@ -98,7 +98,7 @@ dictionary-based method with an 8-billion-parameter language model running local
 explainable rule based on demand rate and inverse document frequency rather than by the language model, and resource
 links are taken only from a verified database. Neither the résumé file nor its raw text is stored, and no external AI
 service is used. On an evaluation set of 50 synthetic résumés, skill extraction reached an F1 score of 0.93 (target
-0.80) and a level accuracy of 89%; no names or contact details remained after masking, and no fabricated resource links
+0.80) and a level accuracy of 88%; no names or contact details remained after masking, and no fabricated resource links
 were produced. Because the language model is slow on the production computer, the completed part of its streamed answer
 is used when the time limit is reached and analysis is bounded by a 110-second budget; F1 remains 0.92 in that
 case [DOLDUR: measured production p95]. The
@@ -416,11 +416,12 @@ kaydedilmiştir (karar #45).
 Yetkinlik çıkarımı, gerçek kişilere ait özgeçmiş kullanılmadan hazırlanan 50 sentetik özgeçmişle ölçülmüştür (karar
 #20). Set 25 Türkçe ve 25 İngilizce özgeçmişten oluşmakta, 10 pozisyonun her birinden beşer örnek içermekte; 21'i çok
 sütunlu, 6'sı taranmış belge olarak üretilmiştir ve yeni mezun, stajyer ve deneyimli profiller dengelidir. Gold
-etiketler etiketleme kılavuzundaki kurallarla Claude tarafından verilmiş (karar #43) ve ekip üyelerinin kontrolünden
-geçirilmektedir; 21.12.2026 itibarıyla iki üyenin dörder özgeçmişlik kontrolü tamamlanmıştır (50 özgeçmişin 8'i).
+etiketler etiketleme kılavuzundaki kurallarla Claude tarafından verilmiş (karar #43) ve iki ekip üyesi dörder
+özgeçmişi okuyarak kontrol etmiştir (50 özgeçmişin 8'i).
 Bu 8 özgeçmişteki 166 etikete 3 yetkinlik eklenmiş, 1 yetkinlik silinmiş ve 3 seviye düzeltilmiştir; yani kontrol edilen
-etiketlerin yaklaşık %4'ü değişmiştir [DOLDUR: Anıl'ın kontrolü bitince son durum]. Gold set toplam 824 yetkinlik
-içermektedir.
+etiketlerin yaklaşık %4'ü değişmiştir. Dört özgeçmişin etiketleri daha kılavuzla yeniden karşılaştırılmış, 4 yetkinlik eklenmiş ve 4 seviye
+düzeltilmiştir; bu karşılaştırmayı Claude yapıp ekip üyesi düzeltmeleri onayladığı, özgeçmişleri kendisi okumadığı için insan
+kontrolü sayılmamıştır. Gold set toplam 828 yetkinlik içermektedir.
 
 Ölçüm, üretimdeki hattın aynı fonksiyonlarıyla (metin çıkarma, maskeleme, yetkinlik çıkarımı) yapılmaktadır. Yetkinlik
 adları büyük/küçük harf farkı yok sayılarak karşılaştırılmakta, kesinlik, duyarlılık ve F1 mikro ortalamayla
@@ -512,40 +513,41 @@ birleştirilmiştir (21.12.2026; bağımlılık güncellemeleri dahil).
 
 # 5. DEĞERLENDİRME SONUÇLARI
 
-<!-- Kaynak: ai/eval/report.md (T-055). Son ölçüm 21.12.2026, #308 dahil (results/2026-12-21-taksonomi-308.jsonl: llama3.1:8b, prompt v3, OCR açık). Anıl'ın gold kontrolü bitince yeniden puanlanacak. -->
+<!-- Kaynak: ai/eval/report.md (T-055). Son ölçüm 21.12.2026, #308 dahil (results/2026-12-21-taksonomi-308.jsonl: llama3.1:8b, prompt v3, OCR açık). #337'deki gold düzeltmeleriyle (828) yeniden puanlandı. -->
 
 ## 5.1. Yetkinlik Çıkarımı
 
 Yetkinlik çıkarımının sonuçları Tablo 3'te verilmiştir. 50 özgeçmişin tamamında F1 0,93 ile hedefin (0,80)
 üzerindedir. Hattın kullandığı taksonomi içi yetkinliklerde F1 0,96'ya çıkmaktadır.
 
-**Tablo 3. Yetkinlik çıkarımı sonuçları (50 sentetik özgeçmiş, 824 gold yetkinlik, 21.12.2026)**
+**Tablo 3. Yetkinlik çıkarımı sonuçları (50 sentetik özgeçmiş, 828 gold yetkinlik, 21.12.2026)**
 
 | Kapsam | Özgeçmiş | Kesinlik | Duyarlılık | F1 |
 |---|---|---|---|---|
-| Tüm özgeçmişler | 50 | 0,90 | 0,95 | 0,93 |
+| Tüm özgeçmişler | 50 | 0,91 | 0,94 | 0,93 |
 | Metinli PDF'ler | 44 | 0,91 | 0,95 | 0,93 |
 | Taranmış PDF'ler (OCR) | 6 | 0,90 | 0,92 | 0,91 |
 | Metinli, sadece taksonomi içi | 44 | 0,95 | 0,98 | 0,96 |
 
 Bir önceki ölçümde (17.12.2026) F1 0,90, taksonomi içi F1 0,94'tü. Artış taksonominin güncellenmesinden gelmektedir:
 listeye 21 yetkinlik ve yeni yazımlar eklenmiş, "ui", "monitoring" gibi yanlış eşleşen yazımlar çıkarılmıştır; doğru
-bulunan yetkinlik 753'ten 780'e, eksik 71'den 44'e, fazla 98'den 82'ye değişmiştir. Bu güncellemenin adayları aynı
+bulunan yetkinlik 753'ten 780'e, eksik 71'den 44'e, fazla 98'den 82'ye değişmiştir
+(iki ölçüm de aynı 824 etiketle). Bu güncellemenin adayları aynı
 değerlendirme setindeki hatalardan ve toplanan ilanlardan belirlendiği için 0,93 iyimser bir değerdir; sistemin görmediği
 özgeçmişlerde sonuç daha düşük olabilir.
 
 OCR hatta bağlanmadan önceki ölçümde (27.11.2026) 6 taranmış özgeçmişten yetkinlik çıkmıyordu ve 50 özgeçmişte F1
 0,83'tü. OCR'la bu belgelerde F1 0,91'e ulaşmış, metinli belgelerle aynı düzeye gelmiştir; ancak sentetik taramalar
 temizdir, gerçek ve düşük kaliteli taramalarda sonuç daha düşük olabilir. Sözlük ve dil modelinin birleştirilmesi,
-yalnızca dil modelinin kullanıldığı ön kıyasa göre duyarlılığı 0,70'ten 0,95'e çıkarmıştır (referanslar farklı olduğu için
+yalnızca dil modelinin kullanıldığı ön kıyasa göre duyarlılığı 0,70'ten 0,94'e çıkarmıştır (referanslar farklı olduğu için
 karşılaştırma yaklaşıktır).
 
-Gruplara göre F1 değerleri Türkçe 0,94, İngilizce 0,92; tek sütunlu 0,93, çok sütunlu 0,92; yeni mezun 0,95, stajyer
+Gruplara göre F1 değerleri Türkçe 0,94, İngilizce 0,92; tek sütunlu 0,93, çok sütunlu 0,92; yeni mezun 0,94, stajyer
 0,91, deneyimli 0,92'dir. Çok sütunlu tasarımlarda ve deneyimli profillerde duyarlılığın düşmesi, yetkinliklerin cümle içinde
 anlatılmasından ve düzen okuma hatalarından kaynaklanmaktadır. İngilizce özgeçmişlerde kesinlik (0,88) Türkçeye
-(0,93) göre düşüktür.
+(0,94) göre düşüktür.
 
-Son ölçümde seviye doğruluğu, gold seviyesi belli 513 yetkinlik üzerinden %89'dur. Seviyenin dil modelinden alındığı ilk ölçümde bu oran %36 idi; hataların
+Son ölçümde seviye doğruluğu, gold seviyesi belli 517 yetkinlik üzerinden %88'dir. Seviyenin dil modelinden alındığı ilk ölçümde bu oran %36 idi; hataların
 çoğu modelin "bilinmiyor" demesi ve kılavuzun "yalnızca projede kullanıldıysa başlangıç" kuralını uygulamamasıydı.
 Seviyenin kanıtını modelin seçtiği bir denemede doğruluk %43'e çıkmış, ancak model 59 yetkinliğe "üç yıldan fazla iş
 deneyimi" demiş, bunların yalnızca 12'si doğru çıkmış ve gold'da başlangıç olan 51 yetkinliğe ileri seviye verilmiştir.
@@ -560,7 +562,7 @@ kılavuzdaki "bir yıldan kısa iş veya staj → başlangıç" kuralının kodd
 başlangıç olana orta veya ileri verilen 34'ten 12'ye inmiştir; dil modelinin yanıt veremediği durumda da %75'ten %88'e
 çıkmıştır. Kalan "orta yerine ileri" hatalarının çoğunun, süren işlerin ölçüm gününe göre üç yılı aşmasından
 kaynaklandığı (etiketleme 29.11.2026'da yapılmış, ölçüm ise Aralık'ta) görülmüş; ölçüm etiket gününe sabitlenmiş, öğrenci
-kulübü kayıtlarının iş sayılmaması da eklenince seviye doğruluğu **%89**'a (dil modeli yanıt veremediğinde %90) çıkmıştır; güncel taksonomiyle de %89'dur.
+kulübü kayıtlarının iş sayılmaması da eklenince seviye doğruluğu **%89**'a (dil modeli yanıt veremediğinde %90) çıkmıştır; güncel taksonomi ve düzeltilmiş etiketlerle %88'dir.
 Seviye uyum puanını etkilememekte, sonuç
 ekranındaki sorumluluk reddinde seviyelerin hatalı olabileceği belirtilmektedir.
 Dil modelinden deneyim yılının istenmemesi (prompt v3) çıktıyı %27 kısaltmış ve çıkarım adımını hızlandırmıştır
@@ -662,7 +664,7 @@ modeline gitmeden maskelenmiş, değerlendirme setinde maskelemeden sonra açık
 bulunmamıştır. Öneri bağlantıları yalnızca doğrulanmış kaynak havuzundan alındığı için uydurma bağlantı üretilmemiştir.
 Böylece kişisel veriyi dışarı göndermeden ve dış bir yapay zekâ servisine bağlı kalmadan özgeçmiş analizi
 yapılabildiği gösterilmiştir. Seviye tahmininin dil modelinden alınması yetersiz kalmış (%36); süre ve yerin kodla
-hesaplanmasıyla %72'ye, sonraki yazım kurallarıyla %74'e, kısa staj ve kulüp kurallarıyla %89'a çıkmıştır. Bu, dil modelinin metinden çıkarım yapmakta güçlü, sayısal kurala uymakta ise zayıf
+hesaplanmasıyla %72'ye, sonraki yazım kurallarıyla %74'e, kısa staj ve kulüp kurallarıyla %88–89'a çıkmıştır. Bu, dil modelinin metinden çıkarım yapmakta güçlü, sayısal kurala uymakta ise zayıf
 olduğunu ve böyle adımların kodla yapılmasının daha güvenilir olduğunu göstermektedir.
 
 ## 6.2. Sınırlılıklar
@@ -670,8 +672,8 @@ olduğunu ve böyle adımların kodla yapılmasının daha güvenilir olduğunu 
 Sistemin bilinen sınırlılıkları ve yanlılık riskleri model kartında (`docs/model-card.md`) ayrıntılı olarak
 verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır; taksonomi ve
 kurallar aynı setteki hatalara bakılarak iyileştirildiği için ölçülen F1 iyimserdir; ilanlar
-uzaktan çalışma sitelerinden ve İngilizcedir, yerel iş piyasasını eksik temsil edebilir; seviye tahmini yaklaşıktır (%89);
-cümle içinde anlatılan dolaylı yetkinlikler kaçabilir; taksonomide olmayan yetkinlikler (değerlendirme setinde 59
+uzaktan çalışma sitelerinden ve İngilizcedir, yerel iş piyasasını eksik temsil edebilir; seviye tahmini yaklaşıktır (%88);
+cümle içinde anlatılan dolaylı yetkinlikler kaçabilir; taksonomide olmayan yetkinlikler (değerlendirme setinde 60
 farklı ad, ör. Room, SHAP, Trivy) uyum puanına katkı vermemektedir; çok sütunlu belgelerde ve kötü kaliteli taramalarda doğruluk
 düşüktür. Analizler sırayla yürütüldüğü için eşzamanlı kullanımda bekleme uzamaktadır (Bölüm 5.4). v1.0 sürümünde
 e-posta gönderilmediğinden (karar #51) e-posta adresinin sahipliği doğrulanmamakta, şifresini unutan kullanıcı hesabına
