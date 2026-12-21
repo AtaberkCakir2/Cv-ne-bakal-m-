@@ -8,7 +8,7 @@ Web sitesinde veya masaüstü uygulamasında giriş yapın ve **Profil → Hesab
 
 ## Uygulamaya giremiyorsanız
 
-Bu sürümde e-posta gönderilmediği için şifre sıfırlama yoktur. E-posta adresleri doğrulanmadığından, giriş yapılamayan bir hesabın size ait olduğunu doğrulayamayız; bu yüzden silme talepleri yalnızca uygulama üzerinden, hesaba giriş yapılarak alınır. Şifrenizi hatırlamıyorsanız başka bir e-posta adresiyle yeni hesap açabilirsiniz. Aşağıdaki süreler hesabın silindiği tarihten itibaren işler.
+Şu anda e-posta gönderilmediği için şifre sıfırlama yoktur. E-posta adresleri doğrulanmadığından giriş yapılamayan bir hesabın size ait olduğunu doğrulayamayız; bu yüzden silme talepleri yalnızca uygulama üzerinden, hesaba giriş yapılarak alınır. Şifrenizi hatırlamıyorsanız başka bir e-posta adresiyle yeni hesap açabilirsiniz; eski hesaptaki veriler o hesap silinene kadar saklanır. Aşağıdaki süreler hesabın silindiği tarihten itibaren işler.
 
 ## Neler silinir, ne zaman?
 
