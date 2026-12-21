@@ -1,6 +1,6 @@
 # Cv'ne Bakalım! Kişisel Verilerin İşlenmesine İlişkin Aydınlatma Metni
 
-**Sürüm:** 2026-12 · **Yürürlük:** 06.12.2026
+**Sürüm:** 2026-12 · **Yürürlük:** 06.12.2026 · **Son güncelleme:** 21.12.2026
 
 Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi uyarınca, Cv'ne Bakalım! uygulamasını (web ve masaüstü) kullanırken kişisel verilerinizin nasıl işlendiğini açıklar.
 
@@ -55,7 +55,7 @@ Uygulama ve veritabanı, proje ekibinden bir üyeye ait, Türkiye'de bulunan bir
 | Cloudflare, Inc. | Alan adı, DNS, HTTPS bağlantısı ve uygulamaya erişim tüneli (Cloudflare Tunnel); tanıtım ve yasal sayfaların yayını (Cloudflare Pages) | Uygulamayla aranızdaki trafiğin tamamı: IP adresiniz, istekleriniz ve yüklediğiniz CV dosyası dahil. Bağlantı şifrelidir; ancak HTTPS Cloudflare'in sunucularında açılıp tünelle yeniden şifrelendiği için içerik aktarım sırasında Cloudflare'in sistemlerinden geçer. Cloudflare, veri işleme şartlarına (Data Processing Addendum) göre bu veriyi sadece hizmeti sunmak için işler. | ABD; trafik Cloudflare'in size en yakın veri merkezinden geçer |
 | Backblaze, Inc. (Backblaze B2) | Şifreli günlük yedek | Veritabanı yedeği (bizim tarafımızda şifrelenir; sağlayıcı içeriği okuyamaz) | AB, EU Central bölgesi (Amsterdam, Hollanda); şirket ABD merkezli |
 
-Doğrulama ve şifre sıfırlama e-postaları için henüz bir gönderim servisi kullanılmıyor; servis seçildiğinde bu tabloya eklenir ve metnin yeni sürümü yayımlanır.
+Bu sürümde doğrulama ve şifre sıfırlama e-postaları gönderilmez; bir gönderim servisi kullanılmıyor. E-posta gönderimi açılırsa servis bu tabloya eklenir ve metnin yeni sürümü yayımlanır.
 
 Yetkili kamu kurum ve kuruluşlarına, kanunen zorunlu olduğu hallerde ve istenen ölçüde aktarılabilir.
 
@@ -90,4 +90,4 @@ haklarına sahipsiniz.
 
 Uygulama içinden de: **Profil → Verilerim** bölümünden verilerinizi indirebilir, **Geçmiş** sayfasından analizlerinizi, **Profil → Hesabını sil** ile hesabınızı silebilirsiniz.
 
-**Başvuru:** Başvurular yalnızca uygulama üzerinden alınır: hesabınıza giriş yaparak yukarıdaki adımları kullanabilirsiniz. Hesabınıza giremiyorsanız giriş sayfasındaki **Şifremi unuttum** adımıyla şifrenizi yenileyip aynı adımları izleyin. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır (işlemin ayrıca bir maliyet gerektirmesi halinde Kurul'un belirlediği tarife uygulanabilir). Başvurunuzun reddedilmesi, cevabı yetersiz bulmanız veya süresinde cevap verilmemesi halinde, cevabı öğrendiğiniz tarihten itibaren 30 gün, her halde başvuru tarihinden itibaren 60 gün içinde Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz (KVKK md. 14).
+**Başvuru:** Başvurular yalnızca uygulama üzerinden alınır: hesabınıza giriş yaparak yukarıdaki adımları kullanabilirsiniz. Bu sürümde şifre sıfırlama yoktur ve e-posta adresleri doğrulanmaz; giriş yapılamayan bir hesabın size ait olduğunu doğrulayamadığımız için o hesaba ilişkin talepler de yalnızca hesaba giriş yapılarak karşılanabilir. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır (işlemin ayrıca bir maliyet gerektirmesi halinde Kurul'un belirlediği tarife uygulanabilir). Başvurunuzun reddedilmesi, cevabı yetersiz bulmanız veya süresinde cevap verilmemesi halinde, cevabı öğrendiğiniz tarihten itibaren 30 gün, her halde başvuru tarihinden itibaren 60 gün içinde Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz (KVKK md. 14).

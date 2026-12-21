@@ -1,6 +1,6 @@
 # Cv'ne Bakalım! Hesabını ve Verilerini Silme
 
-**Sürüm:** 2026-12 · **Son güncelleme:** 06.12.2026
+**Sürüm:** 2026-12 · **Son güncelleme:** 21.12.2026
 
 ## Uygulamadan silme
 
@@ -8,7 +8,7 @@ Web sitesinde veya masaüstü uygulamasında giriş yapın ve **Profil → Hesab
 
 ## Uygulamaya giremiyorsanız
 
-Giriş sayfasındaki **Şifremi unuttum** adımıyla şifrenizi yenileyin, sonra yukarıdaki adımı izleyin. Silme talepleri yalnızca uygulama üzerinden alınır; aşağıdaki süreler hesabın silindiği tarihten itibaren işler.
+Bu sürümde e-posta gönderilmediği için şifre sıfırlama yoktur. E-posta adresleri doğrulanmadığından, giriş yapılamayan bir hesabın size ait olduğunu doğrulayamayız; bu yüzden silme talepleri yalnızca uygulama üzerinden, hesaba giriş yapılarak alınır. Şifrenizi hatırlamıyorsanız başka bir e-posta adresiyle yeni hesap açabilirsiniz. Aşağıdaki süreler hesabın silindiği tarihten itibaren işler.
 
 ## Neler silinir, ne zaman?
 
