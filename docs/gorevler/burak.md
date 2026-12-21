@@ -36,6 +36,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Not (16.12.2026):** Listede olmayan `?` yetkinlikler Ataberk'in kararı için tek dosyada: `ai/eval/taksonomi-onerileri.md` (81 ad; CV sayısı, pozisyon, v1'in o adın içinde bulduğu olası yanlış pozitif, ör. "SQL Injection" → SQL). Yeniden üretmek: `python ai/eval/scripts/taksonomi_onerileri.py --out ai/eval/taksonomi-onerileri.md` (`burak/kalan-isler`).
 - **Not (21.12.2026):** Karar #43 kontrolleri: Burak 4 CV (syn-004, 009, 016, 019) ve Ataberk 4 CV (syn-008, 014, 029, 047; #304) gold'da kendi adıyla; **Anıl'ın 3–4 CV'si bekleniyor** (`ai/eval/README.md` atama tablosu ve "Kontrol" adımları). O gelince `evaluate.py report` yeniden çalıştırılıp T-055 raporundaki kontrol oranı (şu an 8/50) güncellenir ve görev Tamamlandı yapılır. #308 (yeni 21 yetkinlik) için gold ve etiketlerdeki 48 `?` ad #321 ile listedeki adlara çevrildi.
 - **Devam notu (29.11.2026):** Yapılan: karar #43 (ekip onayı): 50 CV Claude tarafından etiketlendi, 822 yetkinlik (`ai/eval/dataset/labels/*/claude.json`; kararsız kalınan yorumlar `etiketleme-kilavuzu.md` → "Claude etiketini kontrol eden için"), `agreement.py --write-gold` ile 50 gold (`adjudicator: claude`); `check_labels.py` 0 hata. Betikler `claude` etiketleyicisini tanıyor (`_common.py` `AI_ANNOTATOR`; Claude etiketi atama uyarısı vermez, sadece Claude etiketi olan çift etiketli CV de gold'a kopyalanır). Listede olmayan 70+ yetkinlik `?` ile işaretli (en sık: Room, MVVM, SHAP, Trivy, DVC, OWASP ZAP, Page Object Model). Ayrıca syn-001 örneğinin taşınmasıyla kırılan `tests/extraction/test_extract.py` yolu düzeltildi. Veri seti 50 CV'ye tamamlandı (syn-014…053, metinleri Claude Opus 5.5 ile yazıldı; PII maskeleme açığı `_first_name_header` ile düzeltildi). **29.11.2026: Burak'ın kontrolü bitti** (syn-004, 009, 016, 019; `adjudicator: burak`): 4 CV'de Claude'un 92 etiketinden +1 ekleme (syn-009 Gözlemlenebilirlik), 0 silme, 2 seviye (syn-004 ve syn-016'da SQL; iş/staj maddesinde SQL sorgusu yazılmışsa seviye işten gelir, listede seviyesiz olsa da). Modelin farklı bulduklarının çoğu taksonomi eş anlamlısı eksiği (Express, Vue 3, Apollo, Web performansı; Ataberk'e iletilecek). · Sıradaki adım: **kontrol (insan):** Ataberk ve Anıl kendi atamasından 3–4 CV'yi `ai/eval/README.md` → "Kontrol" adımlarıyla düzeltip gold'a yazar; sonra `evaluate.py report --tag 2026-11-27-llama3.1-8b` tekrar çalıştırılıp T-055 raporu güncellenir. Kontroller bitince durum Tamamlandı, PR açılır. `?` yetkinliklerin taksonomiye eklenip eklenmeyeceği Ataberk'le (T-017) konuşulur. · Açık sorular / engeller: T-055 raporunda etiketlerin yapay zekayla üretildiği ve kontrol oranı yazılmalı (karar #43). · Branch: `burak/sentetik-cv-etiketleme`
+- **Not (21.12.2026):** Karar #52: 22.12 kod dondurmasına kadar kapanmalı. Anıl'ın 3–4 CV kontrolü o tarihe yetişmezse görev mevcut kontrolle (8/50) kapatılır ve oran T-055 raporunda öyle yazılır.
 
 ### T-024 · UML diyagramları
 
@@ -171,6 +172,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Not (17.12.2026, 2):** `burak/cikarim-iyilestirme` (#302'nin üstünde): `evaluate.py` "halen"i gold etiket gününe (29.11.2026) göre sayar (`GOLD_DATE`, `--today`; sonuç takvimle kaymaz), deneyim bölümündeki kulüp/CTF/hackathon kayıtları iş sayılmaz (gönüllü görev sayılır), "kalite" artık Kali Linux değil (`extraction/taxonomy.py` `_NO_INFLECT`; ilan ETL'i de bu eşleyiciyi kullanır, Ataberk onayı). 50 CV: F1 0,90 (fazla 104 → 100), seviye %89, LLM yokken %91 (`results/2026-12-17-seviye-kulup*.jsonl`). `taksonomi_onerileri.py --results`: eş anlamlı kaynaklı hatalar bölümü (yanlış eşleşen yazımlar: "izleme"/"monitoring" → Gözlemlenebilirlik, "UI tests" → UI/UX, unvandaki "DevOps"; kaçırılanlar: Performans Optimizasyonu 5, CI/CD 4, Liderlik 3, Test Otomasyonu 3, Express.js 2), Ataberk'e (T-017).
 - **Not (21.12.2026):** Eşleyici büyük harfli eş anlamlıyı yazıldığı gibi eşler (`extraction/taxonomy.py`, `burak/harf-duyarli-es-anlamli`): Express.js'e "Express" eklenince "Node.js (Express)" bulunur, "express" fiili bulunmaz. Ataberk listeye ekleyince LLM'siz 50 CV'de +2 doğru (syn-016, syn-022), 0 yanlış pozitif. Bunun için `scraper/collector/taxonomy.py`'deki "eş anlamlı küçük harf olmalı" kuralının gevşemesi gerekiyor (Ataberk).
 - **Devam notu (16.12.2026):** Yapılan: `ai/eval/scripts/evaluate.py` (üretim zinciri PDF → OCR → maskeleme → v1+LLM, gold'a göre P/R/F1, seviye, gecikme) ve rapor `ai/eval/report.md` `main`'de (#289). Son ölçüm 16.12, #290 (satır kayması, Türkçe ekler, sertifika adları) ve #293 (akışlı LLM yanıtı) dahil (`results/2026-12-16-akis-tam.jsonl`): 50 CV F1 0,90 (metinli 0,90, taranmış 0,89; hedef ≥ 0,80 ✓), taksonomi içi 0,94, seviye doğruluğu %74, çıkarım p50/p95 3,6/5,5 sn (GPU), maskeleme sonrası açıkta kalan ad/iletişim 0/0. Yanıt üçte birde kesilince F1 0,89, LLM yokken 0,88 (`results/2026-12-16-akis-2sn.jsonl`, `-llm-yok.jsonl`). · Sıradaki adım: (1) Ataberk ve Anıl 3–4'er CV kontrol eder (T-019), sonra `evaluate.py report --tag 2026-12-16-akis-tam` tekrarlanır; (2) öneri alakalılığı: 10 CV prova ortamında, 3 değerlendirici (`ai/eval/relevance/README.md`); (3) production'da tüm zincirin gecikmesi (`ai/eval/scripts/log_ozeti.py`, T-056). Üçü bitince durum Tamamlandı. · Açık sorular / engeller: (1) ve (2) ekip üyelerine, (3) production'a bağlı. Ataberk'e: taksonomide Express.js'e `express` eş anlamlısı. · Branch: — (iş main'de)
+- **Not (21.12.2026):** Karar #52–#54: rapor 24.12'ye kadar biter. Kabul kriterindeki "TÜBİTAK için" kısmı düştü (karar #54). Final raporunda kullanıcı testi (SUS) olmadığı için sistemin değerlendirmesi bu rapora dayanır (karar #53); öneri alakalılığı puanlaması (3 değerlendirici) 24.12'ye yetişmezse raporda sınırlılık olarak yazılır.
 
 ### T-057 · AI worker'ının kuyruğa entegrasyonu
 
@@ -201,6 +203,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Çıktı:** Mobil akış (1/2)
 - **Kabul kriteri:** Giriş/kayıt, KVKK onayı, CV seçme (expo-document-picker), analiz bekleme ekranı. Android cihazda test.
 - **Devam notu (15.12.2026):** Yapılan: ekranların tamamı `main`'de (#161 ve sonrası; kayıtta açık rıza yok, karar #45). 16.12 (`burak/olcum-araclari`): API tipleri #288'den sonra yeniden üretildi (`npm run gen:api`), deneme listesine önbellek kopyası, 401 yenileme, ağ yokken ve canlı backend (T-096) adımları eklendi (`mobile/README.md`). #269 15.12'de `main`'e birleşti (CV yüklemesi Expo SDK 58 `fetch`'iyle uyumlu, `src/analysis/uploadForm.ts`; zaman aşımı, ağ hatası, hata ekranı, erişilebilirlik); main CI ve sunucuya yükleme yeşil; `npm test`, typecheck ve lint temiz. · Sıradaki adım: Android emülatöründe (karar #46) uçtan uca deneme: kayıt → giriş → PDF seç → yükle → bekleme → sonuç/hata; yüklemeden sonra önbellek kopyasının silindiğini ve 401'den sonra yüklemenin yenilendiğini doğrula. Sorun yoksa durum Tamamlandı. · Açık sorular / engeller: bu bilgisayarda Android SDK/emülatör kurulu değil (Android Studio indirmesi Burak'ın onayını bekliyor); kod tarafında açık iş yok. · Branch: — (iş main'de)
+- **Not (21.12.2026):** Karar #52: Android emülatöründeki uçtan uca deneme 22.12 kod dondurmasından önce yapılır ve görev kapatılır.
 
 ---
 
@@ -215,6 +218,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Çıktı:** Performans notu
 - **Kabul kriteri:** Modeli bellekte tutma (keep_alive), num_ctx sınırlama, prompt kısaltma, aynı CV hash + pozisyon için sonuç önbelleği. Hedef analiz süresi p95 < 120 sn (CPU) / < 30 sn (GPU).
 - **Devam notu (17.12.2026):** Yapılan: #293 (akışlı LLM yanıtı, bütçe 165 → 110 sn), #295 (`log_ozeti.py`, `OLLAMA_NUM_CTX`) ve #296 (logda `stats.num_ctx`, pencere karşılaştırması, yarım yanıtın doğrulanması) `main`'de. Sonuç önbelleği #294 ile backend'de (Anıl): aynı CV + pozisyon tekrar yüklenince kuyruğa girmeden kopyalanır, POST yanıtı `done`. `burak/onbellek-uyumu`: LLM'in düştüğü adım `prompt_version`'da `-yedek` ile işaretlenir (`pipeline.prompt_version`, `Recommendation.rule_only`); yedek sonuç tam sonuç yerine kopyalanmaz; `geri_bildirim.py` "LLM yolu" kırılımı; `duman_testi.py` önbellek adımı (`--onbellek-yok`); mobil bekleme ekranı anında `done`'u zaten karşılıyor (API tipleri yeniden üretildi). 50 CV: tam yanıt F1 0,90, yarım 0,89, LLM yok 0,88 (`ai/eval/performans.md`). · Sıradaki adım: Ataberk production'da `python ai/eval/scripts/log_ozeti.py ai-log.txt --since 2026-12-16T18:00` (komut `ai/eval/README.md` → "Production analiz süresi"); p95 < 120 sn ise go-live #32 Uygun ve durum Tamamlandı; değilse önce işçiye `OLLAMA_NUM_CTX=4096`, sonra Ollama'ya `OLLAMA_FLASH_ATTENTION=1` + `OLLAMA_KV_CACHE_TYPE=q8_0`, her adımdan sonra aynı ölçüm. · Açık sorular / engeller: ölçüm Ataberk'e bağlı. Anıl'a öneri: `copy_cached`'in güncel sürüm sorgusu `-yedek` sürümleri atlayabilir (`ai/eval/performans.md` → "Sonuç önbelleği"). · Branch: `burak/onbellek-uyumu`
+- **Not (21.12.2026):** Karar #52: 22.12 kod dondurmasından önce kapanır; sonrasında sadece kritik hata düzeltmesi yapılır (T-092).
 
 ### T-062 · Mobil ekranlar — sonuç panosu, kaynaklar, profil
 
@@ -228,6 +232,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Not (06.12.2026):** Karar #45'e uyum (`burak/mobil-acik-riza`, #209'dan sonra birleşir): kayıtta açık rıza istenmiyor, profildeki açık rıza ver/geri al düğmeleri ve `CONSENT_WITHDRAWN` ipucu kalktı, onay sürümü `2026-12`, API tipleri #209'un şemasından.
 - **Not (16.12.2026):** #288 (hesap ve analiz silme anında ve kalıcı) sonrası profil ekranındaki silme metni web'le aynı yapıldı (\"30 gün sonra\" ifadesi kalktı; `src/screens/ProfileScreen.tsx`, `burak/olcum-araclari`).
 - **Devam notu (15.12.2026):** Yapılan: sonuç panosu (`src/analysis/ResultView.tsx`), kaynak detayı, geçmiş (sayfalama, silme), profil ve hesap silme `main`'de; bu ekranların hata ve yükleme durumları #269 ile 15.12'de `main`'e girdi. · Sıradaki adım: T-061 ile aynı emülatör denemesinde sonuç → kaynak → geçmiş → profil → hesap silme akışı; sorun yoksa durum Tamamlandı (AAB ve Expo hesabı gerekmez, karar #46). · Açık sorular / engeller: emülatör kurulumu (T-061 ile aynı); verileri indirme mobilde yok, web'e yönlendiriliyor. · Branch: — (iş main'de)
+- **Not (21.12.2026):** Karar #52: T-061 ile aynı emülatör denemesi 22.12 kod dondurmasından önce yapılır ve görev kapatılır.
 
 ### T-074 · Prompt injection koruması ve çıktı doğrulama
 
@@ -275,12 +280,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-083 · Beta hata düzeltmeleri — AI
 
-- **Durum:** Yapılacak
+- **Durum:** İptal (karar #53: beta yapılmıyor)
 - **Tarih:** 28.12.2026 – 10.01.2027 · **Öncelik:** P0 · **Efor:** 10 saat · **Alan:** AI / NLP
 - **Bağımlılık:** T-082 (Anıl)
 - **Destek:** —
 - **Çıktı:** Kapanmış issue'lar
 - **Kabul kriteri:** Beta'da bulunan çıkarım/eşleştirme hataları; golden testlere yeni vakalar eklenir.
+- **Not (21.12.2026):** Beta yapılmadığı için iptal (karar #53). 28.12'ye kadar çıkan çıkarım ve eşleştirme hataları 22.12'ye kadar açık AI görevlerinde, sonrasında sadece kritik olanlar T-092 kapsamında düzeltilir.
 
 ### T-077 · iOS TestFlight (v1.1 hazırlığı)
 
@@ -293,13 +299,14 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-086 · Geri bildirime göre prompt ve eşik ayarı
 
-- **Durum:** Yapılacak
+- **Durum:** İptal (karar #53: beta yapılmıyor)
 - **Tarih:** 04.01.2027 – 10.01.2027 · **Öncelik:** P1 · **Efor:** 8 saat · **Alan:** AI / NLP
 - **Bağımlılık:** T-082 (Anıl)
 - **Destek:** —
 - **Çıktı:** prompt v-next + eval sonucu
 - **Kabul kriteri:** Kullanıcı puanları düşük analizler incelendi; eşik ve prompt güncellendi; değerlendirme yeniden koşturuldu (F1 düşmedi).
 - **Not (06.12.2026):** Hazırlık: geri bildirim dışa aktarma sorgusu (`ai/eval/feedback/export.sql`, salt okunur, kimlik/hash almaz) ve rapor betiği (`ai/eval/scripts/geri_bildirim.py`: puan dağılımı, pozisyon/prompt kırılımı, düşük puanla sık geçen eksik yetkinlik/kaynak/sağlayıcı, maskelenmiş yorumlar). Beta (T-082) geri bildirimi gelince: Ataberk sorguyu çalıştırır, rapor üretilir, ayarlar yapılır. Adımlar: `ai/eval/feedback/README.md`.
+- **Not (21.12.2026):** Beta geri bildirimi olmayacağı için iptal (karar #53). Hazırlanan dışa aktarma sorgusu (`ai/eval/feedback/export.sql`) ve `geri_bildirim.py` arşiv olarak kalır.
 
 ---
 
@@ -308,19 +315,21 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 ### T-098 · Bitirme projesi final raporu
 
 - **Durum:** Yapılacak
-- **Tarih:** 11.01.2027 – 31.01.2027 · **Öncelik:** P0 · **Efor:** 16 saat · **Alan:** Dokümantasyon
+- **Tarih:** 21.12.2026 – 28.12.2026 · **Öncelik:** P0 · **Efor:** 16 saat · **Alan:** Dokümantasyon
 - **Bağımlılık:** T-055
 - **Destek:** Ataberk, Anıl
 - **Çıktı:** Final raporu
 - **Kabul kriteri:** Giriş, literatür, yöntem, mimari, uygulama, değerlendirme sonuçları, sonuç ve gelecek çalışmalar. Üniversite şablonuna uygun.
+- **Not (21.12.2026):** Karar #52–#54: rapor 28.12'ye kadar biter. Değerlendirme bölümü T-055'e dayanır; kullanıcı testi (SUS) yapılmadığı sınırlılık olarak yazılır (karar #53); TÜBİTAK desteği veya proje dönemi taahhüt olarak geçmez (karar #54).
 
 ### T-096 · Canlı smoke test
 
 - **Durum:** Yapılacak
-- **Tarih:** 18.01.2027 – 18.01.2027 · **Öncelik:** P0 · **Efor:** 3 saat · **Alan:** Go-Live
+- **Tarih:** 25.12.2026 – 25.12.2026 · **Öncelik:** P0 · **Efor:** 3 saat · **Alan:** Go-Live
 - **Bağımlılık:** T-094 (Ataberk)
 - **Destek:** Ataberk, Anıl
 - **Çıktı:** Smoke test kaydı
 - **Kabul kriteri:** Gerçek hesapla: kayıt → CV yükle → sonuç → kaynak → hesap sil. Web, Windows, macOS, Android ayrı ayrı.
 - **Not (06.12.2026):** Karar #46: Android denemesi mağaza sürümüyle değil, Android emülatöründe (Expo) canlı backend'e karşı yapılır.
 - **Not (16.12.2026):** API akışının tamamını tek komutla deneyen duman testi `main`'de (#291): `python ai/eval/scripts/duman_testi.py --base https://api.cvnebakalim.com` (kayıt → giriş → sentetik CV → sonuç, kuyruk dahil en fazla 360 sn → kaynak → analiz ve hesap silme; `ai/eval/README.md`). Ataberk ilk çalıştırmayı prova ortamında yapacak. Web, Windows, macOS ve Android (emülatör, `mobile/README.md` deneme listesi) ayrıca elle denenir.
+- **Not (21.12.2026):** Karar #52: v1.0.0 deploy'undan (25.12, T-094) hemen sonra yapılır.
