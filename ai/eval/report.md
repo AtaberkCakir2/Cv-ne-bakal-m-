@@ -15,6 +15,14 @@
 > `evaluate.GOLD_DATE`), deneyim bölümündeki kulüp/CTF kayıtları iş sayılmıyor, "kalite" Kali Linux sayılmıyor.
 > F1 0,90 (fazla 104 → 100), seviye **%89**, LLM yokken %91
 > ([`results/2026-12-17-seviye-kulup.jsonl`](results/2026-12-17-seviye-kulup.jsonl), `-llm-yok.jsonl`).
+>
+> **21.12.2026 yeniden puanlama:** Ataberk'in gold kontrolünden (#304) sonra aynı sonuç dosyaları güncel gold'la (824
+> yetkinlik) yeniden puanlandı; kontrol edilen CV 8/50, 166 etikette +3 / −1 yetkinlik ve 3 seviye düzeltmesi. Tam
+> yanıt F1 0,90 (753 / 98 / 71; metinli 0,90, taksonomi içi 0,94), seviye %89; LLM yok F1 0,89 (698 / 54 / 126), seviye
+> %90. Yarım yanıt güncel kodla yeniden ölçüldü: F1 0,89 (725 / 74 / 99), seviye %90
+> ([`results/2026-12-21-akis-2sn.jsonl`](results/2026-12-21-akis-2sn.jsonl), 50 CV'nin hepsinde yanıt kesildi). Kısa
+> `--llm-timeout` ölçümünden önce Ollama'nın çalıştığını ve modelin yüklü olduğunu doğrula; yoksa her CV sessizce
+> `llm_fallback` olur.
 
 ## Özet
 
