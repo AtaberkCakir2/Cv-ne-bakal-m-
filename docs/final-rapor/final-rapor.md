@@ -778,13 +778,14 @@ açılışta electron-updater ile bu depoyu denetlemekte, yeni sürümü indirip
 0.9.1'e otomatik güncelleme 9 Aralık 2026'da doğrulanmıştır. Kod imzalama sertifikası bütçede olmadığı için kurulum
 dosyaları imzasızdır: Windows SmartScreen ve macOS Gatekeeper uyarı göstermekte, imzasız uygulama macOS'ta kendiliğinden
 güncellenemediği için Mac kullanıcıları yeni sürümü elle kurmaktadır. Bu uyarılar, SHA-256 doğrulaması ve sorun giderme
-yasal sitede yayımlanan kurulum rehberinde anlatılmıştır. Sürüm deposunda 0.9.0 (6 Aralık), 0.9.1 (9 Aralık) ve e-posta
-değişikliğini içeren 0.9.2 sürümleri bulunmaktadır. Ekipte Mac olmadığı için macOS'ta yalnızca iş akışındaki duman testi
-yapılmış, kurulum ve güncelleme denenmemiştir; Windows kurulum sihirbazı da temiz bir makinede denenmemiştir. [DOLDUR:
-v1.0.0 masaüstü sürümünün yayın tarihi.]
+yasal sitede yayımlanan kurulum rehberinde anlatılmıştır. Sürüm deposunda 0.9.0 (6 Aralık), 0.9.1 (9 Aralık), e-posta
+değişikliğini içeren 0.9.2 (21 Aralık) ve 1.0.0 sürümleri bulunmaktadır; masaüstü 1.0.0 sürümü 21 Aralık 2026'da
+yayımlanmıştır. Ekipte Mac olmadığı için macOS'ta yalnızca iş akışındaki duman testi yapılmış, kurulum ve güncelleme
+denenmemiştir; Windows kurulum sihirbazı da temiz bir makinede denenmemiştir.
 <!-- kaynak: docs/kararlar.md #36 (öneri durumunda; sürüm deposu açıldı); web/desktop/README.md "Kurulum dosyası";
 docs/gorevler/anil.md T-059, T-089; docs/kurulum/masaustu-kurulum.md; git ls-remote --tags
-github.com/AtaberkCakir2/cvnebakalim-surumler (21.12.2026: v0.9.0, v0.9.1, v0.9.2); CHANGELOG.md #316; docs/kararlar.md
+github.com/AtaberkCakir2/cvnebakalim-surumler (21.12.2026: v0.9.0, v0.9.1, v0.9.2, v1.0.0; v1.0.0 Release 21.12.2026
+15:21 UTC, main a2b4ce7, desktop.yml run 50822342000); CHANGELOG.md #316; docs/kararlar.md
 #51 (0.9.2); docs/go-live.md madde 28, 29 -->
 
 ## 4.5. Mobil Uygulama
