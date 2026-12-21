@@ -52,7 +52,8 @@ FIGURES = {
 }
 
 # --rapor hazır ayarları: (kaynak, çıktı klasörü, dosya adı, şekil tablosu). Final şekilleri taslaktaki
-# "**Şekil N. ...**" ve "[Görsel: ...]" satırlarına göre; erd.svg dikey ve uzun, sayfa yüksekliğiyle sınırlanır.
+# "**Şekil N. ...**" ve "[Görsel: ...]" satırlarına göre. Şekil 4 (veri tabanı) için ara rapordaki sadeleştirilmiş
+# yatay görsel kullanılır: backend/app/db/erd.svg sayfaya sığınca yazılar ~2 punto oluyor (kılavuz alt sınırı 8 punto).
 RAPORLAR = {
     "ara": (ROOT / "ara-sinav-raporu.md", OUT, FILE_NAME, FIGURES),
     "final": (
@@ -63,7 +64,7 @@ RAPORLAR = {
             1: FIGURES[1],
             2: FIGURES[2],
             3: FIGURES[3],
-            4: (REPO / "backend" / "app" / "db" / "erd.svg", 15.0, False),
+            4: FIGURES[4],
         },
     ),
 }
