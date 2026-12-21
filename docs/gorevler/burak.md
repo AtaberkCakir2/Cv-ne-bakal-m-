@@ -194,13 +194,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-061 · Mobil ekranlar — giriş, KVKK onayı, CV yükleme
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 07.12.2026 – 13.12.2026 · **Öncelik:** P0 · **Efor:** 12 saat · **Alan:** Mobil
 - **Bağımlılık:** T-060, T-039 (Anıl)
 - **Destek:** Anıl
 - **Çıktı:** Mobil akış (1/2)
 - **Kabul kriteri:** Giriş/kayıt, KVKK onayı, CV seçme (expo-document-picker), analiz bekleme ekranı. Android cihazda test.
-- **Devam notu (15.12.2026):** Yapılan: ekranların tamamı `main`'de (#161 ve sonrası; kayıtta açık rıza yok, karar #45). 16.12 (`burak/olcum-araclari`): API tipleri #288'den sonra yeniden üretildi (`npm run gen:api`), deneme listesine önbellek kopyası, 401 yenileme, ağ yokken ve canlı backend (T-096) adımları eklendi (`mobile/README.md`). #269 15.12'de `main`'e birleşti (CV yüklemesi Expo SDK 58 `fetch`'iyle uyumlu, `src/analysis/uploadForm.ts`; zaman aşımı, ağ hatası, hata ekranı, erişilebilirlik); main CI ve sunucuya yükleme yeşil; `npm test`, typecheck ve lint temiz. · Sıradaki adım: Android emülatöründe (karar #46) uçtan uca deneme: kayıt → giriş → PDF seç → yükle → bekleme → sonuç/hata; yüklemeden sonra önbellek kopyasının silindiğini ve 401'den sonra yüklemenin yenilendiğini doğrula. Sorun yoksa durum Tamamlandı. · Açık sorular / engeller: bu bilgisayarda Android SDK/emülatör kurulu değil (Android Studio indirmesi Burak'ın onayını bekliyor); kod tarafında açık iş yok. · Branch: — (iş main'de)
+- **Not (21.12.2026):** Burak'ın kararıyla emülatör denemesi yapılmadan kapatıldı: Android uygulaması yayımlanmayacak. Kod `main`'de; typecheck, lint ve 23 birim testi temiz. Uygulama emülatörde veya cihazda uçtan uca denenmedi; final raporunda sınırlılık olarak yazılır.
 
 ---
 
@@ -218,7 +218,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-062 · Mobil ekranlar — sonuç panosu, kaynaklar, profil
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 14.12.2026 – 20.12.2026 · **Öncelik:** P0 · **Efor:** 12 saat · **Alan:** Mobil
 - **Bağımlılık:** T-061, T-048 (Anıl)
 - **Destek:** Anıl
@@ -227,7 +227,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Not (06.12.2026):** Karar #46 (Burak onayladı): mobil uygulama mağazaya çıkmıyor; kabul kriterindeki "Android AAB üretimi (EAS Build)" maddesi kalktı, yerine uygulamanın Android emülatöründe (Expo) uçtan uca çalıştırılması gelir. Expo hesabı ve `eas init` gerekmez.
 - **Not (06.12.2026):** Karar #45'e uyum (`burak/mobil-acik-riza`, #209'dan sonra birleşir): kayıtta açık rıza istenmiyor, profildeki açık rıza ver/geri al düğmeleri ve `CONSENT_WITHDRAWN` ipucu kalktı, onay sürümü `2026-12`, API tipleri #209'un şemasından.
 - **Not (16.12.2026):** #288 (hesap ve analiz silme anında ve kalıcı) sonrası profil ekranındaki silme metni web'le aynı yapıldı (\"30 gün sonra\" ifadesi kalktı; `src/screens/ProfileScreen.tsx`, `burak/olcum-araclari`).
-- **Devam notu (15.12.2026):** Yapılan: sonuç panosu (`src/analysis/ResultView.tsx`), kaynak detayı, geçmiş (sayfalama, silme), profil ve hesap silme `main`'de; bu ekranların hata ve yükleme durumları #269 ile 15.12'de `main`'e girdi. · Sıradaki adım: T-061 ile aynı emülatör denemesinde sonuç → kaynak → geçmiş → profil → hesap silme akışı; sorun yoksa durum Tamamlandı (AAB ve Expo hesabı gerekmez, karar #46). · Açık sorular / engeller: emülatör kurulumu (T-061 ile aynı); verileri indirme mobilde yok, web'e yönlendiriliyor. · Branch: — (iş main'de)
+- **Not (21.12.2026):** Burak'ın kararıyla emülatör denemesi yapılmadan kapatıldı: Android uygulaması yayımlanmayacak. Kod `main`'de; typecheck, lint ve 23 birim testi temiz. Uygulama emülatörde veya cihazda uçtan uca denenmedi; final raporunda sınırlılık olarak yazılır.
 
 ### T-074 · Prompt injection koruması ve çıktı doğrulama
 
