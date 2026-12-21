@@ -32,6 +32,11 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
     add_header X-Frame-Options "DENY" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    # İçerik Güvenlik Politikası (go-live #12): sayfa sadece kendi dosyalarını yükler ve sadece api'ye bağlanır; satır
+    # içi betik yok (tema betiği web/public/tema.js, #309). Değer 20.12.2026'da yerelde denenen başlıkla aynı
+    # (docs/go-live.md #12). connect-src, derlemedeki VITE_API_URL ile aynı olmalı. `location /` kendi add_header'larını
+    # tanımladığı için miras almaz, orada tekrar edilir; /assets/ altındaki JS/CSS dosyaları için gerekmez.
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.cvnebakalim.com; form-action 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'" always;
 
     # Vite'ın adı içerik hash'li dosyaları: değişmez, uzun önbellek.
     location /assets/ {
@@ -47,6 +52,7 @@ server {
         add_header X-Content-Type-Options "nosniff" always;
         add_header X-Frame-Options "DENY" always;
         add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.cvnebakalim.com; form-action 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'" always;
         try_files $uri $uri/ /index.html;
     }
 }
