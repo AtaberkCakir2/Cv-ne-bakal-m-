@@ -54,8 +54,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Kayıt + KVKK rızaları
-         * @description Doğrulama bağlantısı e-postayla gönderilir. Üç onay da zorunludur.
+         * Kayıt + KVKK onayları
+         * @description E-posta servisi varsa doğrulama bağlantısı e-postayla gönderilir.
+         *
+         *     KVKK aydınlatma ve kullanım koşulları onayı zorunludur; açık rıza istenmez (karar #45).
          */
         post: operations["register_api_v1_auth_register_post"];
         delete?: never;
