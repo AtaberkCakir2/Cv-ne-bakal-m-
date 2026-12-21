@@ -116,25 +116,25 @@
     },
     {
       "skill": "Storybook",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.6,
       "verified": true
     },
     {
       "skill": "REST API",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.6,
       "verified": true
     },
     {
       "skill": "TanStack Query",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.6,
       "verified": true
     },
     {
       "skill": "Erişilebilirlik",
-      "level": "unknown",
+      "level": "beginner",
       "confidence": 0.7,
       "verified": true
     },

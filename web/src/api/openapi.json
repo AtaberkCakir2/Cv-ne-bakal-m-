@@ -75,8 +75,8 @@
         "tags": [
           "Kimlik doğrulama"
         ],
-        "summary": "Kayıt + KVKK rızaları",
-        "description": "Doğrulama bağlantısı e-postayla gönderilir. Üç onay da zorunludur.",
+        "summary": "Kayıt + KVKK onayları",
+        "description": "E-posta servisi varsa doğrulama bağlantısı e-postayla gönderilir.\n\nKVKK aydınlatma ve kullanım koşulları onayı zorunludur; açık rıza istenmez (karar #45).",
         "operationId": "register_api_v1_auth_register_post",
         "requestBody": {
           "content": {
@@ -398,7 +398,7 @@
           "Kimlik doğrulama"
         ],
         "summary": "Şifre sıfırlama e-postası",
-        "description": "E-posta kayıtlı olsun olmasın 202 döner (hesap var mı yok mu belli edilmez).",
+        "description": "E-posta kayıtlı olsun olmasın 202 döner (hesap var mı yok mu belli edilmez).\n\nE-posta servisi yoksa (SMTP_HOST boş, local/test dışı) her adres için 503: bağlantı gitmeyecekken \"gönderdik\"\ndenmez. Karar e-posta adresine bakmadan verilir, hesabın varlığını belli etmez.",
         "operationId": "forgot_password_api_v1_auth_forgot_password_post",
         "requestBody": {
           "content": {
@@ -416,6 +416,16 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          },
+          "503": {
+            "description": "E-posta servisi yok; sıfırlama bağlantısı gönderilemez",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
               }
             }
           },
@@ -2914,11 +2924,16 @@
             "type": "string",
             "format": "uuid",
             "title": "User Id"
+          },
+          "verification_email_sent": {
+            "type": "boolean",
+            "title": "Verification Email Sent"
           }
         },
         "type": "object",
         "required": [
-          "user_id"
+          "user_id",
+          "verification_email_sent"
         ],
         "title": "RegisterOut"
       },

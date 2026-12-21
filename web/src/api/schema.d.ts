@@ -54,8 +54,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Kayıt + KVKK rızaları
-         * @description Doğrulama bağlantısı e-postayla gönderilir. Üç onay da zorunludur.
+         * Kayıt + KVKK onayları
+         * @description E-posta servisi varsa doğrulama bağlantısı e-postayla gönderilir.
+         *
+         *     KVKK aydınlatma ve kullanım koşulları onayı zorunludur; açık rıza istenmez (karar #45).
          */
         post: operations["register_api_v1_auth_register_post"];
         delete?: never;
@@ -160,6 +162,9 @@ export interface paths {
         /**
          * Şifre sıfırlama e-postası
          * @description E-posta kayıtlı olsun olmasın 202 döner (hesap var mı yok mu belli edilmez).
+         *
+         *     E-posta servisi yoksa (SMTP_HOST boş, local/test dışı) her adres için 503: bağlantı gitmeyecekken "gönderdik"
+         *     denmez. Karar e-posta adresine bakmadan verilir, hesabın varlığını belli etmez.
          */
         post: operations["forgot_password_api_v1_auth_forgot_password_post"];
         delete?: never;
@@ -1016,6 +1021,8 @@ export interface components {
              * Format: uuid
              */
             user_id: string;
+            /** Verification Email Sent */
+            verification_email_sent: boolean;
         };
         /**
          * ResetPasswordIn
@@ -1568,6 +1575,15 @@ export interface operations {
             };
             /** @description İstek sınırı aşıldı; `Retry-After` kaç saniye sonra denenebileceğini söyler */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description E-posta servisi yok; sıfırlama bağlantısı gönderilemez */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

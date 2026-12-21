@@ -6,6 +6,15 @@
 > Anıl'ın kontrolü (kişi başı 3–4 CV) bitince `report` aynı komutla tekrarlanır. Öneri alakalılığı ve production
 > gecikmesi henüz ölçülmedi (aşağıda "Eksikler"). Önceki ölçümler (27.11 v2, 05.12 v3 + OCR, 06.12 seviye) karşılaştırma
 > için tablolarda duruyor.
+>
+> **17.12.2026 seviye ölçümü** (`burak/seviye-kisa-deneyim`): kılavuzun "1 yıldan kısa iş/staj → beginner" kuralı
+> koda alındı; aynı zincir, 50 CV ([`results/2026-12-17-seviye-kisa.jsonl`](results/2026-12-17-seviye-kisa.jsonl)).
+> F1 değişmedi (0,90), seviye doğruluğu %74 → **%87** (aşağıda "Seviye").
+>
+> **17.12.2026 son ölçüm** (`burak/cikarim-iyilestirme`): ölçüm günü sabitlendi (gold etiket günü 29.11.2026,
+> `evaluate.GOLD_DATE`), deneyim bölümündeki kulüp/CTF kayıtları iş sayılmıyor, "kalite" Kali Linux sayılmıyor.
+> F1 0,90 (fazla 104 → 100), seviye **%89**, LLM yokken %91
+> ([`results/2026-12-17-seviye-kulup.jsonl`](results/2026-12-17-seviye-kulup.jsonl), `-llm-yok.jsonl`).
 
 ## Özet
 
@@ -14,7 +23,7 @@
 | Yetkinlik çıkarımı F1, 50 CV | ≥ 0,80 | **0,90** | 0,89 | 0,88 | 0,88 | 0,83 | ✓ |
 | Yetkinlik çıkarımı F1, metinli 44 PDF | ≥ 0,80 | **0,90** | 0,89 | 0,88 | 0,88 | 0,88 | ✓ |
 | Yetkinlik çıkarımı F1, taranmış 6 PDF (OCR) | — | **0,89** | 0,88 | 0,87 | 0,87 | 0 (okunamıyordu) | |
-| Seviye doğruluğu | — | **%74** | %74 | %72 (süre/yer kuralı) | %36 | %35 | aşağıda |
+| Seviye doğruluğu | — | **%89** (17.12 son; kısa staj kuralıyla %87; 16.12: %74) | %74 | %72 (süre/yer kuralı) | %36 | %35 | aşağıda |
 | Maskeleme sonrası açıkta kalan ad / iletişim (50 CV) | 0 | **0 / 0** (kod 15.12'den beri aynı) | 0 / 0 | 0 / 0 | 1 ad (syn-038) | — | aşağıda |
 | Öneri alakalılığı (3 değerlendirici, 1–5) | ≥ 4,0 | ölçülmedi | | | | | form hazır: [`relevance/`](relevance/README.md) |
 | Gecikme p50 / p95, çıkarım adımı (GPU) | analiz < 180 sn | **3,6 / 5,5 sn** | 3,5 / 5,3 sn | 3,5 / 5,0 sn | 3,7 / 5,6 sn | 4,7 / 7,7 sn | production ayrıca ölçülecek |
@@ -103,14 +112,67 @@ ve gold) karşılaştırma yaklaşıktır.
 
 ## Seviye
 
-Doğru bulunan 649 yetkinliğin (metinli PDF'ler) 484'ünde gold seviyesi belli.
+**17.12 (2): ölçüm günü sabit, kulüp kayıtları iş değil.** Kalan "gold intermediate → advanced" hatalarının çoğu
+(13'ün 9'u) "Ocak 2024 – halen", "2024 – halen" gibi süren işlerdi: gold 29.11'de etiketlendiğinde 35 ay
+(intermediate), ölçüm 17.12'de yapılınca 36 ay (advanced). Kod doğru, ölçüm takvimle kayıyordu; `evaluate.py` artık
+"halen"i gold'un etiket gününe göre sayıyor (`GOLD_DATE`, başka gün için `--today`; production yine analiz gününü
+kullanır). Ayrıca deneyim bölümündeki "CTF Takımı Üyesi — … Siber Güvenlik Kulübü | 2024 – halen" gibi kulüp,
+topluluk, CTF ve hackathon kayıtları iş sayılıyordu (syn-046'da 6 yetkinlik beginner yerine advanced); kılavuz süreye
+göre seviyeyi sadece iş, staj ve gönüllü iş için veriyor. Bu kayıtlar artık proje gibi sayılıyor (beginner); kulüpteki
+**gönüllü** görev ("Gönüllü Web Sorumlusu — … Kulübü") iş olarak kalıyor, gold da öyle etiketlemiş (syn-014, syn-035).
+
+| Ölçüt (metinli 44 PDF, gold seviyesi belli 492) | 16.12 | 17.12 (1) kısa staj | 17.12 (2) son |
+|---|---|---|---|
+| Seviye doğruluğu | %74 | %87 | **%89** (438) |
+| Gold intermediate → advanced | 13 | 13 | 7 |
+| Gold beginner → intermediate / advanced | 20 / 14 | 5 / 7 | 5 / 1 |
+| LLM yokken seviye | %75 | %88 | **%91** |
+| F1 / fazla bulunan (50 CV) | 0,90 / 104 | 0,90 / 104 | 0,90 / 100 |
+
+| Gold \ Model (17.12 son) | beginner | intermediate | advanced | unknown |
+|---|---|---|---|---|
+| beginner | 213 | 5 | 1 | 18 |
+| intermediate | 1 | 111 | 7 | 6 |
+| advanced | 2 | 5 | 114 | 9 |
+| unknown | 11 | 22 | 20 | 115 |
+
+Not: aynı kod ve ayarla iki çalıştırma arasında LLM'in seviyesi nadiren değişebiliyor (GPU'da seed sabit olsa da;
+syn-005'te Git/npm/Vite bir çalıştırmada unknown, ötekinde advanced). Gold'da seviyesi olmayanlar doğruluğa girmez.
+
+**17.12 (1): 1 yıldan kısa iş/staj → beginner** (`extraction/experience.py` `level_from_months`). Kılavuz bunu açıkça
+söylüyor ("1 yıldan kısa iş/staj deneyiminde kullanılmış (ör. 3 aylık yaz stajı)" → beginner; "6 aya kadar iş" →
+beginner) ama kural 06.12'de "kılavuz bir şey söylemiyor" diye yazılmamıştı: kısa işte geçen yetkinlik ya unknown
+kalıyor (v1'in bulduğu) ya da LLM'in tahminini (çoğu zaman intermediate/advanced) alıyordu. 16.12 sonucundaki hataların
+incelemesinde görüldü: gold beginner → unknown 57 hatanın ve gold beginner → intermediate/advanced 34 hatanın çoğu
+3–6 aylık stajdı (syn-004, 018, 032, 034, 036, 040, 042). Tarihi okunamayan işte geçen yetkinliğe yine karar verilmez.
+
+| Ölçüt (metinli 44 PDF, gold seviyesi belli 492 yetkinlik) | 16.12 | 17.12 |
+|---|---|---|
+| Seviye doğruluğu | %74 (365) | **%87** (426) |
+| F1 (50 CV / metinli 44) | 0,90 / 0,90 | 0,90 / 0,90 (aynı yetkinlikler) |
+| Seviyesi unknown verilen | 72 | 33 |
+| Gold beginner → model intermediate / advanced (fazla yüksek) | 20 / 14 | 5 / 7 |
+| Gold'da seviyesi yok → model beginner | 9 | 11 |
+
+| Gold \ Model (17.12, son) | beginner | intermediate | advanced | unknown |
+|---|---|---|---|---|
+| beginner | 207 | 5 | 7 | 18 |
+| intermediate | 1 | 106 | 13 | 6 |
+| advanced | 2 | 5 | 113 | 9 |
+| unknown | 11 | 21 | 15 | 121 |
+
+Kalan en büyük hata grupları: gold beginner → unknown 18 (sadece yetenek listesi/özette geçen; kılavuza göre unknown
+olabilir, T-019 kontrolünde bakılacak), gold intermediate → advanced 13 (çoğu "2024 – halen" gibi süren işte ~3 yıl
+sınırında). Golden testlerde (10 CV) 21 yetkinlik unknown → beginner oldu, başka değişiklik yok.
+
+Aşağısı önceki ölçümler. Doğru bulunan 649 yetkinliğin (metinli PDF'ler) 484'ünde gold seviyesi belli.
 
 **06.12: seviye kodla, deneyim süresi ve yerinden** (`extraction/experience.py`, `burak/seviye-sure`). Kılavuzun
 kuralı kodla uygulanıyor: deneyim bölümündeki her işin tarih aralığı okunur ("Mart 2022 – halen", "2019 – 2024",
 "Jan 2017 – May 2021"), o işin satırlarında geçen yetkinliğe süre verilir (birden çok işte geçerse aylar birleşim);
 ≥ 3 yıl → advanced, 1–3 yıl → intermediate, sadece proje/eğitim bölümünde geçiyorsa → beginner. Sıra: CV'de yazılı
 ifade ("Python (ileri düzey)") > süre/yer kuralı > LLM'in tahmini. 1 yıldan kısa işte geçen yetkinliğe kural karar
-vermez (kılavuz bir şey söylemiyor), LLM'inki kalır. Aynı zincir, aynı prompt (v3), 50 CV
+vermiyordu, LLM'inki kalıyordu (17.12'de düzeltildi, yukarıda). Aynı zincir, aynı prompt (v3), 50 CV
 ([`results/2026-12-06-llama3.1-8b-v3-sure2.jsonl`](results/2026-12-06-llama3.1-8b-v3-sure2.jsonl)). Kuralın ilk
 sürümü %65 vermişti ([`results/2026-12-06-llama3.1-8b-v3-sure.jsonl`](results/2026-12-06-llama3.1-8b-v3-sure.jsonl)):
 "İş Deneyimi", "Staj Deneyimi" gibi başlıkları deneyim bölümü saymıyordu; PR incelemesinde bulundu ve düzeltildi.
@@ -136,8 +198,8 @@ gold beginner → advanced 14, gold'da seviyesi olmayana advanced 22 → 15.
 
 - En büyük kazanç "sadece projede → beginner" kuralından (gold beginner'da doğru 42 → 142) ve süre hesabından
   (advanced 83 → 111, intermediate 51 → 94). Fazla yüksek seviye artmadı; v4 denemesinin (aşağıda) aksine.
-- Kalan hata: gold'da beginner olup sadece yetenek listesinde ve özette geçen yetkinlikler (54 → unknown).
-  Kılavuza göre bunlar unknown olmalı; gold'un ekip kontrolünde (T-019) bakılacak.
+- Kalan hata (15.12'deki yorum): gold'da beginner olup unknown verilen 55 yetkinliğin sadece yetenek listesinde
+  geçtiği sanılmıştı; 17.12 incelemesinde çoğunun kısa stajda geçtiği görüldü ve kural düzeltildi (18'e indi).
 - "Halen" süren işin bitişi analiz günüdür; aynı CV'nin seviyesi zamanla (ör. 2 yıl 11 ay → 3 yıl) değişebilir.
   Golden testte tarih sabit.
 

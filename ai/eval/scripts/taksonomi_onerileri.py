@@ -5,7 +5,12 @@ Etiketleme kılavuzuna göre listede olmayan yetkinlik `?Ad` olarak yazılır. B
 Betik gold etiketlerinden bu adları sayar, hangi pozisyonların CV'lerinde geçtiğini ve bugünkü sözlüğün (v1)
 adı başka bir yetkinliğe eşleyip eşlemediğini gösterir. Çıktı, taksonomi sahibine (Ataberk) karar için verilir.
 
-    python eval/scripts/taksonomi_onerileri.py --out eval/taksonomi-onerileri.md
+    python eval/scripts/taksonomi_onerileri.py --out eval/taksonomi-onerileri.md \
+        --results eval/results/2026-12-17-sabit-tarih.jsonl
+
+`--results` verilirse ikinci bölüm eklenir: taksonomideki yetkinliklerde eş anlamlı kaynaklı hatalar. Sözlüğün
+(v1) bulup gold'da olmayan yetkinlikler, CV'de hangi yazımla eşleştikleriyle (ör. "UI tests" → UI/UX Tasarım);
+ve gold'da olup hattın bulamadığı taksonomi yetkinlikleri (eş anlamlı eksiği adayı).
 """
 
 from __future__ import annotations
@@ -72,6 +77,102 @@ def mark_matches(found: dict[str, Candidate]) -> None:
             cand.matched_as = ", ".join(sorted({m.skill.canonical_name for m in mentions}))
 
 
+@dataclass
+class SynonymIssue:
+    skill: str
+    cvs: set[str] = field(default_factory=set)
+    forms: Counter[str] = field(default_factory=Counter)  # CV'de eşleşen yazım (yanlış pozitifte)
+
+
+def spec_text(dataset: Path, cv_id: str) -> tuple[str, str]:
+    """Sentetik CV tanımının metni (ad ve iletişim satırları hariç) ve dili."""
+    spec = json.loads((dataset / "cv_specs" / f"{cv_id}.json").read_text(encoding="utf-8"))
+    parts: list[str] = []
+
+    def walk(x: object) -> None:
+        if isinstance(x, str):
+            parts.append(x)
+        elif isinstance(x, list):
+            for i in x:
+                walk(i)
+        elif isinstance(x, dict):
+            for k, v in x.items():
+                if k not in ("name", "contact"):
+                    walk(v)
+
+    walk({k: spec.get(k) for k in ("header", "main", "sidebar")})
+    return "\n".join(parts), str(spec.get("language", "tr"))
+
+
+def synonym_issues(
+    dataset: Path, records: list[dict[str, object]], matcher: object
+) -> tuple[list[SynonymIssue], list[SynonymIssue]]:
+    """(sözlüğün fazla bulduğu, hattın kaçırdığı) taksonomi yetkinlikleri; `?` adlar hariç."""
+    extra: dict[str, SynonymIssue] = {}
+    missed: dict[str, SynonymIssue] = {}
+    for rec in records:
+        cv_id = str(rec["cv_id"])
+        gold_path = dataset / "gold" / f"{cv_id}.json"
+        if not gold_path.is_file():
+            continue
+        gold = {
+            str(g["skill"]).casefold(): str(g["skill"])
+            for g in json.loads(gold_path.read_text(encoding="utf-8")).get("skills", [])
+            if not str(g["skill"]).startswith("?")
+        }
+        skills = rec.get("skills") or []
+        assert isinstance(skills, list)
+        pred = {str(p["skill"]).casefold(): p for p in skills if p.get("verified", True)}
+        for key, name in gold.items():
+            if key not in pred:
+                missed.setdefault(key, SynonymIssue(name)).cvs.add(cv_id)
+        wrong = {k: p for k, p in pred.items() if k not in gold and p.get("source") in ("v1", "both")}
+        if not wrong:
+            continue
+        text, lang = spec_text(dataset, cv_id)
+        for m in matcher.mentions(text, lang):  # type: ignore[attr-defined]
+            key = m.skill.canonical_name.casefold()
+            if key in wrong:
+                issue = extra.setdefault(key, SynonymIssue(m.skill.canonical_name))
+                if cv_id not in issue.cvs:
+                    issue.cvs.add(cv_id)
+                    issue.forms[text[m.start : m.end]] += 1
+
+    def order(items: dict[str, SynonymIssue]) -> list[SynonymIssue]:
+        return sorted(items.values(), key=lambda i: (-len(i.cvs), i.skill.casefold()))
+
+    return order(extra), order(missed)
+
+
+def synonym_report(extra: list[SynonymIssue], missed: list[SynonymIssue], source: str, top: int = 20) -> str:
+    lines = [
+        "",
+        "## Eş anlamlı kaynaklı hatalar (taksonomideki yetkinlikler)",
+        "",
+        f"Kaynak: `{source}`. Sözlüğün (v1) bulduğu ama gold'da olmayan yetkinlikler ve CV'de eşleşen yazım. Yazım "
+        'yetkinliği değil başka bir şeyi anlatıyorsa (ör. "UI tests", iş unvanındaki "DevOps") o eş anlamlı '
+        "daraltılmalı veya bağlam şartı konmalı. Gold'un kendisi de hatalı olabilir (T-019 kontrolü sürüyor).",
+        "",
+        "| Yetkinlik | CV | Eşleşen yazım |",
+        "|---|---|---|",
+    ]
+    for i in extra[:top]:
+        forms = ", ".join(f'"{f}"' + (f" ({n})" if n > 1 else "") for f, n in i.forms.most_common())
+        lines.append(f"| {i.skill} | {len(i.cvs)} | {forms or '—'} |")
+    lines += [
+        "",
+        "Hattın kaçırdığı taksonomi yetkinlikleri (eş anlamlı eksiği adayı; CV'deki yazım elle bakılır, ör. "
+        '"Node.js (Express)" → Express.js, "istatistiksel" → İstatistik, "app performance" → Performans '
+        "Optimizasyonu):",
+        "",
+        "| Yetkinlik | CV | CV'ler |",
+        "|---|---|---|",
+    ]
+    for i in missed[:top]:
+        lines.append(f"| {i.skill} | {len(i.cvs)} | {', '.join(sorted(i.cvs))} |")
+    return "\n".join(lines) + "\n"
+
+
 def report(found: dict[str, Candidate], total_cvs: int) -> str:
     items = sorted(found.values(), key=lambda c: (-len(c.cvs), c.name.casefold()))
     lines = [
@@ -110,10 +211,18 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
     ap.add_argument("--dataset", type=Path, default=DATASET)
     ap.add_argument("--out", type=Path, help="Markdown çıktı (yoksa ekrana)")
+    ap.add_argument("--results", type=Path, help="evaluate.py sonucu (.jsonl); eş anlamlı hataları bölümü için")
     args = ap.parse_args(argv)
     found = collect(args.dataset)
     mark_matches(found)
     text = report(found, len(list((args.dataset / "gold").glob("*.json"))))
+    if args.results:
+        from extraction.taxonomy import default_matcher
+
+        records = [json.loads(line) for line in args.results.read_text(encoding="utf-8").splitlines() if line]
+        extra, missed = synonym_issues(args.dataset, records, default_matcher())
+        source = args.results.as_posix().split("ai/", 1)[-1]
+        text += synonym_report(extra, missed, source)
     if args.out:
         args.out.write_text(text, encoding="utf-8")
     else:

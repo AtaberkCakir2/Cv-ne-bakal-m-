@@ -19,10 +19,13 @@ Gizlilik (CLAUDE.md kural 5, karar #9):
 
 Süre: analiz işçisinin sınırı 180 sn. Zincir `budget_s` içinde kalmaya çalışır: çıkarım en fazla
 `EXTRACT_MAX_SECONDS` bekler (öneriye süre kalsın; bozuk yanıttaki ikinci deneme de bu sınırın içindedir), her LLM
-çağrısının zaman aşımı kalan süreye göre kısalır; öneri
-için yeterli süre kalmadıysa LLM atlanır, kurallı öneri yapılır. LLM yanıtı süre dolunca kesilirse tamamlanmış
-öğeler kullanılır (`extraction_llm_partial`, `recommendation_llm_partial`). LLM düşerse (zaman aşımı, Ollama kapalı)
-çıkarım v1 sözlük sonucuyla, öneri kurallı sıralamayla devam eder; analiz yine `done` olur.
+çağrısının zaman aşımı kalan süreye göre kısalır; öneri için yeterli süre kalmadıysa LLM atlanır, kurallı öneri
+yapılır (`recommendation_llm_skipped`). LLM yanıtı süre dolunca kesilirse tamamlanmış öğeler kullanılır
+(`extraction_llm_partial`, `recommendation_llm_partial`). LLM düşerse (zaman aşımı, Ollama kapalı) çıkarım v1 sözlük
+sonucuyla, öneri kurallı sıralamayla devam eder; analiz yine `done` olur.
+
+Sonuç yedek yolla mı üretildi (önbelleğe alınmamalı): `extraction_llm_error`, `recommendation_llm_error`,
+`recommendation_llm_skipped` veya `embedding_failed` doluysa. `prompt_version`'daki `-yedek` eki de aynı bilgiyi taşır.
 """
 
 from __future__ import annotations
@@ -161,6 +164,7 @@ def analyze_cv(
         recommend_s=round(clock() - t, 1),
         recommendation_llm_error=rec.llm_error,
         recommendation_llm_partial=rec.llm_partial,
+        recommendation_llm_skipped=rec.llm_skipped,  # süre kalmadığı için sorulmadı (hata değil ama yedek)
         present=len(extraction.skills),
         missing=len(result.missing),
         low_data=result.low_data,
@@ -178,12 +182,27 @@ def guess_lang(text: str) -> Lang:
     return "en" if en > tr * 1.5 and en >= 5 else "tr"
 
 
-def prompt_version(extraction: ModelInfo, recommendation: ModelInfo) -> str:
+FALLBACK_SUFFIX = "-yedek"
+
+
+def prompt_version(
+    extraction: ModelInfo,
+    recommendation: ModelInfo,
+    *,
+    extraction_fallback: bool = False,
+    recommendation_fallback: bool = False,
+) -> str:
     """Analizdeki iki prompt sürümü tek alanda, ör. "skill_extraction:v3,recommendation:v1".
 
     Sözleşmede tek `model.prompt_version` alanı var (`analyses.prompt_version` varchar(60)); karar önerisi #38.
+    Adımın LLM'i sonuç üretemediyse (hata, zaman aşımı, süre kalmadı) o adımın sürümüne `-yedek` eklenir, ör.
+    "skill_extraction:v3-yedek,recommendation:v1": sonuç v1 sözlüğü / kurallı sıralamayla üretildi. Backend'in sonuç
+    önbelleği (#294) aynı sürümdeki sonucu kopyalar; işaret, yedek yoldan çıkmış bir sonucun tam sonuç yerine
+    kopyalanmasını önler. Yarım kalan yanıt (`*_llm_partial`) işaretlenmez: LLM'in tamamladığı öğeler kullanıldı.
     """
-    return f"skill_extraction:{extraction['prompt_version']},recommendation:{recommendation['prompt_version']}"
+    ext = extraction["prompt_version"] + (FALLBACK_SUFFIX if extraction_fallback else "")
+    rec = recommendation["prompt_version"] + (FALLBACK_SUFFIX if recommendation_fallback else "")
+    return f"skill_extraction:{ext},recommendation:{rec}"
 
 
 def _extract(
@@ -250,7 +269,12 @@ def _result(
         "missing_skills": rec.missing_skills(),
         "model": {
             "name": extraction.model["name"],
-            "prompt_version": prompt_version(extraction.model, rec.model),
+            "prompt_version": prompt_version(
+                extraction.model,
+                rec.model,
+                extraction_fallback=extraction.llm_error is not None,
+                recommendation_fallback=rec.rule_only,
+            ),
         },
     }
 

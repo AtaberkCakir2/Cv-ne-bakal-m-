@@ -87,3 +87,16 @@ def test_cli_writes_report(tmp_path: Path) -> None:
     out = tmp_path / "veri" / "rapor.md"
     assert geri_bildirim.main([str(src), "--out", str(out)]) == 0
     assert out.read_text(encoding="utf-8").startswith("# Geri bildirim incelemesi (T-086)")
+
+
+def test_fallback_analyses_are_grouped_separately() -> None:
+    """`-yedek` (ai/pipeline prompt_version): LLM'in düştüğü analizler prompt ayarından ayrı görülür (T-086)."""
+    full = "skill_extraction:v3,recommendation:v1"
+    lines = [row(5, prompt_version=full), row(4, prompt_version=full)]
+    lines += [row(1, prompt_version="skill_extraction:v3-yedek,recommendation:v1-yedek")] * 2
+    lines.append(row(2, prompt_version="skill_extraction:v3,recommendation:v1-yedek"))
+    text = geri_bildirim.report(geri_bildirim.parse(lines), upper)
+    table = text.split("| LLM yolu |")[1]
+    assert "| LLM | 2 | 4,50 | 0 |" in table
+    assert "| yedek: skill_extraction, recommendation | 2 | 1,00 | 2 |" in table
+    assert "| yedek: recommendation | 1 | 2,00 | 1 |" in table

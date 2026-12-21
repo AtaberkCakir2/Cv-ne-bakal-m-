@@ -82,6 +82,11 @@ Hesap (production, 24.11 ölçümü): çıkarım prompt'u ~900 token ÷ 82 token
 | Yanıt 2 sn'de kesildi (~1/3'ü; 50 CV'nin 50'si yarım) | 0,89 | 720 / 76 / 103 | %75 | 74 |
 | LLM yanıt veremedi (bugünkü production; v1) | 0,88 | 696 / 57 / 127 | %75 | 98 |
 
+17.12'de seviye kuralı düzeltildi (1 yıldan kısa iş/staj → beginner, `report.md` → "Seviye"): tam yanıtla seviye
+%74 → %87 (unknown 72 → 33), LLM yanıt veremediğinde %75 → %88 (unknown 98 → 36); F1 değişmedi
+(`results/2026-12-17-seviye-kisa.jsonl`, `-llm-yok.jsonl`). Aynı gün ölçüm günü sabitlenip (gold etiket günü)
+kulüp/CTF kayıtları iş sayılmayınca %89 / %91 (`results/2026-12-17-seviye-kulup*.jsonl`).
+
 Taksonomi içi F1 üçünde de 0,94: LLM taksonomi yetkinliklerini tek başına ekleyemez (v1 bulmalı), katkısı taksonomi
 dışı adlar ve bilinmeyen seviyelerdir. Yarım yanıt bu katkının çoğunu korur. Öneri tarafında tamamlanan seçimler LLM
 gerekçesiyle, kalan yerler kurallı gerekçeyle doldurulur.
@@ -101,8 +106,23 @@ böylece 8192 ve 4096 aynı log dosyasından karşılaştırılır.
 
 ## Sonuç önbelleği (kabul kriteri: aynı CV hash + pozisyon)
 
-`analyses.cv_sha256` bunun için var (önbellek anahtarı, `docs/veritabani.md`). Kontrol yükleme anında backend'de
-yapılmalı (Anıl): aynı kullanıcı, aynı `cv_sha256` + `target_role_id`, durumu `done`, silinmemiş, aynı `model_name` ve
+**Durum (17.12.2026):** #294 ile backend'de (`SqlAnalysisRepository.copy_cached`). Aynı kullanıcı aynı CV'yi aynı
+pozisyon için tekrar yüklerse analiz kuyruğa girmez, sonuç kopyalanır ve `POST /analyses` yanıtı `done` döner; kopya
+saatlik hakka sayılır, `duration_ms` boş kalır. "Güncel sürüm", işçinin son bitirdiği analizin `model_name` +
+`prompt_version`'ıdır.
+
+- **Yedek yol işareti (AI, `burak/onbellek-uyumu`):** LLM bir adımda sonuç üretemezse (hata, zaman aşımı, süre
+  kalmadı) o adımın sürümüne `-yedek` eklenir: `skill_extraction:v3-yedek,recommendation:v1`. Böylece LLM'siz
+  üretilmiş bir sonuç, tam sonuçlar varken "güncel sürüm" sayılmaz ve kopyalanmaz (#294'teki "bilinen sınır"). Yarım
+  yanıt (`*_llm_partial`) işaretlenmez. Not (Anıl'a): işçinin son analizi yedekse "güncel sürüm" o olur ve o an tam
+  sonuçlar kopyalanmaz; LLM düzelip bir analiz tam bitince düzelir. İstenirse `copy_cached`'deki güncel sürüm
+  sorgusuna `prompt_version NOT LIKE '%-yedek%'` eklenebilir.
+- **Logda görünmez:** önbellekten dönen analiz işçiye gitmez, `log_ozeti.py`'nin p50/p95'ine girmez. Süre ölçümü
+  sadece gerçekten çalışan analizleri kapsar (go-live #32 için doğru olan da bu).
+- **Duman testi:** `duman_testi.py` aynı CV'yi ikinci kez yükleyip kopyanın kuyruğa girmeden geldiğini ve ilk sonuçla
+  aynı olduğunu dener (ilan istatistiği boş ortamda `--onbellek-yok`).
+
+İlk tasarım (#294 bunu uyguladı): kontrol yükleme anında backend'de yapılır: aynı kullanıcı, aynı `cv_sha256` + `target_role_id`, durumu `done`, silinmemiş, aynı `model_name` ve
 `prompt_version` olan analiz varsa ve pozisyonun ilan istatistiği o analizden sonra yenilenmediyse, kuyruğa iş
 koymadan sonuç kopyalanır. Notlar:
 
@@ -124,4 +144,3 @@ koymadan sonuç kopyalanır. Notlar:
 
   Çıktı go-live #32'nin kanıtıdır (adım süreleri, 120 sn üstü analiz sayısı, LLM tam/yarım/zaman aşımı oranları).
   Log dosyası commit'lenmez; satırlarda CV metni yoktur ama kullanıcı sayısı ve zamanlar operasyon verisidir.
-- Sonuç önbelleği (Anıl, backend).

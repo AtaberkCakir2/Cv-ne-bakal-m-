@@ -1,6 +1,6 @@
 # Beta formları ve duyuru (T-078)
 
-Bu dosya [beta-uat-plani.md](beta-uat-plani.md)'deki kayıt formunun, gözlemci kaydının ve duyuruların forma kopyalanacak son hâlidir. Form aracı ekip kararıyla seçilir (planın 9. bölümü). Bu metinler hangi araçta açılırsa açılsın aynen kullanılır.
+Bu dosya [beta-uat-plani.md](beta-uat-plani.md)'deki kayıt formunun, gözlemci kaydının ve duyuruların forma kopyalanacak son hâlidir. Formlar Google Forms'ta açılır (karar #50); metinler forma aynen kopyalanır.
 
 **Üç form birbirinden ayrıdır ve birbirine bağlanmaz:**
 
@@ -61,13 +61,11 @@ Etik kurul başvurusu yapılmadığı için (karar #47) TÜBİTAK Ek 1 taslağı
 > - **Ne kaydedilir:** Yalnızca anonim anket yanıtların ve görevlerin tamamlanıp tamamlanmadığı ile süresi. Bunlar adınla veya e-postanla eşleştirilmez; bir katılımcı koduyla tutulur.
 > - **CV'n:** Hiçbir yerde kaydedilmez. İstersen kendi CV'n yerine sana verdiğimiz örnek CV'yi kullanabilirsin.
 > - **Hesabın:** Uygulamada açtığın hesabı Profil sayfasından istediğin an silebilirsin; beta bitince silmen için hatırlatma gönderiyoruz.
-> - **E-postan:** Yalnızca oturum gününü bildirmek için kullanılır, beta bitince (en geç 10.01.2027) silinir.
+> - **E-postan:** Yalnızca oturum gününü bildirmek için kullanılır, beta bitince (en geç 10.01.2027) silinir. Kayıt formu Google Forms üzerinden toplanır; bu nedenle e-posta adresin yurt dışındaki sunucularda tutulur.
 > - **Gönüllülük:** Katılım gönüllüdür, ücret ya da not karşılığı yoktur. İstediğin an bırakabilirsin; bırakırsan yanıtların kullanılmaz.
 > - **Veri sorumlusu ve iletişim:** Ataberk Çakır, Burak Doğan ve Anıl Akyıl (proje ekibi). KVKK m. 11'deki haklarını oturumdaki gözlemciye söyleyerek ya da sana yazdığımız oturum e-postasını yanıtlayarak kullanabilirsin.
 >
 > ☐ Yukarıdakileri okudum, beta testine gönüllü katılıyorum ve e-postamın oturum bildirimi için kullanılmasına açık rıza veriyorum. *(zorunlu)*
-
-Formun sunucusu yurt dışındaysa (ör. Google Forms) metne "Kayıt formu `[araç]` üzerinden toplanır; bu nedenle e-posta adresin yurt dışındaki sunucularda tutulur" cümlesi eklenir; form aracı seçilince bu satır kesinleşir.
 
 ---
 
@@ -83,7 +81,7 @@ Her katılımcı için bir kez doldurulur. Görev metinleri ve "tamamlandı" öl
 | Platform | Web / Windows / macOS / Mobil (bilgisayarda emülatör) |
 | CV | Kendi CV'si / Örnek CV |
 | Seçilen pozisyon | Kısa yanıt (uygulamadaki ad) |
-| G1 … G6 sonucu (her görev ayrı soru) | Yardımsız tamamlandı / Yardımla tamamlandı / Tamamlanamadı |
+| G1 … G6 sonucu (her görev ayrı soru) | Yardımsız tamamlandı / Yardımla tamamlandı / Tamamlanamadı / Ölçülmedi (G6, planın 5. bölümündeki yeni hesap durumu) |
 | G1 … G6 süresi | Sayı (saniye); G3'te analiz bekleme süresi **hariç** |
 | G3 analiz bekleme süresi | Sayı (saniye): "Analiz başladı" anından sonuç ekranına kadar |
 | G4 cevapları | Üç kutu: puan / en öncelikli eksik / yüzde. Ekrandakiyle aynı mı? Evet / Hayır |
@@ -135,7 +133,7 @@ Kısa duyuru plandaki (§2) metindir. Kanala göre uzun hâlleri:
 >
 > - Yanına [Windows / macOS bilgisayar] al (kayıtta seçtiğin).
 > - Kendi CV'ni PDF olarak getirebilirsin; istemezsen örnek CV veririz. CV'n kaydedilmez.
-> - Oturumda yeni bir hesap açacaksın; e-postana gelecek doğrulama bağlantısına erişebilmen gerekiyor.
+> - Oturumda yeni bir hesap açacaksın; e-posta doğrulaması yok, e-posta hesabına erişmen gerekmez.
 >
 > Gelemeyeceksen bu e-postayı yanıtla, başka bir saat ayarlayalım.
 
