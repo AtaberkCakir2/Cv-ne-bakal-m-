@@ -72,10 +72,10 @@ yetkinlikler sözlük tabanlı bir yöntemle yerel olarak çalışan 8 milyar pa
 çıkarılmaktadır. Uyum puanı dil modeli yerine talep oranı ve ters belge sıklığına dayanan açıklanabilir bir kuralla
 hesaplanmakta, kaynak bağlantıları yalnızca doğrulanmış bir veri tabanından alınmaktadır. Özgeçmiş dosyası ve ham
 metni saklanmamakta, dış yapay zekâ servisi kullanılmamaktadır. 50 sentetik özgeçmişlik değerlendirme setinde yetkinlik
-çıkarımı F1 0,90 (hedef 0,80), seviye doğruluğu %89 olarak ölçülmüş; maskelemeden sonra açıkta kalan ad ve iletişim
+çıkarımı F1 0,93 (hedef 0,80), seviye doğruluğu %89 olarak ölçülmüş; maskelemeden sonra açıkta kalan ad ve iletişim
 bilgisi bulunmamış, uydurma kaynak bağlantısı üretilmemiştir. Üretim bilgisayarında dil modeli yavaş kaldığı için
 yanıtı süre dolduğunda tamamlanan kısmıyla kullanılmakta, analiz 110 saniyelik bir bütçeyle sınırlanmaktadır; bu
-durumda da F1 0,89 olmaktadır [DOLDUR: üretimde ölçülen p95]. Sistem web, masaüstü ve Android istemcileriyle [DOLDUR: yayın tarihi ve sürümü] yayımlanmıştır.
+durumda da F1 0,92 olmaktadır [DOLDUR: üretimde ölçülen p95]. Sistem web, masaüstü ve Android istemcileriyle [DOLDUR: yayın tarihi ve sürümü] yayımlanmıştır.
 
 Anahtar Kelimeler: Yetkinlik çıkarımı, iş ilanı analizi, yerel dil modeli, kişisel verilerin korunması, kariyer yönlendirme
 
@@ -97,10 +97,10 @@ recognition is used for scanned documents, personal data is masked, and skills a
 dictionary-based method with an 8-billion-parameter language model running locally. The match score is computed with an
 explainable rule based on demand rate and inverse document frequency rather than by the language model, and resource
 links are taken only from a verified database. Neither the résumé file nor its raw text is stored, and no external AI
-service is used. On an evaluation set of 50 synthetic résumés, skill extraction reached an F1 score of 0.90 (target
+service is used. On an evaluation set of 50 synthetic résumés, skill extraction reached an F1 score of 0.93 (target
 0.80) and a level accuracy of 89%; no names or contact details remained after masking, and no fabricated resource links
 were produced. Because the language model is slow on the production computer, the completed part of its streamed answer
-is used when the time limit is reached and analysis is bounded by a 110-second budget; F1 remains 0.89 in that
+is used when the time limit is reached and analysis is bounded by a 110-second budget; F1 remains 0.92 in that
 case [DOLDUR: measured production p95]. The
 system was released with web, desktop and Android clients [DOLDUR: release date and version].
 
@@ -298,7 +298,7 @@ taksonomideki adlar maskelemeden çıkarılmaktadır. Maskeleme idempotenttir; m
 
 ### 3.2.3. Yetkinlik Çıkarımı
 
-Yetkinlik çıkarımı iki yöntemin birleşimidir. Birinci yöntem (v1), 374 yetkinlik ve eş anlamlılarından oluşan iki
+Yetkinlik çıkarımı iki yöntemin birleşimidir. Birinci yöntem (v1), 395 yetkinlik ve eş anlamlılarından oluşan iki
 dilli taksonomiyle sözlük eşlemesi ve kurallardır. Kurallar etiketleme kılavuzuyla aynıdır: istek veya hedef cümlesindeki
 ("ileride Go öğrenmek istiyorum") ve ders listesindeki yetkinlikler alınmaz, kategori başlıkları yetkinlik sayılmaz,
 seviye adın yanındaki ipucundan ("Python (ileri düzey)") okunur. İkinci yöntemde (v2) maskelenmiş metin yerel olarak
@@ -347,7 +347,7 @@ Taksonomideki yetkinlikler yalnızca adlarıyla eşleşmektedir. Taksonomi dış
 multilingual-e5-small modeliyle (Wang vd., 2024; 384 boyut) vektöre çevrilip pozisyondaki en yakın yetkinliğe bağlanmakta, kosinüs
 benzerliği 0,90'ın altındaysa eşleşmemektedir; eşleşme kısmi sayılmaktadır (katkı = ağırlık × benzerlik). İki taksonomi
 yetkinliği vektörle eşlenmemektedir, çünkü vektör benzerliği Redux–Redis veya Vite–Vitest gibi farklı teknolojileri de
-çok yakın bulmaktadır. Model seçimi ve eşik, 374 yetkinlik ve 414 eş anlamlı üzerinde birini dışarıda bırakma
+çok yakın bulmaktadır. Model seçimi ve eşik, taksonominin 10.11.2026'daki hâliyle (374 yetkinlik, 414 eş anlamlı) birini dışarıda bırakma
 yöntemiyle ölçülmüştür: taksonomide olmayan bir adın doğru yetkinliğe gitme oranı paraphrase-multilingual-MiniLM-L12-v2
 modelinde %53, multilingual-e5-small modelinde %65'tir (karar #35).
 
@@ -496,7 +496,7 @@ deneme sonucu (T-061, T-062).]
 ## 4.7. Ekip İçi İş Bölümü
 
 Ekip üyelerinin sorumluluk alanları ve ilerlemeleri Tablo 2'de verilmiştir. İptal edilen görevler (mağaza yayınına
-bağlı mobil görevler, karar #46) sayıma katılmamıştır. Proje boyunca ana dala 279 değişiklik isteği
+bağlı mobil görevler, karar #46) sayıma katılmamıştır. Proje boyunca ana dala 281 değişiklik isteği
 birleştirilmiştir (21.12.2026; bağımlılık güncellemeleri dahil).
 
 **Tablo 2. Sorumluluk alanları ve ilerleme (21 Aralık 2026)**
@@ -512,34 +512,40 @@ birleştirilmiştir (21.12.2026; bağımlılık güncellemeleri dahil).
 
 # 5. DEĞERLENDİRME SONUÇLARI
 
-<!-- Kaynak: ai/eval/report.md (T-055). Son ölçüm 17.12.2026 (results/2026-12-17-seviye-kulup.jsonl: llama3.1:8b, prompt v3, OCR açık, #302 ve #303 dahil); 21.12.2026'da Ataberk'in gold kontrolünden (#304) sonra yeniden puanlandı. Anıl'ın kontrolü ve taksonomiye 21 ad ekleyen #308 birleşince ölçüm tekrarlanacak. -->
+<!-- Kaynak: ai/eval/report.md (T-055). Son ölçüm 21.12.2026, #308 dahil (results/2026-12-21-taksonomi-308.jsonl: llama3.1:8b, prompt v3, OCR açık). Anıl'ın gold kontrolü bitince yeniden puanlanacak. -->
 
 ## 5.1. Yetkinlik Çıkarımı
 
-Yetkinlik çıkarımının sonuçları Tablo 3'te verilmiştir. 50 özgeçmişin tamamında F1 0,90 ile hedefin (0,80)
-üzerindedir. Hattın kullandığı taksonomi içi yetkinliklerde F1 0,94'e çıkmaktadır.
+Yetkinlik çıkarımının sonuçları Tablo 3'te verilmiştir. 50 özgeçmişin tamamında F1 0,93 ile hedefin (0,80)
+üzerindedir. Hattın kullandığı taksonomi içi yetkinliklerde F1 0,96'ya çıkmaktadır.
 
-**Tablo 3. Yetkinlik çıkarımı sonuçları (50 sentetik özgeçmiş, 824 gold yetkinlik, 17.12.2026)**
+**Tablo 3. Yetkinlik çıkarımı sonuçları (50 sentetik özgeçmiş, 824 gold yetkinlik, 21.12.2026)**
 
 | Kapsam | Özgeçmiş | Kesinlik | Duyarlılık | F1 |
 |---|---|---|---|---|
-| Tüm özgeçmişler | 50 | 0,88 | 0,91 | 0,90 |
-| Metinli PDF'ler | 44 | 0,89 | 0,92 | 0,90 |
-| Taranmış PDF'ler (OCR) | 6 | 0,88 | 0,89 | 0,89 |
-| Metinli, sadece taksonomi içi | 44 | 0,93 | 0,96 | 0,94 |
+| Tüm özgeçmişler | 50 | 0,90 | 0,95 | 0,93 |
+| Metinli PDF'ler | 44 | 0,91 | 0,95 | 0,93 |
+| Taranmış PDF'ler (OCR) | 6 | 0,90 | 0,92 | 0,91 |
+| Metinli, sadece taksonomi içi | 44 | 0,95 | 0,98 | 0,96 |
+
+Bir önceki ölçümde (17.12.2026) F1 0,90, taksonomi içi F1 0,94'tü. Artış taksonominin güncellenmesinden gelmektedir:
+listeye 21 yetkinlik ve yeni yazımlar eklenmiş, "ui", "monitoring" gibi yanlış eşleşen yazımlar çıkarılmıştır; doğru
+bulunan yetkinlik 753'ten 780'e, eksik 71'den 44'e, fazla 98'den 82'ye değişmiştir. Bu güncellemenin adayları aynı
+değerlendirme setindeki hatalardan ve toplanan ilanlardan belirlendiği için 0,93 iyimser bir değerdir; sistemin görmediği
+özgeçmişlerde sonuç daha düşük olabilir.
 
 OCR hatta bağlanmadan önceki ölçümde (27.11.2026) 6 taranmış özgeçmişten yetkinlik çıkmıyordu ve 50 özgeçmişte F1
-0,83'tü. OCR'la bu belgelerde F1 0,89'a ulaşmış, metinli belgelerle aynı düzeye gelmiştir; ancak sentetik taramalar
+0,83'tü. OCR'la bu belgelerde F1 0,91'e ulaşmış, metinli belgelerle aynı düzeye gelmiştir; ancak sentetik taramalar
 temizdir, gerçek ve düşük kaliteli taramalarda sonuç daha düşük olabilir. Sözlük ve dil modelinin birleştirilmesi,
-yalnızca dil modelinin kullanıldığı ön kıyasa göre duyarlılığı 0,70'ten 0,91'e çıkarmıştır (referanslar farklı olduğu için
+yalnızca dil modelinin kullanıldığı ön kıyasa göre duyarlılığı 0,70'ten 0,95'e çıkarmıştır (referanslar farklı olduğu için
 karşılaştırma yaklaşıktır).
 
-Gruplara göre F1 değerleri Türkçe 0,91, İngilizce 0,89; tek sütunlu 0,91, çok sütunlu 0,88; yeni mezun 0,93, stajyer
-0,91, deneyimli 0,88'dir. Çok sütunlu tasarımlarda ve deneyimli profillerde düşüş, yetkinliklerin cümle içinde
-anlatılmasından ve düzen okuma hatalarından kaynaklanmaktadır. İngilizce özgeçmişlerde kesinlik (0,85) Türkçeye
-(0,92) göre düşüktür.
+Gruplara göre F1 değerleri Türkçe 0,94, İngilizce 0,92; tek sütunlu 0,93, çok sütunlu 0,92; yeni mezun 0,95, stajyer
+0,91, deneyimli 0,92'dir. Çok sütunlu tasarımlarda ve deneyimli profillerde duyarlılığın düşmesi, yetkinliklerin cümle içinde
+anlatılmasından ve düzen okuma hatalarından kaynaklanmaktadır. İngilizce özgeçmişlerde kesinlik (0,88) Türkçeye
+(0,93) göre düşüktür.
 
-Son ölçümde gold seviyesi belli 494 yetkinlik üzerinden hesaplanan seviye doğruluğu, seviyenin dil modelinden alındığı ölçümde %36 idi; hataların
+Son ölçümde seviye doğruluğu, gold seviyesi belli 513 yetkinlik üzerinden %89'dur. Seviyenin dil modelinden alındığı ilk ölçümde bu oran %36 idi; hataların
 çoğu modelin "bilinmiyor" demesi ve kılavuzun "yalnızca projede kullanıldıysa başlangıç" kuralını uygulamamasıydı.
 Seviyenin kanıtını modelin seçtiği bir denemede doğruluk %43'e çıkmış, ancak model 59 yetkinliğe "üç yıldan fazla iş
 deneyimi" demiş, bunların yalnızca 12'si doğru çıkmış ve gold'da başlangıç olan 51 yetkinliğe ileri seviye verilmiştir.
@@ -554,7 +560,7 @@ kılavuzdaki "bir yıldan kısa iş veya staj → başlangıç" kuralının kodd
 başlangıç olana orta veya ileri verilen 34'ten 12'ye inmiştir; dil modelinin yanıt veremediği durumda da %75'ten %88'e
 çıkmıştır. Kalan "orta yerine ileri" hatalarının çoğunun, süren işlerin ölçüm gününe göre üç yılı aşmasından
 kaynaklandığı (etiketleme 29.11.2026'da yapılmış, ölçüm ise Aralık'ta) görülmüş; ölçüm etiket gününe sabitlenmiş, öğrenci
-kulübü kayıtlarının iş sayılmaması da eklenince seviye doğruluğu **%89**'a (dil modeli yanıt veremediğinde %90) çıkmıştır.
+kulübü kayıtlarının iş sayılmaması da eklenince seviye doğruluğu **%89**'a (dil modeli yanıt veremediğinde %90) çıkmıştır; güncel taksonomiyle de %89'dur.
 Seviye uyum puanını etkilememekte, sonuç
 ekranındaki sorumluluk reddinde seviyelerin hatalı olabileceği belirtilmektedir.
 Dil modelinden deneyim yılının istenmemesi (prompt v3) çıktıyı %27 kısaltmış ve çıkarım adımını hızlandırmıştır
@@ -608,9 +614,9 @@ sürmüş, iki dil modeli çağrısı da süre sınırına takılmış ve modeli
 nedenle dil modelinin yanıtı akış olarak okunacak biçimde değiştirilmiştir: süre dolduğunda o ana kadar tamamlanmış
 yetkinlikler ve kaynak seçimleri kullanılmakta, yarım kalan öğe atılmaktadır. Böylece analizin süre bütçesi 165'ten
 110 saniyeye indirilebilmiş, hedef (p95 < 120 sn) tasarım gereği sağlanmıştır. Yanıtın yaklaşık üçte birinin
-alınabildiği durum değerlendirme setinde taklit edildiğinde (21.12.2026) F1 0,893, dil modelinin hiç yanıt veremediği
-durumda 0,886 ölçülmüştür (tam yanıtla 0,899). Taksonomi içi F1 üç durumda da 0,94'tür; kayıp, taksonomi dışı
-adlardadır. Üretimdeki süre,
+alınabildiği durum değerlendirme setinde taklit edildiğinde (21.12.2026) ve dil modelinin hiç yanıt
+veremediği durumda F1 0,92 ölçülmüştür (tam yanıtla 0,93). Taksonomi içi F1 üç durumda da 0,96'dır; kayıp, taksonomi
+dışı adlardadır. Üretimdeki süre,
 analiz işçisinin her analizden sonra yazdığı, özgeçmiş metni içermeyen log satırlarından (toplam ve adım süreleri,
 dil modelinin tam, yarım veya zaman aşımıyla bittiği) hesaplanmaktadır. [DOLDUR: üretim bilgisayarında değişiklik
 sonrası p50 / p95 ve yarım yanıt oranı.]
@@ -650,8 +656,8 @@ dönüştürülmüş; özgeçmiş tarafında metin çıkarma, kişisel veri mask
 [DOLDUR: veri, arka uç ve canlı ortam sonuçları (Ataberk, Anıl).]
 
 Yapay zekâ analiz hattında, yerel olarak çalışan 8 milyar parametreli bir dil modeli sözlük tabanlı çıkarım ve
-taksonomi doğrulamasıyla birleştirildiğinde, 50 sentetik özgeçmişte yetkinlik çıkarımı F1 0,90 ile hedefin (0,80)
-üzerinde ölçülmüştür; Türkçe (0,91) ve İngilizce (0,89) özgeçmişler arasında belirgin fark yoktur. Kişisel veriler dil
+taksonomi doğrulamasıyla birleştirildiğinde, 50 sentetik özgeçmişte yetkinlik çıkarımı F1 0,93 ile hedefin (0,80)
+üzerinde ölçülmüştür; Türkçe (0,94) ve İngilizce (0,92) özgeçmişler arasında belirgin fark yoktur. Kişisel veriler dil
 modeline gitmeden maskelenmiş, değerlendirme setinde maskelemeden sonra açıkta kalan ad ve iletişim bilgisi
 bulunmamıştır. Öneri bağlantıları yalnızca doğrulanmış kaynak havuzundan alındığı için uydurma bağlantı üretilmemiştir.
 Böylece kişisel veriyi dışarı göndermeden ve dış bir yapay zekâ servisine bağlı kalmadan özgeçmiş analizi
@@ -662,10 +668,11 @@ olduğunu ve böyle adımların kodla yapılmasının daha güvenilir olduğunu 
 ## 6.2. Sınırlılıklar
 
 Sistemin bilinen sınırlılıkları ve yanlılık riskleri model kartında (`docs/model-card.md`) ayrıntılı olarak
-verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır; ilanlar
+verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır; taksonomi ve
+kurallar aynı setteki hatalara bakılarak iyileştirildiği için ölçülen F1 iyimserdir; ilanlar
 uzaktan çalışma sitelerinden ve İngilizcedir, yerel iş piyasasını eksik temsil edebilir; seviye tahmini yaklaşıktır (%89);
-cümle içinde anlatılan dolaylı yetkinlikler kaçabilir; taksonomide olmayan yetkinlikler (değerlendirme setinde 81
-farklı ad, ör. MVVM, SHAP, Trivy) uyum puanına katkı vermemektedir; çok sütunlu belgelerde ve kötü kaliteli taramalarda doğruluk
+cümle içinde anlatılan dolaylı yetkinlikler kaçabilir; taksonomide olmayan yetkinlikler (değerlendirme setinde 59
+farklı ad, ör. Room, SHAP, Trivy) uyum puanına katkı vermemektedir; çok sütunlu belgelerde ve kötü kaliteli taramalarda doğruluk
 düşüktür. Analizler sırayla yürütüldüğü için eşzamanlı kullanımda bekleme uzamaktadır (Bölüm 5.4). v1.0 sürümünde
 e-posta gönderilmediğinden (karar #51) e-posta adresinin sahipliği doğrulanmamakta, şifresini unutan kullanıcı hesabına
 yeniden erişememektedir; bu, bilinçli olarak kabul edilmiş bir risktir. Uyum puanı

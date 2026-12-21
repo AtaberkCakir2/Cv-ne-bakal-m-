@@ -23,6 +23,20 @@
 > ([`results/2026-12-21-akis-2sn.jsonl`](results/2026-12-21-akis-2sn.jsonl), 50 CV'nin hepsinde yanıt kesildi). Kısa
 > `--llm-timeout` ölçümünden önce Ollama'nın çalıştığını ve modelin yüklü olduğunu doğrula; yoksa her CV sessizce
 > `llm_fallback` olur.
+>
+> **21.12.2026 taksonomi ölçümü (#308, 395 yetkinlik):** 50 CV baştan ölçüldü, gold 824 yetkinlik (taksonomi dışı 59 ad).
+>
+> | Durum | Kesinlik | Duyarlılık | F1 | Doğru | Fazla | Eksik | Taksonomi içi F1 | Seviye |
+> |---|---|---|---|---|---|---|---|---|
+> | Tam yanıt | 0,90 | 0,95 | **0,93** | 780 | 82 | 44 | 0,96 | %89 |
+> | Yarım yanıt (`--llm-timeout 2`) | 0,93 | 0,92 | **0,92** | 757 | 60 | 67 | 0,96 | %88 |
+> | LLM yok | 0,95 | 0,90 | **0,92** | 740 | 40 | 84 | 0,96 | %89 |
+>
+> Metinli 0,93, taranmış 0,91; Türkçe 0,94, İngilizce 0,92; çıkarım p50/p95 3,5/5,2 sn (GPU). Taksonomi adaylarının bir
+> kısmı bu setin hatalarından çıktığı için değer iyimser. LLM'in F1'e katkısı küçüldü (0,92 → 0,93): taksonomi dışı 38 doğru
+> ad ekliyor, 42 fazla ad da getiriyor. Aşağıdaki tablolar 16–17.12 ölçümüdür. Sonuçlar:
+> [`tam`](results/2026-12-21-taksonomi-308.jsonl), [`2 sn`](results/2026-12-21-taksonomi-308-2sn.jsonl),
+> [`LLM yok`](results/2026-12-21-taksonomi-308-llm-yok.jsonl).
 
 ## Özet
 
