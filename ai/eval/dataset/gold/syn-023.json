@@ -1,6 +1,6 @@
 {
   "cv_id": "syn-023",
-  "adjudicator": "anil",
+  "adjudicator": "claude",
   "skills": [
     {
       "skill": "TypeScript",
@@ -93,5 +93,5 @@
       "years": null
     }
   ],
-  "notes": "kontrol: +1 −0 seviye 0 (Claude karşılaştırdı, Anıl onayladı)"
+  "notes": "kontrol (karar #43): +1 −0 seviye 0 — Claude kılavuzla karşılaştırdı, Anıl düzeltmeleri onayladı; CV insan tarafından okunmadı, insan kontrolü sayılmaz"
 }

@@ -1,6 +1,6 @@
 {
   "cv_id": "syn-007",
-  "adjudicator": "anil",
+  "adjudicator": "claude",
   "skills": [
     {
       "skill": "Kotlin",
@@ -98,5 +98,5 @@
       "years": null
     }
   ],
-  "notes": "kontrol: +2 −0 seviye 3 (Claude karşılaştırdı, Anıl onayladı)"
+  "notes": "kontrol (karar #43): +2 −0 seviye 3 — Claude kılavuzla karşılaştırdı, Anıl düzeltmeleri onayladı; CV insan tarafından okunmadı, insan kontrolü sayılmaz"
 }

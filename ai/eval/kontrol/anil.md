@@ -131,3 +131,14 @@ PDF: `dataset/synthetic/syn-040.pdf` · gold: `dataset/gold/syn-040.json` (14 ye
 | Selenium | beginner | advanced | `Training › Test Automation Bootcamp — Example Academy · 2026 · 12 weeks › Selenium with Python, pytest, API testing with Postman, basics of CI with GitHub Acti…`<br>`Skills › Cypress, Selenium, pytest` |
 | Test Otomasyonu | beginner | unknown | `Profile › Detail-oriented graduate with a passion for software quality. Completed a QA internship and a test automation bootcamp. Comfortable with manual testi…`<br>`Training › Test Automation Bootcamp — Example Academy · 2026 · 12 weeks`<br>`Training › Test Automation Bootcamp — Example Academy · 2026 · 12 weeks › Selenium with Python, pytest, API testing with Postman, basics of CI with GitHub Acti…` |
 | Yazılım Testi | beginner | intermediate | `Profile › Detail-oriented graduate with a passion for software quality. Completed a QA internship and a test automation bootcamp. Comfortable with manual testi…`<br>`Experience › QA Intern — Sample Travel (sample) · Jul 2025 – Sep 2025`<br>`Experience › QA Intern — Sample Travel (sample) · Jul 2025 – Sep 2025 › Executed regression and smoke tests for the booking website.` |
+
+## Kontrol kararları (21.12.2026)
+
+Karşılaştırmayı Claude kılavuza göre yaptı, düzeltmeleri Anıl onayladı. CV'ler insan tarafından okunmadığı için gold'da `adjudicator: claude` kaldı; bu 4 CV insan kontrolü oranına sayılmaz (oran 8/50).
+
+- **syn-007:** + UI/UX Tasarım (beginner; "UI tasarımı için Figma (temel)", "(temel)" iki öğeye birden bağlandı), + ?Provider (beginner; ?Room emsali); Android SDK unknown → beginner ("android" eş anlamlı, Ataberk'in syn-029 emsali). "Gönüllü Çalışma" bölümündeki GDSC mobil ekip liderliği iş sayıldı: Sunum Becerisi ve İletişim → intermediate (aynı görevdeki Liderlik ve syn-024 emsali).
+- **syn-011:** PyTorch advanced → intermediate (sadece 2021–2023 araştırma asistanlığında geçiyor). + Üretken Yapay Zeka (advanced; Alanlar'da "LLM ince ayarı (LoRA)", 2023 – halen işte Llama'yı LoRA ile ince ayar). Unvandaki "Makine Öğrenmesi Mühendisi" tek başına etiket verilmedi (syn-042, syn-044 emsali).
+- **syn-023:** + Veri Modelleme (unknown; "database design", taksonomide Türkçesi "veritabanı tasarımı" eş anlamlı; İngilizcesi sözlükte yok).
+- **syn-040:** düzeltme yok.
+
+Diğer CV'ler için notlar: syn-042'de "yerel bir LLM ile soru-cevap sistemi (RAG)" için Üretken Yapay Zeka eksik görünüyor (Burak). syn-026'da Android SDK syn-007 ile aynı örüntüde unknown kalmış (Ataberk). `scraper/taxonomy/skills.csv`'ye "database design" eş anlamlısı önerilir (Ataberk).

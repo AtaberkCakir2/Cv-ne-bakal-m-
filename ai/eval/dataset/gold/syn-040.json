@@ -1,6 +1,6 @@
 {
   "cv_id": "syn-040",
-  "adjudicator": "anil",
+  "adjudicator": "claude",
   "skills": [
     {
       "skill": "Cypress",
@@ -73,5 +73,5 @@
       "years": null
     }
   ],
-  "notes": "kontrol: +0 −0 seviye 0 (Claude karşılaştırdı, Anıl onayladı)"
+  "notes": "kontrol (karar #43): +0 −0 seviye 0 — Claude kılavuzla karşılaştırdı, Anıl düzeltmeleri onayladı; CV insan tarafından okunmadı, insan kontrolü sayılmaz"
 }
