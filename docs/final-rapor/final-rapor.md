@@ -669,7 +669,8 @@ olduğunu ve böyle adımların kodla yapılmasının daha güvenilir olduğunu 
 ## 6.2. Sınırlılıklar
 
 Sistemin bilinen sınırlılıkları ve yanlılık riskleri model kartında (`docs/model-card.md`) ayrıntılı olarak
-verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır; sistem dış
+verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır;
+gold etiketlerin yalnızca 8/50'si insan kontrolünden geçmiştir; sistem dış
 kullanıcılarla denenmemiş, kullanılabilirliği (ör. SUS anketiyle) ölçülmemiştir (karar #53); mobil uygulama
 emülatörde veya cihazda uçtan uca denenmemiştir; taksonomi ve
 kurallar aynı setteki hatalara bakılarak iyileştirildiği için ölçülen F1 iyimserdir; ilanlar
