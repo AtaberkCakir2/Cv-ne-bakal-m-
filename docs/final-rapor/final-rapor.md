@@ -1059,3 +1059,110 @@ doi.org'da rfc-editor.org/info sayfalarına çözülüyor. -->
 
 <!-- Karar numaraları docs/kararlar.md'ye göredir. Karar #52–#54 21.12.2026'da yalnızca origin/ataberk/takvim-kararlari
 dalında var, main'de yok (Anıl'ın kontrolü). -->
+
+# EKLER
+
+## Ek A. Kaynak Kodu
+
+<!-- ÖNERİ (21.12.2026, Anıl): hocanın "raporda geliştirdiğimiz kodlar yer alacak" duyurusu için. Ayrı commit'te;
+ekip istemezse bu ek (Tablo 7 ve 8) bütünüyle çıkarılabilir. Sayılar origin/main 9c5c552 (21.12.2026). Teslimden önce
+aynı yöntemle teslim kopyasının commit'inde yeniden sayılmalı. -->
+
+Projenin bütün kaynak kodu, belgeleri, değerlendirme seti ve testleri tek bir Git deposunda tutulmaktadır
+(github.com/AtaberkCakir2/Cv-ne-bakal-m-; 15 Aralık 2026'dan beri herkese açık). Bu ekteki sayılar ana dalın 21 Aralık 2026
+tarihli 9c5c552 commit'ine aittir; bu commit'te Git 830 dosyayı izlemektedir. Kodun tamamı raporla birlikte CD veya USB
+bellekte teslim edilmiştir: [DOLDUR: teslim kopyasının commit kimliği, ortamı ve klasör adı]. Teslim kopyasında parola ve
+anahtar içeren .env dosyaları bulunmamakta, bunların şablonları .env.example dosyalarındadır.
+<!-- kaynak: git ls-tree -r --name-only 9c5c552 | wc -l (830); docs/kararlar.md #48 (depo 15.12.2026'dan beri herkese
+açık); .gitignore (.env); .env.example, infra/pc/.env.example -->
+
+Klasörlere göre dosya ve satır sayıları Tablo 7'de verilmiştir. Sayımda 9c5c552 commit'inde Git'in izlediği dosyalardan
+(git ls-files listesi) kod ve yapılandırma dosyaları alınmış, satırları boş satırlar ve yorumlar dahil sayılmıştır:
+Python, TypeScript, JavaScript, YAML, Shell, HTML ve CSS dosyaları ile Dockerfile, Makefile, TOML, SQL ve benzeri
+yapılandırma dosyaları. Markdown belgeleri, JSON, JSONL ve CSV veri dosyaları (paket kilit dosyaları dahil), dil modeline
+verilen istem metinleri, diyagram kaynakları, docs klasöründeki belge çıktıları, 52 PDF dosyası (50'si sentetik
+özgeçmiş) ve görseller sayılmamıştır. Kök tests klasöründeki ve modüllerin tests klasörlerindeki dosyalar ile adı test_
+ile başlayan, conftest.py olan veya adında .test. ya da .spec. geçen dosyalar test kodu olarak ayrılmıştır.
+<!-- kaynak: sayım betiği (git ls-tree -r --name-only 9c5c552, her dosya için git show 9c5c552:<yol> ve satır sayısı;
+21.12.2026). Sayılan uzantılar: .py .ts .tsx .js .mjs .cjs .yml .yaml .sh .html .css .toml .sql .ini .alloy .nsh .mako,
+Dockerfile, Makefile; *.dockerignore ve docs/ altındaki .html hariç. 414 dosya sayıldı. -->
+
+**Tablo 7. Depo klasörleri ve kod satırı sayıları (9c5c552, 21 Aralık 2026)**
+
+| Klasör | İçerik | Sorumlu | Dosya | Uygulama | Test |
+|---|---|---|---|---|---|
+| ai | Analiz hattı, değerlendirme betikleri | Burak Doğan | 99 | 7.945 | 6.039 |
+| backend | API, analiz kuyruğu ve işçisi, veri tabanı modelleri, yönetim paneli | Anıl Akyıl (modeller ve panel: Ataberk Çakır) | 111 | 7.429 | 4.672 |
+| web | Web arayüzü, Electron uygulaması, yasal site | Anıl Akyıl | 63 | 6.944 | 51 |
+| mobile | React Native uygulaması | Burak Doğan | 36 | 4.775 | 333 |
+| scraper | İlan toplama, normalizasyon, taksonomi | Ataberk Çakır | 56 | 3.335 | 2.420 |
+| infra | Üretim ortamı, izleme, yedekleme, tanıtım sayfası | Ataberk Çakır | 29 | 2.127 | — |
+| docs | Rapor ve başvuru üretim betikleri | Ortak | 2 | 769 | — |
+| .github | Sürekli entegrasyon, güvenlik taraması, dağıtım iş akışları | Ataberk Çakır | 7 | 762 | — |
+| tests | Uçtan uca ve yük testleri | Ataberk Çakır | 9 | — | 611 |
+| Kök | Docker Compose ve Makefile | Ataberk Çakır | 2 | 314 | — |
+| contracts | Modüller arası veri sözleşmeleri (JSON, sayılmadı) | Ortak | — | — | — |
+| Toplam | | | 414 | 34.400 | 14.126 |
+
+<!-- kaynak: aynı sayım; sorumlular CLAUDE.md "Klasör sahipliği" ve .github/CODEOWNERS; tests/ için
+docs/gorevler/ataberk.md T-071, T-072 -->
+
+Dillere göre dağılım Python 32.100, TypeScript 10.587, YAML 1.626, JavaScript 1.073, Shell 778, CSS 759 ve HTML 704
+satır, Dockerfile, Makefile ve diğer yapılandırma dosyaları 899 satırdır; toplam 48.526 satırın 34.400'ü uygulama,
+14.126'sı test kodudur. Modüllerin ana dosyaları ve görevleri Tablo 8'de verilmiştir.
+<!-- kaynak: aynı sayım -->
+
+**Tablo 8. Modüllerin ana dosyaları ve görevleri**
+
+| Dosya veya klasör | Görevi |
+|---|---|
+| backend/app/main.py | Uygulamanın kurulumu: ara katmanlar, hata işleyiciler, yönlendiriciler, yönetim paneli |
+| backend/app/api/routers/ | Sistem, kimlik doğrulama, kullanıcı, analiz ve katalog uçları |
+| backend/app/services/ | Kimlik doğrulama, kullanıcı ve KVKK işlemleri, özgeçmiş doğrulama, kuyruk, özgeçmişin bellekte geçici tutulması, işçide analizin çalıştırılması, e-posta |
+| backend/app/repositories/ | Veri erişimi, sahiplik koşulu, sonuç önbelleği sorgusu |
+| backend/app/core/ | Ayarlar, parola ve belirteç işlemleri, istek ve yükleme sınırları, JSON log, RFC 7807 hataları |
+| backend/app/worker/ | Celery analiz işçisi |
+| backend/app/db/ | Veri tabanı modelleri, dört Alembic geçişi, varlık ilişki diyagramı |
+| backend/app/admin/ | SQLAdmin yönetim paneli |
+| backend/scripts/ | Saklama süresi dolan kayıtların silinmesi, canlı doğrulama, OpenAPI dışa aktarımı, test kullanıcısı |
+| ai/pipeline/analyze.py | Analiz zinciri: metin çıkarma, maskeleme, çıkarım, eşleştirme, öneri |
+| ai/parsing/, ai/ocr/ | PDF metin çıkarma, çok sütunlu düzen, Tesseract OCR |
+| ai/pii/ | Kişisel veri maskeleme |
+| ai/extraction/, ai/prompts/ | Sözlük ve dil modeliyle yetkinlik çıkarımı, seviye kuralı, sürümlü istemler |
+| ai/embedding/, ai/matching/ | Vektör gösterimleri, uyum puanı ve eksik yetkinlikler |
+| ai/recommendation/ | Eğitim kaynağı önerisi |
+| ai/eval/ | Sentetik değerlendirme seti, gold etiketler, ölçüm betikleri ve raporları |
+| ai/Dockerfile | Analiz işçisi imajı |
+| scraper/collector/sources/ | Sekiz ilan kaynağının bağdaştırıcıları |
+| scraper/collector/nightly.py, tasks.py | Gece toplama zinciri ve zamanlayıcı |
+| scraper/etl/ | Pozisyon atama, yetkinlik etiketleme, benzer ilan ayıklama, talep istatistiği |
+| scraper/taxonomy/ | Yetkinlik, pozisyon ve eğitim kaynağı listeleri |
+| web/src/pages/, web/src/analysis/ | Web ekranları ve sonuç panosu |
+| web/src/auth/, web/src/api/ | Oturum, belirteç yenileme, OpenAPI'den tipli API istemcisi |
+| web/src/ui/ | Tasarım sistemi: renk ve yazı değerleri, bileşenler, tema |
+| web/desktop/main.cjs | Electron ana süreci: app:// adresi, CSP, güncelleme, duman testi |
+| web/yasal-site/build.mjs | Yasal sayfaların ve kurulum rehberinin statik derlenmesi |
+| mobile/src/ | Mobil ekranlar, oturum ve API istemcisi |
+| infra/pc/ | Üretim Compose dosyası, dağıtım betiği, veri tabanı rolleri |
+| infra/monitoring/, infra/backup/, infra/landing/ | İzleme, yedekleme, tanıtım sayfası |
+| tests/e2e/, tests/yuk/ | Playwright ana akış testi, k6 yük testi |
+| .github/workflows/ | Sürekli entegrasyon, güvenlik taraması, uçtan uca test, dağıtım, masaüstü derleme |
+| contracts/ | Analiz sonucu ve ilan şemaları, API sözleşmesi |
+
+<!-- kaynak: git ls-tree 9c5c552; backend/README.md "Yapı"; ai/README.md "Modüller"; ai/pipeline/analyze.py (baş yorumu);
+scraper/collector/nightly.py, tasks.py (baş yorumları); scraper/collector/sources/ (8 bağdaştırıcı); web/README.md;
+web/desktop/README.md; mobile/src/; infra/pc/ (compose.yml, deploy.sh, app-role.sql); .github/workflows/ (ci, security,
+e2e, deploy, desktop); contracts/README.md -->
+
+Yerel kurulum için Git, Docker Desktop, Python 3.12, Node.js ve make gerekmektedir. Depo klonlandıktan sonra
+.env.example dosyası .env olarak kopyalanıp veri tabanı parolası belirlenmekte; make up komutu PostgreSQL, Redis ve
+Ollama ile depoda Dockerfile'ı bulunan API ve işçi servislerini Docker Compose ile başlatmakta, make model dil modelini
+(yaklaşık 5 GB) bir kez indirmektedir. Geliştirme sırasında arka uç backend klasöründe uvicorn ile, web arayüzü web
+klasöründe npm ci ve npm run dev ile, masaüstü uygulaması web/desktop klasöründe npm start ile, mobil uygulama mobile
+klasöründe npm start (Expo) ile çalıştırılmaktadır. Her modülün testleri kendi klasöründe pytest veya npm test ile
+çalışmakta, uçtan uca test ortamı tests/e2e/ortam.sh betiğiyle kurulup kaldırılmaktadır. Üretim dağıtımı sürüm
+etiketiyle infra/pc/deploy.sh betiği kullanılarak yapılmaktadır. Ayrıntılı yönergeler kök README.md dosyasında, modül
+README dosyalarında, infra/pc/deploy.md ve docs/runbook/operasyon.md belgelerindedir.
+<!-- kaynak: README.md "Kurulum"; Makefile (PROFILES, up, model); docker-compose.yml (profiller api, analysis, worker);
+backend/README.md; web/README.md; web/desktop/README.md "Komutlar"; mobile/package.json (start: expo start, test);
+tests/e2e/README.md; infra/pc/deploy.md ("bash infra/pc/deploy.sh v1.0.0") -->
