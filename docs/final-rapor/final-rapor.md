@@ -812,9 +812,9 @@ birleştirilmiştir (21.12.2026; bağımlılık güncellemeleri dahil).
 | Üye | Sorumluluk | Biten görev | Biten iş (saat) |
 |---|---|---|---|
 | Ataberk Çakır | Veri toplama, veri tabanı, altyapı | 33 / 36 | 259 / 279 |
-| Burak Doğan | Yapay zekâ modülleri, mobil | 20 / 27 | 183 / 254 |
+| Burak Doğan | Yapay zekâ modülleri, mobil | 21 / 27 | 195 / 254 |
 | Anıl Akyıl | Arka uç, web ve masaüstü | 25 / 34 | 224 / 286 |
-| Toplam | | 78 / 97 | 666 / 819 |
+| Toplam | | 79 / 97 | 678 / 819 |
 
 <!-- Sayılar docs/gorevler/<isim>.md "Durum" ve "Efor" satırlarından (İptal hariç); teslimden önce tekrar sayılacak. -->
 
@@ -982,7 +982,8 @@ olduğunu ve böyle adımların kodla yapılmasının daha güvenilir olduğunu 
 ## 6.2. Sınırlılıklar
 
 Sistemin bilinen sınırlılıkları ve yanlılık riskleri model kartında (`docs/model-card.md`) ayrıntılı olarak
-verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır; sistem dış
+verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır;
+gold etiketlerin yalnızca 8/50'si insan kontrolünden geçmiştir; sistem dış
 kullanıcılarla denenmemiş, kullanılabilirliği (ör. SUS anketiyle) ölçülmemiştir (karar #53); mobil uygulama
 emülatörde veya cihazda uçtan uca denenmemiştir; taksonomi ve
 kurallar aynı setteki hatalara bakılarak iyileştirildiği için ölçülen F1 iyimserdir; ilanlar
