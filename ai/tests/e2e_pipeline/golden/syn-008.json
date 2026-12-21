@@ -91,6 +91,12 @@
       "verified": true
     },
     {
+      "skill": "Zaman Serisi Analizi",
+      "level": "unknown",
+      "confidence": 0.75,
+      "verified": true
+    },
+    {
       "skill": "İngilizce",
       "level": "advanced",
       "confidence": 0.85,

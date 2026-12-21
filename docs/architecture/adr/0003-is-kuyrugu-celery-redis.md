@@ -32,7 +32,7 @@ Bir CV analizi CPU'da 8B modelle ~1–2 dakika sürer (ADR-0001). HTTP isteğini
 **Bedeli:**
 - Analizler sıraya girer: aynı anda N kullanıcı gelirse sonuncusu ~N × 1–2 dk bekler. Kullanıcı başına sınır (5/saat) ve ilerleme ekranı bunun için var.
 - Redis tek nokta: düşerse yeni analiz alınmaz (API 503 döner), toplama durur. İzleme panosunda kuyruk birikmesi uyarısı var (karar #32).
-- Visibility timeout görev süresinden kısa olursa iş iki kez çalışır; görev süresi değişirse bu değer de güncellenmeli.
+- Visibility timeout görev süresinden kısa olursa iş iki kez çalışır; görev süresi değişirse bu değer de güncellenmeli. İki işçi aynı Redis'i paylaştığı için worker-data'nın teslim kaydı ayrı anahtarlarda (`unacked.data`, 4 saat; `scraper/collector/tasks.py` `BROKER_OPTIONS`). Ortak anahtarda analiz işçisinin 10 dakikası veri görevlerine de uygulanıyor, uzun işler döngüye giriyordu (20.12.2026).
 
 ## Ne zaman yeniden bakılır
 
