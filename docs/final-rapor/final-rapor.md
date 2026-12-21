@@ -775,7 +775,8 @@ desktop.yml (--smoke, SHA256SUMS); CHANGELOG.md #212, #311; docs/gorevler/anil.m
 Kurulum dosyaları, kararın verildiği tarihte kaynak kod deposu özel olduğu için ayrı ve herkese açık bir sürüm deposundan
 dağıtılmaktadır (karar #36); dosyalar önce taslak olarak yüklenmekte, yayın yetkisi tek kişide tutulmaktadır. Uygulama
 açılışta electron-updater ile bu depoyu denetlemekte, yeni sürümü indirip kapanışta kurmaktadır; Windows'ta 0.9.0'dan
-0.9.1'e otomatik güncelleme 9 Aralık 2026'da doğrulanmıştır. Kod imzalama sertifikası bütçede olmadığı için kurulum
+0.9.1'e otomatik güncelleme 9 Aralık 2026'da, 0.9.1'den 1.0.0'a güncelleme 21 Aralık 2026'da doğrulanmıştır (fark
+indirmesiyle kurulum dosyasının %78'i indirilmiştir). Kod imzalama sertifikası bütçede olmadığı için kurulum
 dosyaları imzasızdır: Windows SmartScreen ve macOS Gatekeeper uyarı göstermekte, imzasız uygulama macOS'ta kendiliğinden
 güncellenemediği için Mac kullanıcıları yeni sürümü elle kurmaktadır. Bu uyarılar, SHA-256 doğrulaması ve sorun giderme
 yasal sitede yayımlanan kurulum rehberinde anlatılmıştır. Sürüm deposunda 0.9.0 (6 Aralık), 0.9.1 (9 Aralık), e-posta
