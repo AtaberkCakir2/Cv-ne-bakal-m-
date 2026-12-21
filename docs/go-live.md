@@ -222,6 +222,22 @@ Hesap gerektirmeyen production denemeleri ve yerel test sonuçları. Kutular iş
 | 12 CORS, güvenlik başlıkları | Kısmen | **API:** HSTS, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, CSP `default-src 'none'` var. CORS ön isteği: `https://app.cvnebakalim.com` ve `app://careerai` → 200 + izin başlığı, yabancı origin → 400. **Web (`app.cvnebakalim.com`):** HSTS, `X-Frame-Options`, `nosniff`, `Referrer-Policy` var, **CSP yok**. Engel olan satır içi tema betiği `web/public/tema.js` dosyasına taşındı; derlenmiş web aşağıdaki başlıkla yerelde denendi (giriş sayfası, tema, tasarım sayfası, API isteği): konsolda CSP ihlali yok; masaüstü duman testi OK. Kalan (Ataberk, `infra/pc/web/Dockerfile` nginx ayarı, iki `location` bloğuna da): `add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.cvnebakalim.com; form-action 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'" always;` |
 | 9, 10, 11, 38 | Kısmen | Yerel: backend testlerinin tamamı Docker'la çalıştı, 278 geçti, kapsama %98 (IDOR: `test_result_of_another_user_is_404`, `test_export_shows_only_my_data`; yükleme: `test_more_than_five_pages_is_rejected`, `test_request_over_limit_is_rejected_before_reading_body`; rate limit: `tests/test_rate_limit.py`, `test_rate_limit_counter_window_and_retry_after`; silme/dışa aktarma: `tests/auth/test_users.py`). Production denemesi hâlâ `canli_dogrulama.py` için iki test hesabı bekliyor |
 
+### Güncelleme (21.12.2026, Anıl — kod dondurma, T-093)
+
+Kod dondurma adayı: `main` 9c5c552 ve #344 (sadece sürüm numaraları ve belgeler). Üretimde test hesabı açılmadı (Anıl, 21.12.2026); bu yüzden aşağıdaki maddeler **yalnızca yerel** otomatik testlerle kanıtlandı. `backend/scripts/canli_dogrulama.py` hazır ama çalıştırılmadı. Kutular Go/No-Go'da (24.12, karar #52) işaretlenir.
+
+| Madde | Durum | Kanıt / eksik |
+|---|---|---|
+| 9 ★ IDOR, 10 ★ Dosya yükleme sınırları, 11 Rate limit, 38 ★ Hesap silme ve dışa aktarma | Uygun (sadece yerel) | Backend testlerinin tamamı 21.12.2026'da main 9c5c552'de Docker'la (testcontainers) çalıştı: 301 geçti, atlanan yok, kapsam %97,95. Test adları 20.12 satırındakiyle aynı. Production'da iki hesapla deneme yapılmadı: Go/No-Go'da kabul edilen risk olarak karara bağlanır |
+| 26 ★ Doğrulama ve sıfırlama e-postaları | Kabul edilen risk (karar #51) | E-posta servisi olmadan (`ENVIRONMENT=staging`, `SMTP_HOST` boş) yerelde denendi: kayıttan sonra "Hesabın oluşturuldu. Şimdi giriş yapabilirsin." çıkıyor, doğrulama bağlantısından söz edilmiyor; "Şifremi unuttum" 503 ile "Şifre sıfırlama şu an kullanılamıyor: e-posta gönderemiyoruz." gösteriyor |
+| 29 Otomatik güncelleme | Kısmen | #344 ile masaüstü sürümü 1.0.0. 0.9.2 → 1.0.0 güncellemesi v1.0.0 yayımlanınca Windows'ta denenir (09.12'deki 0.9.0 → 0.9.1 yolu). macOS'ta otomatik güncelleme yok (imzasız uygulama, kurulum rehberinde yazıyor) |
+| 12 CORS, güvenlik başlıkları | Kısmen | Değişiklik yok: web CSP satırı Ataberk'te (20.12 satırı) |
+| 47 Hata bildirme | Uygun | 20.12'deki gibi |
+
+**Erişilebilirlik (T-084, kod dondurma taraması):** 21.12.2026'da main 9c5c552 derlemesi axe-core 4.14.1 ile (WCAG 2.0/2.1/2.2 A ve AA, best-practice) açık ve koyu temada tarandı: web'de ana sayfa (oturumsuz ve oturumlu), giriş, kayıt (boş, hatalı gönderim, kayıt sonrası), şifremi unuttum (503 durumu dahil), şifre sıfırlama, e-posta doğrulama, 404, CV yükleme, geçmiş, profil; yasal sitede ana sayfa, aydınlatma, gizlilik, kullanım koşulları, hesap silme, kurulum. 42 taramada ihlal yok. Ekran okuyucuyla elle deneme yapılmadı.
+
+**Go/No-Go için not (Ataberk'in maddesi, #8):** 21.12.2026'daki zamanlanmış Güvenlik taramasında yedek imajı (`infra/backup`, restic 0.20.0) Trivy'den geçmedi: Go standart kütüphanesi ve `golang.org/x/net`'te 5 CVE için 6 yüksek bulgu (CVE-2026-97044, -97048, -97049, -97050, -97053), restic'in yeni sürümü yok. `infra/backup/.trivyignore`'a süreli istisna ya da gerekçeli kabul gerekiyor.
+
 ## Hizmet seviyesi hedefleri (SLO)
 
 | Metrik | Hedef | Ölçüm | Hedef tutmazsa | Sorumlu |

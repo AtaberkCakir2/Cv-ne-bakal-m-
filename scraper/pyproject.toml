@@ -47,9 +47,9 @@ strict = true
 # app.db modelleri backend'den gelir; editable kurulumu mypy takip etmediği için yolu açıkça verilir.
 mypy_path = "$MYPY_CONFIG_FILE_DIR/../backend:$MYPY_CONFIG_FILE_DIR/../ai"
 
-# Celery tip bilgisi yayınlamıyor (py.typed yok); görev dekoratörü bu yüzden tipsiz sayılır.
+# Celery ve eski kombu sürümleri tip bilgisi yayınlamıyor (py.typed yok); görev dekoratörü bu yüzden tipsiz sayılır.
 [[tool.mypy.overrides]]
-module = ["celery", "celery.*", "playwright.*"]
+module = ["celery", "celery.*", "kombu.*", "playwright.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

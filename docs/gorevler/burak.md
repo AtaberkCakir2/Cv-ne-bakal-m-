@@ -26,7 +26,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-019 · Etiketli değerlendirme veri seti (altın standart)
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 19.10.2026 – 28.11.2026 · **Öncelik:** P0 · **Efor:** 12 saat (Burak; ekipçe toplam ~26–36 kişi-saat) · **Alan:** AI / NLP
 - **Bağımlılık:** —
 - **Destek:** Ataberk (şablon girdisi, etiketleme), Anıl (etiketleme)
@@ -34,9 +34,8 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Kabul kriteri:** 50 sentetik CV (karar #20: gerçek kişilere ait CV toplanmaz): 25 TR + 25 EN; 10 pozisyon × 5; tek ve çok sütunlu; en az 5 taranmış; yeni mezun / stajyer / deneyimli dengeli. ~~Tamamı en az 1 kişi, 20'si 2 kişi tarafından bağımsız elle etiketlendi; anlaşmazlıklar 3. kişiyle çözüldü; çift etiketlenen alt kümede etiketleyiciler arası F1 ≥ 0,85.~~ **Karar #43 (22.11.2026):** 50 CV'nin tamamı Claude tarafından kılavuza göre etiketlendi (`labels/<cv_id>/claude.json`), gold başlangıçta bu etiket; ekipten her kişi kendi atamasından 3–4 CV'yi kontrol edip gold'a kendi adıyla yazdı. Çift etiketlenen 20 CV dengeli seçilir: en az 8 TR + 8 EN, en az 6 çok sütunlu, en az 2 taranmış, üç deneyim düzeyinden de. Etiketler sıfırdan verilir; şablonun yetkinlik listesi veya bir eşleyicinin çıktısı cevap anahtarı olarak kullanılmaz.
 - **Not:** Plan #30'da Ataberk'le kararlaştırıldı (29.10.2026). İlk 10 Türkçe CV T-018 benchmark'ı için öncelikli (hedef 03.11). Şablon betiği `ai/eval/`'de; girdi listesi (pozisyon × yetkinlik × eş anlamlı, `role_skill_stats` oranlarıyla) Ataberk'ten JSON olarak gelir. CV üretiminde ÜYZ kullanılırsa araç adı ve sürümü TÜBİTAK beyanına eklenir.
 - **Not (16.12.2026):** Listede olmayan `?` yetkinlikler Ataberk'in kararı için tek dosyada: `ai/eval/taksonomi-onerileri.md` (81 ad; CV sayısı, pozisyon, v1'in o adın içinde bulduğu olası yanlış pozitif, ör. "SQL Injection" → SQL). Yeniden üretmek: `python ai/eval/scripts/taksonomi_onerileri.py --out ai/eval/taksonomi-onerileri.md` (`burak/kalan-isler`).
-- **Not (21.12.2026):** Karar #43 kontrolleri: Burak 4 CV (syn-004, 009, 016, 019) ve Ataberk 4 CV (syn-008, 014, 029, 047; #304) gold'da kendi adıyla; **Anıl'ın 3–4 CV'si bekleniyor** (`ai/eval/README.md` atama tablosu ve "Kontrol" adımları). O gelince `evaluate.py report` yeniden çalıştırılıp T-055 raporundaki kontrol oranı (şu an 8/50) güncellenir ve görev Tamamlandı yapılır. #308 (yeni 21 yetkinlik) için gold ve etiketlerdeki 48 `?` ad #321 ile listedeki adlara çevrildi.
-- **Devam notu (29.11.2026):** Yapılan: karar #43 (ekip onayı): 50 CV Claude tarafından etiketlendi, 822 yetkinlik (`ai/eval/dataset/labels/*/claude.json`; kararsız kalınan yorumlar `etiketleme-kilavuzu.md` → "Claude etiketini kontrol eden için"), `agreement.py --write-gold` ile 50 gold (`adjudicator: claude`); `check_labels.py` 0 hata. Betikler `claude` etiketleyicisini tanıyor (`_common.py` `AI_ANNOTATOR`; Claude etiketi atama uyarısı vermez, sadece Claude etiketi olan çift etiketli CV de gold'a kopyalanır). Listede olmayan 70+ yetkinlik `?` ile işaretli (en sık: Room, MVVM, SHAP, Trivy, DVC, OWASP ZAP, Page Object Model). Ayrıca syn-001 örneğinin taşınmasıyla kırılan `tests/extraction/test_extract.py` yolu düzeltildi. Veri seti 50 CV'ye tamamlandı (syn-014…053, metinleri Claude Opus 5.5 ile yazıldı; PII maskeleme açığı `_first_name_header` ile düzeltildi). **29.11.2026: Burak'ın kontrolü bitti** (syn-004, 009, 016, 019; `adjudicator: burak`): 4 CV'de Claude'un 92 etiketinden +1 ekleme (syn-009 Gözlemlenebilirlik), 0 silme, 2 seviye (syn-004 ve syn-016'da SQL; iş/staj maddesinde SQL sorgusu yazılmışsa seviye işten gelir, listede seviyesiz olsa da). Modelin farklı bulduklarının çoğu taksonomi eş anlamlısı eksiği (Express, Vue 3, Apollo, Web performansı; Ataberk'e iletilecek). · Sıradaki adım: **kontrol (insan):** Ataberk ve Anıl kendi atamasından 3–4 CV'yi `ai/eval/README.md` → "Kontrol" adımlarıyla düzeltip gold'a yazar; sonra `evaluate.py report --tag 2026-11-27-llama3.1-8b` tekrar çalıştırılıp T-055 raporu güncellenir. Kontroller bitince durum Tamamlandı, PR açılır. `?` yetkinliklerin taksonomiye eklenip eklenmeyeceği Ataberk'le (T-017) konuşulur. · Açık sorular / engeller: T-055 raporunda etiketlerin yapay zekayla üretildiği ve kontrol oranı yazılmalı (karar #43). · Branch: `burak/sentetik-cv-etiketleme`
-- **Not (21.12.2026):** Karar #52: 22.12 kod dondurmasına kadar kapanmalı. Anıl'ın 3–4 CV kontrolü o tarihe yetişmezse görev mevcut kontrolle (8/50) kapatılır ve oran T-055 raporunda öyle yazılır.
+- **Not (21.12.2026):** Karar #43 kontrolleri: Burak 4 CV (syn-004, 009, 016, 019) ve Ataberk 4 CV (syn-008, 014, 029, 047; #304) gold'da kendi adıyla; Anıl'ın 3–4 CV'si yapılmadı. #308 (yeni 21 yetkinlik) için gold ve etiketlerdeki 48 `?` ad #321 ile listedeki adlara çevrildi.
+- **Not (21.12.2026, kapanış):** Burak'ın kararıyla mevcut insan kontrolüyle kapatıldı: 50 CV'nin 8'i (Burak 4, Ataberk 4) ekipçe kontrol edildi; kalan 42'sinin gold etiketi yalnızca Claude'un. Karar #43'teki Anıl'ın 3–4 CV'lik kontrolü yapılmadı. Oran `ai/eval/report.md`'de ve final raporunda sınırlılık olarak yazar.
 
 ### T-024 · UML diyagramları
 
@@ -196,14 +195,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-061 · Mobil ekranlar — giriş, KVKK onayı, CV yükleme
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 07.12.2026 – 13.12.2026 · **Öncelik:** P0 · **Efor:** 12 saat · **Alan:** Mobil
 - **Bağımlılık:** T-060, T-039 (Anıl)
 - **Destek:** Anıl
 - **Çıktı:** Mobil akış (1/2)
 - **Kabul kriteri:** Giriş/kayıt, KVKK onayı, CV seçme (expo-document-picker), analiz bekleme ekranı. Android cihazda test.
-- **Devam notu (15.12.2026):** Yapılan: ekranların tamamı `main`'de (#161 ve sonrası; kayıtta açık rıza yok, karar #45). 16.12 (`burak/olcum-araclari`): API tipleri #288'den sonra yeniden üretildi (`npm run gen:api`), deneme listesine önbellek kopyası, 401 yenileme, ağ yokken ve canlı backend (T-096) adımları eklendi (`mobile/README.md`). #269 15.12'de `main`'e birleşti (CV yüklemesi Expo SDK 58 `fetch`'iyle uyumlu, `src/analysis/uploadForm.ts`; zaman aşımı, ağ hatası, hata ekranı, erişilebilirlik); main CI ve sunucuya yükleme yeşil; `npm test`, typecheck ve lint temiz. · Sıradaki adım: Android emülatöründe (karar #46) uçtan uca deneme: kayıt → giriş → PDF seç → yükle → bekleme → sonuç/hata; yüklemeden sonra önbellek kopyasının silindiğini ve 401'den sonra yüklemenin yenilendiğini doğrula. Sorun yoksa durum Tamamlandı. · Açık sorular / engeller: bu bilgisayarda Android SDK/emülatör kurulu değil (Android Studio indirmesi Burak'ın onayını bekliyor); kod tarafında açık iş yok. · Branch: — (iş main'de)
-- **Not (21.12.2026):** Karar #52: Android emülatöründeki uçtan uca deneme 22.12 kod dondurmasından önce yapılır ve görev kapatılır.
+- **Not (21.12.2026):** Burak'ın kararıyla emülatör denemesi yapılmadan kapatıldı: Android uygulaması yayımlanmayacak. Kod `main`'de; typecheck, lint ve 23 birim testi temiz. Uygulama emülatörde veya cihazda uçtan uca denenmedi; final raporunda sınırlılık olarak yazılır.
 
 ---
 
@@ -222,7 +220,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-062 · Mobil ekranlar — sonuç panosu, kaynaklar, profil
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 14.12.2026 – 20.12.2026 · **Öncelik:** P0 · **Efor:** 12 saat · **Alan:** Mobil
 - **Bağımlılık:** T-061, T-048 (Anıl)
 - **Destek:** Anıl
@@ -231,8 +229,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Not (06.12.2026):** Karar #46 (Burak onayladı): mobil uygulama mağazaya çıkmıyor; kabul kriterindeki "Android AAB üretimi (EAS Build)" maddesi kalktı, yerine uygulamanın Android emülatöründe (Expo) uçtan uca çalıştırılması gelir. Expo hesabı ve `eas init` gerekmez.
 - **Not (06.12.2026):** Karar #45'e uyum (`burak/mobil-acik-riza`, #209'dan sonra birleşir): kayıtta açık rıza istenmiyor, profildeki açık rıza ver/geri al düğmeleri ve `CONSENT_WITHDRAWN` ipucu kalktı, onay sürümü `2026-12`, API tipleri #209'un şemasından.
 - **Not (16.12.2026):** #288 (hesap ve analiz silme anında ve kalıcı) sonrası profil ekranındaki silme metni web'le aynı yapıldı (\"30 gün sonra\" ifadesi kalktı; `src/screens/ProfileScreen.tsx`, `burak/olcum-araclari`).
-- **Devam notu (15.12.2026):** Yapılan: sonuç panosu (`src/analysis/ResultView.tsx`), kaynak detayı, geçmiş (sayfalama, silme), profil ve hesap silme `main`'de; bu ekranların hata ve yükleme durumları #269 ile 15.12'de `main`'e girdi. · Sıradaki adım: T-061 ile aynı emülatör denemesinde sonuç → kaynak → geçmiş → profil → hesap silme akışı; sorun yoksa durum Tamamlandı (AAB ve Expo hesabı gerekmez, karar #46). · Açık sorular / engeller: emülatör kurulumu (T-061 ile aynı); verileri indirme mobilde yok, web'e yönlendiriliyor. · Branch: — (iş main'de)
-- **Not (21.12.2026):** Karar #52: T-061 ile aynı emülatör denemesi 22.12 kod dondurmasından önce yapılır ve görev kapatılır.
+- **Not (21.12.2026):** Burak'ın kararıyla emülatör denemesi yapılmadan kapatıldı: Android uygulaması yayımlanmayacak. Kod `main`'de; typecheck, lint ve 23 birim testi temiz. Uygulama emülatörde veya cihazda uçtan uca denenmedi; final raporunda sınırlılık olarak yazılır.
 
 ### T-074 · Prompt injection koruması ve çıktı doğrulama
 

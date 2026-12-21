@@ -9,7 +9,7 @@
     },
     {
       "skill": "PyTorch",
-      "level": "advanced",
+      "level": "intermediate",
       "years": null
     },
     {
@@ -96,7 +96,12 @@
       "skill": "İngilizce",
       "level": "advanced",
       "years": null
+    },
+    {
+      "skill": "Üretken Yapay Zeka",
+      "level": "advanced",
+      "years": null
     }
   ],
-  "notes": "tek etiketleyici"
+  "notes": "kontrol (karar #43): +1 −0 seviye 1 — Claude kılavuzla karşılaştırdı, Anıl düzeltmeleri onayladı; CV insan tarafından okunmadı, insan kontrolü sayılmaz"
 }

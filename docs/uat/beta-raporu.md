@@ -54,6 +54,7 @@ P2/P3 ve beta içinde yetişmeyen işler; T-100 yol haritasına aktarılır.
   - `gh issue list --label beta --state all --limit 200 --json number,title,state,labels`
 - Serbest metin soruları (E5, E6) betikte basılmaz; rapora elle, kişisel bilgiden temizlenerek alınır.
 - SUS maddeleri ekibin kendi çevirisidir ve ayrıca geçerlenmedi (plan §8).
+- G1, TÜBİTAK taslağındaki "kayıt ol ve e-posta adresini doğrula" yerine "kayıt ol ve giriş yap" olarak ölçüldü: v1.0'da e-posta gönderilmiyor (karar #51, plan §5). Şifresini unutup başka adresle yeni hesap açan katılımcılarda G6 "ölçülmedi" sayıldı ve oranların paydasına girmedi (… katılımcı).
 - Etik kurul başvurusu yapılmadı (karar #47); sonuçlar bilimsel yayında kullanılmaz.
 - Katılımcılar gönüllü öğrencilerdir; örneklem rastgele değildir ve küçüktür.
 - …
