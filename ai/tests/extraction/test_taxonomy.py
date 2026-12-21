@@ -85,5 +85,26 @@ def test_quality_is_not_kali_linux() -> None:
     assert names("Kali Linux ile zafiyet taraması") == ["Kali Linux"]
 
 
+def test_capitalised_synonym_is_case_sensitive() -> None:
+    """Büyük harfli eş anlamlı yazıldığı gibi eşleşir; küçük harfliler eskisi gibi harf duyarsız."""
+    express = Matcher(
+        [Skill("Express.js", "express", "framework", ("expressjs", "Express"), True), skill("Node.js", "nodejs")]
+    )
+
+    def names(text: str, lang: Lang = "en") -> list[str]:
+        return [m.skill.canonical_name for m in express.mentions(text, lang)]
+
+    assert names("Node.js (Express) ile REST API", "tr") == ["Node.js", "Express.js"]
+    assert names("Express'te middleware yazdım", "tr") == ["Express.js"]
+    assert names("We express interest; EXPRESS delivery.") == []
+    assert names("ExpressJS and Express.js") == ["Express.js", "Express.js"]
+
+
+def test_multiword_capitalised_synonym_across_line_break() -> None:
+    m = Matcher([Skill("Amazon Web Services", "aws", "bulut", ("Amazon Web",), False)])
+    found = [(x.skill.slug, x.start) for x in m.mentions("Amazon\nWeb hizmetleri", "tr")]
+    assert found == [("aws", 0)]
+
+
 def test_inflection_only_in_turkish_text() -> None:
     assert found("Kotlinde", "en") == []
