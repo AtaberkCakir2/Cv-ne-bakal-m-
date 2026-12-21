@@ -17,14 +17,14 @@ dependencies = [
 # Sunucuda torch'un CPU sürümü kurulmalı: --index-url https://download.pytorch.org/whl/cpu
 # Sürümler T-030 ölçümündeki (karar #24) gibi sabit; değiştirirken ölçümü tekrarla.
 ner = [
-    "torch==2.15.0",
-    "transformers==5.27.0",
+    "torch==2.16.0",
+    "transformers==5.27.1",
 ]
 # Embedding servisi (T-041, embedding/). Model: intfloat/multilingual-e5-small (~470 MB), ilk çalışmada indirilir.
 # Sunucuda torch'un CPU sürümü: --index-url https://download.pytorch.org/whl/cpu. torch/transformers ner ile aynı sabit.
 embedding = [
-    "torch==2.15.0",
-    "transformers==5.27.0",
+    "torch==2.16.0",
+    "transformers==5.27.1",
     "sentence-transformers==6.3.0",
     "psycopg[binary]>=3.2",
 ]
@@ -33,8 +33,8 @@ dev = [
     # Kapsama (T-054): backend ile aynı sürüm.
     "pytest-cov==7.1.0",
     # Sürümler backend ve scraper ile aynı sabit (infra/ci.md).
-    "ruff==0.17.7",
-    "mypy==2.4.1",
+    "ruff==0.17.8",
+    "mypy==2.5.0",
     # Golden testte sonucun contracts/analysis_result.schema.json ile doğrulanması (T-058).
     "jsonschema>=4.23",
     "types-jsonschema",
