@@ -1,6 +1,6 @@
 {
   "cv_id": "syn-040",
-  "adjudicator": "claude",
+  "adjudicator": "anil",
   "skills": [
     {
       "skill": "Cypress",
@@ -73,5 +73,5 @@
       "years": null
     }
   ],
-  "notes": "tek etiketleyici"
+  "notes": "kontrol: +0 −0 seviye 0 (Claude karşılaştırdı, Anıl onayladı)"
 }

@@ -1,6 +1,6 @@
 {
   "cv_id": "syn-023",
-  "adjudicator": "claude",
+  "adjudicator": "anil",
   "skills": [
     {
       "skill": "TypeScript",
@@ -86,7 +86,12 @@
       "skill": "İngilizce",
       "level": "advanced",
       "years": null
+    },
+    {
+      "skill": "Veri Modelleme",
+      "level": "unknown",
+      "years": null
     }
   ],
-  "notes": "tek etiketleyici"
+  "notes": "kontrol: +1 −0 seviye 0 (Claude karşılaştırdı, Anıl onayladı)"
 }
