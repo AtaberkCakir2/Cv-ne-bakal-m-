@@ -659,15 +659,16 @@ Arka uçta 301 otomatik test bulunmaktadır. Docker açıkken testler testcontai
 sınırlarını, her analiz ucunda başkasının verisine erişimi (IDOR), istek sınırlarını, sonuç önbelleğini, dışa aktarma ve
 silmeyi ve kayıttan hesap silmeye kadar uçtan uca bir senaryoyu kapsamakta; kod stili (ruff) ve tip denetimiyle (mypy)
 birlikte arka ucu değiştiren her değişiklik isteğinde ve ana dala her birleştirmede çalışmaktadır. Yük testinde API'nin
-yanıt süresi p95 80,5 ms ölçülmüştür (Bölüm 5.4). Üretim ortamında aynı denetimleri (başkasının analizine erişim, kötü
-dosya seti, giriş sınırı, güvenlik başlıkları) yapan canlı doğrulama betiğinin sonucu: [DOLDUR:
-backend/scripts/canli_dogrulama.py üretim sonucu; iki test hesabı gerekiyor (go-live #9–#11, #38)].
+yanıt süresi p95 80,5 ms ölçülmüştür (Bölüm 5.4). Aynı denetimleri (başkasının analizine erişim, kötü dosya seti, giriş
+sınırı, güvenlik başlıkları) üretim ortamında iki ayrı hesapla yapan bir canlı doğrulama betiği de hazırlanmıştır; ancak
+üretimde test hesabı açılmadığı için bu betik çalıştırılmamış, bu maddeler yalnızca yerel otomatik testlerle
+doğrulanmıştır.
 <!-- kaynak: pytest, backend/ (21.12.2026, origin/main 9c5c552 koduyla, testcontainers ile): "301 passed",
 "Total coverage: 97.95%"; backend/pyproject.toml (fail_under = 70); .github/workflows/ci.yml "Backend (ruff, mypy,
 pytest + migration)" (PR'da backend/, contracts/ veya ci.yml değişince; main'e her push'ta);
 backend/tests/test_analyses_upload.py; backend/tests/auth/test_analyses_queue.py::
 test_end_to_end_register_upload_analyze_result_feedback_delete; tests/yuk/README.md; docs/go-live.md "Güncelleme
-(20.12.2026, Anıl)" -->
+(20.12.2026, Anıl)"; backend/scripts/canli_dogrulama.py (üretimde test hesabı açılmadı, Anıl 21.12.2026) -->
 
 ## 4.4. Web ve Masaüstü Arayüzü
 
