@@ -9,11 +9,11 @@ Bu dosyada iki tür bilgi var:
 
 Sprintler iki haftalıktır ve pazartesi başlar; Sprint 6 üç haftadır (canlıya çıkış + hypercare).
 
-## Toplam (20.12.2026)
+## Toplam (21.12.2026)
 
 | | Ataberk | Burak | Anıl | Diğer | Toplam |
 |---|---|---|---|---|---|
-| Merge edilen PR (24.10–20.12) | 92 | 64 | 84 | 27 | 267 |
+| Merge edilen PR (24.10–21.12) | 95 | 69 | 104 | 27 | 295 |
 
 "Diğer": Dependabot ve otomatik PR'lar. Görev durumlarının yüzdesi görev dosyalarından her an hesaplanabildiği için burada tekrarlanmaz.
 
@@ -70,7 +70,7 @@ Sprintler iki haftalıktır ve pazartesi başlar; Sprint 6 üç haftadır (canl�
 
 **Toplantı notları:** Planlama: … · Demo: … · Retro: …
 
-## Sprint 4 · 14.12 – 27.12.2026 (sürüyor)
+## Sprint 4 · 14.12 – 28.12.2026 (son sprint, karar #52)
 
 **Hedef (plan):** Sertleştirme: test, güvenlik, production ortamı. **Kilometre taşı (plan):** Play Store kapalı test başlangıcı (21.12.2026). Karar #46 ile iptal oldu.
 
@@ -85,15 +85,19 @@ Sprintler iki haftalıktır ve pazartesi başlar; Sprint 6 üç haftadır (canl�
 
 ## Sprint 5 · 28.12.2026 – 10.01.2027
 
+**İptal (karar #52, #53):** proje 28.12.2026'da biter, beta yapılmaz. Kod dondurma (22.12), Go/No-Go (24.12), v1.0.0 (25.12) ve hypercare (25–28.12) Sprint 4'e girdi.
+
 **Hedef (plan):** Beta / UAT ve hata düzeltme. **Kilometre taşı:** beta kapanışı (10.01.2027).
 
 Sprint sonunda doldurulur. Beta sonuçları: [`docs/uat/beta-raporu.md`](../uat/beta-raporu.md).
 
 ## Sprint 6 · 11.01 – 31.01.2027
 
+**İptal (karar #52):** canlıya çıkış 25.12.2026'ya çekildi.
+
 **Hedef (plan):** Go-live + hypercare + final teslim. **Kilometre taşı:** canlıya çıkış (18.01.2027).
 
-Sprint sonunda doldurulur. Retrospektif ve v1.1 yol haritası T-100'de.
+Retrospektif ve v1.1 yol haritası: [`retrospektif.md`](retrospektif.md) (T-100).
 
 ---
 
