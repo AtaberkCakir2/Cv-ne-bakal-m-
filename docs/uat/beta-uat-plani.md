@@ -147,6 +147,6 @@ Serbest metin cevaplarında kişisel bilgi varsa rapora alınmadan silinir.
 | Konu | Kim karar verir | Ne zamana |
 |---|---|---|
 | ~~Kayıt ve anket formu aracı~~ Kapandı: Google Forms (karar #50) | Ekip | 15.12 |
-| Oturumların yüz yüze mi çevrim içi mi yapılacağı | Ekip | 21.12 |
+| ~~Oturumların yüz yüze mi çevrim içi mi yapılacağı~~ Kapandı: katılımcı oturumu yok (karar #52) | Ekip | 21.12 |
 | ~~G1'in e-posta doğrulamasıyla mı ölçüleceği~~ Kapandı: e-posta yok, G1 "kayıt ol ve giriş yap" (karar #51, §5) | Anıl | 20.12 |
 | ~~`iletisim@cvnebakalim.com` gelen kutusunu kimin okuyacağı~~ Kapandı: e-posta yok, bildirimler GitHub Issues'ta (karar #48) | Ekip, go-live #47 | 15.12 |

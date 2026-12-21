@@ -166,7 +166,7 @@ Kaynak: `docs/gorevler/ataberk.md`, `docs/runbook/operasyon.md`, `docs/go-live.m
 | Çıkarım gecikmesi (geliştirme GPU'su) | analiz < 180 sn | p50 3,6 / p95 5,5 sn | `ai/eval/report.md` "Gecikme" |
 | Analiz süresi, production PC | p95 < 120 sn | [eksik: T-098 / production ölçümü] | `docs/go-live.md` SLO, `ai/eval/report.md` "Eksikler" 3 |
 | Öneri alakalılığı (3 değerlendirici, 1–5) | ≥ 4,0 | [eksik: T-098] | `ai/eval/report.md` "Eksikler" 2 |
-| Beta kullanıcı sonuçları (kayıt, tamamlanan analiz, memnuniyet) | — | [eksik: T-082 / T-086 beta raporu] | `docs/gorevler/anil.md` T-082 |
+| Beta (ekip içi kabul testi, karar #52): açık hata, analiz başarı oranı; kullanılabilirlik (SUS) dış kullanıcıyla ölçülmedi, sınırlılık | — | [eksik: T-082 beta raporu] | `docs/gorevler/anil.md` T-082 |
 | Analiz başarı oranı | ≥ %95 | [eksik: production `analyses.status`] | `docs/go-live.md` SLO |
 | Birleşen PR | — | 240 ekip PR'ı (267, 27'si Dependabot; 20.12.2026) | `gh pr list --state merged`; sunum haftasında tazele |
 

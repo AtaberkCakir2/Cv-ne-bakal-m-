@@ -1,5 +1,7 @@
 # Beta / UAT raporu (T-082)
 
+> **Karar #52 (öneri):** Beta katılımcısız, ekip içi kabul testi olarak yapılır. Katılımcı, SUS ve görev tamamlama satırları "ölçülmedi (karar #52)" diye doldurulur; analiz başarı oranı, açık hatalar ve düzeltmeler bölümleri aynen kullanılır.
+
 > **ŞABLON:** Beta 28.12.2026 – 10.01.2027 arasında yapılır; bu dosya 10.01.2027'de doldurulur ([beta-uat-plani.md](beta-uat-plani.md) §7). `…` ile gösterilen yerler ölçüm sonuçlarıyla değiştirilir; tahmini ya da uydurma sayı yazılmaz. Serbest metin cevaplarındaki kişisel bilgi rapora alınmadan silinir (plan §8).
 
 ## 1. Özet
