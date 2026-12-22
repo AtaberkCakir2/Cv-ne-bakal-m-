@@ -919,8 +919,8 @@ sürümünün üretime alındığı tarih ve sürüm etiketi (Ataberk, T-094).]
 ## 4.7. Ekip İçi İş Bölümü
 
 Ekip üyelerinin sorumluluk alanları ve ilerlemeleri Tablo 4'te verilmiştir. İptal edilen görevler (mağaza yayınına
-bağlı mobil görevler, karar #46) sayıma katılmamıştır. Proje boyunca ana dala 290 değişiklik isteği
-birleştirilmiştir (21.12.2026; bağımlılık güncellemeleri dahil).
+bağlı mobil görevler, karar #46) sayıma katılmamıştır. Proje boyunca ana dala 292 değişiklik isteği
+birleştirilmiştir (22.12.2026; bağımlılık güncellemeleri dahil).
 
 **Tablo 4. Sorumluluk alanları ve ilerleme (22 Aralık 2026)**
 

@@ -2,12 +2,10 @@
 
 - `final-rapor.md`: taslak. Yapı ara sınav raporuyla aynı (LEE kılavuzu: dış kapak, iç kapak, özet...); Word'e aktarma
   ve biçim kuralları `docs/ara-rapor/README.md`'de.
-- **Word/PDF üretimi:** `docs/ara-rapor/uret.py` (Anıl) final rapora doğrudan uygulanamıyor. Gerekenler (Anıl'a
-  iletildi): (1) kaynak dosya, çıktı klasörü ve dosya adı parametre olsun (şu an `ara-sinav-raporu.md` ve
-  `CareerAI_Ara_Sinav_Raporu` sabit); (2) üçüncü düzey başlık (`### 3.2.1. ...`, içindekilerde 1 cm girinti) desteği;
-  (3) şekil tablosu (`FIGURES`) rapora göre verilsin: final raporda şimdilik Şekil 1–4, 1–3'ün görselleri ara raporla aynı
-  (`docs/ara-rapor/img/sekil1-3.png`), Şekil 4 `backend/app/db/erd.svg`. Şekil 3'ün final kopyası
-  `img/sekil3.png`: ara rapordakiyle aynı, sistem kutusunun başlığı "CareerAI" yerine "Cv'ne Bakalım!" (22.12.2026). Teslim kopyasındaki öğrenci numarası kuralı (`--teslim`, `kapak.json`) aynen kalır.
+- **Word/PDF üretimi:** repo kökünde `python docs/ara-rapor/uret.py --rapor final` (pymupdf, python-docx ve Chrome
+  gerekir; #341). Çıktı `docs/final-rapor/cikti/` altına yazılır ve commit'lenmez: taslak `[DOLDUR]` içerir, teslim
+  kopyası 28.12'de `--teslim` ile (öğrenci numaraları repo dışındaki `kapak.json`'dan) üretilir. 22.12.2026 denemesi:
+  52 sayfa, PDF ve Word sorunsuz. Şekil 3'ün final kopyası `img/sekil3.png` (sistem kutusunda "Cv'ne Bakalım!").
 - `[DOLDUR: ...]` olan yerler bilinmiyor veya ilgili kişi yazacak:
 
 | Bölüm | Yazacak |
