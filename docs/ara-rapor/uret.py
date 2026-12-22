@@ -62,7 +62,8 @@ RAPORLAR = {
         REPO / "docs" / "final-rapor" / "cikti",
         "CareerAI_Final_Raporu",
         {
-            1: FIGURES[1],
+            # Ara rapordaki görselden; SSE kutusu, Playwright ve öneri okundaki "maskelenmiş metin" çıkarıldı (22.12.2026).
+            1: (REPO / "docs" / "final-rapor" / "img" / "sekil1.png", 15.0, False),
             2: FIGURES[2],
             # Ara rapordaki görselle aynı; sistem kutusunun başlığı çalışma adı "CareerAI" yerine ürün adı.
             3: (REPO / "docs" / "final-rapor" / "img" / "sekil3.png", 13.5, False),
