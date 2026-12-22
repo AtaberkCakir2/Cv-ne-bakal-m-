@@ -238,6 +238,15 @@ Kod dondurma adayı: `main` 9c5c552 ve #344 (sadece sürüm numaraları ve belge
 
 **Go/No-Go için not (Ataberk'in maddesi, #8):** 21.12.2026'daki zamanlanmış Güvenlik taramasında yedek imajı (`infra/backup`, restic 0.20.0) Trivy'den geçmedi: Go standart kütüphanesi ve `golang.org/x/net`'te 5 CVE için 6 yüksek bulgu (CVE-2026-97044, -97048, -97049, -97050, -97053), restic'in yeni sürümü yok. `infra/backup/.trivyignore`'a süreli istisna ya da gerekçeli kabul gerekiyor.
 
+### Güncelleme (21.12.2026 akşam, Anıl — masaüstü 1.0.0, T-089)
+
+Masaüstü 1.0.0 21.12.2026'da `cvnebakalim-surumler`'de yayımlandı (main a2b4ce7, `desktop.yml` run 50822342000; 13 dosya, SHA-256 değerleri `docs/surum/v1.0.0.md`'de).
+
+| Madde | Durum | Kanıt / eksik |
+|---|---|---|
+| 29 Otomatik güncelleme | Uygun (Windows) | 21.12.2026'da geliştirme bilgisayarında kurulu 0.9.1 açıldı: 1.0.0'ı buldu, fark indirmesiyle (%78, ~90 MB) indirdi, pencere kapanınca sessiz kurdu; kayıt defteri ve exe sürümü 1.0.0, yeniden açılışta "güncel" (`%APPDATA%\CareerAI\logs\updater.log`). Ölçütteki v1.0.0 → v1.0.1 sürümü çıkmadığı için aynı yol gerçek sürümlerle denendi (09.12'de 0.9.0 → 0.9.1). macOS'ta otomatik güncelleme yok (imzasız uygulama, kurulum rehberinde yazıyor) |
+| 45 README, API, mimari, model kartı | Uygun (#338 birleşince) | 21.12.2026 kod dondurma karşılaştırması: `docs/api/openapi.json` uygulamanın ürettiği tanımla birebir aynı (sürüm 1.0.0, 19 yol, 24 işlem), API rehberindeki uçlar mevcut; kök README'de `make up`'ın API ve işçileri de başlattığı yazıldı, sürüm ve belge bağlantıları eklendi (bu PR). `docs/mimari.md` servis tablosu #338'de (Ataberk) compose'la eşlendi. Model kartı `docs/model-card.md` (#218) |
+
 ## Hizmet seviyesi hedefleri (SLO)
 
 | Metrik | Hedef | Ölçüm | Hedef tutmazsa | Sorumlu |
