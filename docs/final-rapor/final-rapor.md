@@ -1070,7 +1070,16 @@ içinde reddedilir hale getirilmiştir. Ayrıca bağlam penceresini aşan uzun m
 talimatını sessizce kestiği, bunun da prompt injection korumasını zayıflattığı görülmüş; dil modeline giden metin
 16.000 karakterle (ölçülen 5.664 token) sınırlandırılmıştır. Başkasının analizine erişim ve belirteç manipülasyonu
 yerel arka uç testleriyle doğrulanmakta; üretimde test hesabı açılmadığı için canlı ortamda ayrıca denenmemiştir
-(Bölüm 4.3). [DOLDUR: OWASP ZAP baseline sonucu.]
+(Bölüm 4.3). Web arayüzü ve arka uç, 22 Aralık 2026'da OWASP ZAP 2.17.1 aracının yalnızca pasif kontroller yapan
+temel (*baseline*) taramasından geçirilmiştir. Tarama canlı ortamda değil, aynı Dockerfile'lardan yerelde derlenen
+imajlar üzerinde (arka uç geliştirme ayarıyla) yapılmış; giriş gerektirmeyen sayfalar, statik dosyalar ve iki API ucuyla
+sınırlı kalmıştır. Hiçbir hedefte yüksek riskli bulgu çıkmamıştır. Web arayüzündeki tek orta riskli bulgu CSP başlığının
+olmamasıydı; başlık yapılandırmaya eklendikten sonra yerelde yapılan ikinci taramada bu kez stillere satır içi izin
+(`style-src 'unsafe-inline'`) uyarısı çıkmıştır. Bu izin ihtiyaten bırakılmış, kod dondurmadan sonraki sürümde
+kaldırılması denenecektir; satır içi betiğe izin verilmemektedir. Arka uçta yerelde eksik görülen içerik türü başlığı
+üretimde Cloudflare kuralıyla eklenmekte, API belgelendirme sayfasına ait bulgular bu sayfa üretimde kapalı olduğundan
+üretim için geçerli değildir. Kalan bulgular düşük riskli (çapraz kaynak yalıtım başlıkları) veya bilgi amaçlıdır.
+<!-- kaynak: docs/guvenlik-raporu.md "OWASP ZAP baseline (22.12.2026, yerel)" (#348); Anıl, 22.12.2026. -->
 
 # 6. SONUÇ VE GELECEK ÇALIŞMALAR
 
