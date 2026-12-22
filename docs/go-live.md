@@ -2,8 +2,8 @@
 
 > Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (24.10.2026). Bu dosya ile Excel çelişirse bu dosya geçerlidir; değişiklikler PR ile buraya işlenir.
 
-- **Go / No-Go toplantısı:** 24.12.2026 (karar #52; eskiden 15.01.2027)
-- **Canlıya çıkış (v1.0.0):** 25.12.2026 (karar #52; eskiden 18.01.2027)
+- **Go / No-Go:** 22.12.2026, toplantı yerine PR ile (aşağıda "Go/No-Go (22.12.2026, PR ile)"; karar #52'deki 24.12.2026 öne çekildi, eskiden 15.01.2027)
+- **Canlıya çıkış (v1.0.0):** Go/No-Go PR'ı birleşince, en geç 25.12.2026 (karar #52; eskiden 18.01.2027)
 - **Hypercare (yakın izleme):** 25–28.12.2026, günlük kontrolü Ataberk yapar (nöbet çizelgesi yok, karar #41). Proje 28.12.2026'da biter; sonrasında izleme ve SLO taahhüdü yok (karar #52)
 - **Beta / kullanıcı testi:** yapılmaz (karar #53)
 - **Barındırma:** production Ataberk'in PC'sinde Docker Compose ile çalışır, alan adına Cloudflare Tunnel ile bağlanır (karar #30). Sistem PC açıkken erişilebilir; hocalara sunum bu PC üzerinden alan adıyla yapılır.
@@ -101,7 +101,7 @@
 ### Rollback
 
 - [ ] **49.** ★ Rollback planı test edildi: önceki imaj etiketi + DB yedeği ile 15 dk içinde dönüş — _Doğrulama:_ PC'de prova projesiyle (`careerai-staging`) — _Sorumlu:_ Ataberk
-- [ ] **50.** Go/No-Go toplantısı yapıldı, karar ve katılımcılar kayıtlı — _Doğrulama:_ Toplantı notu — _Sorumlu:_ Anıl
+- [x] **50.** Go/No-Go toplantısı yapıldı, karar ve katılımcılar kayıtlı — _Doğrulama:_ Toplantı notu — _Sorumlu:_ Anıl
 
 ### Ön kontrol (18.11.2026, Ataberk)
 
@@ -246,6 +246,63 @@ Masaüstü 1.0.0 21.12.2026'da `cvnebakalim-surumler`'de yayımlandı (main a2b4
 |---|---|---|
 | 29 Otomatik güncelleme | Uygun (Windows) | 21.12.2026'da geliştirme bilgisayarında kurulu 0.9.1 açıldı: 1.0.0'ı buldu, fark indirmesiyle (%78, ~90 MB) indirdi, pencere kapanınca sessiz kurdu; kayıt defteri ve exe sürümü 1.0.0, yeniden açılışta "güncel" (`%APPDATA%\CareerAI\logs\updater.log`). Ölçütteki v1.0.0 → v1.0.1 sürümü çıkmadığı için aynı yol gerçek sürümlerle denendi (09.12'de 0.9.0 → 0.9.1). macOS'ta otomatik güncelleme yok (imzasız uygulama, kurulum rehberinde yazıyor) |
 | 45 README, API, mimari, model kartı | Uygun (#338 birleşince) | 21.12.2026 kod dondurma karşılaştırması: `docs/api/openapi.json` uygulamanın ürettiği tanımla birebir aynı (sürüm 1.0.0, 19 yol, 24 işlem), API rehberindeki uçlar mevcut; kök README'de `make up`'ın API ve işçileri de başlattığı yazıldı, sürüm ve belge bağlantıları eklendi (bu PR). `docs/mimari.md` servis tablosu #338'de (Ataberk) compose'la eşlendi. Model kartı `docs/model-card.md` (#218) |
+
+### Go/No-Go (22.12.2026, PR ile)
+
+Takvim öne çekildi (Anıl, 22.12.2026: "ne kadar erken bitirirsek o kadar iyi"). Karar toplantı yerine bu bölümü ekleyen PR'da verilir: Anıl hazırladı; **Burak ve Ataberk'in PR onayı Go kararıdır** ve kendi maddelerindeki köşeli parantezli kararları da kabul ettikleri anlamına gelir. Değişiklik istenirse PR'da düzeltilir.
+
+- **Katılımcılar:** Anıl Akyıl, Burak Doğan, Ataberk Çakır (PR onaylarıyla)
+- **Aday:** `main` ef6b27c. Kod 22.12.2026'da donduruldu (#344, sürüm 1.0.0); sonrasında yalnızca güvenlik ve görünüm düzeltmeleri (#347, #348, #349, #353) ve belgeler birleşti.
+- **Karar:** **Go (koşullu).** Bu PR birleşince `v1.0.0` etiketi ve production dağıtımı (Ataberk, T-094), ardından canlı duman testi (Burak, T-096). Aşağıdaki "Dağıtım sonrası koşullar"dan biri sağlanmazsa önceki sürüme dönülür (#49, 59 sn).
+
+#### Kritik (★) maddeler
+
+| Madde | Sorumlu | Durum | Not |
+|---|---|---|---|
+| 1 PC hazırlığı | Ataberk | Dağıtım öncesi | BitLocker canlıdan hemen önce açılır (karar #31), Windows güncellemesi ertelenir |
+| 2 Port açık değil, 3 HTTPS | Ataberk | Uygun | 05.12 port taraması, compose'da `ports:` yok; SSL Labs A+ (27.11) |
+| 7 Repoda sır yok | Ataberk | Uygun | gitleaks (tüm geçmiş) her PR'da ve haftalık taramada geçiyor |
+| 8 Kritik/yüksek açık yok | Ataberk, Burak | Kabul edilen risk | Yedek imajı restic 0.20.0: süreli Trivy istisnası, bitiş 2027-01-31 (#349). Dependabot kritik #49 (vite) #347 ile kapandı. Yüksek #51 `plist` (mobile, dolaylı Expo aracı; uygulamaya girmez, mağaza yayını yok, karar #46) [Burak: kabul]. Orta #47 bilerek bırakıldı |
+| 9 IDOR, 10 Dosya yükleme, 38 Hesap silme ve dışa aktarma | Anıl | Uygun (sadece yerel) | 301 test, %97,95 kapsam (21.12). Production'da test hesabıyla deneme yok → kabul edilen risk; #38'in production kanıtı duman testindeki hesap silme adımı |
+| 15 Migration'lar | Ataberk | Uygun | Dağıtımdan sonra `alembic current` = head |
+| 16 Seed, 21 İzleme, 49 Rollback | Ataberk | Uygun | 374 yetkinlik, 12 pozisyon (24.11); 12 alarm kuralı, tünel testi (27.11); dönüş 59 sn (08.12) |
+| 19 Günlük şifreli yedek | Ataberk | Uygun | Dağıtımdan hemen önce bir snapshot daha alınır |
+| 25 Uçtan uca akış production'da | Burak, Ataberk | Dağıtım sonrası | Duman testi (T-096): kayıt → CV → sonuç → kaynak → hesap silme |
+| 26 Doğrulama/sıfırlama e-postaları | Anıl | Kabul edilen risk (karar #51) | Ekranlar durumu söylüyor (21.12 yerel deneme) |
+| 30 F1 ≥ 0,80, öneri puanı ≥ 4,0 | Burak | Kısmen | F1 0,92, dil modeli tam yanıt verdiğinde 0,93 (T-055, #350). Öneri alakalılığı puanı [Burak: ölçüldüyse sonuç; değilse kabul edilen risk ve raporda sınırlılık] |
+| 31 Uydurma link yok | Burak | Kabul edilen risk | Golden testler (#160); production'da kullanım olmadığı için 100 analiz örneklemi yapılamıyor |
+| 36 Yasal metinler yayında | Burak | Uygun | "Taslak" bandı 14.12'de kalktı (#209) |
+| 37 CV saklanmıyor | Burak, Ataberk | Dağıtım sonrası | Kod incelemesi tamam; duman testinden sonra production disk ve yedekte CV dosyası aranır |
+| 51 Gösterim düzeni, B planı | Ataberk | Kısmen | B planı denendi (21.11, 05.12, 08.12); Windows güncelleme ertelemesi dağıtım öncesi |
+
+#### Diğer maddeler
+
+| Madde | Sorumlu | Durum | Not |
+|---|---|---|---|
+| 4 DNS, `app.` ve `api.` | Ataberk | Uygun | Tünele bağlı; PC kapalıyken 530, kök alan 200 |
+| 11 Rate limit, 27 Hata ekranları | Anıl | Uygun (sadece yerel) | `tests/test_rate_limit.py`; 18–19.11 denemesi |
+| 12 CORS, güvenlik başlıkları | Anıl, Ataberk | Uygun (yerel) | API tam. Web CSP ve Permissions-Policy #348 ile `main`'de; OWASP ZAP baseline (22.12, yerel, `docs/guvenlik-raporu.md`): yüksek 0, orta 1 (style-src `unsafe-inline`, kabul). Dağıtımdan sonra production'da başlık kontrolü (Ataberk) |
+| 13 Prompt injection | Burak | Dağıtım sonrası | Koruma #158; production'da saldırı CV'leriyle deneme duman testiyle |
+| 23 Grafana panosu | Ataberk | Kısmen | Analiz süresi paneli production'da analiz yapılınca dolar |
+| 28 Electron kurulumu | Anıl | Kabul edilen risk | Windows geliştirme bilgisayarında kurulum ve güncelleme denendi; temiz Windows/macOS makinesi yok |
+| 29 Otomatik güncelleme | Anıl | Uygun (Windows) | 0.9.1 → 1.0.0 (21.12); macOS'ta yok (imzasız) |
+| 32 Analiz p95 < 120 sn | Burak, Ataberk | Dağıtım sonrası | Bütçe 110 sn (#293); production `total_s` duman testinde ölçülür |
+| 33 Model/prompt sürümü sabit | Burak | Dağıtımda | `llama3.1:8b` digest'i dağıtımda `docs/surum/v1.0.0.md`'ye yazılır |
+| 45 README, API, mimari, model kartı | Anıl | Uygun | 21.12 karşılaştırması; mimari servis tablosu #338 ile (22.12) |
+| 47 Hata bildirme, 52 Tanıtım/yasal sayfalar | Anıl | Uygun | GitHub Issues (#286); Pages'te, PC kapalıyken de 200 |
+
+#### Kabul edilen riskler
+
+1. #9, #10, #11, #38: production'da test hesabıyla deneme yok; kanıt yerel otomatik testler.
+2. #26: v1.0'da e-posta gönderilmiyor (karar #51).
+3. #28: temiz makinede ve macOS'ta kurulum denenmedi.
+4. #8: yedek imajı Trivy istisnası (2027-01-31'e kadar) ve mobil `plist` bulgusu.
+5. #31: production'da analiz örneklemi yok; #30 öneri puanı ölçülmediyse raporda sınırlılık olarak yazılır.
+6. T-096 duman testi production'da geçici bir `@example.com` hesabı açıp sonunda siler: "üretimde test hesabı açılmaz" kuralına tek seferlik istisna.
+
+#### Dağıtım sonrası koşullar
+
+Duman testi (#25, #13, #32, #38) geçer; `alembic current` = head (#15); production'da güvenlik başlıkları görünür (#12); disk ve yedekte CV dosyası yoktur (#37). Sonuçlar bu bölümün altına "Güncelleme" olarak yazılır. Proje 28.12.2026'da biter; sonrasında izleme ve SLO taahhüdü yok (karar #52).
 
 ## Hizmet seviyesi hedefleri (SLO)
 
