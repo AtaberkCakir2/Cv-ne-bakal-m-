@@ -6,7 +6,8 @@
   iletildi): (1) kaynak dosya, çıktı klasörü ve dosya adı parametre olsun (şu an `ara-sinav-raporu.md` ve
   `CareerAI_Ara_Sinav_Raporu` sabit); (2) üçüncü düzey başlık (`### 3.2.1. ...`, içindekilerde 1 cm girinti) desteği;
   (3) şekil tablosu (`FIGURES`) rapora göre verilsin: final raporda şimdilik Şekil 1–4, 1–3'ün görselleri ara raporla aynı
-  (`docs/ara-rapor/img/sekil1-3.png`), Şekil 4 `backend/app/db/erd.svg`. Teslim kopyasındaki öğrenci numarası kuralı (`--teslim`, `kapak.json`) aynen kalır.
+  (`docs/ara-rapor/img/sekil1-3.png`), Şekil 4 `backend/app/db/erd.svg`. Şekil 3'ün final kopyası
+  `img/sekil3.png`: ara rapordakiyle aynı, sistem kutusunun başlığı "CareerAI" yerine "Cv'ne Bakalım!" (22.12.2026). Teslim kopyasındaki öğrenci numarası kuralı (`--teslim`, `kapak.json`) aynen kalır.
 - `[DOLDUR: ...]` olan yerler bilinmiyor veya ilgili kişi yazacak:
 
 | Bölüm | Yazacak |
