@@ -24,7 +24,7 @@
     },
     {
       "skill": "Android SDK",
-      "level": "unknown",
+      "level": "beginner",
       "years": null
     },
     {
@@ -74,19 +74,29 @@
     },
     {
       "skill": "Sunum Becerisi",
-      "level": "unknown",
+      "level": "intermediate",
       "years": null
     },
     {
       "skill": "İletişim",
-      "level": "unknown",
+      "level": "intermediate",
       "years": null
     },
     {
       "skill": "İngilizce",
       "level": "intermediate",
       "years": null
+    },
+    {
+      "skill": "UI/UX Tasarım",
+      "level": "beginner",
+      "years": null
+    },
+    {
+      "skill": "?Provider",
+      "level": "beginner",
+      "years": null
     }
   ],
-  "notes": "tek etiketleyici"
+  "notes": "kontrol (karar #43): +2 −0 seviye 3 — Claude kılavuzla karşılaştırdı, Anıl düzeltmeleri onayladı; CV insan tarafından okunmadı, insan kontrolü sayılmaz"
 }

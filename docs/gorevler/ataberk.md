@@ -348,12 +348,13 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-085 · Beta hata düzeltmeleri — Veri ve altyapı
 
-- **Durum:** Yapılacak
+- **Durum:** İptal (karar #53: beta yapılmıyor)
 - **Tarih:** 28.12.2026 – 10.01.2027 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Veri Toplama
 - **Bağımlılık:** T-082 (Anıl)
 - **Destek:** —
 - **Çıktı:** Kapanmış issue'lar
 - **Kabul kriteri:** Veri kalitesi sorunları, eksik kaynaklar, altyapı ayarları.
+- **Not (21.12.2026):** Beta yapılmadığı için iptal (karar #53). 28.12'ye kadar çıkan veri ve altyapı hataları v1.0.0'dan (T-094) önce düzeltilir.
 
 ### T-087 · Felaket kurtarma tatbikatı
 
@@ -397,18 +398,20 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 ### T-094 · Production deploy (v1.0.0)
 
 - **Durum:** Yapılacak
-- **Tarih:** 18.01.2027 – 18.01.2027 · **Öncelik:** P0 · **Efor:** 4 saat · **Alan:** Go-Live
+- **Tarih:** 25.12.2026 – 25.12.2026 · **Öncelik:** P0 · **Efor:** 4 saat · **Alan:** Go-Live
 - **Bağımlılık:** T-093 (Anıl)
 - **Destek:** Burak, Anıl
 - **Çıktı:** Canlı sistem
 - **Kabul kriteri:** v1.0.0 etiketi; PC'de `bash infra/pc/deploy.sh v1.0.0` (`infra/pc/deploy.md` §4; migration betiğin içinde); smoke test alan adı üzerinden; DNS/tünel/SSL kontrolü; başarısızlıkta 15 dk içinde rollback.
 - **Not (15.12.2026):** Ön adım (T-091'den devredildi): deploy'dan birkaç gün önce v1.0.0 adayıyla prova ortamında production kopyasıyla deploy + rollback (`tests/yuk/prova.sh`, `docs/runbook/operasyon.md` 2. bölüm) ve `docs/go-live.md` kuru çalıştırma tablosunun yeniden doldurulması.
+- **Not (21.12.2026):** Karar #52 ile tarih 18.01.2027'den 25.12.2026'ya alındı. Yukarıdaki ön adım yapılmaz: ayrı prova ve kuru çalıştırma tekrarı yok, T-091'in iki provası yeterli. Biriken iş (#307, #308, #315, #320 ve diğer birleşenler) 23.12'de v1.0.0 adayıyla production'a çıkar; #308 için ardından `seed-taxonomy`, `normalize`, `make prod-embed`. Aynı gün tanıtım sayfasındaki (`infra/landing/index.html`) "beta sürümü" ifadeleri v1.0.0'a göre değiştirilir.
 
-### T-097 · Hypercare (2 hafta yakın izleme)
+### T-097 · Hypercare (yakın izleme)
 
 - **Durum:** Yapılacak
-- **Tarih:** 18.01.2027 – 31.01.2027 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Operasyon / İzleme
+- **Tarih:** 25.12.2026 – 28.12.2026 · **Öncelik:** P0 · **Efor:** 2 saat · **Alan:** Operasyon / İzleme
 - **Bağımlılık:** T-094
 - **Destek:** Burak, Anıl
 - **Çıktı:** Hypercare raporu
 - **Kabul kriteri:** Günlük: hata oranı, analiz süresi, kuyruk, disk, yedek kontrolü; PC açık saatleri (09:00–23:00) duyuruldu; günlük kontrolü Ataberk yapar, bakamayacağı gün Burak'a veya Anıl'a önceden haber verir (nöbet çizelgesi yok, karar #41); kritik hatalara 4 saat içinde müdahale.
+- **Not (21.12.2026):** Karar #52 ile iki hafta (18–31.01.2027) yerine 25–28.12.2026. 28.12'den sonra sistem PC açık olduğu sürece çalışır; günlük izleme ve SLO taahhüdü yok.

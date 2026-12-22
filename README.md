@@ -27,14 +27,14 @@ cp .env.example .env        # PowerShell: Copy-Item .env.example .env
 **3. Servisleri başlatın:**
 
 ```bash
-make up       # Postgres, Redis, Ollama başlar; hepsi sağlıklı olana kadar bekler
+make up       # Postgres, Redis, Ollama, API ve işçiler başlar; hepsi sağlıklı olana kadar bekler
 make model    # LLM modelini indirir (ilk seferde ~5 GB, bir kez yapılır)
 make ps       # Hepsinin durumu "healthy" olmalı
 ```
 
-`make help` tüm komutları listeler. `make` kurmadıysanız her komutun karşılığı `Makefile` içinde yazılı (ör. `make up` = `docker compose up -d --wait`).
+`make help` tüm komutları listeler. `make` kurmadıysanız her komutun karşılığı `Makefile` içinde yazılı (ör. `make up` = `docker compose --profile api --profile worker --profile analysis up -d --build --wait`).
 
-`backend/Dockerfile` ve `ai/Dockerfile` eklendiğinde `make up` API'yi ve AI worker'ını da otomatik başlatır.
+`make up` API'yi (`api`), analiz işçisini (`worker-analysis`) ve AI işçisini (`worker`) de derleyip başlatır. İlan toplama işçisi ayrıca başlatılır: `docker compose --profile data up -d --build`. Web arayüzü ve masaüstü uygulaması için: [web/README.md](web/README.md), [web/desktop/README.md](web/desktop/README.md).
 
 | Servis | Adres | Not |
 |---|---|---|
@@ -73,6 +73,14 @@ Portlar sadece kendi bilgisayarınıza açıktır. Veriler Docker volume'larınd
 5. `contracts/` değişiklikleri için üç kişinin de onayı gerekir.
 
 Kurallar ve Claude talimatları: [CLAUDE.md](CLAUDE.md)
+
+## Sürüm ve belgeler
+
+- Sürüm 1.0.0: [CHANGELOG.md](CHANGELOG.md), sürüm notu [docs/surum/v1.0.0.md](docs/surum/v1.0.0.md)
+- Web: `https://app.cvnebakalim.com` · tanıtım ve yasal metinler: `https://cvnebakalim.com` · masaüstü kurulum dosyaları: [cvnebakalim-surumler](https://github.com/AtaberkCakir2/cvnebakalim-surumler/releases) (imzasız; [kurulum rehberi](docs/kurulum/masaustu-kurulum.md))
+- API: [docs/api/README.md](docs/api/README.md) ve [openapi.json](docs/api/openapi.json) · mimari: [docs/mimari.md](docs/mimari.md) · model kartı: [docs/model-card.md](docs/model-card.md)
+- Kararlar: [docs/kararlar.md](docs/kararlar.md) · canlıya çıkış listesi: [docs/go-live.md](docs/go-live.md)
+- Modüllerin ayrıntısı kendi README'lerinde: [backend](backend/README.md), [ai](ai/README.md), [scraper](scraper/README.md), [mobile](mobile/README.md), [web](web/README.md)
 
 ## Görevler ve plan
 
