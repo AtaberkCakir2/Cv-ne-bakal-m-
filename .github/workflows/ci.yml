@@ -258,6 +258,12 @@ jobs:
           for _ in $(seq 1 15); do curl -fsS -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
           curl -fsS http://127.0.0.1:8080/ | grep -q '<div id="root">'
           curl -fsS 'http://127.0.0.1:8080/sifre-sifirla?token=x' | grep -q '<div id="root">'
+          # İçerik Güvenlik Politikası (go-live #12) hem kökte hem uygulama yollarında
+          curl -fsSI http://127.0.0.1:8080/ | grep -qi "content-security-policy: default-src 'self'"
+          curl -fsSI 'http://127.0.0.1:8080/sifre-sifirla?token=x' | grep -qi "content-security-policy: default-src 'self'"
+          # connect-src, derlemeye gömülen api adresiyle aynı olmalı (aşağıdaki grep); yoksa tarayıcı api isteklerini engeller
+          curl -fsSI http://127.0.0.1:8080/ | grep -qi "connect-src 'self' https://api.cvnebakalim.com"
+          curl -fsSI http://127.0.0.1:8080/ | grep -qi 'permissions-policy: camera=(), microphone=(), geolocation=()'
           asset="$(curl -fsS http://127.0.0.1:8080/ | grep -oE '/assets/[^"]+\.js' | head -n 1)"
           curl -fsSI "http://127.0.0.1:8080$asset" | grep -qi 'cache-control: public, max-age=31536000, immutable'
           # Gömülü api adresi production'ınki olmalı (web/src/config.ts varsayılanı 127.0.0.1 değil).
