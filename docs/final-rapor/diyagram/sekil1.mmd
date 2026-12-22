@@ -1,0 +1,45 @@
+%% Final raporu Şekil 1 (22.12.2026): ara rapordaki docs/ara-rapor/diyagram/sekil1.mmd'den; SSE kutusu (durum yoklamayla
+%% alınıyor), Playwright (ilanlar yalnızca resmî API'ler ve açık veriden) ve öneri adımına giden "maskelenmiş metin"
+%% etiketi (özgeçmiş metni bu adıma gitmez) çıkarıldı. img/sekil1.png ara rapordaki görselin bu üç noktada düzenlenmiş kopyasıdır.
+flowchart TB
+    subgraph istemci["İstemciler"]
+        web["Web arayüzü<br/>React + Vite<br/>(web/ · Anıl)"]
+        desk["Masaüstü<br/>Electron<br/>(web/ · Anıl)"]
+        mob["Mobil<br/>React Native · Expo<br/>(mobile/ · Burak)"]
+    end
+
+    subgraph api["Arka uç (backend/ · Anıl)"]
+        auth["Kimlik doğrulama<br/>JWT + argon2"]
+        routes["Analiz · katalog · KVKK<br/>endpoint'leri"]
+    end
+
+    subgraph ai["Yapay zekâ işçisi (ai/ · Burak)"]
+        parse["PDF / OCR<br/>pdfplumber · PyMuPDF · Tesseract"]
+        pii["Kişisel veri maskeleme"]
+        extract["Yetkinlik çıkarımı<br/>sözlük + dil modeli"]
+        match["Eşleştirme<br/>TF-IDF + embedding"]
+        rec["Kaynak önerisi (RAG)"]
+    end
+
+    subgraph data["Veri toplama (scraper/ · Ataberk)"]
+        collect["İlan toplama<br/>resmî API'ler · açık veri"]
+        etl["Temizleme + yetkinlik etiketleme"]
+        stats["Talep istatistikleri"]
+    end
+
+    queue[("Redis<br/>kuyruk")]
+    db[("PostgreSQL 16<br/>+ pgvector<br/>(backend/app/db · Ataberk)")]
+    llm["Ollama<br/>yerel dil modeli"]
+    emb["sentence-transformers<br/>embedding (384)"]
+
+    web & desk & mob -->|HTTPS · REST| api
+    routes -->|iş| queue
+    queue --> parse
+    parse --> pii --> extract --> match --> rec
+    extract -->|maskelenmiş metin| llm
+    rec --> llm
+    match --> emb
+    api <--> db
+    ai <--> db
+    collect --> etl --> stats --> db
+    etl --> emb

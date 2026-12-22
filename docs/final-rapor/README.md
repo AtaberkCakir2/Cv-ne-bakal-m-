@@ -5,7 +5,8 @@
 - **Word/PDF üretimi:** repo kökünde `python docs/ara-rapor/uret.py --rapor final` (pymupdf, python-docx ve Chrome
   gerekir; #341). Çıktı `docs/final-rapor/cikti/` altına yazılır ve commit'lenmez: taslak `[DOLDUR]` içerir, teslim
   kopyası 28.12'de `--teslim` ile (öğrenci numaraları repo dışındaki `kapak.json`'dan) üretilir. 22.12.2026 denemesi:
-  52 sayfa, PDF ve Word sorunsuz. Şekil 3'ün final kopyası `img/sekil3.png` (sistem kutusunda "Cv'ne Bakalım!").
+  53 sayfa, PDF ve Word sorunsuz. Şekil 3'ün final kopyası `img/sekil3.png` (sistem kutusunda "Cv'ne Bakalım!"). Şekil 1'in final kopyası `img/sekil1.png`
+  (eşdeğer Mermaid tanımı `diyagram/sekil1.mmd`): SSE kutusu, Playwright ve öneri okundaki "maskelenmiş metin" etiketi çıkarıldı.
 - `[DOLDUR: ...]` olan yerler bilinmiyor veya ilgili kişi yazacak:
 
 | Bölüm | Yazacak |
