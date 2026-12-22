@@ -280,13 +280,14 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-078 · Beta / UAT planı ve beta kullanıcı toplama
 
-- **Durum:** Devam Ediyor
+- **Durum:** İptal (karar #53: beta yapılmıyor)
 - **Tarih:** 21.12.2026 – 27.12.2026 · **Öncelik:** P0 · **Efor:** 6 saat · **Alan:** Test & QA
 - **Bağımlılık:** T-053
 - **Destek:** Ataberk, Burak
 - **Çıktı:** UAT planı
 - **Kabul kriteri:** 20-30 öğrenci beta kullanıcısı; test senaryoları; geri bildirim formu + SUS anketi; hata bildirme kanalı.
-- **Devam notu (19.12.2026):** Yapılan: UAT planı `docs/uat/beta-uat-plani.md` (karar #46'ya uygun: ortam web + Windows + macOS, mobil sadece gözlemci bilgisayarında emülatörde ve ölçüme katılmaz); web'de her sayfada "Hata bildir" bağlantısı (`web/src/support.ts`); form ve duyuru metinleri `docs/uat/formlar.md`. Form aracı Google Forms (karar #50): kayıt formu (A, onam B sayfasıyla) 19.12'de yayına alındı ve yanıt alıyor; gözlemci kaydı (C) taslak, kapalı. Duyuru bölüm gruplarından yapılıyor (danışman e-postası yok). · Sıradaki adım: 21.12'de kayıt sayısına bakmak (15'in altındaysa duyuruyu tekrarlamak, çevrim içi oturum eklemek); 28.12'den önce gözlemci formunu açmak, kayıt olanlara oturum daveti. · Açık sorular / engeller: duyuru planlanan 15.12'den geç yapıldı; `iletisim@` gelen kutusunu kimin okuyacağı (ekip). · Branch: anil/beta-google-forms
+- **Not (19.12.2026, iptalden önceki durum):** Yapılan: UAT planı `docs/uat/beta-uat-plani.md` (karar #46'ya uygun: ortam web + Windows + macOS, mobil sadece gözlemci bilgisayarında emülatörde ve ölçüme katılmaz); web'de her sayfada "Hata bildir" bağlantısı (`web/src/support.ts`); form ve duyuru metinleri `docs/uat/formlar.md`. Form aracı Google Forms (karar #50): kayıt formu (A, onam B sayfasıyla) 19.12'de yayına alındı ve yanıt alıyor; gözlemci kaydı (C) taslak, kapalı. Duyuru bölüm gruplarından yapılıyor (danışman e-postası yok). · Sıradaki adım: 21.12'de kayıt sayısına bakmak (15'in altındaysa duyuruyu tekrarlamak, çevrim içi oturum eklemek); 28.12'den önce gözlemci formunu açmak, kayıt olanlara oturum daveti. · Açık sorular / engeller: duyuru planlanan 15.12'den geç yapıldı; `iletisim@` gelen kutusunu kimin okuyacağı (ekip). · Branch: anil/beta-google-forms
+- **Not (21.12.2026):** Beta yapılmadığı için iptal (karar #53). Kalan tek iş (Anıl, 22.12'ye kadar): Google Forms kayıt formunu yanıt almaya kapatmak, toplanan yanıtları (e-posta adresleri) silmek ve duyurunun yapıldığı gruplara kısa bir iptal notu geçmek. `docs/uat/` arşiv olarak kalır.
 
 ### T-080 · API dokümantasyonu ve README'ler
 
@@ -304,33 +305,36 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-082 · Beta / UAT yürütme
 
-- **Durum:** Devam Ediyor
+- **Durum:** İptal (karar #53: beta yapılmıyor)
 - **Tarih:** 28.12.2026 – 10.01.2027 · **Öncelik:** P0 · **Efor:** 10 saat · **Alan:** Test & QA
 - **Bağımlılık:** T-078, T-075 (Ataberk)
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Beta raporu
 - **Kabul kriteri:** 2 hafta; günlük hata triyajı. Çıkış kriteri: kritik (P0) hata = 0, SUS ≥ 70, analiz başarı oranı ≥ %95.
-- **Devam notu (08.12.2026):** Yapılan: ölçüm betiği `backend/scripts/beta_olcum.py` (SUS ortalaması + %95 GA ve Bangor 2008 aralığı, eksik maddeli anketleri dışarıda bırakır; gözlemci kaydından G1–G6 sonuç dağılımı ve medyan süre; `--analiz BAS BIT` ile production'da done/(done+failed)); testleri `backend/tests/test_beta_olcum.py`, `backend/tests/auth/test_beta_olcum_db.py`. 08.12'de formların (docs/uat/formlar.md, plan §8) başlıklarıyla sahte CSV'lerle denendi, SUS elle hesapla aynı; Türkçe Excel'in noktalı virgüllü CSV'si artık tanınıyor. 20.12.2026: SUS dışındaki anket soruları da özetleniyor (1–5 sorularda ortalama, az seçeneklilerde dağılım; E1–E3, Ek 2 Bölüm C), `--grup "hangi özgeçmiş"` ile kendi CV'si / örnek CV ayrı raporlanıyor; rapor şablonu `docs/uat/beta-raporu.md`. · Sıradaki adım: beta başlayınca (28.12) günlük triyaj (plan §6), bitince (10.01) betikle ölçüm ve şablonu doldurmak. · Açık sorular / engeller: T-075 (Ataberk) bitmeli. · Branch: anil/beta-ek-sorular
+- **Not (08.12.2026, iptalden önceki durum):** Yapılan: ölçüm betiği `backend/scripts/beta_olcum.py` (SUS ortalaması + %95 GA ve Bangor 2008 aralığı, eksik maddeli anketleri dışarıda bırakır; gözlemci kaydından G1–G6 sonuç dağılımı ve medyan süre; `--analiz BAS BIT` ile production'da done/(done+failed)); testleri `backend/tests/test_beta_olcum.py`, `backend/tests/auth/test_beta_olcum_db.py`. 08.12'de formların (docs/uat/formlar.md, plan §8) başlıklarıyla sahte CSV'lerle denendi, SUS elle hesapla aynı; Türkçe Excel'in noktalı virgüllü CSV'si artık tanınıyor. 20.12.2026: SUS dışındaki anket soruları da özetleniyor (1–5 sorularda ortalama, az seçeneklilerde dağılım; E1–E3, Ek 2 Bölüm C), `--grup "hangi özgeçmiş"` ile kendi CV'si / örnek CV ayrı raporlanıyor; rapor şablonu `docs/uat/beta-raporu.md`. · Sıradaki adım: beta başlayınca (28.12) günlük triyaj (plan §6), bitince (10.01) betikle ölçüm ve şablonu doldurmak. · Açık sorular / engeller: T-075 (Ataberk) bitmeli. · Branch: anil/beta-ek-sorular
+- **Not (21.12.2026):** Beta yapılmadığı için iptal (karar #53). `backend/scripts/beta_olcum.py` ve testleri kullanılmaz, arşiv olarak kalır; SUS ölçümü final raporunda yer almaz.
 
 ### T-084 · Beta hata düzeltmeleri — Backend ve istemciler
 
-- **Durum:** Devam Ediyor
+- **Durum:** İptal (karar #53: beta yapılmıyor)
 - **Tarih:** 28.12.2026 – 10.01.2027 · **Öncelik:** P0 · **Efor:** 12 saat · **Alan:** Backend API
 - **Bağımlılık:** T-082
 - **Destek:** —
 - **Çıktı:** Kapanmış issue'lar
 - **Kabul kriteri:** API, web, Electron ve mobil hataları; regresyon testi.
-- **Devam notu (21.12.2026):** Yapılan: beta öncesi regresyon tabanı #305–#319 (#308 ve #315 hariç) sonrası yenilendi (21.12.2026, main 6f5aaaa; kod olarak #314'teki d90d5f0 ile aynı): backend 285 test geçti, atlanan yok, kapsam %97,98 (ruff, ruff format, mypy temiz); web `eslint`, `tsc -b`, `vite build`, kontrast denetimi (60 çift AA) ve yasal sayfa derlemesi temiz; Electron duman testi (`npm run smoke`) ve `sha-tablosu` testleri (4) OK. Erişilebilirlik (axe-core 4.14, WCAG 2.2 AA, açık ve koyu tema): 20.12.2026'da main 0175b6a'da web'in bütün ekranları ve yasal site, 21.12.2026'da main 6f5aaaa'da #314'ün yeni ana sayfası, oturumsuz menü, giriş ve 404 tarandı: ihlal yok. #309 sonrası tema seçimi uygulanıyor ve yeniden yüklemede korunuyor. Beta öncesi #314 (T-084) ile ana sayfa yer tutucusu kalktı. Önceki tabanlar: 06.12.2026'da 257, 13.12.2026'da 259, 17.12 ve 20.12.2026'da 278 test. Beta sırasındaki her düzeltmeden sonra aynı tur tekrarlanır. · Sıradaki adım: beta başlayınca (28.12) P0/P1 issue'ları düzelt, her düzeltmeye test ekle. · Açık sorular / engeller: beta issue'ları T-082 ile başlar. · Branch: anil/changelog-2112
+- **Not (21.12.2026, iptalden önceki durum):** Yapılan: beta öncesi regresyon tabanı #305–#319 (#308 ve #315 hariç) sonrası yenilendi (21.12.2026, main 6f5aaaa; kod olarak #314'teki d90d5f0 ile aynı): backend 285 test geçti, atlanan yok, kapsam %97,98 (ruff, ruff format, mypy temiz); web `eslint`, `tsc -b`, `vite build`, kontrast denetimi (60 çift AA) ve yasal sayfa derlemesi temiz; Electron duman testi (`npm run smoke`) ve `sha-tablosu` testleri (4) OK. Erişilebilirlik (axe-core 4.14, WCAG 2.2 AA, açık ve koyu tema): 20.12.2026'da main 0175b6a'da web'in bütün ekranları ve yasal site, 21.12.2026'da main 6f5aaaa'da #314'ün yeni ana sayfası, oturumsuz menü, giriş ve 404 tarandı: ihlal yok. #309 sonrası tema seçimi uygulanıyor ve yeniden yüklemede korunuyor. Beta öncesi #314 (T-084) ile ana sayfa yer tutucusu kalktı. Önceki tabanlar: 06.12.2026'da 257, 13.12.2026'da 259, 17.12 ve 20.12.2026'da 278 test. Beta sırasındaki her düzeltmeden sonra aynı tur tekrarlanır. · Sıradaki adım: beta başlayınca (28.12) P0/P1 issue'ları düzelt, her düzeltmeye test ekle. · Açık sorular / engeller: beta issue'ları T-082 ile başlar. · Branch: anil/changelog-2112
+- **Not (21.12.2026):** Beta yapılmadığı için iptal (karar #53). 28.12'ye kadar çıkan backend ve istemci hataları 22.12 kod dondurmasına kadar düzeltilir, sonrasında sadece kritik olanlar (T-092). Son regresyon tabanı 21.12 kod dondurması: backend 301 test, kapsam %97,95 (#344).
 
 ### T-089 · Masaüstü dağıtım
 
 - **Durum:** Devam Ediyor
-- **Tarih:** 04.01.2027 – 10.01.2027 · **Öncelik:** P1 · **Efor:** 4 saat · **Alan:** Web / Masaüstü
+- **Tarih:** 22.12.2026 – 25.12.2026 · **Öncelik:** P1 · **Efor:** 4 saat · **Alan:** Web / Masaüstü
 - **Bağımlılık:** T-059
 - **Destek:** —
 - **Çıktı:** Release v1.0.0-rc
 - **Kabul kriteri:** Windows kurulum dosyası ve macOS dmg; imzasız kurulum uyarıları (SmartScreen/Gatekeeper) için kullanıcı rehberi; indirme sayfası.
 - **Devam notu (18.11.2026):** Yapılan: imzasız kurulum rehberi `docs/kurulum/masaustu-kurulum.md` (SmartScreen, Gatekeeper, macOS elle güncelleme, SHA-256 doğrulama, kaldırma, sorun giderme); yayın yeri karar #36: Ataberk `AtaberkCakir2/cvnebakalim-surumler` reposunu açtı, `build.publish.repo` ve rehberdeki indirme adresi bu repoya çevrildi (29.11.2026). 20.12.2026: indirme tablosu (dosya adı, bağlantı, SHA-256) `web/desktop/sha-tablosu.cjs` ile desktop.yml'nin iki SHA256SUMS dosyasından üretiliyor (`npm test` ile denendi); kullanım `docs/surum/v1.0.0.md` İndirme bölümündeki yorumda. · Sıradaki adım: v1.0.0-rc yayınında (04–10.01) sürümü `package.json`'da yükseltmek, iki platformu derleyip tabloyu üretmek ve sürüm notuna / Release açıklamasına koymak. · Açık sorular / engeller: karar #36 onayı; macOS dmg için Mac erişimi (T-059). · Branch: anil/masaustu-kurulum-rehberi
+- **Not (21.12.2026):** Karar #52: v1.0.0-rc kurulum dosyaları 22.12'de kod dondurmayla (T-092), son sürüm 25.12'de v1.0.0 ile (T-094) yayınlanır; devam notundaki 04–10.01 tarihleri geçersiz.
 
 ### T-090 · Mağaza kayıtları
 
@@ -348,22 +352,24 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 ### T-092 · Kod dondurma ve v1.0.0 sürüm adayı
 
 - **Durum:** Yapılacak
-- **Tarih:** 13.01.2027 – 15.01.2027 · **Öncelik:** P0 · **Efor:** 2 saat · **Alan:** Go-Live
-- **Bağımlılık:** T-082
+- **Tarih:** 22.12.2026 – 22.12.2026 · **Öncelik:** P0 · **Efor:** 2 saat · **Alan:** Go-Live
+- **Bağımlılık:** — (T-082 iptal, karar #53)
 - **Destek:** Ataberk, Burak
 - **Çıktı:** v1.0.0 etiketi
 - **Kabul kriteri:** Sadece kritik hata düzeltmesi; CHANGELOG; sürüm etiketi v1.0.0; release notları.
 - **Devam notu (06.12.2026):** Yapılan: `CHANGELOG.md` taslağı (24.10–06.12 arası 169 PR, türe göre) ve `docs/surum/v1.0.0.md` sürüm notu taslağı; go-live listesine 06.12 güncellemesi (#52, #45, #28, #29, #41–#43). · Sıradaki adım: 13.01.2027'de son PR'ları CHANGELOG'a ekle, başlığı `[1.0.0] - 2027-01-18` yap, indirme tablosunu SHA-256 ile doldur, `v1.0.0` etiketi. · Branch: anil/surum-notlari
+- **Not (21.12.2026):** Karar #52: kod 22.12'de dondurulur ve v1.0.0 adayı çıkar; aday 23.12'de production'a alınır, `v1.0.0` etiketi Go/No-Go'dan (24.12) sonra 25.12'de atılır (T-094). CHANGELOG başlığı `[1.0.0] - 2026-12-25` olur; devam notundaki 13.01 ve 2027-01-18 geçersiz.
 
 ### T-093 · Go-Live kontrol listesinin tamamlanması
 
 - **Durum:** Yapılacak
-- **Tarih:** 13.01.2027 – 15.01.2027 · **Öncelik:** P0 · **Efor:** 4 saat · **Alan:** Go-Live
+- **Tarih:** 23.12.2026 – 24.12.2026 · **Öncelik:** P0 · **Efor:** 4 saat · **Alan:** Go-Live
 - **Bağımlılık:** T-092
 - **Destek:** Ataberk, Burak
 - **Çıktı:** İmzalı checklist + Go/No-Go kararı
 - **Kabul kriteri:** "Go-Live Kontrol Listesi" sayfasındaki tüm maddeler Tamamlandı; eksik madde varsa Go/No-Go toplantısında karar.
 - **Not:** 20.12.2026: ön doğrulama `docs/go-live.md` "Güncelleme (20.12.2026, Anıl)" bölümünde: #47 Uygun; #12'de web CSP'si eksik (tema betiği `web/public/tema.js`'e taşındı, nginx satırı Ataberk'te); #9, #10, #11, #38 production denemesi `canli_dogrulama.py` için iki test hesabı bekliyor.
+- **Not (21.12.2026):** Karar #52: Go/No-Go 24.12.2026. v1.0.0 öncesinde ayrı prova ve kuru çalıştırma tekrarı yapılmaz (T-094 notu).
 
 ### T-095 · Play Store üretim yayını
 
@@ -377,23 +383,25 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 ### T-099 · Final sunumu ve canlı demo
 
 - **Durum:** Devam Ediyor
-- **Tarih:** 25.01.2027 – 31.01.2027 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Dokümantasyon
+- **Tarih:** 21.12.2026 – 28.12.2026 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Dokümantasyon
 - **Bağımlılık:** T-098 (Burak)
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Sunum dosyası
 - **Kabul kriteri:** Jüri sunumu; canlı demo + yedek video; herkesin kendi modülünü anlattığı bölümler.
 - **Not:** Tarih bölüm takvimine göre güncellenmeli.
 - **Devam notu (20.12.2026):** Yapılan: demo akışı, A/B/C planları ve prova listesi `docs/sunum/final-demo.md` (14.12); slayt slayt akış (12 slayt, anlatan ve süre) ve her slaytın konuşma metni `docs/sunum/final-sunum.md` (20.12). Her sayının yanında repodaki kaynağı var; ölçülmemiş olanlar `[eksik: …]` (production analiz süresi, öneri alakalılığı, beta sonuçları, T-100 yol haritası). · Sıradaki adım: T-098 netleşince `[eksik]` yerleri doldur, tarihli sayıları sunum haftasında tazele, slayt dosyası; Burak ve Ataberk kendi slaytlarının (6, 7) metnini düzeltsin. · Açık sorular / engeller: sunum tarihi ve süre (bölüm takvimi), R-01 (Burak). · Branch: anil/final-sunum
+- **Not (21.12.2026):** Karar #52: sunum dosyası ve demo 28.12'ye kadar hazır olur (sunumun günü bölüm takvimine bağlı). `docs/sunum/final-sunum.md`'deki beta sonuçları satırı çıkar (karar #53); sunumda TÜBİTAK desteği veya proje dönemi geçmez (karar #54).
 
 ### T-100 · Proje retrospektifi ve v1.1 yol haritası
 
 - **Durum:** Devam Ediyor
-- **Tarih:** 25.01.2027 – 31.01.2027 · **Öncelik:** P2 · **Efor:** 2 saat · **Alan:** Proje Yönetimi
+- **Tarih:** 27.12.2026 – 28.12.2026 · **Öncelik:** P2 · **Efor:** 2 saat · **Alan:** Proje Yönetimi
 - **Bağımlılık:** T-097 (Ataberk)
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Yol haritası
 - **Kabul kriteri:** Ne iyi gitti / ne kötü gitti; v1.1 planı (iOS, LinkedIn PDF içe aktarma, mülakat soruları, öğrenme ilerleme takibi).
 - **Devam notu (20.12.2026):** Yapılan: v1.1 aday listesi taslağı `docs/surum/v1.1-adaylari.md` (daha önce v1.1'e bırakılanlar, bilinen sınırlamalar, sözleşmede olup kodda olmayan uçlar; kaynaklarıyla). · Sıradaki adım: beta raporundan (10.01) P2/P3 ve önerileri, hypercare'den (T-097) bulguları eklemek; retrospektif toplantısında kapsamı ekipçe seçmek. · Açık sorular / engeller: T-097 (Ataberk). · Branch: anil/v11-adaylari
+- **Not (21.12.2026):** Karar #52–#53: beta raporu ve iki haftalık hypercare yok. `docs/surum/v1.1-adaylari.md`'deki "Beta ve hypercare'den gelecekler" bölümü çıkar, yerine 25–28.12 izlemesinin (T-097) bulguları girer. Retrospektif 28.12'ye kadar yapılır.
 
 ---
 
@@ -402,9 +410,10 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 ### T-005 · Sprint törenleri (tüm dönem)
 
 - **Durum:** Devam Ediyor
-- **Tarih:** 19.10.2026 – 31.01.2027 · **Öncelik:** P1 · **Efor:** 14 saat · **Alan:** Proje Yönetimi
+- **Tarih:** 19.10.2026 – 28.12.2026 · **Öncelik:** P1 · **Efor:** 14 saat · **Alan:** Proje Yönetimi
 - **Bağımlılık:** T-001
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Sprint notları
 - **Kabul kriteri:** Her sprint başında planlama (1 sa), sonunda demo + retro (1 sa); haftalık 15 dk durum toplantısı. Notlar wiki'de.
 - **Devam notu (20.12.2026):** Yapılan: repoda wiki kapalı ve sprint notu yoktu; `docs/sprint/sprint-ozetleri.md` açıldı. Sprint 0–4 için kayıtlardan çıkarılanlar yazıldı (plan hedefi ve kilometre taşı, görev durumları, sprint başına merge edilen PR, kararlar); planlama/demo/retro notları boş (`…`), toplantıya katılanlar doldurur. · Sıradaki adım: Sprint 4 sonunda (27.12) ve sonraki sprintlerde aynı yöntemle güncellemek (dosyanın sonundaki "Güncelleme" bölümü). · Açık sorular / engeller: geçmiş toplantıların notları ekipte varsa (mesajlaşma grubu vb.) dosyaya aktarılmalı. · Branch: anil/sprint-ozetleri
+- **Not (21.12.2026):** Karar #52: proje 28.12.2026'da bittiği için son sprint özeti 28.12'de yazılır.
