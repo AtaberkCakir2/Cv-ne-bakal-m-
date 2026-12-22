@@ -2,13 +2,13 @@
 
 > Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (24.10.2026). Bu dosya ile Excel çelişirse bu dosya geçerlidir; değişiklikler PR ile buraya işlenir.
 
-- **Go / No-Go:** 22.12.2026, toplantı yerine PR ile (karar #55; PR 22.12.2026'da açıldı, aşağıda "Go/No-Go (22.12.2026, PR ile)"; karar #52'deki 24.12.2026 öne çekildi, eskiden 15.01.2027)
+- **Go / No-Go:** 22.12.2026, toplantı yerine PR ile (karar #55; PR 22.12.2026'da açıldı, Go tarihi son PR onayının tarihidir; aşağıda "Go/No-Go (22.12.2026, PR ile)"; karar #52'deki 24.12.2026 öne çekildi, eskiden 15.01.2027)
 - **Canlıya çıkış (v1.0.0):** Go/No-Go PR'ı birleşince, en geç 25.12.2026 (karar #52, #55; eskiden 18.01.2027)
 - **Hypercare (yakın izleme):** canlıya çıkıştan 28.12.2026'ya kadar, günlük kontrolü Ataberk yapar (nöbet çizelgesi yok, karar #41). Proje 28.12.2026'da biter; sonrasında izleme ve SLO taahhüdü yok (karar #52)
 - **Beta / kullanıcı testi:** yapılmaz (karar #53)
 - **Barındırma:** production Ataberk'in PC'sinde Docker Compose ile çalışır, alan adına Cloudflare Tunnel ile bağlanır (karar #30). Sistem PC açıkken erişilebilir; hocalara sunum bu PC üzerinden alan adıyla yapılır.
 
-**Kural:** Kritik (★) maddelerin tamamı tamamlanmadan canlıya çıkılmaz. Tamamlanan maddeyi `[x]` olarak işaretleyin (PR ile). **İstisna (karar #55):** Go/No-Go'da (22.12.2026) şu ★ maddeler tamamlanmadan koşullu Go verildi: kabul edilen risk #8, #26, #31; kısmen #30, #51; production'da denenmedi (sadece yerel) #9, #10, #38; dağıtım öncesi #1; dağıtım sonrası #25, #37 (ayrıntı aşağıda "Go/No-Go (22.12.2026, PR ile)").
+**Kural:** Kritik (★) maddelerin tamamı tamamlanmadan canlıya çıkılmaz. Tamamlanan maddeyi `[x]` olarak işaretleyin (PR ile). **İstisna (karar #55):** Go/No-Go'da (22.12.2026) şu ★ maddeler tamamlanmadan koşullu Go verildi: kabul edilen risk #8, #26, #31; kısmen #30; Uygun (sadece yerel) #9, #10, #38; dağıtım öncesi #1, #51; dağıtım sonrası #25, #37 (ayrıntı aşağıda "Go/No-Go (22.12.2026, PR ile)"). Go/No-Go tablosunda "Uygun" olan ★ maddeler tamamlanmış sayılır; kutuları dağıtımdan sonra işaretlenir.
 
 ## Kontrol listesi
 
@@ -249,23 +249,23 @@ Masaüstü 1.0.0 21.12.2026'da `cvnebakalim-surumler`'de yayımlandı (main a2b4
 
 ### Go/No-Go (22.12.2026, PR ile)
 
-Takvim öne çekildi (karar #55; Anıl, 22.12.2026: "ne kadar erken bitirirsek o kadar iyi"). Karar toplantı yerine bu bölümü ekleyen PR'da verilir: Anıl hazırladı; **Burak ve Ataberk'in PR onayı Go kararıdır** ve kendi maddelerindeki köşeli parantezli kararları da kabul ettikleri anlamına gelir. Değişiklik istenirse PR'da düzeltilir. Kutulardan yalnızca #50 işaretlendi; "Uygun" maddelerin kutuları dağıtımdan sonra production'da bir kez daha bakılınca "Güncelleme" ile işaretlenir.
+Takvim öne çekildi (karar #55; Anıl, 22.12.2026: "ne kadar erken bitirirsek o kadar iyi"). Karar toplantı yerine bu bölümü ekleyen PR'da verilir: Anıl hazırladı; **Burak ve Ataberk'in PR onayı Go kararıdır** ve kendi maddelerindeki köşeli parantezli kararları da kabul ettikleri anlamına gelir. Değişiklik istenirse PR'da düzeltilir; iki onay gelmeden PR birleştirilmez. Kutulardan yalnızca #50 işaretlendi; "Uygun" maddelerin kutuları dağıtımdan sonra production'da bir kez daha bakılınca "Güncelleme" ile işaretlenir.
 
 - **Katılımcılar:** Anıl Akyıl, Burak Doğan, Ataberk Çakır (PR onaylarıyla)
-- **Aday:** `main` ef6b27c (CI'ın bütün işleri geçti). Kod 21.12.2026'da donduruldu (#344, a2b4ce7, sürüm 1.0.0); sonrasında güvenlik ve görünüm düzeltmeleri (#347, #348, #349, #353), CI masaüstü testi (#338), değerlendirme betiği ve testi (#350) ve belgeler birleşti. `v1.0.0` etiketi dağıtım anındaki `main`'e atılır (bu PR ve sonra birleşen belge PR'ları dahil); etiketin commit'i dağıtımdan sonra "Güncelleme"ye yazılır.
+- **Aday:** `main` ef6b27c (CI'ın bütün işleri geçti). Kod 21.12.2026'da donduruldu (#344, a2b4ce7, sürüm 1.0.0); sonrasında güvenlik ve görünüm düzeltmeleri (#347, #348, #349, #353), CI masaüstü testi (#338), değerlendirme betiği ve testi (#350) ve belgeler birleşti. `v1.0.0` etiketi dağıtım anındaki `main`'e atılır (bu PR ve sonra birleşen belge PR'ları dahil); ef6b27c'den sonra yalnızca belge değişikliği beklenir; kod değişirse bu da, etiketin commit'i de dağıtımdan sonra "Güncelleme"ye yazılır.
 - **Karar:** **Go (koşullu).** Bu PR birleşince `v1.0.0` etiketi ve production dağıtımı (Ataberk, T-094), ardından canlı duman testi (Burak, T-096). Hangi durumda önceki sürüme dönüleceği aşağıda "Dağıtım sonrası koşullar"da.
 
 #### Kritik (★) maddeler
 
 | Madde | Sorumlu | Durum | Not |
 |---|---|---|---|
-| 1 PC hazırlığı | Ataberk | Dağıtım öncesi | BitLocker canlıdan hemen önce açılır (karar #31), Windows güncellemesi ertelenir |
+| 1 PC hazırlığı | Ataberk | Dağıtım öncesi | BitLocker canlıdan hemen önce açılır (karar #31); Windows güncellenir, ardından sunum haftası için ertelenir (#51) |
 | 2 Port açık değil, 3 HTTPS | Ataberk | Uygun | 05.12 port taraması, compose'da `ports:` yok; SSL Labs A+ (27.11) |
 | 7 Repoda sır yok | Ataberk | Uygun | gitleaks (tüm geçmiş) her PR'da ve haftalık taramada geçiyor |
 | 8 Kritik/yüksek açık yok | Ataberk, Burak | Kabul edilen risk | Yedek imajı restic 0.20.0: süreli Trivy istisnası, bitiş 2027-01-31 (#349). Dependabot uyarısı 49 (`vite`, kritik, sadece geliştirme) #347 ile kapandı. Uyarı 51 (`plist`, yüksek; `mobile/`, dolaylı Expo aracı; uygulamaya girmez, mağaza yayını yok, karar #46) [Burak: kabul]. Uyarı 47 (`semver`, orta; `web/desktop/`, electron-updater sabitlemesi yüzünden) bilerek bırakıldı |
 | 9 IDOR, 10 Dosya yükleme, 38 Hesap silme ve dışa aktarma | Anıl | Uygun (sadece yerel) | 301 test, %97,95 kapsam (21.12, 9c5c552); ef6b27c'nin CI koşusunda backend testleri geçti. Production'da test hesabıyla deneme yok → kabul edilen risk; #38'in production kanıtı duman testindeki hesap silme adımı |
 | 15 Migration'lar | Ataberk | Uygun | Dağıtımdan sonra `alembic current` = head |
-| 16 Seed, 21 İzleme, 49 Rollback | Ataberk | Uygun | 374 yetkinlik, 12 pozisyon (24.11; dağıtımdan sonra yeniden sayılır); 13 uyarı kuralı (`WebErisimYok` 28.11'de eklendi), tünel testi (27.11); dönüş 59 sn (08.12) |
+| 16 Seed, 21 İzleme, 49 Rollback | Ataberk | Uygun | 374 yetkinlik, 12 pozisyon (24.11; dağıtımdan sonra yeniden sayılır); 13 uyarı kuralı (`WebErisimYok` 28.11'de eklendi), tünel testi (27.11); dönüş DB yedeğiyle 146 sn (21.11), yalnızca imajla 59 sn (08.12) |
 | 19 Günlük şifreli yedek | Ataberk | Uygun | Dağıtımdan hemen önce bir snapshot daha alınır |
 | 25 Uçtan uca akış production'da | Burak, Ataberk | Dağıtım sonrası | Duman testi (T-096): kayıt → CV → sonuç → kaynak → hesap silme |
 | 26 Doğrulama/sıfırlama e-postaları | Anıl | Kabul edilen risk (karar #51) | Ekranlar durumu söylüyor (21.12 yerel deneme) |
@@ -273,7 +273,7 @@ Takvim öne çekildi (karar #55; Anıl, 22.12.2026: "ne kadar erken bitirirsek o
 | 31 Uydurma link yok | Burak | Kabul edilen risk | Golden testler (#160); production'da kullanım olmadığı için 100 analiz örneklemi yapılamıyor |
 | 36 Yasal metinler yayında | Burak | Uygun | "Taslak" bandı #209 ile kalktı (09.12'de birleşti; canlıda 14.12'de görüldü) |
 | 37 CV saklanmıyor | Burak, Ataberk | Dağıtım sonrası | Kodda: CV kalıcılığı kapalı `cv-redis`'te bekler (`--save ""`, `--appendonly no`, `infra/pc/compose.yml`), OCR geçici dosya yazmaz (karar #44), mobil önbellek kopyası silinir (#161). Duman testinden sonra production disk ve yedekte CV dosyası aranır |
-| 51 Sunum düzeni, B planı | Ataberk | Kısmen | B planı denendi (21.11, 05.12, 08.12); Windows güncelleme ertelemesi dağıtım öncesi |
+| 51 Sunum düzeni, B planı | Ataberk | Dağıtım öncesi | B planı denendi (21.11, 05.12, 08.12); kalan Windows güncelleme ertelemesi |
 
 #### Diğer maddeler
 
@@ -281,35 +281,36 @@ Takvim öne çekildi (karar #55; Anıl, 22.12.2026: "ne kadar erken bitirirsek o
 |---|---|---|---|
 | 4 DNS, `app.` ve `api.` | Ataberk | Uygun | Tünele bağlı; PC kapalıyken `api.` 530, kök alan adı 200 (06.12, 14.12); `www` kök adrese 301 (12.12); `app.` başlıkları 20.12'de denendi |
 | 5, 6, 14, 17, 18, 24, 34, 35, 39, 40, 44, 46 | Ataberk, Burak, Anıl | Uygun | 24.11 kuru çalıştırma (yukarıda) ve sonraki güncellemeler. #6 disk (24.11'de 56,2 GB boş) ve #34 gece toplaması dağıtımdan önce yeniden bakılır; #40 kaynak atfı web'de (`SourceAttribution.tsx`) ve mobilde (`mobile/src/analysis/ResultView.tsx`) var |
-| 11 Rate limit, 27 Hata ekranları | Anıl | Uygun (sadece yerel) | `tests/test_rate_limit.py`; 18–19.11 denemesi |
+| 11 Rate limit, 27 Hata ekranları | Anıl | Uygun (sadece yerel) | `backend/tests/test_rate_limit.py`; 18–19.11 denemesi |
 | 12 CORS, güvenlik başlıkları | Anıl, Ataberk | Uygun (sadece yerel) | API tam. Web CSP ve Permissions-Policy #348 ile `main`'de; OWASP ZAP baseline (22.12, yerel, `docs/guvenlik-raporu.md`): yüksek 0, orta 1 (style-src `unsafe-inline`, kabul). Dağıtımdan sonra production'da başlık kontrolü (Ataberk) |
-| 13 Prompt injection | Burak | Uygun (sadece yerel) | T-074 korumaları ve çıktı doğrulama (#158, `ai/tests/extraction/test_llm.py`): metinde geçmeyen yetkinlik sonuca giremez. Saldırı CV setiyle deneme yapılmadı; gizli yazıyla gömülü talimat `ai/eval/sizma-testi.md` S-8'de kabul edilen risk |
+| 13 Prompt injection | Burak | Uygun (sadece yerel) | T-074 korumaları ve çıktı doğrulama (#158, `ai/tests/extraction/test_llm.py`): metinde geçmeyen yetkinlik sonuca giremez; gerçek modelle 3 gömülü talimat testi var (`CAREERAI_OLLAMA_TEST=1` ile). 5 CV'lik saldırı seti yok; gizli yazıyla gömülü talimat `ai/eval/sizma-testi.md` S-8'de kabul edilen risk |
 | 23 Grafana panosu | Ataberk | Kısmen | Analiz süresi paneli production'da analiz yapılınca dolar |
 | 28 Electron kurulumu | Anıl | Kabul edilen risk | Windows geliştirme bilgisayarında kurulum ve güncelleme denendi; temiz Windows/macOS makinesi yok |
 | 29 Otomatik güncelleme | Anıl | Uygun (Windows) | 0.9.1 → 1.0.0 (21.12); macOS'ta yok (imzasız) |
-| 32 Analiz p95 < 120 sn | Burak, Ataberk | Dağıtım sonrası | Bütçe 110 sn (#293); duman testindeki tek analizde `total_s` < 120 sn beklenir (tek ölçümden p95 çıkmaz; p95 raporda sınırlılık) |
+| 32 Analiz p95 < 120 sn | Burak, Ataberk | Dağıtım sonrası | Bütçe 110 sn (#293); duman testindeki tek analizde `total_s` < 120 sn beklenir (worker-ai logundan `ai/eval/scripts/log_ozeti.py` ile; tek ölçümden p95 çıkmaz; p95 raporda sınırlılık) |
 | 33 Model/prompt sürümü sabit | Burak | Dağıtımda | `llama3.1:8b` digest'i dağıtımda `docs/surum/v1.0.0.md`'ye yazılır |
 | 45 README, API, mimari, model kartı | Anıl | Uygun | 21.12 karşılaştırması; mimari servis tablosu #338 ile (22.12) |
 | 47 Hata bildirme, 52 Tanıtım/yasal sayfalar | Anıl | Uygun | GitHub Issues (#286); Pages'te, PC kapalıyken de 200 |
 
 #### Kabul edilen riskler
 
-1. #9, #10, #11 ve #38'in dışa aktarma kısmı: production'da test hesabıyla deneme yok; kanıt yerel otomatik testler. #38'in hesap silme kısmı duman testinde production'da denenir.
+1. #9, #10, #11, #27 ve #38'in dışa aktarma kısmı: production'da test hesabıyla deneme yok; kanıt yerel otomatik testler. #38'in hesap silme kısmı duman testinde production'da denenir.
 2. #26: v1.0'da e-posta gönderilmiyor (karar #51).
 3. #28: temiz makinede ve macOS'ta kurulum denenmedi.
 4. #8: yedek imajı Trivy istisnası (2027-01-31'e kadar) ve mobil `plist` bulgusu (Dependabot uyarısı 51).
 5. #31: production'da analiz örneklemi yok. #30: öneri alakalılığı puanı ölçülmedi, raporda sınırlılık olarak yazılır.
-6. T-096 duman testi production'da geçici bir `duman+…@example.com` hesabı açıp sonunda siler (kabul kriteri gerçek hesapla akışın sonunda hesap silmeyi istiyor). Anıl'ın production denemeleri için test hesabı açılmadı (21.12); duman testinin hesabı test sonunda kalmaz.
+6. T-096 duman testi production'da geçici bir `duman+…@example.com` hesabı açıp sonunda siler (kabul kriteri gerçek hesapla akışın sonunda hesap silmeyi istiyor). Anıl'ın production denemeleri için test hesabı açılmadı (21.12); duman testinin hesabı test sonunda kalmaz. T-096 API betiği, web ve Windows masaüstüyle yapılır; macOS ve Android denenmez.
 7. #13: saldırı CV setiyle deneme yapılmadı; gizli yazıyla gömülü talimat `ai/eval/sizma-testi.md` S-8'de kabul edilen risk (etkisi kullanıcının kendi sonucuyla sınırlı).
 8. Aday Go'dan önce production'da çalıştırılmadı (karar #55): production kanıtlarının tamamı aşağıdaki dağıtım koşullarına kaldı.
+9. #12: web CSP'de `style-src 'unsafe-inline'` kaldı (ZAP orta 1, `docs/guvenlik-raporu.md`).
 
 #### Dağıtım öncesi ve sırasında
 
-Dağıtımdan önce #1 BitLocker açılır (karar #31) ve #51 Windows güncellemeleri ertelenir; #19 dağıtımdan hemen önce bir snapshot alınır; #6 disk ve #34 gece toplaması yeniden bakılır; #33 `llama3.1:8b` digest'i `docs/surum/v1.0.0.md`'ye yazılır; T-094 notundaki #308 adımları: `seed-taxonomy`, `normalize`, `make prod-embed` (taksonomide 395 yetkinlik, production'da 374).
+Dağıtımdan önce #1 BitLocker açılır (karar #31), Windows güncellenir ve #51 sunum haftası için güncellemeler ertelenir; #19 dağıtımdan hemen önce bir snapshot alınır; #6 disk ve #34 gece toplaması yeniden bakılır; #33 `llama3.1:8b` digest'i `docs/surum/v1.0.0.md`'ye yazılır; T-094 notundaki #308 adımları: `seed-taxonomy`, `normalize`, `make prod-embed` (taksonomide 395 yetkinlik, production'da 374).
 
 #### Dağıtım sonrası koşullar
 
-Duman testi geçer (#25, #38 hesap silme) ve `alembic current` = head (#15); bunlardan biri sağlanmazsa önceki sürüme dönülür (#49, 59 sn). Diğerleri dönüş gerektirmez, yerinde düzeltilir: production'da güvenlik başlıkları görünmezse nginx ayarı düzeltilir (#12); duman testindeki tek analizde `total_s` 120 sn'yi geçerse raporda sınırlılık olarak yazılır (#32); disk ya da yedekte CV dosyası bulunursa nedeni düzeltilir ve dosya silinir (#37); seed sayımı (#16) tekrarlanır. Sonuçlar bu bölümün altına "Güncelleme" olarak yazılır. Proje 28.12.2026'da biter; sonrasında izleme ve SLO taahhüdü yok (karar #52).
+Duman testi geçer (#25, #38 hesap silme) ve `alembic current` = head (#15); bunlardan biri sağlanmazsa önceki sürüme dönülür (#49; DB yedeğiyle 146 sn). Diğerleri dönüş gerektirmez, yerinde düzeltilir: production'da güvenlik başlıkları görünmezse nginx ayarı düzeltilir (#12); duman testindeki tek analizde `total_s` 120 sn'yi geçerse raporda sınırlılık olarak yazılır (#32); disk ya da yedekte CV dosyası bulunursa nedeni düzeltilir ve dosya silinir (#37); seed sayımı (#16) tekrarlanır. Sonuçlar bu bölümün altına "Güncelleme" olarak yazılır. Proje 28.12.2026'da biter; sonrasında izleme ve SLO taahhüdü yok (karar #52).
 
 ## Hizmet seviyesi hedefleri (SLO)
 
