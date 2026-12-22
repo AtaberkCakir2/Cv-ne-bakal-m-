@@ -2,15 +2,18 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yakındır; sürümler [SemVer](https://semver.org/lang/tr/) ile numaralanır. Bağımlılık güncellemeleri (Dependabot) listelenmez.
 
-> **TASLAK (T-092):** Bu bölüm 24.10.2026 – 21.12.2026 arasında `main`'e birleşen PR başlıklarından üretildi. Kod dondurmada (13–15.01.2027) son PR'lar eklenir, başlık `## [1.0.0] - 2027-01-18` olur ve sürüm notu `docs/surum/v1.0.0.md`'den alınır.
+> **TASLAK (T-092):** Bu bölüm 24.10.2026 – 21.12.2026 arasında `main`'e birleşen PR başlıklarından üretildi. Kod dondurmada (22.12.2026, karar #52) son PR'lar eklenir, başlık `## [1.0.0] - 2026-12-25` olur ve sürüm notu `docs/surum/v1.0.0.md`'den alınır.
 
 ## [Yayımlanmadı]
 
-### Yeni özellikler (103)
+### Yeni özellikler (106)
 
+- ai: büyük harfli eş anlamlı yazıldığı gibi eşleşir ("Express" → Express.js, fiil değil) (T-017, T-055) ([#324](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/324))
+- ai: öneri LLM'i süre yüzünden atlanınca stats'ta recommendation_llm_skipped (T-056) ([#322](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/322))
 - web: ana sayfa yer tutucu yerine karşılama, geliştirici sayfaları menüden çıktı (T-084) ([#314](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/314))
 - desktop: SHA256SUMS'tan indirme tablosu üreten betik (T-089, T-092) ([#311](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/311))
 - backend: beta ölçümünde ek sorular, grup kırılımı ve rapor şablonu (T-082) ([#310](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/310))
+- scraper: yetkinlik listesine 21 ad, yanlış eşleşen yazımlar düzeltildi (T-017) ([#308](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/308))
 - ai: ölçüm günü sabit, kulüp/CTF kaydı iş sayılmaz, "kalite" Kali Linux değil; taksonomi raporuna eş anlamlı hataları (T-055, T-019) ([#303](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/303))
 - ai: yedek yoldan çıkan sonuç prompt_version'da işaretlenir; duman testine önbellek adımı, geri bildirimde LLM yolu (T-056) ([#300](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/300))
 - ai: taksonomi önerileri raporu, logda num_ctx ve pencere karşılaştırması, yarım yanıt doğrulama testi (T-019, T-056) ([#296](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/296))
@@ -112,8 +115,10 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 - web: tıklanabilir wireframe prototipi (T-021) ([#5](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/5))
 - T-019 değerlendirme veri seti altyapısı ([#3](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/3))
 
-### Hata düzeltmeleri (51)
+### Hata düzeltmeleri (53)
 
+- mobile: e-posta servisi yokken kayıt "bağlantı gönderdik" demez (karar #51, T-062) ([#323](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/323))
+- scraper: uzun süren veri işi kendini yeniden kuyruğa koymuyor ([#320](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/320))
 - web: yasal sayfaların sekme başlığında ürün adı iki kez geçmesin ([#319](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/319))
 - web: tema betiği ayrı dosyada, sıkı CSP'ye hazır (go-live #12) ([#309](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/309))
 - scraper: yarıda kesilen gece toplaması açılışta yeniden yapılıyor ([#307](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/307))
@@ -211,8 +216,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 - Ataberk/db modeller ([#15](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/15))
 - Anil/gorev listeleri ([#1](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/1))
 
-### Belgeler (63)
+### Belgeler (67)
 
+- ai: T-019 gold kontrolü, Anıl'ın 4 CV'si (karar #43) ([#337](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/337))
+- yasal: e-posta yokken "Şifremi unuttum" yönlendirmesi ve e-postayla bildirim sözleri kalktı (karar #51) ([#334](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/334))
+- v1.0.0 sürüm notu 21.12 durumuna getirildi (T-092) ([#333](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/333))
+- CHANGELOG 21.12'ye kadar, T-084 regresyon tabanı, beta raporu G1 notu (T-092) ([#325](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/325))
 - backend: kayıtta iki zorunlu onay, karar #45 (go-live #45) ([#318](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/318))
 - uat: G1 "kayıt ol ve giriş yap", e-posta yok (karar #51, T-078) ([#317](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/317))
 - sprint özetleri, Sprint 0–4 kayıtlardan (T-005) ([#313](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/313))
