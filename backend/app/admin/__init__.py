@@ -5,6 +5,7 @@ Access arkasındadır ve Access belgesi panelde de doğrulanır (app/admin/acces
 gösterilmez: kullanıcı, analiz ve CV tabloları panelde yok.
 """
 
+import base64
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -22,6 +23,10 @@ from app.core.rate_limit import RateLimiter
 
 BASE_URL = "/admin"
 TEMPLATES = Path(__file__).parent / "templates"
+# Sekme simgesi: tanıtım sayfasıyla aynı logo (infra/landing/favicon.svg kopyası). Ayrı dosya yolu ve rota gerekmesin
+# diye sayfaya gömülür (~1 KB); panel api'nin katı CSP kuralından muaf (infra/guvenlik.md).
+_LOGO = (Path(__file__).parent / "logo.svg").read_bytes()
+FAVICON_URL = "data:image/svg+xml;base64," + base64.b64encode(_LOGO).decode()
 
 
 def mount_admin(
@@ -46,6 +51,7 @@ def mount_admin(
         session_maker=maker,
         base_url=BASE_URL,
         title="Cv'ne Bakalım! Yönetim",
+        favicon_url=FAVICON_URL,
         # İlk sıradaki en dış katmandır: Access belgesi oturum ve giriş sayfasından önce kontrol edilir.
         middlewares=[Middleware(AccessGuard, config=access, required=settings.is_production)],
         templates_dir=str(TEMPLATES),

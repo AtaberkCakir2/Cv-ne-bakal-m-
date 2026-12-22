@@ -64,6 +64,12 @@ def test_anonymous_is_redirected_to_login(panel: TestClient) -> None:
         assert r.status_code == 302 and r.headers["location"].endswith("/admin/login"), path
 
 
+def test_login_page_has_logo_favicon(panel: TestClient) -> None:
+    r = panel.get("/admin/login")
+    assert r.status_code == 200
+    assert '<link rel="icon" href="data:image/svg+xml;base64,' in r.text
+
+
 def test_normal_user_cannot_log_in(panel: TestClient, maker: sessionmaker[Session]) -> None:
     add_user(maker, "ogrenci@ornek.com", UserRole.USER)
     assert login(panel, "ogrenci@ornek.com") == 400
