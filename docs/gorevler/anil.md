@@ -333,8 +333,8 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** —
 - **Çıktı:** Release v1.0.0-rc
 - **Kabul kriteri:** Windows kurulum dosyası ve macOS dmg; imzasız kurulum uyarıları (SmartScreen/Gatekeeper) için kullanıcı rehberi; indirme sayfası.
-- **Devam notu (18.11.2026):** Yapılan: imzasız kurulum rehberi `docs/kurulum/masaustu-kurulum.md` (SmartScreen, Gatekeeper, macOS elle güncelleme, SHA-256 doğrulama, kaldırma, sorun giderme); yayın yeri karar #36: Ataberk `AtaberkCakir2/cvnebakalim-surumler` reposunu açtı, `build.publish.repo` ve rehberdeki indirme adresi bu repoya çevrildi (29.11.2026). 20.12.2026: indirme tablosu (dosya adı, bağlantı, SHA-256) `web/desktop/sha-tablosu.cjs` ile desktop.yml'nin iki SHA256SUMS dosyasından üretiliyor (`npm test` ile denendi); kullanım `docs/surum/v1.0.0.md` İndirme bölümündeki yorumda. · Sıradaki adım: v1.0.0-rc yayınında (04–10.01) sürümü `package.json`'da yükseltmek, iki platformu derleyip tabloyu üretmek ve sürüm notuna / Release açıklamasına koymak. · Açık sorular / engeller: karar #36 onayı; macOS dmg için Mac erişimi (T-059). · Branch: anil/masaustu-kurulum-rehberi
-- **Not (21.12.2026):** Karar #52: v1.0.0-rc kurulum dosyaları 22.12'de kod dondurmayla (T-092), son sürüm 25.12'de v1.0.0 ile (T-094) yayınlanır; devam notundaki 04–10.01 tarihleri geçersiz.
+- **Not (18.11.2026):** Yapılan: imzasız kurulum rehberi `docs/kurulum/masaustu-kurulum.md` (SmartScreen, Gatekeeper, macOS elle güncelleme, SHA-256 doğrulama, kaldırma, sorun giderme); yayın yeri karar #36: Ataberk `AtaberkCakir2/cvnebakalim-surumler` reposunu açtı, `build.publish.repo` ve rehberdeki indirme adresi bu repoya çevrildi (29.11.2026). 20.12.2026: indirme tablosu (dosya adı, bağlantı, SHA-256) `web/desktop/sha-tablosu.cjs` ile desktop.yml'nin iki SHA256SUMS dosyasından üretiliyor (`npm test` ile denendi); kullanım `docs/surum/v1.0.0.md` İndirme bölümündeki yorumda. · Sıradaki adım: v1.0.0-rc yayınında (04–10.01) sürümü `package.json`'da yükseltmek, iki platformu derleyip tabloyu üretmek ve sürüm notuna / Release açıklamasına koymak. · Açık sorular / engeller: karar #36 onayı; macOS dmg için Mac erişimi (T-059). · Branch: anil/masaustu-kurulum-rehberi
+- **Not (21.12.2026):** Karar #52: v1.0.0-rc kurulum dosyaları 22.12'de kod dondurmayla (T-092), son sürüm 25.12'de v1.0.0 ile (T-094) yayınlanır; 18.11 notundaki 04–10.01 tarihleri geçersiz.
 - **Not (21.12.2026, kapanış):** Masaüstü 1.0.0 21.12.2026'da `AtaberkCakir2/cvnebakalim-surumler`'de yayımlandı (main a2b4ce7, `desktop.yml` run 50822342000; Windows kurulum dosyası, macOS x64/arm64 dmg ve zip, blockmap'ler, `latest*.yml`, birleşik SHA256SUMS: 13 dosya; SHA-256 tablosu `docs/surum/v1.0.0.md`). Sürüm numarası kod dondurmadan önce #344 ile 1.0.0 yapıldığı için ayrı rc sürümü çıkmadı. Windows'ta kurulu 0.9.1 → 1.0.0 otomatik güncelleme doğrulandı (fark indirmesi, kapanışta sessiz kurulum; go-live 29). Eksik kalan: temiz Windows ve macOS'ta kurulum denemesi (go-live 28; ekipte Mac yok).
 
 ### T-090 · Mağaza kayıtları
@@ -352,18 +352,19 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-092 · Kod dondurma ve v1.0.0 sürüm adayı
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 22.12.2026 – 22.12.2026 · **Öncelik:** P0 · **Efor:** 2 saat · **Alan:** Go-Live
 - **Bağımlılık:** — (T-082 iptal, karar #53)
 - **Destek:** Ataberk, Burak
 - **Çıktı:** v1.0.0 etiketi
 - **Kabul kriteri:** Sadece kritik hata düzeltmesi; CHANGELOG; sürüm etiketi v1.0.0; release notları.
-- **Devam notu (06.12.2026):** Yapılan: `CHANGELOG.md` taslağı (24.10–06.12 arası 169 PR, türe göre) ve `docs/surum/v1.0.0.md` sürüm notu taslağı; go-live listesine 06.12 güncellemesi (#52, #45, #28, #29, #41–#43). · Sıradaki adım: 13.01.2027'de son PR'ları CHANGELOG'a ekle, başlığı `[1.0.0] - 2027-01-18` yap, indirme tablosunu SHA-256 ile doldur, `v1.0.0` etiketi. · Branch: anil/surum-notlari
-- **Not (21.12.2026):** Karar #52: kod 22.12'de dondurulur ve v1.0.0 adayı çıkar; aday 23.12'de production'a alınır, `v1.0.0` etiketi Go/No-Go'dan (24.12) sonra 25.12'de atılır (T-094). CHANGELOG başlığı `[1.0.0] - 2026-12-25` olur; devam notundaki 13.01 ve 2027-01-18 geçersiz.
+- **Not (06.12.2026):** Yapılan: `CHANGELOG.md` taslağı (24.10–06.12 arası 169 PR, türe göre) ve `docs/surum/v1.0.0.md` sürüm notu taslağı; go-live listesine 06.12 güncellemesi (#52, #45, #28, #29, #41–#43). · Sıradaki adım: 13.01.2027'de son PR'ları CHANGELOG'a ekle, başlığı `[1.0.0] - 2027-01-18` yap, indirme tablosunu SHA-256 ile doldur, `v1.0.0` etiketi. · Branch: anil/surum-notlari
+- **Not (21.12.2026):** Karar #52: kod 22.12'de dondurulur ve v1.0.0 adayı çıkar; aday 23.12'de production'a alınır, `v1.0.0` etiketi Go/No-Go'dan (24.12) sonra 25.12'de atılır (T-094). CHANGELOG başlığı `[1.0.0] - 2026-12-25` olur; 06.12 notundaki 13.01 ve 2027-01-18 geçersiz.
+- **Devam notu (22.12.2026):** Yapılan: kod 22.12'de donduruldu; sürüm numaraları 1.0.0 (#344: masaüstü, backend ve OpenAPI); CHANGELOG'a 22.12'ye kadar `main`'e birleşen PR'lar eklendi (son eklenenler #339, #345, #347); web bağımlılık güvenlik yamaları (#347). · Sıradaki adım: #338, #348, #349 ve #350 birleşince CHANGELOG'un son hali (`## [1.0.0] - 2026-12-25`, TASLAK notu kalkar); `v1.0.0` etiketi 24.12 Go/No-Go'dan sonra 25.12'de (Ataberk, T-094); etiket atılınca durum Tamamlandı olur. · Açık sorular / engeller: #338, #348, #349 ve #350'nin onayı ve birleştirilmesi. · Branch: anil/gorev-durumlari
 
 ### T-093 · Go-Live kontrol listesinin tamamlanması
 
-- **Durum:** Yapılacak
+- **Durum:** Devam Ediyor
 - **Tarih:** 23.12.2026 – 24.12.2026 · **Öncelik:** P0 · **Efor:** 4 saat · **Alan:** Go-Live
 - **Bağımlılık:** T-092
 - **Destek:** Ataberk, Burak
@@ -371,7 +372,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Kabul kriteri:** "Go-Live Kontrol Listesi" sayfasındaki tüm maddeler Tamamlandı; eksik madde varsa Go/No-Go toplantısında karar.
 - **Not:** 20.12.2026: ön doğrulama `docs/go-live.md` "Güncelleme (20.12.2026, Anıl)" bölümünde: #47 Uygun; #12'de web CSP'si eksik (tema betiği `web/public/tema.js`'e taşındı, nginx satırı Ataberk'te); #9, #10, #11, #38 production denemesi `canli_dogrulama.py` için iki test hesabı bekliyor.
 - **Not (21.12.2026):** Karar #52: Go/No-Go 24.12.2026. v1.0.0 öncesinde ayrı prova ve kuru çalıştırma tekrarı yapılmaz (T-094 notu).
-- **Not (21.12.2026):** Kod dondurma ön doğrulaması `docs/go-live.md` "Güncelleme (21.12.2026, Anıl — kod dondurma, T-093)" (#344): #9, #10, #11, #38 yerel testlerle Uygun (sadece yerel; üretimde test hesabı açılmadı), #26 kabul edilen risk (karar #51), axe taraması 42 ekran 0 ihlal; "Güncelleme (21.12.2026 akşam)": #29 Windows'ta Uygun. Kalan: Go/No-Go (24.12).
+- **Not (21.12.2026):** Kod dondurma ön doğrulaması `docs/go-live.md` "Güncelleme (21.12.2026, Anıl — kod dondurma, T-093)" bölümünde (#344): #9, #10, #11, #38 yerel testlerle Uygun (sadece yerel; üretimde test hesabı açılmadı), #26 kabul edilen risk (karar #51), axe taraması 42 tarama (açık/koyu tema) 0 ihlal; "Güncelleme (21.12.2026 akşam)" (#345): #29 Windows'ta Uygun. Kalan: #8 (#349), #12 (#348), #45 (#338 birleşince) ve Go/No-Go (24.12).
 
 ### T-095 · Play Store üretim yayını
 
@@ -384,16 +385,16 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-099 · Final sunumu ve canlı demo
 
-- **Durum:** İptal (teslim final raporu ve kaynak kodu; sunum yapılmıyor)
+- **Durum:** İptal (teslim: final raporu ve kaynak kodu, #336; sunum yapılmıyor)
 - **Tarih:** 21.12.2026 – 28.12.2026 · **Öncelik:** P0 · **Efor:** 8 saat · **Alan:** Dokümantasyon
 - **Bağımlılık:** T-098 (Burak)
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Sunum dosyası
 - **Kabul kriteri:** Jüri sunumu; canlı demo + yedek video; herkesin kendi modülünü anlattığı bölümler.
 - **Not:** Tarih bölüm takvimine göre güncellenmeli.
-- **Devam notu (20.12.2026):** Yapılan: demo akışı, A/B/C planları ve prova listesi `docs/sunum/final-demo.md` (14.12); slayt slayt akış (12 slayt, anlatan ve süre) ve her slaytın konuşma metni `docs/sunum/final-sunum.md` (20.12). Her sayının yanında repodaki kaynağı var; ölçülmemiş olanlar `[eksik: …]` (production analiz süresi, öneri alakalılığı, beta sonuçları, T-100 yol haritası). · Sıradaki adım: T-098 netleşince `[eksik]` yerleri doldur, tarihli sayıları sunum haftasında tazele, slayt dosyası; Burak ve Ataberk kendi slaytlarının (6, 7) metnini düzeltsin. · Açık sorular / engeller: sunum tarihi ve süre (bölüm takvimi), R-01 (Burak). · Branch: anil/final-sunum
+- **Not (20.12.2026, iptalden önceki durum):** Yapılan: demo akışı, A/B/C planları ve prova listesi `docs/sunum/final-demo.md` (14.12); slayt slayt akış (12 slayt, anlatan ve süre) ve her slaytın konuşma metni `docs/sunum/final-sunum.md` (20.12). Her sayının yanında repodaki kaynağı var; ölçülmemiş olanlar `[eksik: …]` (production analiz süresi, öneri alakalılığı, beta sonuçları, T-100 yol haritası). · Sıradaki adım: T-098 netleşince `[eksik]` yerleri doldur, tarihli sayıları sunum haftasında tazele, slayt dosyası; Burak ve Ataberk kendi slaytlarının (6, 7) metnini düzeltsin. · Açık sorular / engeller: sunum tarihi ve süre (bölüm takvimi), R-01 (Burak). · Branch: anil/final-sunum
 - **Not (21.12.2026):** Karar #52: sunum dosyası ve demo 28.12'ye kadar hazır olur (sunumun günü bölüm takvimine bağlı). `docs/sunum/final-sunum.md`'deki beta sonuçları satırı çıkar (karar #53); sunumda TÜBİTAK desteği veya proje dönemi geçmez (karar #54).
-- **Not (21.12.2026):** Teslimde istenen final raporu (T-098) ve kaynak kodunun teslim kopyası; sunum ve canlı demo yapılmıyor. `docs/sunum/` arşiv olarak kalır.
+- **Not (21.12.2026, iptal):** Teslimde yalnızca final raporu (T-098) ve kaynak kodunun teslim kopyası isteniyor (#336); sunum ve canlı demo yapılmıyor, bu yüzden üstteki karar #52 notundaki sunum hazırlığı da yapılmaz. `docs/sunum/` arşiv olarak kalır.
 
 ### T-100 · Proje retrospektifi ve v1.1 yol haritası
 
@@ -403,9 +404,9 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Destek:** Ataberk, Burak
 - **Çıktı:** Yol haritası
 - **Kabul kriteri:** Ne iyi gitti / ne kötü gitti; v1.1 planı (iOS, LinkedIn PDF içe aktarma, mülakat soruları, öğrenme ilerleme takibi).
-- **Devam notu (20.12.2026):** Yapılan: v1.1 aday listesi taslağı `docs/surum/v1.1-adaylari.md` (daha önce v1.1'e bırakılanlar, bilinen sınırlamalar, sözleşmede olup kodda olmayan uçlar; kaynaklarıyla). · Sıradaki adım: beta raporundan (10.01) P2/P3 ve önerileri, hypercare'den (T-097) bulguları eklemek; retrospektif toplantısında kapsamı ekipçe seçmek. · Açık sorular / engeller: T-097 (Ataberk). · Branch: anil/v11-adaylari
+- **Not (20.12.2026):** Yapılan: v1.1 aday listesi taslağı `docs/surum/v1.1-adaylari.md` (daha önce v1.1'e bırakılanlar, bilinen sınırlamalar, sözleşmede olup kodda olmayan uçlar; kaynaklarıyla). · Sıradaki adım: beta raporundan (10.01) P2/P3 ve önerileri, hypercare'den (T-097) bulguları eklemek; retrospektif toplantısında kapsamı ekipçe seçmek. · Açık sorular / engeller: T-097 (Ataberk). · Branch: anil/v11-adaylari
 - **Not (21.12.2026):** Karar #52–#53: beta raporu ve iki haftalık hypercare yok. `docs/surum/v1.1-adaylari.md`'deki "Beta ve hypercare'den gelecekler" bölümü çıkar, yerine 25–28.12 izlemesinin (T-097) bulguları girer. Retrospektif 28.12'ye kadar yapılır.
-- **Devam notu (21.12.2026):** Yapılan: retrospektif taslağı `docs/sprint/retrospektif.md` (proje boyunca ne iyi gitti / ne kötü gitti, kaynaklarıyla), sprint özetleri ve `docs/surum/v1.1-adaylari.md` §4 güncellendi (#345). · Sıradaki adım: 27–28.12'de ekip toplantısıyla retrospektifin toplantı kısmı ve T-097 izleme bulguları. · Branch: anil/retrospektif
+- **Devam notu (22.12.2026):** Yapılan: retrospektif taslağı `docs/sprint/retrospektif.md` (proje boyunca ne iyi gitti / ne kötü gitti, kaynaklarıyla), sprint özetleri ve `docs/surum/v1.1-adaylari.md` §4 güncellendi (#345). · Sıradaki adım: 27–28.12'de ekip toplantısıyla retrospektifin toplantı kısmı ve T-097 izleme bulguları. · Branch: — (#345 22.12.2026'da birleşti)
 
 ---
 

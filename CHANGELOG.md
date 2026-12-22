@@ -2,7 +2,7 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yakındır; sürümler [SemVer](https://semver.org/lang/tr/) ile numaralanır. Bağımlılık güncellemeleri (Dependabot) listelenmez.
 
-> **TASLAK (T-092):** Bu bölüm 24.10.2026 – 21.12.2026 arasında `main`'e birleşen PR başlıklarından üretildi. Kod dondurmada (22.12.2026, karar #52) son PR'lar eklenir, başlık `## [1.0.0] - 2026-12-25` olur ve sürüm notu `docs/surum/v1.0.0.md`'den alınır.
+> **TASLAK (T-092):** Bu bölüm 24.10.2026 – 22.12.2026 arasında `main`'e birleşen PR başlıklarından üretildi. Kod dondurmada (22.12.2026, karar #52) son PR'lar eklenir, başlık `## [1.0.0] - 2026-12-25` olur ve sürüm notu `docs/surum/v1.0.0.md`'den alınır.
 
 ## [Yayımlanmadı]
 
@@ -117,8 +117,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 - web: tıklanabilir wireframe prototipi (T-021) ([#5](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/5))
 - T-019 değerlendirme veri seti altyapısı ([#3](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/3))
 
-### Hata düzeltmeleri (53)
+### Hata düzeltmeleri (54)
 
+- web: vite 6.4.6 ve semver 6.3.2 güvenlik yamaları (T-092) ([#347](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/347))
 - mobile: e-posta servisi yokken kayıt "bağlantı gönderdik" demez (karar #51, T-062) ([#323](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/323))
 - scraper: uzun süren veri işi kendini yeniden kuyruğa koymuyor ([#320](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/320))
 - web: yasal sayfaların sekme başlığında ürün adı iki kez geçmesin ([#319](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/319))
@@ -219,9 +220,11 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 - Ataberk/db modeller ([#15](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/15))
 - Anil/gorev listeleri ([#1](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/1))
 
-### Belgeler (68)
+### Belgeler (70)
 
+- retrospektif taslağı, sprint özetleri ve CHANGELOG karar #52'ye göre (T-100, T-005, T-092) ([#345](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/345))
 - T-019, T-061 ve T-062 kapatıldı ([#342](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/342))
+- proje 28.12'de biter, beta ve TÜBİTAK iptal (karar #52–#54), görevler güncellendi ([#339](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/339))
 - ai: T-019 gold kontrolü, Anıl'ın 4 CV'si (karar #43) ([#337](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/337))
 - yasal: e-posta yokken "Şifremi unuttum" yönlendirmesi ve e-postayla bildirim sözleri kalktı (karar #51) ([#334](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/334))
 - v1.0.0 sürüm notu 21.12 durumuna getirildi (T-092) ([#333](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/333))
