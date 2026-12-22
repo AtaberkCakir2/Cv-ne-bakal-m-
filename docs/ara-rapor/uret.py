@@ -64,7 +64,8 @@ RAPORLAR = {
         {
             1: FIGURES[1],
             2: FIGURES[2],
-            3: FIGURES[3],
+            # Ara rapordaki görselle aynı; sistem kutusunun başlığı çalışma adı "CareerAI" yerine ürün adı.
+            3: (REPO / "docs" / "final-rapor" / "img" / "sekil3.png", 13.5, False),
             4: FIGURES[4],
         },
     ),

@@ -2,11 +2,19 @@
 
 Kabul kriteri: **3 değerlendirici, 1–5 ölçeği, ortalama ≥ 4,0.** Betik: `ai/eval/scripts/relevance.py`.
 
-## 1. Analizleri al (Burak, prova ortamında)
+## 1. Analizleri al (prova ortamının çalıştığı bilgisayarda, tek komut)
 
-Aşağıdaki 10 sentetik CV'yi (`ai/eval/dataset/synthetic/`) prova ortamında (`careerai-staging`, production dökümüyle;
-karar #40) kendi hedef pozisyonuyla analiz et. Her sonucu `GET /analyses/{id}` yanıtı olarak
-`ai/eval/relevance/sonuclar/<cv_id>.json` dosyasına kaydet.
+Aşağıdaki 10 sentetik CV (`ai/eval/dataset/synthetic/`), prova ortamında (`careerai-staging`, production dökümüyle;
+karar #40) kendi hedef pozisyonuyla analiz edilir. `topla` bunu tek komutla yapar: her CV için geçici bir hesap açar
+(`alakalilik+…@example.com`, saatlik 5 analiz sınırına takılmamak için), yükler, sonucu
+`ai/eval/relevance/sonuclar/<cv_id>.json` dosyasına yazar ve hesabı analiziyle birlikte siler. Production adresi
+reddedilir. Analiz başına ~2–3 dk, toplam ~25 dk. `ai/` klasöründe:
+
+```powershell
+python eval/scripts/relevance.py topla --base http://127.0.0.1:<prova API portu>
+```
+
+Yarıda kalırsa düşen CV'ler `--cv syn-022 --cv syn-027` ile tekrar alınır. Pozisyonlar `manifest.csv`'den gelir:
 
 | CV | Dil | Pozisyon | Deneyim |
 |---|---|---|---|
