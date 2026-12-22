@@ -1,6 +1,30 @@
 # Model değerlendirme raporu (T-055)
 
-> **Durum: 16.12.2026 ölçümü**, `main`'deki kodla (prompt `skill_extraction` v3, OCR, seviye süre kuralı #235, ad
+## Sonuç (22.12.2026)
+
+Son ölçüm 21.12.2026, `main`'deki kodla ve 395 yetkinlikli taksonomiyle (#308); gold 828 yetkinlik (#337). Ayrıntılar
+aşağıdaki ölçüm notlarında ve tablolarda.
+
+| Kabul kriteri (T-055) | Hedef | Sonuç | Durum |
+|---|---|---|---|
+| Yetkinlik çıkarımı F1, 50 sentetik CV | ≥ 0,80 | **0,93** (kesinlik 0,91, duyarlılık 0,94); metinli 0,93, taranmış 0,91; TR 0,94, EN 0,92 | ✓ |
+| Dil modeli yanıt veremezse (yarım yanıt / LLM yok) | — | F1 0,92 / 0,92 | ✓ |
+| Seviye doğruluğu | — | %88 | bilgi |
+| Maskeleme sonrası açıkta kalan ad / iletişim | 0 | 0 / 0 | ✓ |
+| Gecikme p50 / p95, çıkarım adımı (GPU, yerel) | — | 3,5 / 5,2 sn | ✓ |
+| Gecikme p95, tüm analiz (production) | < 120 sn (go-live #32) | ölçülmedi: production ölçümü Ataberk'te (T-056) | **açık** |
+| Öneri alakalılığı (3 değerlendirici, 1–5) | ≥ 4,0 | ölçülmedi: form hazır ([`relevance/`](relevance/README.md)) | **açık** |
+
+**Okurken dikkat:**
+
+- Set sentetiktir (karar #20); gold etiketleri Claude üretti, 50 CV'nin 8'i insan kontrolünden geçti (karar #43, T-019).
+- Taksonomi ve kurallar aynı setteki hatalara bakılarak iyileştirildiği için 0,93 iyimserdir; ayrı bir test seti yoktur.
+- Karar #52: rapor 24.12.2026'da kapanır. O güne kadar ölçülemeyen öneri alakalılığı ve production gecikmesi final
+  raporunda sınırlılık olarak yazılır.
+
+## Ölçüm notları
+
+> **16.12.2026 ölçümü**, `main`'deki kodla (prompt `skill_extraction` v3, OCR, seviye süre kuralı #235, ad
 > maskeleme #236, T-056 #258, sıra dışı PDF'ler #276, çıkarım kuralları #277, maskeleme ve doğrulanmamış yetkinlik
 > süzgeci #278, eşleştirme kuralları #290) ve LLM yanıtının akışla okunmasıyla (go-live #32, `burak/kismi-llm-yaniti`). Gold: 46 CV Claude etiketi (karar #43), 4 CV Burak'ın kontrolünden geçti; Ataberk ve
 > Anıl'ın kontrolü (kişi başı 3–4 CV) bitince `report` aynı komutla tekrarlanır. Öneri alakalılığı ve production
@@ -15,10 +39,36 @@
 > `evaluate.GOLD_DATE`), deneyim bölümündeki kulüp/CTF kayıtları iş sayılmıyor, "kalite" Kali Linux sayılmıyor.
 > F1 0,90 (fazla 104 → 100), seviye **%89**, LLM yokken %91
 > ([`results/2026-12-17-seviye-kulup.jsonl`](results/2026-12-17-seviye-kulup.jsonl), `-llm-yok.jsonl`).
+>
+> **21.12.2026 yeniden puanlama:** Ataberk'in gold kontrolünden (#304) sonra aynı sonuç dosyaları güncel gold'la (824
+> yetkinlik) yeniden puanlandı; kontrol edilen CV 8/50, 166 etikette +3 / −1 yetkinlik ve 3 seviye düzeltmesi. Tam
+> yanıt F1 0,90 (753 / 98 / 71; metinli 0,90, taksonomi içi 0,94), seviye %89; LLM yok F1 0,89 (698 / 54 / 126), seviye
+> %90. Yarım yanıt güncel kodla yeniden ölçüldü: F1 0,89 (725 / 74 / 99), seviye %90
+> ([`results/2026-12-21-akis-2sn.jsonl`](results/2026-12-21-akis-2sn.jsonl), 50 CV'nin hepsinde yanıt kesildi). Kısa
+> `--llm-timeout` ölçümünden önce Ollama'nın çalıştığını ve modelin yüklü olduğunu doğrula; yoksa her CV sessizce
+> `llm_fallback` olur.
+>
+> **21.12.2026 taksonomi ölçümü (#308, 395 yetkinlik):** 50 CV baştan ölçüldü, gold 824 yetkinlik (taksonomi dışı 59 ad).
+>
+> | Durum | Kesinlik | Duyarlılık | F1 | Doğru | Fazla | Eksik | Taksonomi içi F1 | Seviye |
+> |---|---|---|---|---|---|---|---|---|
+> | Tam yanıt | 0,90 | 0,95 | **0,93** | 780 | 82 | 44 | 0,96 | %89 |
+> | Yarım yanıt (`--llm-timeout 2`) | 0,93 | 0,92 | **0,92** | 757 | 60 | 67 | 0,96 | %88 |
+> | LLM yok | 0,95 | 0,90 | **0,92** | 740 | 40 | 84 | 0,96 | %89 |
+>
+> Metinli 0,93, taranmış 0,91; Türkçe 0,94, İngilizce 0,92; çıkarım p50/p95 3,5/5,2 sn (GPU). Taksonomi adaylarının bir
+> kısmı bu setin hatalarından çıktığı için değer iyimser. LLM'in F1'e katkısı küçüldü (0,92 → 0,93): taksonomi dışı 38 doğru
+> ad ekliyor, 42 fazla ad da getiriyor. Aşağıdaki tablolar 16–17.12 ölçümüdür. Sonuçlar:
+> [`tam`](results/2026-12-21-taksonomi-308.jsonl), [`2 sn`](results/2026-12-21-taksonomi-308-2sn.jsonl),
+> [`LLM yok`](results/2026-12-21-taksonomi-308-llm-yok.jsonl).
+>
+> **#337 sonrası (gold 828 yetkinlik, taksonomi dışı 60 ad):** aynı dosyalar yeniden puanlandı. Tam yanıt F1 **0,93**
+> (782 / 80 / 46), yarım yanıt 0,92 (759 / 58 / 69), LLM yok 0,92 (742 / 38 / 86); taksonomi içi 0,96; seviye %88 / %88 / %89.
+> Anıl'ın 4 CV'sinin karşılaştırmasını Claude yaptı, CV'leri insan okumadı; insan kontrolü oranı 8/50 kalır.
 
 ## Özet
 
-| Ölçüt | Hedef (T-055) | 16.12 (son) | 15.12 | 10.12 | 05.12 (v3 + OCR) | 27.11 (v2, OCR yok) | |
+| Ölçüt | Hedef (T-055) | 16.12 | 15.12 | 10.12 | 05.12 (v3 + OCR) | 27.11 (v2, OCR yok) | |
 |---|---|---|---|---|---|---|---|
 | Yetkinlik çıkarımı F1, 50 CV | ≥ 0,80 | **0,90** | 0,89 | 0,88 | 0,88 | 0,83 | ✓ |
 | Yetkinlik çıkarımı F1, metinli 44 PDF | ≥ 0,80 | **0,90** | 0,89 | 0,88 | 0,88 | 0,88 | ✓ |
@@ -292,9 +342,8 @@ adlarda kurallar daha çok BERTurk'e dayanır.
 
 ## Eksikler (T-055 bitmeden)
 
-1. **Gold kontrolü (T-019, karar #43):** Burak'ın 4 CV'si bitti (10.12 ve 15.12 ölçümlerine dahil); Ataberk ve Anıl 3–4'er CV
-   kontrol edecek. Bitince `evaluate.py report --tag 2026-12-15-llama3.1-8b-v3` tekrar çalıştırılır; `run` tekrarı
-   gerekmez, çünkü model çıktısı değişmez.
+1. **Gold kontrolü (T-019, karar #43):** 8/50 CV insan kontrolünden geçti (Burak 4, Ataberk 4); görev 21.12.2026'da bu
+   oranla kapatıldı. Kalan 42 CV'nin etiketi yalnızca Claude'undur; sonuçlar bu sınırlılıkla okunmalıdır.
 2. **Öneri alakalılığı:** 3 değerlendirici, 1–5 ölçeği, hedef ≥ 4,0. Form ve hesaplama betiği hazır
    ([`relevance/README.md`](relevance/README.md), `scripts/relevance.py`): 10 CV prova ortamında analiz edilir,
    üç kişi formu ayrı ayrı doldurur, `relevance.py score` sonucu bu rapora yazılır.

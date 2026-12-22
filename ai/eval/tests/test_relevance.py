@@ -102,3 +102,56 @@ def test_selected_cvs_cover_ten_roles_and_both_languages() -> None:
     assert len({r["target_role"] for r in chosen}) == 10
     assert sorted(r["language"] for r in chosen).count("tr") == 5
     assert all(r["scanned"] == "false" for r in chosen)
+
+
+# --- topla (prova ortamından sonuç toplama) --------------------------------------------------------------------
+
+
+def _fake_api(roles: dict[str, str]) -> tuple[object, list[object]]:
+    """test_duman_testi'nin sahte API'si; /roles seçilen 10 pozisyonu döndürür."""
+    import test_duman_testi as td  # noqa: PLC0415 (aynı klasördeki test yardımcısı)
+
+    api = td.FakeApi()
+    base = td.handler_for(api)
+    slugs = sorted(set(roles.values()))
+
+    class Handler(base):  # type: ignore[misc, valid-type]
+        def do_GET(self) -> None:  # noqa: N802
+            if self.path.removeprefix("/api/v1") == "/roles":
+                body = [{"id": i, "slug": s, "name": s, "description": ""} for i, s in enumerate(slugs, 1)]
+                self.reply(200, body)
+                return
+            super().do_GET()
+
+    return api, [Handler]
+
+
+def test_collect_writes_one_result_per_cv_and_deletes_every_account(tmp_path: Path) -> None:
+    import threading  # noqa: PLC0415
+    from http.server import ThreadingHTTPServer  # noqa: PLC0415
+
+    roles = rel.selected_roles()
+    api, (handler,) = _fake_api(roles)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)  # type: ignore[arg-type]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+        failures = rel.collect(base, tmp_path / "sonuclar", only=["syn-004", "syn-019"], sleep=lambda _: None)
+    finally:
+        server.shutdown()
+    assert failures == 0
+    written = sorted(p.name for p in (tmp_path / "sonuclar").iterdir())
+    assert written == ["syn-004.json", "syn-019.json"]
+    assert json.loads((tmp_path / "sonuclar" / "syn-004.json").read_text(encoding="utf-8"))["status"] == "done"
+    assert api.users == {}  # type: ignore[attr-defined]  # her CV'nin geçici hesabı silindi
+
+
+def test_collect_refuses_production(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match="Production"):
+        rel.collect("https://api.cvnebakalim.com", tmp_path)
+
+
+def test_selected_roles_come_from_manifest() -> None:
+    roles = rel.selected_roles()
+    assert list(roles) == list(rel.SELECTED)
+    assert roles["syn-004"] == "backend-developer" and roles["syn-052"] == "game-developer"
