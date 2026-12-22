@@ -223,8 +223,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 - Ataberk/db modeller ([#15](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/15))
 - Anil/gorev listeleri ([#1](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/1))
 
-### Belgeler (71)
+### Belgeler (72)
 
+- görev durumları ve CHANGELOG 22.12 (T-089, T-092, T-093, T-099, T-100) ([#351](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/351))
 - final raporu taslağı, T-055 sonuç tablosu ve öneri puanlaması için tek komut (T-098, T-055) ([#350](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/350))
 - retrospektif taslağı, sprint özetleri ve CHANGELOG karar #52'ye göre (T-100, T-005, T-092) ([#345](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/345))
 - T-019, T-061 ve T-062 kapatıldı ([#342](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/342))

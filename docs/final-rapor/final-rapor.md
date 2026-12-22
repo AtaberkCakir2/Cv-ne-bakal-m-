@@ -928,8 +928,8 @@ birleştirilmiştir (22.12.2026; bağımlılık güncellemeleri dahil).
 |---|---|---|---|
 | Ataberk Çakır | Veri toplama, veri tabanı, altyapı | 33 / 35 | 259 / 265 |
 | Burak Doğan | Yapay zekâ modülleri, mobil | 21 / 25 | 195 / 236 |
-| Anıl Akyıl | Arka uç, web ve masaüstü | 25 / 31 | 224 / 258 |
-| Toplam | | 79 / 91 | 678 / 759 |
+| Anıl Akyıl | Arka uç, web ve masaüstü | 26 / 30 | 228 / 250 |
+| Toplam | | 80 / 90 | 682 / 751 |
 
 <!-- Sayılar docs/gorevler/<isim>.md "Durum" ve "Efor" satırlarından (İptal hariç); teslimden önce tekrar sayılacak. -->
 
