@@ -200,6 +200,12 @@ jobs:
       - run: npm run lint
       # Vite + TS şablonundaki proje referanslarını derler (tsconfig.app.json / tsconfig.node.json).
       - run: npx tsc -b
+      # Masaüstü betiklerinin testleri (web/desktop, #311). İşin adı branch korumasında zorunlu kontrol olduğu için
+      # ayrı iş açılmadı. Testler sadece Node'un yerleşik modüllerini kullanır: npm ci gerekmez (Electron indirilmez).
+      # Bir test bağımlılık isterse önüne `npm ci --ignore-scripts` eklenir.
+      - name: Masaüstü testleri (web/desktop)
+        working-directory: web/desktop
+        run: npm test
 
   mobile:
     name: Mobil (eslint, tsc)

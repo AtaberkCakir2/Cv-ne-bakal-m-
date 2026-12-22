@@ -77,11 +77,12 @@ Grafana → sol menü **Explore** → üstte veri kaynağı **Loglar**. Örnek s
 | Bir servisin logları | `{service="api"}` (diğerleri: `worker-data`, `postgres`, `redis`, `cloudflared`, `backup`…) |
 | Tüm hatalar | `{level="ERROR"}` |
 | Bir isteğin izi (hata bildirimindeki istek kimliği) | `{service="api"} \|= "<X-Request-ID>"` |
-| 5xx oranı, son 1 saat (SLO < %1; sonuç boşsa hiç 5xx yok) | `sum(count_over_time({service="api"} \| json \| status >= 500 [1h])) / sum(count_over_time({service="api"} \| json \| message="istek" [1h]))` |
+| 5xx oranı, son 1 saat (SLO < %1; şifre sıfırlamanın bilerek verdiği 503'ler hariç, aşağıda; sonuç boşsa hiç 5xx yok) | `sum(count_over_time({service="api"} \| json \| message="istek" \| status >= 500 \| (path != "/api/v1/auth/forgot-password" or status != 503) [1h])) / sum(count_over_time({service="api"} \| json \| message="istek" \| (path != "/api/v1/auth/forgot-password" or status != 503) [1h]))` |
 | API p95 süresi, son 1 saat (SLO < 300 ms) | `quantile_over_time(0.95, {service="api"} \| json \| message="istek" \| path !~ "/api/v1/(analyses\|health).*" \| unwrap duration_ms [1h]) by (service)` |
 
 Nasıl çalışıyor:
 
+- **5xx oranındaki istisna:** `POST /api/v1/auth/forgot-password`'ün 503'leri oranın ne payına ne paydasına girer, çünkü karar #51 ile production'da SMTP yok ve bu uç her istekte bilerek 503 döner (#315); e-posta açılırsa (`SMTP_HOST`) bu süzgeç sorgudan kaldırılır.
 - **Format:** API ve veri işçisi JSON yazar (`time`, `level`, `logger`, `message`, API'de `request_id` ve istek alanları). Ortak biçimlendirici `backend/app/core/logging.py`; veri işçisi Celery'nin kendi logunu kapatıp bunu kullanır (`scraper/collector/tasks.py`).
 - **Maskeleme, iki katman:** (1) uygulama yazarken `mask_pii` (e-posta → `[E-POSTA]`, telefon → `[TELEFON]`, TC kimlik no → `[TCKN]`); (2) Alloy aynı desenlerle bütün konteynerlerin satırlarını Loki'ye yazmadan önce tekrar maskeler (Postgres, Redis, cloudflared gibi bizim yazmadığımız servisler için). Postgres ayrıca hata satırına değer yazmaz (`log_error_verbosity=terse`, `log_min_error_statement=panic`, `infra/pc/compose.yml`).
 - **Saklama ve rotasyon:** Loki 14 gün tutar, compactor eskileri siler. Docker'ın kendi log dosyaları da döner: konteyner başına 3 × 10 MB (`x-logging`, json-file). Bu yerel dosyalar Alloy'dan önceki ham hâldir; uygulamalar zaten maskeli yazdığı için kişisel veri içermemeli, en geç birkaç gün içinde üzerine yazılır.
