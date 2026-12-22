@@ -2,9 +2,9 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yakındır; sürümler [SemVer](https://semver.org/lang/tr/) ile numaralanır. Bağımlılık güncellemeleri (Dependabot) listelenmez.
 
-> **TASLAK (T-092):** Bu bölüm 24.10.2026 – 22.12.2026 arasında `main`'e birleşen PR başlıklarından üretildi. Kod dondurmada (22.12.2026, karar #52) son PR'lar eklenir, başlık `## [1.0.0] - 2026-12-25` olur ve sürüm notu `docs/surum/v1.0.0.md`'den alınır.
+## [1.0.0] - 2026-12-25
 
-## [Yayımlanmadı]
+İlk kararlı sürüm: web uygulaması, Windows ve macOS masaüstü uygulaması (mobil uygulama mağazalarda yayımlanmaz, karar 46). Sürüm notu: [`docs/surum/v1.0.0.md`](docs/surum/v1.0.0.md). Bu bölüm 24.10.2026'dan `v1.0.0` etiketine kadar `main`'e birleşen PR başlıklarından üretildi; kod 22.12.2026'da donduruldu (karar #52).
 
 ### Yeni özellikler (108)
 
@@ -223,8 +223,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 - Ataberk/db modeller ([#15](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/15))
 - Anil/gorev listeleri ([#1](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/1))
 
-### Belgeler (70)
+### Belgeler (71)
 
+- final raporu taslağı, T-055 sonuç tablosu ve öneri puanlaması için tek komut (T-098, T-055) ([#350](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/350))
 - retrospektif taslağı, sprint özetleri ve CHANGELOG karar #52'ye göre (T-100, T-005, T-092) ([#345](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/345))
 - T-019, T-061 ve T-062 kapatıldı ([#342](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/342))
 - proje 28.12'de biter, beta ve TÜBİTAK iptal (karar #52–#54), görevler güncellendi ([#339](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/339))
