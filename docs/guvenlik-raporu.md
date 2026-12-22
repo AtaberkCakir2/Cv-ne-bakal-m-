@@ -13,7 +13,7 @@ Taramalar artık her PR'da, `main`'e her push'ta ve her pazartesi otomatik çal�
 | G-3 | Web: `react-router-dom` (→ `@remix-run/router`) 3 yüksek açık: açık yönlendirme / XSS | Yüksek | Açık: `npm audit fix` ile yamalı sürüm var | Anıl |
 | G-4 | API ve veri işçisi imajında `zlib1g` 2 yüksek açık (Debian taban imajı) | Yüksek | Açık: imajlar yeniden derlenince kapanır (`--pull`); sonraki deploy | Ataberk |
 | G-5 | API güvenlik başlıkları göndermiyor (HSTS, CSP, X-Content-Type-Options, X-Frame-Options) | Orta | **Düzeltildi** (Cloudflare kuralları; securityheaders.com **A+**) | Ataberk |
-| G-6 | Swagger arayüzü (`/docs`) ve `openapi.json` production'da herkese açık | Düşük | Açık: production'da kapatılması önerildi | Anıl |
+| G-6 | Swagger arayüzü (`/docs`) ve `openapi.json` production'da herkese açık | Düşük | **Düzeltildi** (ac89ff3: production'da kodda kapalı) | Anıl |
 | G-7 | Web dev bağımlılıkları: `typescript-eslint` / `minimatch` 7 orta açık | Düşük | Açık: sadece geliştirme aracı, imaja girmiyor; Dependabot yükseltir | Anıl |
 | G-8 | `mobile/package-lock.json` yok: bağımlılıklar denetlenemiyor, kurulum tekrarlanabilir değil | Düşük | Açık | Burak |
 
@@ -47,6 +47,44 @@ Kalan 23 açık restic'in kendi derlenmiş ikilisinde (Go stdlib, `x/net`, `x/cr
 
 `CORSMiddleware` sadece `CORS_ORIGINS` listesindeki adreslere izin veriyor, joker yok. Denendi: izinli adres → `200` + `Access-Control-Allow-Origin`; yabancı adres ve `null` → `400`, başlık yok. Production'da liste şu an boş (`[]`), web yayında olmadığı için doğru. Web arayüzünün yeri kesinleşince (deploy.md "Henüz eksik") `.env.prod`'a sadece o adres yazılır, ör. `CORS_ORIGINS=["https://app.cvnebakalim.com"]`; Electron `app://careerai` kaynağından istek atacaksa o da eklenir.
 
+## OWASP ZAP baseline (22.12.2026, yerel)
+
+T-073'ün kabul kriterindeki ZAP taraması (`ai/eval/sizma-testi.md` "Kalan": Ataberk'e devredilmişti). **Yapan:** Anıl ·
+**Araç:** OWASP ZAP 2.17.1 `zap-baseline.py`: sadece pasif (örümcek + pasif kurallar), saldırı isteği gönderilmez ·
+**Hedef:** Anıl'ın bilgisayarında yerel Docker'da, production Dockerfile'larından derlenen web imajı (`infra/pc/web/Dockerfile`;
+`main` a2b4ce7 ve bu değişiklikle) ve arka uç (`main` a2b4ce7, geliştirme ayarı). Production'a karşı koşturulmadı.
+**Kapsam sınırlı:** örümcek 1 dakika çalışır ve JavaScript çalıştırmaz; web'de giriş sayfası, `tema.js`, `robots.txt`,
+`sitemap.xml` ve iki derleme dosyası, API'de `/api/v1/health` ve `/docs` görüldü. Giriş gerektiren uçlar taranmadı
+(bunlar backend testlerinde: IDOR, belirteç, yükleme sınırları).
+
+```bash
+docker run --rm --network careerai_default -v "$PWD:/zap/wrk:rw" -t ghcr.io/zaproxy/zaproxy:stable \
+  zap-baseline.py -t http://<hedef>:<port>/<yol> -r rapor.html -J rapor.json -I
+```
+
+| Hedef | Yüksek | Orta | Düşük | Bilgi |
+|---|---|---|---|---|
+| Web, `main` | 0 | 1 | 4 | 3 |
+| Web, CSP + Permissions-Policy ile (Permissions-Policy bulgusu 5 adresten 1'e indi) | 0 | 1 | 4 | 3 |
+| API `/api/v1/health` | 0 | 0 | 2 | 1 |
+| API `/docs` (production'da kapalı) | 0 | 3 | 6 | 2 |
+
+- **Web, CSP yok (orta):** başlık yapılandırmaya eklendi (go-live #12). Yeniden taramada bu kez **`style-src 'unsafe-inline'`
+  (orta)** çıktı. İzin 20.12.2026'daki yerel denemede ihtiyaten bırakılmıştı; React `style={{}}` değerlerini JavaScript ile
+  doğrudan uyguladığı için büyük olasılıkla gerekmiyor, ama giriş gerektiren ekranlarda denenmeden kod dondurmada
+  kaldırılmadı. Betik kaynağı katı (`script-src 'self'`, satır içi betik yok): **kabul edilen risk**, v1.1'de kaldırılması denenir.
+- **Web, `Permissions-Policy` yok (düşük):** eklendi (api'deki Cloudflare kuralıyla aynı değer). Yeniden taramada sadece
+  `/assets/*.js` için kaldı; başlık belgeler içindir, betik dosyasında etkisi yok.
+- **Web ve API, `Cross-Origin-Embedder/Opener/Resource-Policy` yok (düşük):** SharedArrayBuffer gibi çapraz kaynak
+  yalıtımı gerektiren özellik yok; Spectre türü yan kanallara karşı ek önlem, getirisi düşük: **kabul edildi** (v1.1'de
+  web'e COOP/CORP `same-origin` eklenebilir).
+- **API, `X-Content-Type-Options` yok (düşük):** sadece yerelde. Production'da Cloudflare kuralı ekliyor (G-5): 22.12.2026'da
+  production PC kapalıyken Cloudflare'in kendi hata yanıtında (530) bile `nosniff`, `X-Frame-Options`, `Permissions-Policy`
+  ve CSP vardı, yani başlıklar Cloudflare'de ekleniyor. Cross-Origin-Resource-Policy'yi kural eklemiyor (bir üstteki madde).
+- **API `/docs` (CSP, tıklama tuzağı başlığı, CDN'den betik, SRI yok):** Swagger sayfası production'da kapalı (G-6,
+  `backend/app/main.py`); sadece yerel ve prova (staging) ortamında açık.
+- **Önbellek (bilgi):** `/assets/` altındaki içerik hash'li dosyalar bilerek uzun önbellekli, sayfa `no-cache`.
+
 ## OWASP Top 10 (2021) kontrolü
 
 Kodun okunarak ve yukarıdaki taramalarla yapılan kısa kontrol; sızma testi değildir.
@@ -68,4 +106,4 @@ Kodun okunarak ve yukarıdaki taramalarla yapılan kısa kontrol; sızma testi d
 
 - **#7** (repoda sır yok): gitleaks temiz. "Production sırları güçlü ve yeni üretilmiş" kısmı T-075'te kontrol edilir.
 - **#8** (kritik/yüksek açık yok): G-3 ve G-4 kapanınca sağlanır; G-2 gerekçeli istisna.
-- **#12** (CORS + başlıklar): sağlandı (securityheaders.com A+, 15.11.2026); web arayüzü yayına girince onun adresi için de tekrar bakılır.
+- **#12** (CORS + başlıklar): sağlandı (securityheaders.com A+, 15.11.2026); web arayüzü yayına girince onun adresi için de tekrar bakılır. Web için CSP ve `Permissions-Policy` 22.12.2026'da yapılandırmaya eklendi (#348); deploy sonrası web adresi securityheaders.com ile kontrol edilir. ZAP baseline'da yüksek bulgu yok (yukarıda).

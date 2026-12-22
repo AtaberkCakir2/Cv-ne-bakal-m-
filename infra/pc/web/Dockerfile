@@ -37,6 +37,9 @@ server {
     # (docs/go-live.md #12). connect-src, derlemedeki VITE_API_URL ile aynı olmalı. `location /` kendi add_header'larını
     # tanımladığı için miras almaz, orada tekrar edilir; /assets/ altındaki JS/CSS dosyaları için gerekmez.
     add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.cvnebakalim.com; form-action 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'" always;
+    # Kamera, mikrofon ve konum kullanılmıyor; api'deki Cloudflare kuralıyla aynı değer (infra/guvenlik.md). ZAP
+    # baseline (22.12.2026, docs/guvenlik-raporu.md) bu başlığın eksikliğini düşük riskli bulgu olarak verdi.
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
 
     # Vite'ın adı içerik hash'li dosyaları: değişmez, uzun önbellek.
     location /assets/ {
@@ -53,6 +56,7 @@ server {
         add_header X-Frame-Options "DENY" always;
         add_header Referrer-Policy "strict-origin-when-cross-origin" always;
         add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.cvnebakalim.com; form-action 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'" always;
+        add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
         try_files $uri $uri/ /index.html;
     }
 }
