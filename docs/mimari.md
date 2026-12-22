@@ -78,19 +78,23 @@ Production PC'sinde (i7-9750H, CPU) bir analiz yaklaşık 1–2 dakika sürer; b
 
 ## Production servisleri (docker compose)
 
+Kaynak `infra/pc/compose.yml`: orada servis, imaj veya `mem_limit` değişince bu tablo da aynı PR'da güncellenir. Production'da 10 servis + izleme çalışır; `tunnel` ve `backup` profilindekiler sadece production'da açılır (`.env.prod` → `COMPOSE_PROFILES=tunnel,backup,monitoring`). "İmajda" yazan sağlık kontrolü compose'da değil, servisin Dockerfile'ında tanımlıdır.
+
 | Servis | İmaj / Teknoloji | Port (iç ağ) | Dışa açık mı? | Bellek limiti | Replika | Sağlık kontrolü | Sorumlu |
 |---|---|---|---|---|---|---|---|
-| cloudflared | cloudflare/cloudflared | — (sadece dışarıya giden bağlantı) | Tek giriş noktası; gelen port yok | 128 MB | 1 | metrics /ready | Ataberk |
-| api | careerai/api (FastAPI + Gunicorn, 4 worker) | 8000 | Hayır (tünel arkasında) | 1 GB | 1 | /health/ready | Anıl |
-| worker-ai | careerai/worker (Celery, concurrency=1) | — | Hayır | 2 GB | 1 | celery inspect ping | Burak |
-| worker-data | careerai/worker (Celery beat + toplama) | — | Hayır | 1,5 GB (Playwright) | 1 | celery inspect ping | Ataberk |
-| ollama | ollama/ollama | 11434 | HAYIR (kesinlikle) | 8 GB | 1 | /api/tags | Burak |
+| cloudflared | cloudflare/cloudflared (Cloudflare Tunnel; `tunnel` profili) | — (sadece dışarıya giden bağlantı) | Tek giriş noktası; gelen port yok | 128 MB | 1 | Yok; api sağlıklı olunca açılır, tünel dışarıdan yoklanır (`DisErisimYok` uyarısı) | Ataberk |
+| api | careerai/api (FastAPI, uvicorn) | 8000 | Hayır (tünel arkasında: api.cvnebakalim.com) | 1 GB | 1 | `GET /api/v1/health` | Anıl |
+| web | careerai/web (derlenmiş React arayüzü, root olmayan nginx; salt okunur; `tunnel` profili, karar #42) | 8080 | Hayır (tünel arkasında: app.cvnebakalim.com) | 64 MB | 1 | `wget /` (imajda, `infra/pc/web/Dockerfile`) | Anıl |
+| worker-ai | careerai/worker-ai (Celery, `analysis` kuyruğu, eşzamanlılık 1; `ai/Dockerfile`) | — | Hayır | 3 GB | 1 | celery inspect ping (imajda) | Burak |
+| worker-data | careerai/worker-data (Celery işçi + beat, `data` kuyruğu, gece toplaması; `scraper/Dockerfile`) | — | Hayır | 1,5 GB | 1 | celery inspect ping (imajda) | Ataberk |
 | postgres | pgvector/pgvector:pg16 | 5432 | HAYIR | 2 GB | 1 | pg_isready | Ataberk |
-| redis | redis:7 (AOF açık, şifreli) | 6379 | HAYIR | 256 MB | 1 | redis-cli ping | Ataberk |
-| cv-redis | redis:7 (kalıcılık kapalı, tmpfs; kuyruktaki CV baytları, karar #9) | 6379 | HAYIR | 256 MB | 1 | redis-cli ping | Ataberk |
-| grafana, prometheus + exporter'lar (node, redis, postgres, blackbox) | `monitoring` profili, `infra/monitoring/` | 3000 (sadece Grafana) | Hayır (Grafana sadece 127.0.0.1) | toplam ~1 GB sınır (ölçülen ~170 MB) | 1 | — | Ataberk |
+| redis | redis:7 (AOF açık, şifreli; Celery kuyruğu) | 6379 | HAYIR | 256 MB | 1 | redis-cli ping | Ataberk |
+| cv-redis | redis:7 (kalıcılık kapalı, tmpfs, en fazla 256 MB veri; kuyruktaki CV baytları, karar #9) | 6379 | HAYIR | 320 MB | 1 | redis-cli ping | Ataberk |
+| backup | careerai/backup (restic + pg_dump, PC'de derlenir: `infra/backup/`; her gün 02:00 → B2; `backup` profili) | — (sadece dışarıya giden bağlantı) | Hayır | 512 MB | 1 | Yok (sonuç: `make backup-list`) | Ataberk |
+| ollama | ollama/ollama (llama3.1:8b; GPU'da kısmi) | 11434 | HAYIR (kesinlikle) | 8 GB | 1 | `ollama list` | Burak |
+| prometheus, grafana, loki, alloy + exporter'lar (node, redis, postgres, blackbox) | `monitoring` profili, `infra/monitoring/` | 3000 (sadece Grafana) | Hayır (Grafana sadece 127.0.0.1) | toplam ~1,8 GB sınır | 1 | — | Ataberk |
 
-**Bellek bütçesi:** production konteynerleri toplam ~15,5 GB. PC'de 32 GB RAM var ama Windows ve geliştirme ortamı da aynı makinede: Docker Desktop'a (WSL2, `.wslconfig`) en fazla 20 GB verilir, production açıkken geliştirme ortamının Ollama'sı kapatılır. AI worker eşzamanlılığı 1; RAM %85'i aşınca uyarı. Kullanıcı sayısı artarsa ilk adım Ollama'yı GPU'ya (GTX 1650 kısmi veya ayrı makine) almaktır.
+**Bellek bütçesi:** production'daki 10 servisin limitleri toplam ~16,8 GB, izlemeyle ~18,5 GB. PC'de 32 GB RAM var ama Windows ve geliştirme ortamı da aynı makinede: Docker Desktop'a (WSL2, `.wslconfig`) en fazla 20 GB verilir, production açıkken geliştirme ortamının Ollama'sı kapatılır. AI worker eşzamanlılığı 1; RAM %85'i aşınca uyarı. Kullanıcı sayısı artarsa ilk adım Ollama'yı GPU'ya (GTX 1650 kısmi veya ayrı makine) almaktır.
 
 **PC'nin sunucu gibi çalışması için:** uyku ve hazırda bekletme kapalı, kapak kapanınca "hiçbir şey yapma", sunum öncesi hafta Windows güncellemeleri ertelenir, Docker Desktop elle açılır (karar #31), konteynerler `restart: unless-stopped`; disk şifrelemesi (BitLocker) canlıya çıkıştan önce açılır. Kontrol listesi: `infra/pc/README.md` (T-009).
 
