@@ -117,8 +117,10 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 - web: tıklanabilir wireframe prototipi (T-021) ([#5](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/5))
 - T-019 değerlendirme veri seti altyapısı ([#3](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/3))
 
-### Hata düzeltmeleri (54)
+### Hata düzeltmeleri (56)
 
+- infra: yedek imajında restic 0.20.0'ın Go açıklarına süreli Trivy istisnası (go-live #8) ([#349](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/349))
+- infra: web arayüzü İçerik Güvenlik Politikasıyla sunulur (go-live #12) ([#348](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/348))
 - web: vite 6.4.6 ve semver 6.3.2 güvenlik yamaları (T-092) ([#347](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/347))
 - mobile: e-posta servisi yokken kayıt "bağlantı gönderdik" demez (karar #51, T-062) ([#323](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/323))
 - scraper: uzun süren veri işi kendini yeniden kuyruğa koymuyor ([#320](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/320))
