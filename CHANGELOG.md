@@ -6,8 +6,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 
 İlk kararlı sürüm: web uygulaması, Windows ve macOS masaüstü uygulaması (mobil uygulama mağazalarda yayımlanmaz, karar 46). Sürüm notu: [`docs/surum/v1.0.0.md`](docs/surum/v1.0.0.md). Bu bölüm 24.10.2026'dan `v1.0.0` etiketine kadar `main`'e birleşen PR başlıklarından üretildi; kod 22.12.2026'da donduruldu (karar #52).
 
-### Yeni özellikler (108)
+### Yeni özellikler (109)
 
+- uygulama ve yönetim panelinin sekmesinde logo ([#353](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/353))
 - docs: rapor üreticisi final raporu için parametreli (T-098) ([#341](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/341))
 - ai: büyük harfli eş anlamlı yazıldığı gibi eşleşir ("Express" → Express.js, fiil değil) (T-017, T-055) ([#324](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/324))
 - ai: öneri LLM'i süre yüzünden atlanınca stats'ta recommendation_llm_skipped (T-056) ([#322](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/322))
