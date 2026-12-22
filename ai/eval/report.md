@@ -1,6 +1,30 @@
 # Model değerlendirme raporu (T-055)
 
-> **Durum: 16.12.2026 ölçümü**, `main`'deki kodla (prompt `skill_extraction` v3, OCR, seviye süre kuralı #235, ad
+## Sonuç (22.12.2026)
+
+Son ölçüm 21.12.2026, `main`'deki kodla ve 395 yetkinlikli taksonomiyle (#308); gold 828 yetkinlik (#337). Ayrıntılar
+aşağıdaki ölçüm notlarında ve tablolarda.
+
+| Kabul kriteri (T-055) | Hedef | Sonuç | Durum |
+|---|---|---|---|
+| Yetkinlik çıkarımı F1, 50 sentetik CV | ≥ 0,80 | **0,93** (kesinlik 0,91, duyarlılık 0,94); metinli 0,93, taranmış 0,91; TR 0,94, EN 0,92 | ✓ |
+| Dil modeli yanıt veremezse (yarım yanıt / LLM yok) | — | F1 0,92 / 0,92 | ✓ |
+| Seviye doğruluğu | — | %88 | bilgi |
+| Maskeleme sonrası açıkta kalan ad / iletişim | 0 | 0 / 0 | ✓ |
+| Gecikme p50 / p95, çıkarım adımı (GPU, yerel) | — | 3,5 / 5,2 sn | ✓ |
+| Gecikme p95, tüm analiz (production) | < 120 sn (go-live #32) | ölçülmedi: production ölçümü Ataberk'te (T-056) | **açık** |
+| Öneri alakalılığı (3 değerlendirici, 1–5) | ≥ 4,0 | ölçülmedi: form hazır ([`relevance/`](relevance/README.md)) | **açık** |
+
+**Okurken dikkat:**
+
+- Set sentetiktir (karar #20); gold etiketleri Claude üretti, 50 CV'nin 8'i insan kontrolünden geçti (karar #43, T-019).
+- Taksonomi ve kurallar aynı setteki hatalara bakılarak iyileştirildiği için 0,93 iyimserdir; ayrı bir test seti yoktur.
+- Karar #52: rapor 24.12.2026'da kapanır. O güne kadar ölçülemeyen öneri alakalılığı ve production gecikmesi final
+  raporunda sınırlılık olarak yazılır.
+
+## Ölçüm notları
+
+> **16.12.2026 ölçümü**, `main`'deki kodla (prompt `skill_extraction` v3, OCR, seviye süre kuralı #235, ad
 > maskeleme #236, T-056 #258, sıra dışı PDF'ler #276, çıkarım kuralları #277, maskeleme ve doğrulanmamış yetkinlik
 > süzgeci #278, eşleştirme kuralları #290) ve LLM yanıtının akışla okunmasıyla (go-live #32, `burak/kismi-llm-yaniti`). Gold: 46 CV Claude etiketi (karar #43), 4 CV Burak'ın kontrolünden geçti; Ataberk ve
 > Anıl'ın kontrolü (kişi başı 3–4 CV) bitince `report` aynı komutla tekrarlanır. Öneri alakalılığı ve production
@@ -44,7 +68,7 @@
 
 ## Özet
 
-| Ölçüt | Hedef (T-055) | 16.12 (son) | 15.12 | 10.12 | 05.12 (v3 + OCR) | 27.11 (v2, OCR yok) | |
+| Ölçüt | Hedef (T-055) | 16.12 | 15.12 | 10.12 | 05.12 (v3 + OCR) | 27.11 (v2, OCR yok) | |
 |---|---|---|---|---|---|---|---|
 | Yetkinlik çıkarımı F1, 50 CV | ≥ 0,80 | **0,90** | 0,89 | 0,88 | 0,88 | 0,83 | ✓ |
 | Yetkinlik çıkarımı F1, metinli 44 PDF | ≥ 0,80 | **0,90** | 0,89 | 0,88 | 0,88 | 0,88 | ✓ |

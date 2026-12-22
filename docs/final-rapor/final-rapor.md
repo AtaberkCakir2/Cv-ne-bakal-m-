@@ -919,17 +919,17 @@ sürümünün üretime alındığı tarih ve sürüm etiketi (Ataberk, T-094).]
 ## 4.7. Ekip İçi İş Bölümü
 
 Ekip üyelerinin sorumluluk alanları ve ilerlemeleri Tablo 4'te verilmiştir. İptal edilen görevler (mağaza yayınına
-bağlı mobil görevler, karar #46) sayıma katılmamıştır. Proje boyunca ana dala 289 değişiklik isteği
+bağlı mobil görevler, karar #46) sayıma katılmamıştır. Proje boyunca ana dala 290 değişiklik isteği
 birleştirilmiştir (21.12.2026; bağımlılık güncellemeleri dahil).
 
-**Tablo 4. Sorumluluk alanları ve ilerleme (21 Aralık 2026)**
+**Tablo 4. Sorumluluk alanları ve ilerleme (22 Aralık 2026)**
 
 | Üye | Sorumluluk | Biten görev | Biten iş (saat) |
 |---|---|---|---|
-| Ataberk Çakır | Veri toplama, veri tabanı, altyapı | 33 / 36 | 259 / 279 |
-| Burak Doğan | Yapay zekâ modülleri, mobil | 21 / 27 | 195 / 254 |
-| Anıl Akyıl | Arka uç, web ve masaüstü | 25 / 34 | 224 / 286 |
-| Toplam | | 79 / 97 | 678 / 819 |
+| Ataberk Çakır | Veri toplama, veri tabanı, altyapı | 33 / 35 | 259 / 265 |
+| Burak Doğan | Yapay zekâ modülleri, mobil | 21 / 25 | 195 / 236 |
+| Anıl Akyıl | Arka uç, web ve masaüstü | 25 / 31 | 224 / 258 |
+| Toplam | | 79 / 91 | 678 / 759 |
 
 <!-- Sayılar docs/gorevler/<isim>.md "Durum" ve "Efor" satırlarından (İptal hariç); teslimden önce tekrar sayılacak. -->
 

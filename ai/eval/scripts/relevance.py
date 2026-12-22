@@ -1,5 +1,11 @@
 """Öneri alakalılığı ölçümü (T-055): 3 değerlendirici, 1–5 ölçeği, hedef ortalama ≥ 4,0.
 
+0. `topla`: seçilen 10 CV'yi prova ortamındaki API'ye yükler, sonuçları `<cv_id>.json` olarak yazar. Her CV için
+   geçici bir hesap açılır (`alakalilik+<zaman>@example.com`; saatlik analiz sınırına takılmamak için) ve sonuç
+   alınınca hesap, analiziyle birlikte silinir. `--base` zorunludur; production adresi reddedilir.
+
+       python eval/scripts/relevance.py topla --base http://127.0.0.1:8001 --out eval/relevance/sonuclar
+
 1. `form`: seçilen CV'lerin analiz sonuçlarından (GET /analyses/{id} yanıtı, `analysis_result.schema.json`)
    puanlama formu üretir. Her satır bir öneridir (eksik yetkinlik + kaynak). Form Excel'de açılır (`;` ayraçlı,
    UTF-8 BOM'lu CSV).
@@ -23,8 +29,11 @@ import csv
 import itertools
 import json
 import math
+import secrets
 import sys
+import time
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from statistics import mean
@@ -32,7 +41,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from _common import use_utf8_stdout  # noqa: E402
+import duman_testi  # noqa: E402
+from _common import DEFAULT_DATASET, use_utf8_stdout  # noqa: E402
 
 TARGET = 4.0
 DELIMITER = ";"
@@ -67,6 +77,78 @@ FIELDS = (
     "puan",
     "not",
 )
+
+
+# Production'da kişisel olmayan bile olsa test hesabı açılmaz (go-live: üretimde test hesabı yok, 21.12.2026).
+PRODUCTION_HOSTS = ("api.cvnebakalim.com", "app.cvnebakalim.com", "cvnebakalim.com")
+
+
+# --- Toplama -------------------------------------------------------------------------------------------------------
+
+
+def selected_roles(dataset: Path = DEFAULT_DATASET) -> dict[str, str]:
+    """Seçilen CV'lerin hedef pozisyonu (`manifest.csv` → `target_role`)."""
+    with (dataset / "manifest.csv").open(encoding="utf-8", newline="") as f:
+        roles = {row["cv_id"]: row["target_role"] for row in csv.DictReader(f)}
+    missing = [cv for cv in SELECTED if cv not in roles]
+    if missing:
+        raise SystemExit(f"manifest.csv'de yok: {', '.join(missing)}")
+    return {cv: roles[cv] for cv in SELECTED}
+
+
+def collect_one(
+    base: str, cv_id: str, role: str, pdf: bytes, out: Path, *, sleep: Callable[[float], None], timeout_s: float
+) -> tuple[bool, str]:
+    """Tek CV: geçici hesap → yükle → sonucu yaz → hesabı sil. (başarılı mı, not) döner."""
+    email = f"alakalilik+{time.strftime('%Y%m%d%H%M%S')}-{secrets.token_hex(3)}@example.com"
+    run = duman_testi.Run(duman_testi.Client(base), role, pdf, email, sleep=sleep, timeout_s=timeout_s)
+    found: dict[str, Any] = {}
+    try:
+        ok = (
+            run.step("Pozisyon", lambda: str(found.setdefault("role", run.role_id())))
+            and run.step("Kayıt", run.register)
+            and run.step("Giriş", run.login)
+            and run.step("Yükleme", lambda: run.upload(found["role"]))
+            and run.step("Sonuç", lambda: duman_testi._summary(found.setdefault("result", run.result())))
+        )
+        if ok:
+            (out / f"{cv_id}.json").write_text(
+                json.dumps(found["result"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+    finally:
+        if run.registered and not run.deleted:
+            run.step("Hesabı silme", run.delete_account)
+    failed = [f"{name}: {note}" for name, good, _, note in run.results if not good]
+    return (not failed, "; ".join(failed) or str(found.get("result", {}).get("match_score")))
+
+
+def collect(
+    base: str,
+    out: Path,
+    *,
+    only: list[str] | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+    timeout_s: float = duman_testi.ANALYSIS_TIMEOUT_S,
+    dataset: Path = DEFAULT_DATASET,
+) -> int:
+    host = base.split("://", 1)[-1].split("/", 1)[0].split(":", 1)[0].lower()
+    if host in PRODUCTION_HOSTS:
+        raise SystemExit("Production'a karşı çalıştırılmaz: prova ortamının adresini verin (karar #40).")
+    out.mkdir(parents=True, exist_ok=True)
+    client = duman_testi.Client(base)
+    ready = client.call("GET", "/health/ready")
+    if ready.status != 200:
+        raise SystemExit(f"API hazır değil ({base}, HTTP {ready.status}).")
+    failures = 0
+    for cv_id, role in selected_roles(dataset).items():
+        if only and cv_id not in only:
+            continue
+        pdf = (dataset / "synthetic" / f"{cv_id}.pdf").read_bytes()
+        start = time.monotonic()
+        ok, note = collect_one(base, cv_id, role, pdf, out, sleep=sleep, timeout_s=timeout_s)
+        failures += not ok
+        print(f"{cv_id} {role}: {'✓' if ok else '✗'} {time.monotonic() - start:.0f} sn  {note}", flush=True)
+    return failures
 
 
 # --- Form ----------------------------------------------------------------------------------------------------------
@@ -213,12 +295,21 @@ def main(argv: list[str] | None = None) -> int:
     use_utf8_stdout()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
+    t = sub.add_parser("topla", help="seçilen 10 CV'yi prova ortamında analiz edip <cv_id>.json yazar")
+    t.add_argument("--base", required=True, help="prova ortamının API adresi (production reddedilir)")
+    t.add_argument("--out", type=Path, default=Path(__file__).resolve().parent.parent / "relevance" / "sonuclar")
+    t.add_argument("--cv", action="append", help="sadece bu CV (tekrar verilebilir), ör. --cv syn-004")
+    t.add_argument("--timeout", type=float, default=duman_testi.ANALYSIS_TIMEOUT_S, help="CV başına bekleme (sn)")
     f = sub.add_parser("form", help="analiz sonuçlarından (<cv_id>.json) puanlama formu üretir")
     f.add_argument("results", nargs="+", type=Path)
     f.add_argument("--out", type=Path, required=True)
     s = sub.add_parser("score", help="doldurulmuş formlardan (form-<ad>.csv) tablo yazar")
     s.add_argument("sheets", nargs="+", type=Path)
     args = parser.parse_args(argv)
+    if args.cmd == "topla":
+        failures = collect(args.base, args.out, only=args.cv, timeout_s=args.timeout)
+        print(f"\n{'hepsi alındı' if not failures else f'{failures} CV alınamadı'} → {args.out}")
+        return 1 if failures else 0
     if args.cmd == "form":
         print(f"{write_form(args.results, args.out)} öneri → {args.out}")
     else:
