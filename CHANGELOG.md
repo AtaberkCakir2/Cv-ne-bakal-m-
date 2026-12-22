@@ -6,10 +6,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 
 ## [Yayımlanmadı]
 
-### Yeni özellikler (106)
+### Yeni özellikler (108)
 
+- docs: rapor üreticisi final raporu için parametreli (T-098) ([#341](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/341))
 - ai: büyük harfli eş anlamlı yazıldığı gibi eşleşir ("Express" → Express.js, fiil değil) (T-017, T-055) ([#324](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/324))
 - ai: öneri LLM'i süre yüzünden atlanınca stats'ta recommendation_llm_skipped (T-056) ([#322](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/322))
+- backend: e-posta: SMTP desteği + servis yokken dürüst kayıt ve şifre sıfırlama (karar #51, go-live #26) ([#315](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/315))
 - web: ana sayfa yer tutucu yerine karşılama, geliştirici sayfaları menüden çıktı (T-084) ([#314](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/314))
 - desktop: SHA256SUMS'tan indirme tablosu üreten betik (T-089, T-092) ([#311](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/311))
 - backend: beta ölçümünde ek sorular, grup kırılımı ve rapor şablonu (T-082) ([#310](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/310))
@@ -193,8 +195,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 - backend: DB bağımlılıkları + ruff/mypy sürümleri sabitlendi ([#17](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/17))
 - T-008 GitHub Actions CI pipeline ([#16](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/16))
 
-### Bakım (20)
+### Bakım (21)
 
+- sürüm 1.0.0 adayı ve CHANGELOG kod dondurma güncellemesi (T-092, T-089) ([#344](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/344))
 - desktop: beta için sürüm 0.9.2 (T-089) ([#316](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/316))
 - desktop: sürüm 0.9.1, otomatik güncelleme denemesi (T-059, go-live #29) ([#239](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/239))
 - ci: Dependabot'ta Expo'nun belirlediği mobil paketler ve web'de TS 6 yok sayılır ([#237](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/237))
@@ -216,8 +219,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 - Ataberk/db modeller ([#15](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/15))
 - Anil/gorev listeleri ([#1](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/1))
 
-### Belgeler (67)
+### Belgeler (68)
 
+- T-019, T-061 ve T-062 kapatıldı ([#342](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/342))
 - ai: T-019 gold kontrolü, Anıl'ın 4 CV'si (karar #43) ([#337](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/337))
 - yasal: e-posta yokken "Şifremi unuttum" yönlendirmesi ve e-postayla bildirim sözleri kalktı (karar #51) ([#334](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/334))
 - v1.0.0 sürüm notu 21.12 durumuna getirildi (T-092) ([#333](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/333))
