@@ -2,9 +2,10 @@
 
 > Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (24.10.2026). Bu dosya ile Excel çelişirse bu dosya geçerlidir; değişiklikler PR ile buraya işlenir.
 
-- **Go / No-Go toplantısı:** 15.01.2027
-- **Canlıya çıkış (v1.0.0):** 18.01.2027
-- **Hypercare (yakın izleme):** 18–31.01.2027, günlük kontrolü Ataberk yapar (nöbet çizelgesi yok, karar #41)
+- **Go / No-Go toplantısı:** 24.12.2026 (karar #52; eskiden 15.01.2027)
+- **Canlıya çıkış (v1.0.0):** 25.12.2026 (karar #52; eskiden 18.01.2027)
+- **Hypercare (yakın izleme):** 25–28.12.2026, günlük kontrolü Ataberk yapar (nöbet çizelgesi yok, karar #41). Proje 28.12.2026'da biter; sonrasında izleme ve SLO taahhüdü yok (karar #52)
+- **Beta / kullanıcı testi:** yapılmaz (karar #53)
 - **Barındırma:** production Ataberk'in PC'sinde Docker Compose ile çalışır, alan adına Cloudflare Tunnel ile bağlanır (karar #30). Sistem PC açıkken erişilebilir; hocalara sunum bu PC üzerinden alan adıyla yapılır.
 
 **Kural:** Kritik (★) maddelerin tamamı tamamlanmadan canlıya çıkılmaz. Tamamlanan maddeyi `[x]` olarak işaretleyin (PR ile).
@@ -194,7 +195,7 @@ Listenin tamamı production'a karşı bir kez yürütüldü. Sorumlusu Ataberk o
 | 46 Kullanıcı rehberi / SSS | Anıl | Uygun | 03.12: tanıtım sayfası `https://cvnebakalim.com/` yayında; SSS'de imzasız kurulum uyarısı maddesi ve `/kurulum/` rehberine bağlantı var |
 | 47 Destek e-postası | Anıl | Kısmen | Anıl'ın ön kontrolü: adresin posta alıp almadığı belirsiz |
 | 49 ★ Rollback 15 dk | Ataberk | Uygun | 21.11 provası 146 sn. 08.12: worker-ai'lı sürüme deploy 116 sn, önceki sürüme dönüş 59 sn; servis listesi değişen sürüme dönüşte önce `git checkout <eski>` gerekiyor (`docs/runbook/operasyon.md` 2. bölüm). v1.0.0 adayıyla Ocak'ta tekrarlanacak |
-| 50 Go/No-Go toplantısı | Anıl | Henüz zamanı değil | 15.01.2027 |
+| 50 Go/No-Go toplantısı | Anıl | Henüz zamanı değil | 24.12.2026 (karar #52) |
 
 **Ataberk'in kendi açıkları (canlıdan önce):** #2 nmap (başka cihazdan), #51 telefon paylaşımı denemesi, #1 BitLocker (canlıdan hemen önce), #25 için `worker-ai` servisi (T-057'den sonra).
 
@@ -236,6 +237,15 @@ Kod dondurma adayı: `main` 9c5c552 ve #344 (sadece sürüm numaraları ve belge
 **Erişilebilirlik (T-084, kod dondurma taraması):** 21.12.2026'da main 9c5c552 derlemesi axe-core 4.14.1 ile (WCAG 2.0/2.1/2.2 A ve AA, best-practice) açık ve koyu temada tarandı: web'de ana sayfa (oturumsuz ve oturumlu), giriş, kayıt (boş, hatalı gönderim, kayıt sonrası), şifremi unuttum (503 durumu dahil), şifre sıfırlama, e-posta doğrulama, 404, CV yükleme, geçmiş, profil; yasal sitede ana sayfa, aydınlatma, gizlilik, kullanım koşulları, hesap silme, kurulum. 42 taramada ihlal yok. Ekran okuyucuyla elle deneme yapılmadı.
 
 **Go/No-Go için not (Ataberk'in maddesi, #8):** 21.12.2026'daki zamanlanmış Güvenlik taramasında yedek imajı (`infra/backup`, restic 0.20.0) Trivy'den geçmedi: Go standart kütüphanesi ve `golang.org/x/net`'te 5 CVE için 6 yüksek bulgu (CVE-2026-97044, -97048, -97049, -97050, -97053), restic'in yeni sürümü yok. `infra/backup/.trivyignore`'a süreli istisna ya da gerekçeli kabul gerekiyor.
+
+### Güncelleme (21.12.2026 akşam, Anıl — masaüstü 1.0.0, T-089)
+
+Masaüstü 1.0.0 21.12.2026'da `cvnebakalim-surumler`'de yayımlandı (main a2b4ce7, `desktop.yml` run 50822342000; 13 dosya, SHA-256 değerleri `docs/surum/v1.0.0.md`'de).
+
+| Madde | Durum | Kanıt / eksik |
+|---|---|---|
+| 29 Otomatik güncelleme | Uygun (Windows) | 21.12.2026'da geliştirme bilgisayarında kurulu 0.9.1 açıldı: 1.0.0'ı buldu, fark indirmesiyle (%78, ~90 MB) indirdi, pencere kapanınca sessiz kurdu; kayıt defteri ve exe sürümü 1.0.0, yeniden açılışta "güncel" (`%APPDATA%\CareerAI\logs\updater.log`). Ölçütteki v1.0.0 → v1.0.1 sürümü çıkmadığı için aynı yol gerçek sürümlerle denendi (09.12'de 0.9.0 → 0.9.1). macOS'ta otomatik güncelleme yok (imzasız uygulama, kurulum rehberinde yazıyor) |
+| 45 README, API, mimari, model kartı | Uygun (#338 birleşince) | 21.12.2026 kod dondurma karşılaştırması: `docs/api/openapi.json` uygulamanın ürettiği tanımla birebir aynı (sürüm 1.0.0, 19 yol, 24 işlem), API rehberindeki uçlar mevcut; kök README'de `make up`'ın API ve işçileri de başlattığı yazıldı, sürüm ve belge bağlantıları eklendi (bu PR). `docs/mimari.md` servis tablosu #338'de (Ataberk) compose'la eşlendi. Model kartı `docs/model-card.md` (#218) |
 
 ## Hizmet seviyesi hedefleri (SLO)
 
