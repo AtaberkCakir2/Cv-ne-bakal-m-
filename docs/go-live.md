@@ -312,6 +312,20 @@ Dağıtımdan önce #1 BitLocker açılır (karar #31), Windows güncellenir ve 
 
 Duman testi geçer (#25, #38 hesap silme) ve `alembic current` = head (#15); bunlardan biri sağlanmazsa önceki sürüme dönülür (#49; DB yedeğiyle 146 sn). Diğerleri dönüş gerektirmez, yerinde düzeltilir: production'da güvenlik başlıkları görünmezse nginx ayarı düzeltilir (#12); duman testindeki tek analizde `total_s` 120 sn'yi geçerse raporda sınırlılık olarak yazılır (#32); disk ya da yedekte CV dosyası bulunursa nedeni düzeltilir ve dosya silinir (#37); seed sayımı (#16) tekrarlanır. Sonuçlar bu bölümün altına "Güncelleme" olarak yazılır. Proje 28.12.2026'da biter; sonrasında izleme ve SLO taahhüdü yok (karar #52).
 
+#### Güncelleme (23.12.2026, Ataberk — #357 onay notu ve yorumu)
+
+Go/No-Go bölümü yazılırken bilinmeyen production durumu. Ataberk #357'yi onaylarken bildirdi; #12 ayrıca `curl -sI https://app.cvnebakalim.com/` ile denendi (23.12.2026 02:02).
+
+| Madde | Durum | Kanıt / eksik |
+|---|---|---|
+| Kabul edilen risk 8 (karar #55) | Kalktı | Aday Go'dan önce production'daydı: `e268c2d` 22.12.2026 17:07'de production'a alındı ve o zamandan beri çalışıyor. Adayla (`ef6b27c`) farkı sekme logosu (#353), `ai/eval` (#350) ve belgeler |
+| 16 Seed, #308 adımları | Uygun | `seed-taxonomy`, `normalize` ve `make prod-embed` 22.12'de çalıştırıldı: production'da 395 yetkinlik ve 12 pozisyon; vektörü boş yetkinlik ya da aktif ilan yok |
+| 12 CORS, güvenlik başlıkları | Uygun | Web CSP ve Permissions-Policy production'da (`app.cvnebakalim.com`, 22.12 ve 23.12). `style-src 'unsafe-inline'` kabul edilen risk 9 |
+| 15 Migration'lar | Uygun | Production'da `alembic_version` = 0004, repodaki son migration |
+| 34 Gece toplaması | Uygun | 22.12 toplaması başarıyla bitti |
+| 6 Disk ≥ 40 GB | Değil | 16 GB boş (24.11: 56,2 GB); dağıtımdan önce yeniden bakılır (Ataberk) |
+| 1 PC hazırlığı, 51 Sunum düzeni | Kabul edilen risk (Windows güncellemesi) | Aralık toplu güncellemesi production PC'sinde kurulamıyor (yeniden başlatmada geri alınıyor). Windows güncellemesi dağıtımdan önce yapılmaz, 28.12 sonrasına kalır; o tarihe kadar güncellemeler duraklatıldı, Defender güncellemeleri kuruluyor. Siteyi ve `v1.0.0` dağıtımını etkilemiyor. BitLocker adımı değişmedi |
+
 ## Hizmet seviyesi hedefleri (SLO)
 
 | Metrik | Hedef | Ölçüm | Hedef tutmazsa | Sorumlu |
