@@ -54,7 +54,7 @@ Analizde kullanılan model ve prompt sürümleri her sonuçla birlikte kaydedili
 | Maskeleme sonrası açıkta kalan CV sahibi adı / iletişim bilgisi (50 CV) | 0 / 0 | 0 |
 | Gecikme, çıkarım adımı, p50 / p95 (geliştirme GPU'su) | 3,5 / 5,2 sn | analiz p95 < 120 sn |
 | Gecikme, PDF'ten çıkarıma kadar, p50 / p95 (geliştirme GPU'su) | 4,1 / 6,2 sn | analiz p95 < 120 sn |
-| Öneri alakalılığı (3 değerlendirici, 1–5) | ölçülmedi | ≥ 4,0 |
+| Öneri alakalılığı (3 değerlendirici, 1–5) | ölçülmedi (sınırlılık, karar #55) | ≥ 4,0 |
 
 Gruplara göre F1 (metinli PDF'ler): Türkçe 0,94 · İngilizce 0,92 · tek sütun 0,93 · çok sütun 0,92 ·
 yeni mezun 0,94 · stajyer 0,91 · deneyimli 0,92. Taksonomi ve kurallar bu setteki hatalara bakılarak

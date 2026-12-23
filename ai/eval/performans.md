@@ -23,6 +23,26 @@ Geliştirici dizüstü: RTX 4060 8 GB; CPU ölçümünde `num_gpu=0`. Production
 başına 3 seçim istenince bazen 3, bazen 15 gerekçe yazıyor: 116 token (18 sn) ile **741 token (110 sn)** arası.
 Anıl'ın ölçümündeki 68 sn'lik zaman aşımı bununla açıklanıyor.
 
+Öneri çağrısı her CV'de yapılmaz (eksik yetkinliği çıkan 7/10 CV); bu yüzden iki çağrının ortalamaları toplamı analiz
+ortalamasını aşar.
+
+## Son kodla ölçüm (23.12.2026)
+
+Aynı betik ve 10 CV, akışlı yanıt ve 110 sn bütçeyle (Ollama 0.40.22, aynı dizüstü). Bütün çağrılar tam bitti.
+
+| | GPU | CPU (`--cpu`) | Hedef p95 (GPU / CPU) |
+|---|---|---|---|
+| Analiz ortalama / en çok | 6,1 / **9,1 sn** (model yüklüyken, 9 CV) | 48,4 / **69,4 sn** (10 CV) | < 30 / < 120 sn ✓ |
+| Çıkarım çağrısı (10) ortalama / en çok | 4,9 / 10,0 sn | 38,1 / 51,0 sn | |
+| Öneri çağrısı (7) ortalama / en çok | 1,3 / 2,0 sn | 12,4 / 17,9 sn | |
+
+- GPU'da ilk analiz 65,5 sn sürdü: NER, embedding ve LLM ilk kez belleğe yüklendi; analiz satırına katılmadı (çağrı satırları
+  10 CV'nin hepsini içerir; en uzun çıkarım, 10,0 sn, bu yüzden 9,1'den büyüktür). İşçi açılıştan
+  sonraki ilk analizinde benzer bir gecikme yaşayabilir.
+- Öneri verisi sahtedir (yetkinlik başına 2 aday); gerçek veride bu çağrı CPU'da ~48 sn'dir (aşağıda). Production PC
+  daha yavaştır (~5 token/sn); oradaki süreyi 110 sn'lik bütçe sınırlar ve ayrıca ölçülmesi gerekir ("Kalan").
+- 10 ölçümde p95 en büyük değerdir. Betik akışlı yanıtta token sayılarını okuyamıyor (0 yazar), süreler doğrudur.
+
 ## Yapılan değişiklikler
 
 | Değişiklik | Neden | Etki (CPU, dizüstü) |
