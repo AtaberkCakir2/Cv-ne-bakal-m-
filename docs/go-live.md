@@ -2,13 +2,13 @@
 
 > Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (24.10.2026). Bu dosya ile Excel çelişirse bu dosya geçerlidir; değişiklikler PR ile buraya işlenir.
 
-- **Go / No-Go:** 22.12.2026, toplantı yerine PR ile (karar #55; PR 22.12.2026'da açıldı, Go tarihi son PR onayının tarihidir; aşağıda "Go/No-Go (22.12.2026, PR ile)"; karar #52'deki 24.12.2026 öne çekildi, eskiden 15.01.2027)
+- **Go / No-Go:** 23.12.2026, toplantı yerine PR ile (karar #55; PR 22.12.2026'da açıldı, Go tarihi son PR onayının tarihidir: Burak 23.12.2026 12:38, #357; aşağıda "Go/No-Go (22.12.2026, PR ile)"; karar #52'deki 24.12.2026 öne çekildi, eskiden 15.01.2027)
 - **Canlıya çıkış (v1.0.0):** Go/No-Go PR'ı birleşince, en geç 25.12.2026 (karar #52, #55; eskiden 18.01.2027)
 - **Hypercare (yakın izleme):** canlıya çıkıştan 28.12.2026'ya kadar, günlük kontrolü Ataberk yapar (nöbet çizelgesi yok, karar #41). Proje 28.12.2026'da biter; sonrasında izleme ve SLO taahhüdü yok (karar #52)
 - **Beta / kullanıcı testi:** yapılmaz (karar #53)
 - **Barındırma:** production Ataberk'in PC'sinde Docker Compose ile çalışır, alan adına Cloudflare Tunnel ile bağlanır (karar #30). Sistem PC açıkken erişilebilir; hocalara sunum bu PC üzerinden alan adıyla yapılır.
 
-**Kural:** Kritik (★) maddelerin tamamı tamamlanmadan canlıya çıkılmaz. Tamamlanan maddeyi `[x]` olarak işaretleyin (PR ile). **İstisna (karar #55):** Go/No-Go'da (22.12.2026) şu ★ maddeler tamamlanmadan koşullu Go verildi: kabul edilen risk #8, #26, #31; kısmen #30; Uygun (sadece yerel) #9, #10, #38; dağıtım öncesi #1, #51; dağıtım sonrası #25, #37 (ayrıntı aşağıda "Go/No-Go (22.12.2026, PR ile)"). Go/No-Go tablosunda "Uygun" olan ★ maddeler tamamlanmış sayılır; kutuları dağıtımdan sonra işaretlenir.
+**Kural:** Kritik (★) maddelerin tamamı tamamlanmadan canlıya çıkılmaz. Tamamlanan maddeyi `[x]` olarak işaretleyin (PR ile). **İstisna (karar #55):** Go/No-Go'da (22.12.2026) şu ★ maddeler tamamlanmadan koşullu Go verildi: kabul edilen risk #8, #26, #31; kısmen #30; Uygun (sadece yerel) #9, #10, #38; dağıtım öncesi #1, #51; dağıtım sonrası #25, #37 (ayrıntı aşağıda "Go/No-Go (22.12.2026, PR ile)"; Windows güncellemesi ve risk 8 için "Güncelleme (23.12.2026)"). Go/No-Go tablosunda "Uygun" olan ★ maddeler tamamlanmış sayılır; kutuları dağıtımdan sonra işaretlenir.
 
 ## Kontrol listesi
 
@@ -311,6 +311,22 @@ Dağıtımdan önce #1 BitLocker açılır (karar #31), Windows güncellenir ve 
 #### Dağıtım sonrası koşullar
 
 Duman testi geçer (#25, #38 hesap silme) ve `alembic current` = head (#15); bunlardan biri sağlanmazsa önceki sürüme dönülür (#49; DB yedeğiyle 146 sn). Diğerleri dönüş gerektirmez, yerinde düzeltilir: production'da güvenlik başlıkları görünmezse nginx ayarı düzeltilir (#12); duman testindeki tek analizde `total_s` 120 sn'yi geçerse raporda sınırlılık olarak yazılır (#32); disk ya da yedekte CV dosyası bulunursa nedeni düzeltilir ve dosya silinir (#37); seed sayımı (#16) tekrarlanır. Sonuçlar bu bölümün altına "Güncelleme" olarak yazılır. Proje 28.12.2026'da biter; sonrasında izleme ve SLO taahhüdü yok (karar #52).
+
+#### Güncelleme (23.12.2026, Anıl — Go ve Ataberk'in #357 notları)
+
+**Go verildi:** #357'yi Ataberk (23.12.2026 00:25) ve Burak (23.12.2026 12:38) onayladı, PR 23.12.2026 12:38'de birleşti (`006ad81`). Burak'ın onayıyla #8 (Dependabot uyarısı 51, `plist`) ve #30 (öneri puanı ölçülmedi) kabul edilen risk olarak kesinleşti (karar #55).
+
+Go/No-Go bölümü yazılırken bilinmeyen production durumu, Ataberk'in #357 onay notundan ve 22.12 yorumundan; #12 ayrıca `curl -sI https://app.cvnebakalim.com/` ile denendi (23.12.2026 02:02).
+
+| Madde | Durum | Kanıt / eksik |
+|---|---|---|
+| Kabul edilen risk 8 (karar #55) | Daraldı | Adaydan (`ef6b27c`) yalnızca sekme logosu (#353), `ai/eval` (#350) ve belgelerle ayrılan `e268c2d` 22.12.2026 17:07'den beri production'da. #25 duman testi ve #37 yine dağıtımdan sonra |
+| 16 Seed, #308 adımları | Uygun | `seed-taxonomy`, `normalize` ve `make prod-embed` 22.12'de çalıştırıldı: production'da 395 yetkinlik ve 12 pozisyon; vektörü boş yetkinlik ya da aktif ilan yok; kaynak ve ilan sayımı dağıtımdan sonra |
+| 12 CORS, güvenlik başlıkları | Uygun | Web CSP ve Permissions-Policy production'da (`app.cvnebakalim.com`, 22.12 ve 23.12). `style-src 'unsafe-inline'` kabul edilen risk 9 |
+| 15 Migration'lar | Uygun | Production'da `alembic_version` = 0004, repodaki son migration |
+| 34 Gece toplaması | Uygun (22.12) | 22.12 toplaması başarıyla bitti; 7 günlük seri dağıtımdan önce bakılır |
+| 6 Disk ≥ 40 GB | Değil | 16 GB boş (24.11: 56,2 GB); dağıtımdan önce yeniden bakılır, 40 GB'a çıkmazsa karar Ataberk'te |
+| 1 PC hazırlığı (51 Sunum düzeni) | Kabul edilen risk: Windows güncel değil (#51: dağıtım öncesi) | Aralık toplu güncellemesi production PC'sinde kurulamıyor (yeniden başlatmada geri alınıyor). Windows güncellemesi dağıtımdan önce yapılmaz, 28.12 sonrasına kalır; #51 için o tarihe kadar güncellemeler duraklatılacak, Defender güncellemeleri kuruluyor. Siteyi ve `v1.0.0` dağıtımını etkilemiyor. BitLocker adımı değişmedi |
 
 ## Hizmet seviyesi hedefleri (SLO)
 
