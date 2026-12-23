@@ -352,7 +352,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-092 · Kod dondurma ve v1.0.0 sürüm adayı
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 22.12.2026 – 22.12.2026 · **Öncelik:** P0 · **Efor:** 2 saat · **Alan:** Go-Live
 - **Bağımlılık:** — (T-082 iptal, karar #53)
 - **Destek:** Ataberk, Burak
@@ -360,7 +360,8 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Kabul kriteri:** Sadece kritik hata düzeltmesi; CHANGELOG; sürüm etiketi v1.0.0; release notları.
 - **Not (06.12.2026):** Yapılan: `CHANGELOG.md` taslağı (24.10–06.12 arası 169 PR, türe göre) ve `docs/surum/v1.0.0.md` sürüm notu taslağı; go-live listesine 06.12 güncellemesi (#52, #45, #28, #29, #41–#43). · Sıradaki adım: 13.01.2027'de son PR'ları CHANGELOG'a ekle, başlığı `[1.0.0] - 2027-01-18` yap, indirme tablosunu SHA-256 ile doldur, `v1.0.0` etiketi. · Branch: anil/surum-notlari
 - **Not (21.12.2026):** Karar #52: kod 22.12'de dondurulur ve v1.0.0 adayı çıkar; aday 23.12'de production'a alınır, `v1.0.0` etiketi Go/No-Go'dan (24.12) sonra 25.12'de atılır (T-094). CHANGELOG başlığı `[1.0.0] - 2026-12-25` olur; 06.12 notundaki 13.01 ve 2027-01-18 geçersiz.
-- **Devam notu (22.12.2026):** Yapılan: kod 22.12'de donduruldu; sürüm numaraları 1.0.0 (#344: masaüstü, backend ve OpenAPI); CHANGELOG'a 22.12'ye kadar `main`'e birleşen PR'lar eklendi (son eklenenler #339, #345, #347, #348, #349, #338, #350; başlık `## [1.0.0] - 2026-12-25`, TASLAK notu kalktı); web bağımlılık güvenlik yamaları (#347), web CSP (#348), yedek imajı Trivy istisnası (#349). · Sıradaki adım: etikete kadar birleşen PR'lar CHANGELOG'a eklenir; `v1.0.0` etiketi 24.12 Go/No-Go'dan sonra 25.12'de (Ataberk, T-094); etiket atılınca durum Tamamlandı olur. · Açık sorular / engeller: yok (#338 ve #350 22.12'de birleşti). · Branch: anil/gorev-durumlari
+- **Not (22.12.2026):** Yapılan: kod 22.12'de donduruldu; sürüm numaraları 1.0.0 (#344: masaüstü, backend ve OpenAPI); CHANGELOG'a 22.12'ye kadar `main`'e birleşen PR'lar eklendi (son eklenenler #339, #345, #347, #348, #349, #338, #350; başlık `## [1.0.0] - 2026-12-25`, TASLAK notu kalktı); web bağımlılık güvenlik yamaları (#347), web CSP (#348), yedek imajı Trivy istisnası (#349). · Sıradaki adım: etikete kadar birleşen PR'lar CHANGELOG'a eklenir; `v1.0.0` etiketi 24.12 Go/No-Go'dan sonra 25.12'de (Ataberk, T-094); etiket atılınca durum Tamamlandı olur. · Açık sorular / engeller: yok (#338 ve #350 22.12'de birleşti). · Branch: anil/gorev-durumlari
+- **Not (23.12.2026, kapanış):** `v1.0.0` etiketi `9abe8f3`'e atıldı (Ataberk, 14:14) ve 14:15'te production'a alındı (#361 yorumu: `/health/ready` 200, `alembic_version` 0004). CHANGELOG başlığı `[1.0.0] - 2026-12-23`, sürüm notunda yayın tarihi ve dil modeli kimliği (`46e0c10c039e`, go-live #33).
 
 ### T-093 · Go-Live kontrol listesinin tamamlanması
 

@@ -2,7 +2,7 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yakındır; sürümler [SemVer](https://semver.org/lang/tr/) ile numaralanır. Bağımlılık güncellemeleri (Dependabot) listelenmez.
 
-## [1.0.0] - 2026-12-25
+## [1.0.0] - 2026-12-23
 
 İlk kararlı sürüm: web uygulaması, Windows ve macOS masaüstü uygulaması (mobil uygulama mağazalarda yayımlanmaz, karar 46). Sürüm notu: [`docs/surum/v1.0.0.md`](docs/surum/v1.0.0.md). Bu bölüm 24.10.2026'dan `v1.0.0` etiketine kadar `main`'e birleşen PR başlıklarından üretildi; kod 22.12.2026'da donduruldu (karar #52).
 

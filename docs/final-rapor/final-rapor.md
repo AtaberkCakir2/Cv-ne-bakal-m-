@@ -79,7 +79,7 @@ metni saklanmamakta, dış yapay zekâ servisi kullanılmamaktadır. 50 sentetik
 çıkarımı F1 0,93 (hedef 0,80), seviye doğruluğu %88 olarak ölçülmüş; maskelemeden sonra açıkta kalan ad ve iletişim
 bilgisi bulunmamış, uydurma kaynak bağlantısı üretilmemiştir. Üretim bilgisayarında dil modeli yavaş kaldığı için
 yanıtı süre dolduğunda tamamlanan kısmıyla kullanılmakta, analiz 110 saniyelik bir bütçeyle sınırlanmaktadır; bu
-durumda F1 0,92'dir (tam yanıtla 0,93). Sistem web ve masaüstü istemcileriyle [DOLDUR: yayın tarihi ve sürümü] yayımlanmıştır.
+durumda F1 0,92'dir (tam yanıtla 0,93). Sistem web ve masaüstü istemcileriyle 23 Aralık 2026'da v1.0.0 sürümüyle yayımlanmıştır.
 
 Anahtar Kelimeler: Yetkinlik çıkarımı, iş ilanı analizi, yerel dil modeli, kişisel verilerin korunması, kariyer yönlendirme
 
@@ -106,7 +106,7 @@ service is used. On an evaluation set of 50 synthetic résumés, skill extractio
 were produced. Because the language model is slow on the production computer, the completed part of its streamed answer
 is used when the time limit is reached and analysis is bounded by a 110-second budget; F1 is 0.92 in that
 case (0.93 with the full answer). The
-system was released with web and desktop clients [DOLDUR: release date and version].
+system was released with web and desktop clients on 23 December 2026 as version 1.0.0.
 
 Keywords: Skill extraction, job posting analysis, local language model, personal data protection, career guidance
 
@@ -595,7 +595,9 @@ sözleşmeye (`contracts/analysis_result.schema.json`) bağlıdır ve testlerde 
 
 Analiz işçisi, arka ucun kuyruğundan iş alan ayrı bir Docker imajı olarak paketlenmiştir. İmajda Tesseract ve dil
 paketleri, isim varlığı tanıma ve vektör modelleri derleme sırasında indirilip sabitlenmekte, işçi ağdan model
-indirmeden ve yetkisiz bir kullanıcıyla çalışmaktadır. İmaj boyutu 6,1 GB'tır. [DOLDUR: canlı ortamdaki durum (Ataberk).]
+indirmeden ve yetkisiz bir kullanıcıyla çalışmaktadır. Üretimdeki imaj yaklaşık 4,5 GB'tır (ilk derlemede 6,1 GB); işçi v1.0.0 ile üretim ortamında
+çalışmaktadır (23 Aralık 2026).
+<!-- kaynak: Ataberk, #361 yorumu (23.12.2026): worker-ai yeni sürümde ve sağlıklı, imaj yaklaşık 4,5 GB -->
 
 Modülde 1.023 birim ve entegrasyon testi bulunmaktadır (21.12.2026); bunların 16'sı veri tabanı veya gerçek modeller
 gibi ek bir ortam istediği için varsayılan çalıştırmada atlanmaktadır. Bunlara ek olarak, 10 sentetik özgeçmişin
@@ -919,9 +921,10 @@ bu bulgular gerekçesiyle süreli istisnaya alınmıştır.
 
 Bu düzenin bedeli, sistemin yalnızca bilgisayar açıkken erişilebilir olmasıdır: bilgisayar kapalıyken API ve web
 uygulaması 530 hatası döndürmekte, tanıtım ve yasal sayfalar açık kalmaktadır. 28 Aralık 2026'dan sonra sistem bilgisayar
-açık olduğu sürece çalışmakta, düzenli izleme ve hizmet seviyesi taahhüdü bulunmamaktadır (karar #52). [DOLDUR: v1.0.0
-sürümünün üretime alındığı tarih ve sürüm etiketi (Ataberk, T-094).]
-<!-- kaynak: docs/kararlar.md #52 (#339 ile); docs/go-live.md #21, #52 "Güncelleme (06.12.2026)" -->
+açık olduğu sürece çalışmakta, düzenli izleme ve hizmet seviyesi taahhüdü bulunmamaktadır (karar #52). v1.0.0 sürümü
+23 Aralık 2026'da üretime alınmıştır (etiket v1.0.0, commit 9abe8f3).
+<!-- kaynak: docs/kararlar.md #52 (#339 ile); docs/go-live.md #21, #52 "Güncelleme (06.12.2026)"; v1.0.0: Ataberk, #361 yorumu
+(23.12.2026 14:15, /health/ready 200, alembic 0004) -->
 
 ## 4.7. Ekip İçi İş Bölümü
 
@@ -929,14 +932,14 @@ Ekip üyelerinin sorumluluk alanları ve ilerlemeleri Tablo 4'te verilmiştir. �
 bağlı mobil görevler, karar #46; beta görevleri, karar #53; teslimde sunum istenmediği için sunum görevi) sayıma
 katılmamıştır. Proje boyunca ana dala 300 değişiklik isteği birleştirilmiştir (22.12.2026; bağımlılık güncellemeleri dâhil).
 
-**Tablo 4. Sorumluluk alanları ve ilerleme (23 Aralık 2026)**
+**Tablo 4. Sorumluluk alanları ve ilerleme (23 Aralık 2026, v1.0.0 sonrası)**
 
 | Üye | Sorumluluk | Biten görev | Biten iş (saat) |
 |---|---|---|---|
 | Ataberk Çakır | Veri toplama, veri tabanı, altyapı | 33 / 35 | 259 / 265 |
 | Burak Doğan | Yapay zekâ modülleri, mobil | 23 / 25 | 217 / 236 |
-| Anıl Akyıl | Arka uç, web ve masaüstü | 26 / 30 | 228 / 250 |
-| Toplam | | 82 / 90 | 704 / 751 |
+| Anıl Akyıl | Arka uç, web ve masaüstü | 27 / 30 | 230 / 250 |
+| Toplam | | 83 / 90 | 706 / 751 |
 
 <!-- Sayılar docs/gorevler/<isim>.md "Durum" ve "Efor" satırlarından (İptal hariç); teslimden önce tekrar sayılacak. Sunum görevi: T-099 (#336). -->
 
