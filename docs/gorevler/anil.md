@@ -373,6 +373,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Not:** 20.12.2026: ön doğrulama `docs/go-live.md` "Güncelleme (20.12.2026, Anıl)" bölümünde: #47 Uygun; #12'de web CSP'si eksik (tema betiği `web/public/tema.js`'e taşındı, nginx satırı Ataberk'te); #9, #10, #11, #38 production denemesi `canli_dogrulama.py` için iki test hesabı bekliyor.
 - **Not (21.12.2026):** Karar #52: Go/No-Go 24.12.2026. v1.0.0 öncesinde ayrı prova ve kuru çalıştırma tekrarı yapılmaz (T-094 notu).
 - **Not (21.12.2026):** Kod dondurma ön doğrulaması `docs/go-live.md` "Güncelleme (21.12.2026, Anıl — kod dondurma, T-093)" bölümünde (#344): #9, #10, #11, #38 yerel testlerle Uygun (sadece yerel; üretimde test hesabı açılmadı), #26 kabul edilen risk (karar #51), axe taraması 42 tarama (açık/koyu tema) 0 ihlal; "Güncelleme (21.12.2026 akşam)" (#345): #29 Windows'ta Uygun. Kalan: #8 ve #12 satırları (#349 ve #348 22.12'de birleşti), #45 (#338 22.12'de birleşti) ve Go/No-Go (24.12).
+- **Not (22.12.2026):** Yapılan: takvim öne çekildi (Anıl); Go/No-Go toplantı yerine PR ile (karar #55): `docs/go-live.md` "Go/No-Go (22.12.2026, PR ile)" bölümü (★ ve diğer maddelerin durumu, kabul edilen riskler, dağıtım sonrası koşullar), madde 50 işaretlendi. · Sıradaki adım: Burak ve Ataberk'in PR onayı (= Go); dağıtım ve duman testinden sonra koşulların sonucu aynı bölüme "Güncelleme" olarak yazılır, görev Tamamlandı olur. · Açık sorular / engeller: Burak'ın #8 (`plist`) ve #30 (öneri puanı) kararları.
 
 ### T-095 · Play Store üretim yayını
 
