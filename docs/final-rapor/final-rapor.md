@@ -1068,7 +1068,10 @@ saniye ölçülerek hedef (p95 < 120 sn) sağlanmıştır. Yetkinlik çıkarım�
 p95 63,3 saniye sürmüştür. Çıkarımda dokuz yanıt tam, biri yarım; öneride ise yanıtların onu da süre bütçesi dolduğu için
 yarım kalmıştır: bu bilgisayarda önerilerin bir bölümü dil modeliyle değil, kurallı sırayla seçilmektedir.
 <!-- kaynak: log_ozeti.py çıktısı, Ataberk'in #361 onay notu (careerai-staging, e268c2d, 23.12.2026) -->
- [DOLDUR: canlı duman testindeki tek analizin süresi (T-096).]
+Aynı gün canlı ortamda v1.0.0 sürümüyle yapılan duman testinde kayıttan hesap silmeye kadar bütün API adımları geçmiş;
+sentetik bir özgeçmişin sonucu yüklemeden 108,3 saniye sonra alınmıştır. Bu süre kuyruğu ve sonucun üç saniyede bir
+sorgulanmasını da içermektedir.
+<!-- kaynak: ai/eval/scripts/duman_testi.py çıktısı, 23.12.2026 19:30 (T-096). total_s log değeri Ataberk'ten beklenir. -->
 
 Eşzamanlı kullanımda belirleyici olan kuyrukta beklemedir. Akışlı yanıttan önce, 08.12.2026'da prova ortamında istek
 sınırları kapatılarak 20 kullanıcıyla 30 dakika süren yük testinde analiz uçları dışındaki API isteklerinin yanıt süresi
