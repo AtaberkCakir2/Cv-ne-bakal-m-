@@ -480,7 +480,7 @@ hesabın başvurana ait olduğu doğrulanamamaktadır; metinler bu durumda o hes
 getirilemeyebileceğini açıkça belirtmektedir.
 
 <!-- kaynak: docs/kararlar.md #48, #51; docs/yasal/aydinlatma-metni.md §6 "Başvuru"; docs/yasal/hesap-silme.md
-"Uygulamaya giremiyorsanız"; git log e2a6c9b (#334). Kararlar #45, #48 ve #49 kararlar.md'de hâlâ "öneri"
+"Uygulamaya giremiyorsanız"; git log e2a6c9b (#334). Karar #48 kararlar.md'de hâlâ "öneri"
 durumunda; ekip onayı işlenince bu not silinir. -->
 
 ## 3.5. Değerlendirme Yöntemi
