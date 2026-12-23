@@ -40,8 +40,22 @@ Aynı betik ve 10 CV, akışlı yanıt ve 110 sn bütçeyle (Ollama 0.40.22, ayn
   10 CV'nin hepsini içerir; en uzun çıkarım, 10,0 sn, bu yüzden 9,1'den büyüktür). İşçi açılıştan
   sonraki ilk analizinde benzer bir gecikme yaşayabilir.
 - Öneri verisi sahtedir (yetkinlik başına 2 aday); gerçek veride bu çağrı CPU'da ~48 sn'dir (aşağıda). Production PC
-  daha yavaştır (~5 token/sn); oradaki süreyi 110 sn'lik bütçe sınırlar ve ayrıca ölçülmesi gerekir ("Kalan").
+  daha yavaştır (~5 token/sn); oradaki ölçüm bir sonraki bölümde.
 - 10 ölçümde p95 en büyük değerdir. Betik akışlı yanıtta token sayılarını okuyamıyor (0 yazar), süreler doğrudur.
+
+## Production PC ölçümü (23.12.2026, Ataberk)
+
+Prova ortamı (`careerai-staging`, production veritabanının kopyası, `e268c2d`), seçilen 10 sentetik CV, `log_ozeti.py`
+çıktısı (Ataberk'in #361 onay notundan):
+
+| | p50 | p95 | En çok | LLM yanıtı |
+|---|---|---|---|---|
+| Toplam | 105,0 sn | **105,0 sn** (hedef < 120 ✓) | 105,0 sn | |
+| Çıkarım | 45,9 sn | 55,0 sn | | 9 tam, 1 yarım |
+| Öneri | 55,3 sn | 63,3 sn | | 0 tam, 10 yarım |
+
+Hedef tutuyor, çünkü süreyi bütçe sınırlıyor: her analiz bütçe dolunca bitti. Bedeli öneride: LLM'in o ana kadar
+tamamladığı seçimler kullanılır, kalanı kurallı sıralamayla doldurulur. 08.12'deki ~160 sn'ye göre ~55 sn kısa.
 
 ## Yapılan değişiklikler
 
@@ -154,7 +168,7 @@ koymadan sonuç kopyalanır. Notlar:
 
 ## Kalan
 
-- **Production PC'de ölçüm** (Ataberk/Burak): akışlı yanıt ve 110 sn bütçe 16.12.2026'da deploy edildi (#293). Analiz
+- **Canlı ortamda ölçüm** (prova ölçümü 23.12'de yapıldı, yukarıda; canlı tek analiz T-096'da): akışlı yanıt ve 110 sn bütçe 16.12.2026'da deploy edildi (#293). Analiz
   loglarındaki `total_s` (p95 < 120 sn) ve `*_llm_partial` oranı:
 
   ```bash
