@@ -921,7 +921,7 @@ açık olduğu sürece çalışmakta, düzenli izleme ve hizmet seviyesi taahhü
 
 Ekip üyelerinin sorumluluk alanları ve ilerlemeleri Tablo 4'te verilmiştir. İptal edilen görevler (mağaza yayınına
 bağlı mobil görevler, karar #46; beta görevleri, karar #53; teslimde sunum istenmediği için sunum görevi) sayıma
-katılmamıştır. Proje boyunca ana dala 315 değişiklik isteği birleştirilmiştir (23.12.2026; bağımlılık güncellemeleri dâhil).
+katılmamıştır. Proje boyunca ana dala 314 değişiklik isteği birleştirilmiştir (23.12.2026; bağımlılık güncellemeleri dâhil).
 
 **Tablo 4. Sorumluluk alanları ve ilerleme (23 Aralık 2026, v1.0.0 sonrası)**
 
