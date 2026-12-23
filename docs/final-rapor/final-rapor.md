@@ -595,7 +595,7 @@ sözleşmeye (`contracts/analysis_result.schema.json`) bağlıdır ve testlerde 
 
 Analiz işçisi, arka ucun kuyruğundan iş alan ayrı bir Docker imajı olarak paketlenmiştir. İmajda Tesseract ve dil
 paketleri, isim varlığı tanıma ve vektör modelleri derleme sırasında indirilip sabitlenmekte, işçi ağdan model
-indirmeden ve yetkisiz bir kullanıcıyla çalışmaktadır. Üretimdeki imaj yaklaşık 4,5 GB'tır (ilk derlemede 6,1 GB); işçi v1.0.0 ile üretim ortamında
+indirmeden ve yetkisiz bir kullanıcıyla çalışmaktadır. Üretimdeki imaj yaklaşık 4,5 GB'tır (T-057 ölçümünde 6,1 GB); işçi v1.0.0 ile üretim ortamında
 çalışmaktadır (23 Aralık 2026).
 <!-- kaynak: Ataberk, #361 yorumu (23.12.2026): worker-ai yeni sürümde ve sağlıklı, imaj yaklaşık 4,5 GB -->
 
