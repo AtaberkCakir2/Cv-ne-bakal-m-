@@ -921,7 +921,7 @@ açık olduğu sürece çalışmakta, düzenli izleme ve hizmet seviyesi taahhü
 
 Ekip üyelerinin sorumluluk alanları ve ilerlemeleri Tablo 4'te verilmiştir. İptal edilen görevler (mağaza yayınına
 bağlı mobil görevler, karar #46; beta görevleri, karar #53; teslimde sunum istenmediği için sunum görevi) sayıma
-katılmamıştır. Proje boyunca ana dala 313 değişiklik isteği birleştirilmiştir (23.12.2026; bağımlılık güncellemeleri dâhil).
+katılmamıştır. Proje boyunca ana dala 315 değişiklik isteği birleştirilmiştir (23.12.2026; bağımlılık güncellemeleri dâhil).
 
 **Tablo 4. Sorumluluk alanları ve ilerleme (23 Aralık 2026, v1.0.0 sonrası)**
 
@@ -929,8 +929,8 @@ katılmamıştır. Proje boyunca ana dala 313 değişiklik isteği birleştirilm
 |---|---|---|---|
 | Ataberk Çakır | Veri toplama, veri tabanı, altyapı | 34 / 35 | 263 / 265 |
 | Burak Doğan | Yapay zekâ modülleri, mobil | 24 / 25 | 220 / 236 |
-| Anıl Akyıl | Arka uç, web ve masaüstü | 27 / 30 | 230 / 250 |
-| Toplam | | 85 / 90 | 713 / 751 |
+| Anıl Akyıl | Arka uç, web ve masaüstü | 28 / 30 | 234 / 250 |
+| Toplam | | 86 / 90 | 717 / 751 |
 
 <!-- Sayılar docs/gorevler/<isim>.md "Durum" ve "Efor" satırlarından (İptal hariç); teslimden önce tekrar sayılacak. Sunum görevi: T-099 (#336). -->
 
