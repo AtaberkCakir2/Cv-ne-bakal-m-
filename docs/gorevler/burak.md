@@ -318,7 +318,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Çıktı:** Final raporu
 - **Kabul kriteri:** Giriş, literatür, yöntem, mimari, uygulama, değerlendirme sonuçları, sonuç ve gelecek çalışmalar. Üniversite şablonuna uygun.
 - **Not (21.12.2026):** Karar #52–#54: rapor 28.12'ye kadar biter. Değerlendirme bölümü T-055'e dayanır; kullanıcı testi (SUS) yapılmadığı sınırlılık olarak yazılır (karar #53); TÜBİTAK desteği veya proje dönemi taahhüt olarak geçmez (karar #54).
-- **Devam notu (23.12.2026):** Yapılan: bütün bölümler yazıldı; Anıl'ın (#352) ve Ataberk'in (3.3, 4.1, 4.6; #361 yorumu) okuması bitti, yayın bilgisi ve Ek A dolu (#363), production süreleri ve canlı duman testi 5.4'te. Kalan [DOLDUR]: sadece öğrenci numaraları (teslim kopyası). · Sıradaki adım: (`total_s` 5.4'e eklendi, #366) görev durumları değişince Tablo 4'ü yeniden say; 27.12 son okuma ve HTML yorumlarındaki iç notların temizliği; 28.12 `python docs/ara-rapor/uret.py --rapor final --teslim` (kapak.json repo dışında). · Açık sorular / engeller: yok. · Branch: `burak/final-rapor`
+- **Devam notu (23.12.2026):** Yapılan: rapor tamam, son okuma yapıldı (çelişkiler, eski taslak notları ve Şekil 2 ile 4 düzeltildi; Tablo 4 85/90; 53 sayfa). Kalan [DOLDUR]: sadece öğrenci numaraları. · Sıradaki adım: teslimden önce görev durumları değiştiyse Tablo 4'ü (4.7) yeniden say; 28.12'de `python docs/ara-rapor/uret.py --rapor final --teslim` ile (numaralar repo dışındaki `kapak.json`'da) teslim kopyasını üret, Word'de açıp kontrol et. · Açık sorular / engeller: yok. · Branch: `burak/rapor-son-okuma`
 
 ### T-096 · Canlı smoke test
 

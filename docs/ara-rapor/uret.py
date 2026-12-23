@@ -64,10 +64,12 @@ RAPORLAR = {
         {
             # Ara rapordaki görselden; SSE kutusu, Playwright ve öneri okundaki "maskelenmiş metin" çıkarıldı (22.12.2026).
             1: (REPO / "docs" / "final-rapor" / "img" / "sekil1.png", 15.0, False),
-            2: FIGURES[2],
+            # Ara rapordaki görselle aynı; üst üste binen "Öğrenci" ve ilk mesaj yazısı ayrıldı (23.12.2026).
+            2: (REPO / "docs" / "final-rapor" / "img" / "sekil2.png", 23.7, True),
             # Ara rapordaki görselle aynı; sistem kutusunun başlığı çalışma adı "CareerAI" yerine ürün adı.
             3: (REPO / "docs" / "final-rapor" / "img" / "sekil3.png", 13.5, False),
-            4: FIGURES[4],
+            # Ara rapordaki görselle aynı; consents bağının etiketi "rıza" yerine "onay" (karar #45: açık rıza istenmez).
+            4: (REPO / "docs" / "final-rapor" / "img" / "sekil4.png", 23.7, True),
         },
     ),
 }
