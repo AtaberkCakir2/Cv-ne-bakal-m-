@@ -89,7 +89,7 @@ iyileştirildiği için değerler iyimserdir; yeni CV'lerde daha düşük olabil
 9. **Gizli yazı sonucu etkileyebilir.** Beyaz veya çok küçük puntolu metin de CV metni sayılır. Kullanıcı kendi
    CV'sine görünmez bir yetkinlik adı yazarsa sistem onu bulur. Bu sadece kullanıcının kendi sonucunu etkiler;
    CV'de geçmeyen yetkinlik ise LLM'e talimat verilse bile sonuca giremez (T-074, T-073 S-8).
-10. **Süre.** Analiz GPU'da ~8 sn sürer; yavaş makinede (production PC) en fazla ~110 sn'de biter (T-056, go-live #32).
+10. **Süre.** Analiz GPU'da ~8 sn sürer; yavaş makinede (production PC) en fazla ~110 sn'de biter (T-056, go-live #32; 23.12.2026: p95 105 sn, öneri LLM yanıtı 10/10 yarım).
     LLM yanıtı süre içinde tamamlanmazsa o ana kadar tamamlanan kısmı kullanılır; hiç yanıt gelmezse sonuç sadece
     sözlükle (v1) ve kurallı öneriyle üretilir. 50 CV'de F1: tam yanıt 0,93, yanıtın ~1/3'ü 0,92, LLM yok 0,92;
     kayıp çoğunlukla taksonomi dışı adlar ve bilinmeyen seviyelerdir.

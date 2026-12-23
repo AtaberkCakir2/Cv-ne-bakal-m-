@@ -13,7 +13,7 @@ aşağıdaki ölçüm notlarında ve tablolarda.
 | Maskeleme sonrası açıkta kalan ad / iletişim | 0 | 0 / 0 | ✓ |
 | Gecikme p50 / p95, çıkarım adımı (GPU, yerel) | — | 3,5 / 5,2 sn | ✓ |
 | Gecikme, tüm analiz, dizüstü (10 CV; ortalama / en çok) | p95 < 30 sn GPU, < 120 sn CPU | GPU 6,1 / 9,1 sn (model yüklüyken), CPU 48,4 / 69,4 sn ([`performans.md`](performans.md), 23.12; sahte öneri verisi) | ✓ |
-| Gecikme p95, tüm analiz (production) | < 120 sn (go-live #32) | ölçülmedi; tek analiz canlı duman testinde ölçülecek (T-096) | **sınırlılık** |
+| Gecikme p50 / p95, tüm analiz (production PC, prova ortamı, 10 CV) | p95 < 120 sn (go-live #32) | **105,0 / 105,0 sn** (en çok 105,0); öneri LLM yanıtı 10/10 yarım ([`performans.md`](performans.md), 23.12) | ✓ |
 | Öneri alakalılığı (3 değerlendirici, 1–5) | ≥ 4,0 | ölçülmedi; kabul edilen risk (karar #55, go-live #30). Form hazır: [`relevance/`](relevance/README.md) | **sınırlılık** |
 
 **Okurken dikkat:**
@@ -348,4 +348,5 @@ adlarda kurallar daha çok BERTurk'e dayanır.
    ([`relevance/README.md`](relevance/README.md), `scripts/relevance.py`): 10 CV prova ortamında analiz edilir,
    üç kişi formu ayrı ayrı doldurur, `relevance.py score` sonucu hesaplar. Proje süresinde yapılmadı; kabul edilen risk
    (karar #55).
-3. **Production gecikmesi:** tüm zincirin (eşleştirme ve öneri dahil) p50/p95 değerleri production'da ölçülecek.
+3. **Production gecikmesi:** production PC'de prova ortamında ölçüldü (23.12.2026, p95 105,0 sn). Canlı ortamdaki tek
+   analiz T-096 duman testinde ölçülecek.
