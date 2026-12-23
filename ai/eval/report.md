@@ -1,6 +1,6 @@
 # Model değerlendirme raporu (T-055)
 
-## Sonuç (22.12.2026)
+## Sonuç (23.12.2026)
 
 Son ölçüm 21.12.2026, `main`'deki kodla ve 395 yetkinlikli taksonomiyle (#308); gold 828 yetkinlik (#337). Ayrıntılar
 aşağıdaki ölçüm notlarında ve tablolarda.
@@ -12,15 +12,15 @@ aşağıdaki ölçüm notlarında ve tablolarda.
 | Seviye doğruluğu | — | %88 | bilgi |
 | Maskeleme sonrası açıkta kalan ad / iletişim | 0 | 0 / 0 | ✓ |
 | Gecikme p50 / p95, çıkarım adımı (GPU, yerel) | — | 3,5 / 5,2 sn | ✓ |
-| Gecikme p95, tüm analiz (production) | < 120 sn (go-live #32) | ölçülmedi: production ölçümü Ataberk'te (T-056) | **açık** |
-| Öneri alakalılığı (3 değerlendirici, 1–5) | ≥ 4,0 | ölçülmedi: form hazır ([`relevance/`](relevance/README.md)) | **açık** |
+| Gecikme, tüm analiz, dizüstü (10 CV; ortalama / en çok) | p95 < 30 sn GPU, < 120 sn CPU | GPU 6,1 / 9,1 sn (model yüklüyken), CPU 48,4 / 69,4 sn ([`performans.md`](performans.md), 23.12; sahte öneri verisi) | ✓ |
+| Gecikme p95, tüm analiz (production) | < 120 sn (go-live #32) | ölçülmedi; tek analiz canlı duman testinde ölçülecek (T-096) | **sınırlılık** |
+| Öneri alakalılığı (3 değerlendirici, 1–5) | ≥ 4,0 | ölçülmedi; kabul edilen risk (karar #55, go-live #30). Form hazır: [`relevance/`](relevance/README.md) | **sınırlılık** |
 
 **Okurken dikkat:**
 
 - Set sentetiktir (karar #20); gold etiketleri Claude üretti, 50 CV'nin 8'i insan kontrolünden geçti (karar #43, T-019).
 - Taksonomi ve kurallar aynı setteki hatalara bakılarak iyileştirildiği için 0,93 iyimserdir; ayrı bir test seti yoktur.
-- Karar #52: rapor 24.12.2026'da kapanır. O güne kadar ölçülemeyen öneri alakalılığı ve production gecikmesi final
-  raporunda sınırlılık olarak yazılır.
+- Öneri alakalılığı ölçülmeden yayına çıkıldı (karar #55); final raporunda sınırlılıktır (Bölüm 5.3, 6.2).
 
 ## Ölçüm notları
 
@@ -28,7 +28,7 @@ aşağıdaki ölçüm notlarında ve tablolarda.
 > maskeleme #236, T-056 #258, sıra dışı PDF'ler #276, çıkarım kuralları #277, maskeleme ve doğrulanmamış yetkinlik
 > süzgeci #278, eşleştirme kuralları #290) ve LLM yanıtının akışla okunmasıyla (go-live #32, `burak/kismi-llm-yaniti`). Gold: 46 CV Claude etiketi (karar #43), 4 CV Burak'ın kontrolünden geçti; Ataberk ve
 > Anıl'ın kontrolü (kişi başı 3–4 CV) bitince `report` aynı komutla tekrarlanır. Öneri alakalılığı ve production
-> gecikmesi henüz ölçülmedi (aşağıda "Eksikler"). Önceki ölçümler (27.11 v2, 05.12 v3 + OCR, 06.12 seviye) karşılaştırma
+> gecikmesi henüz ölçülmedi (aşağıda "Açık kalanlar"). Önceki ölçümler (27.11 v2, 05.12 v3 + OCR, 06.12 seviye) karşılaştırma
 > için tablolarda duruyor.
 >
 > **17.12.2026 seviye ölçümü** (`burak/seviye-kisa-deneyim`): kılavuzun "1 yıldan kısa iş/staj → beginner" kuralı
@@ -340,11 +340,12 @@ yetkinlik kelimeleri bir adın yanındaysa maskelenir, "Bulut Bilişim" gibi yet
 (yetkinliği korumak için bilerek; model kartı). Sentetik CV'lerin adları yaygın Türkçe ve İngilizce adlardır; nadir
 adlarda kurallar daha çok BERTurk'e dayanır.
 
-## Eksikler (T-055 bitmeden)
+## Açık kalanlar (rapor 23.12.2026'da kapandı)
 
 1. **Gold kontrolü (T-019, karar #43):** 8/50 CV insan kontrolünden geçti (Burak 4, Ataberk 4); görev 21.12.2026'da bu
    oranla kapatıldı. Kalan 42 CV'nin etiketi yalnızca Claude'undur; sonuçlar bu sınırlılıkla okunmalıdır.
 2. **Öneri alakalılığı:** 3 değerlendirici, 1–5 ölçeği, hedef ≥ 4,0. Form ve hesaplama betiği hazır
    ([`relevance/README.md`](relevance/README.md), `scripts/relevance.py`): 10 CV prova ortamında analiz edilir,
-   üç kişi formu ayrı ayrı doldurur, `relevance.py score` sonucu bu rapora yazılır.
+   üç kişi formu ayrı ayrı doldurur, `relevance.py score` sonucu hesaplar. Proje süresinde yapılmadı; kabul edilen risk
+   (karar #55).
 3. **Production gecikmesi:** tüm zincirin (eşleştirme ve öneri dahil) p50/p95 değerleri production'da ölçülecek.

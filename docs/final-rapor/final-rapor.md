@@ -79,7 +79,7 @@ metni saklanmamakta, dış yapay zekâ servisi kullanılmamaktadır. 50 sentetik
 çıkarımı F1 0,93 (hedef 0,80), seviye doğruluğu %88 olarak ölçülmüş; maskelemeden sonra açıkta kalan ad ve iletişim
 bilgisi bulunmamış, uydurma kaynak bağlantısı üretilmemiştir. Üretim bilgisayarında dil modeli yavaş kaldığı için
 yanıtı süre dolduğunda tamamlanan kısmıyla kullanılmakta, analiz 110 saniyelik bir bütçeyle sınırlanmaktadır; bu
-durumda F1 0,92'dir (tam yanıtla 0,93) [DOLDUR: üretimde ölçülen p95]. Sistem web ve masaüstü istemcileriyle [DOLDUR: yayın tarihi ve sürümü] yayımlanmıştır.
+durumda F1 0,92'dir (tam yanıtla 0,93). Sistem web ve masaüstü istemcileriyle [DOLDUR: yayın tarihi ve sürümü] yayımlanmıştır.
 
 Anahtar Kelimeler: Yetkinlik çıkarımı, iş ilanı analizi, yerel dil modeli, kişisel verilerin korunması, kariyer yönlendirme
 
@@ -105,7 +105,7 @@ service is used. On an evaluation set of 50 synthetic résumés, skill extractio
 0.80) and a level accuracy of 88%; no names or contact details remained after masking, and no fabricated resource links
 were produced. Because the language model is slow on the production computer, the completed part of its streamed answer
 is used when the time limit is reached and analysis is bounded by a 110-second budget; F1 is 0.92 in that
-case (0.93 with the full answer) [DOLDUR: measured production p95]. The
+case (0.93 with the full answer). The
 system was released with web and desktop clients [DOLDUR: release date and version].
 
 Keywords: Skill extraction, job posting analysis, local language model, personal data protection, career guidance
@@ -929,14 +929,14 @@ Ekip üyelerinin sorumluluk alanları ve ilerlemeleri Tablo 4'te verilmiştir. �
 bağlı mobil görevler, karar #46; beta görevleri, karar #53; teslimde sunum istenmediği için sunum görevi) sayıma
 katılmamıştır. Proje boyunca ana dala 300 değişiklik isteği birleştirilmiştir (22.12.2026; bağımlılık güncellemeleri dâhil).
 
-**Tablo 4. Sorumluluk alanları ve ilerleme (22 Aralık 2026)**
+**Tablo 4. Sorumluluk alanları ve ilerleme (23 Aralık 2026)**
 
 | Üye | Sorumluluk | Biten görev | Biten iş (saat) |
 |---|---|---|---|
 | Ataberk Çakır | Veri toplama, veri tabanı, altyapı | 33 / 35 | 259 / 265 |
-| Burak Doğan | Yapay zekâ modülleri, mobil | 21 / 25 | 195 / 236 |
+| Burak Doğan | Yapay zekâ modülleri, mobil | 23 / 25 | 217 / 236 |
 | Anıl Akyıl | Arka uç, web ve masaüstü | 26 / 30 | 228 / 250 |
-| Toplam | | 80 / 90 | 682 / 751 |
+| Toplam | | 82 / 90 | 704 / 751 |
 
 <!-- Sayılar docs/gorevler/<isim>.md "Durum" ve "Efor" satırlarından (İptal hariç); teslimden önce tekrar sayılacak. Sunum görevi: T-099 (#336). -->
 
@@ -1006,7 +1006,7 @@ maskelenmiş metinde özgeçmiş sahibinin adının herhangi bir kelimesi ve ba�
 Son ölçümde (15.12.2026) model açıkken de yalnızca kurallarla da açıkta kalan ad ve iletişim bilgisi sayısı
 **0**'dır.
 
-Bu ölçümde bir açık bulunarak düzeltilmiştir: soyadı taksonomide de bir kelime olan bir adayın (ör. "Bulut", bulut
+Önceki ölçümde (5 Aralık 2026) bulunan bir açık düzeltilmiştir: soyadı taksonomide de bir kelime olan bir adayın (ör. "Bulut", bulut
 bilişim) adı, taksonomi filtresi yüzünden kurallarla hiç maskelenmemekte, modelle ise yalnızca kısmen maskelenmekteydi. Taksonomi kelimesi olan
 soyadları artık bir adın yanında olduklarında maskelenmekte, "Bulut Bilişim" gibi yetkinlik kullanımları ise yerinde
 kalmaktadır. Soyadının hemen ardından bir yetkinlik kelimesi gelen cümlelerde soyadı açıkta kalabilmektedir; bu,
@@ -1016,23 +1016,30 @@ seçilmiştir; nadir adlarda maskeleme daha çok isim varlığı tanıma modelin
 ## 5.3. Kaynak Önerisi
 
 Bağlantılar her zaman veri tabanındaki kayıttan alındığı için uydurma bağlantı oranı tasarım gereği %0'dır; bu
-durum testlerle doğrulanmaktadır. Öneri alakalılığı [DOLDUR: üç değerlendiricinin ortalaması, hedef ≥ 4,0].
+durum testlerle doğrulanmaktadır. Önerilerin alakalılığı için üç
+değerlendiricili, 1–5 ölçekli bir puanlama (hedef ortalama ≥ 4,0) planlanmış, formu ve hesaplama betiği hazırlanmış;
+ancak puanlama proje süresinde yapılamamıştır. Önerilerin öğrenciye ne kadar uygun olduğu bu nedenle ölçülmemiştir
+(Bölüm 6.2).
 
 ## 5.4. Süre
 
 Analiz süreleri Tablo 6'da verilmiştir. Ölçümler geliştirici dizüstü bilgisayarında (RTX 4060 8 GB grafik işlemci; işlemci ölçümünde model grafik
-işlemciye yüklenmeden) ve golden testin 10 özgeçmişiyle yapılmıştır.
+işlemciye yüklenmeden) ve golden testin 10 özgeçmişiyle, 23 Aralık 2026'da son kodla yapılmıştır.
 
 **Tablo 6. Analiz süresi (saniye)**
 
 | | Grafik işlemci | İşlemci |
 |---|---|---|
-| Analiz, ortalama / en çok | 8,4 / 15,3 | 62,2 / 78,3 |
-| Yetkinlik çıkarımı çağrısı | 5,9 | 48,6 |
-| Kaynak önerisi çağrısı | 2,1 | 17,9 |
+| Analiz, ortalama / en çok | 6,1 / 9,1 | 48,4 / 69,4 |
+| Yetkinlik çıkarımı çağrısı, ortalama | 4,9 | 38,1 |
+| Kaynak önerisi çağrısı, ortalama | 1,3 | 12,4 |
 
+Öneri çağrısı yalnızca eksik yetkinliği çıkan 7 özgeçmişte yapıldığından, iki çağrının ortalamaları toplamı analiz
+ortalamasını vermemektedir. Grafik işlemci sütununda, modellerin belleğe yüklendiği ilk analiz (65,5 saniye) analiz satırına katılmamıştır.
 Bu ölçümde kaynak önerisi çağrısı sahte pozisyon verisiyle ve yetkinlik başına iki adayla yapılmıştır; gerçekçi
-veriyle süre aşağıda verilmiştir.
+veriyle süre aşağıda verilmiştir. İyileştirmelerden önce (Aralık 2026 başı) analiz ortalaması işlemcide 62,2, grafik
+işlemcide 8,4 saniyeydi.
+<!-- kaynak: ai/eval/performans.md "Son kodla ölçüm (23.12.2026)" -->
 
 İşlemcide süre büyük ölçüde dil modelinin çıktı üretiminden kaynaklanmaktadır (saniyede ~7 token). Bu nedenle çıktı
 kısaltılmıştır: yetkinlik çıkarımında deneyim yılı istenmemiş (çıktı 277 → 203 token), kaynak önerisinde dil modeline
@@ -1052,8 +1059,8 @@ alınabildiği durum değerlendirme setinde taklit edildiğinde (21.12.2026) ve 
 veremediği durumda F1 0,92 ölçülmüştür (tam yanıtla 0,93). Taksonomi içi F1 üç durumda da 0,96'dır; kayıp, taksonomi
 dışı adlardadır. Üretimdeki süre,
 analiz işçisinin her analizden sonra yazdığı, özgeçmiş metni içermeyen log satırlarından (toplam ve adım süreleri,
-dil modelinin tam, yarım veya zaman aşımıyla bittiği) hesaplanmaktadır. [DOLDUR: üretim bilgisayarında değişiklik
-sonrası p50 / p95 ve yarım yanıt oranı.]
+dil modelinin tam, yarım veya zaman aşımıyla bittiği) hesaplanmaktadır. Üretimde henüz yeterli sayıda analiz
+yapılmadığından bu değişiklikten sonraki p95 ölçülememiştir (Bölüm 6.2). [DOLDUR: canlı duman testindeki tek analizin süresi (T-096).]
 
 Eşzamanlı kullanımda belirleyici olan kuyrukta beklemedir. Akışlı yanıttan önce, 08.12.2026'da prova ortamında istek
 sınırları kapatılarak 20 kullanıcıyla 30 dakika süren yük testinde analiz uçları dışındaki API isteklerinin yanıt süresi
@@ -1063,9 +1070,9 @@ kuyruk 8 analizle sınırlıdır; testte 270 yükleme, hata sayılmayan "kuyruk 
 sıradaki analiz sayısı ve analiz süresiyle birlikte artmaktadır; 110 saniyelik bütçeyle yük testi tekrarlanmamıştır.
 
 Aynı özgeçmiş aynı pozisyon için tekrar yüklendiğinde analiz yeniden çalıştırılmamaktadır: aynı kullanıcının aynı
-özgeçmiş özeti (SHA-256) ve pozisyon için, güncel model ve istem sürümüyle üretilmiş ve ilan istatistikleri o tarihten
+özgeçmiş özeti (SHA-256) ve pozisyon için, güncel model ve prompt sürümüyle üretilmiş ve ilan istatistikleri o tarihten
 sonra yenilenmemiş bir sonucu varsa, sonuç kuyruğa iş konmadan kopyalanmakta ve kullanıcı beklemeden sonuca
-ulaşmaktadır. Dil modelinin sonuç üretemediği adımlarda istem sürümüne "-yedek" eki yazılmaktadır. Güncel sürüm son tamamlanan
+ulaşmaktadır. Dil modelinin sonuç üretemediği adımlarda prompt sürümüne "-yedek" eki yazılmaktadır. Güncel sürüm son tamamlanan
 analizin sürümü olarak alındığından, son analiz tam yanıtla üretildiğinde dil modeli olmadan üretilmiş sonuçlar
 kopyalanmamakta; ancak son analiz de yedek yoldan üretilmişse yedek sonuçlar ilan istatistikleri yenilenene kadar
 kopyalanabilmektedir. Yedek sonuçların önbellekten tamamen ayrılması sonraki sürüme bırakılmıştır. Önbellekten dönen sonuçlar yukarıdaki süre ölçümüne girmemektedir.
@@ -1118,7 +1125,7 @@ taksonomi doğrulamasıyla birleştirildiğinde, 50 sentetik özgeçmişte yetki
 modeline gitmeden maskelenmiş, değerlendirme setinde maskelemeden sonra açıkta kalan ad ve iletişim bilgisi
 bulunmamıştır. Öneri bağlantıları yalnızca doğrulanmış kaynak havuzundan alındığı için uydurma bağlantı üretilmemiştir.
 Böylece özgeçmişi dış bir yapay zekâ servisine göndermeden ve böyle bir servise bağlı kalmadan özgeçmiş analizi
-yapılabildiği gösterilmiştir. Seviye tahmininin dil modelinden alınması yetersiz kalmış (%36); süre ve yerin kodla
+yapılabildiği gösterilmiştir. Seviye tahmininin dil modelinden alınması yetersiz kalmış (%35–36); süre ve yerin kodla
 hesaplanmasıyla %72'ye, sonraki yazım kurallarıyla %74'e, kısa staj ve kulüp kurallarıyla %88–89'a çıkmıştır. Bu, dil modelinin metinden çıkarım yapmakta güçlü, sayısal kurala uymakta ise zayıf
 olduğunu ve böyle adımların kodla yapılmasının daha güvenilir olduğunu göstermektedir.
 
@@ -1127,7 +1134,8 @@ olduğunu ve böyle adımların kodla yapılmasının daha güvenilir olduğunu 
 Sistemin bilinen sınırlılıkları ve yanlılık riskleri model kartında (`docs/model-card.md`) ayrıntılı olarak
 verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır;
 50 özgeçmişten yalnızca 8'inin gold etiketleri insan kontrolünden geçmiştir; sistem dış
-kullanıcılarla denenmemiş, kullanılabilirliği (ör. SUS anketiyle) ölçülmemiştir (karar #53); mobil uygulama
+kullanıcılarla denenmemiş, kullanılabilirliği (ör. SUS anketiyle) ölçülmemiştir (karar #53); kaynak önerilerinin
+alakalılığı değerlendiricilerle puanlanmamış, üretim bilgisayarında analiz süresinin p95'i ölçülmemiştir (karar #55); mobil uygulama
 emülatörde veya cihazda uçtan uca denenmemiştir; taksonomi ve
 kurallar aynı setteki hatalara bakılarak iyileştirildiği için ölçülen F1 iyimserdir; ilanlar
 uzaktan çalışma sitelerinden ve İngilizcedir, yerel iş piyasasını eksik temsil edebilir; seviye tahmini yaklaşıktır (%88);
@@ -1149,7 +1157,8 @@ alınma olasılığını ölçmemektedir; bu durum kullanıcıya sonuç ekranın
 
 • Türkiye'deki iş ilanı kaynaklarıyla izinli veri paylaşımı ve yerel talep istatistikleri.
 
-• Gerçek kullanıcılarla kullanılabilirlik testi ve toplanan geri bildirimlerle prompt ve eşiklerin ayarlanması.
+• Gerçek kullanıcılarla kullanılabilirlik testi, kaynak önerilerinin alakalılığının değerlendiricilerle puanlanması ve toplanan
+geri bildirimlerle prompt ve eşiklerin ayarlanması.
 
 • E-posta adresinin doğrulanması ve şifre sıfırlama: arka uç ve web arayüzünde desteği hazırdır; bir e-posta
 servisinin bağlanması ve aydınlatma metninin bu servisi içerecek biçimde güncellenmesi yeterlidir (karar #51).
@@ -1291,7 +1300,7 @@ Klasörlere göre dosya ve satır sayıları Tablo 7'de verilmiştir. Sayımda 9
 (git ls-files listesi) kod ve yapılandırma dosyaları alınmıştır:
 Python, TypeScript, JavaScript, YAML, Shell, HTML ve CSS dosyaları ile Dockerfile, Makefile, TOML, SQL ve benzeri
 yapılandırma dosyaları. Satırlar boş satırlar ve yorumlar dâhil sayılmıştır. Markdown belgeleri, JSON, JSONL ve CSV veri dosyaları (paket kilit dosyaları dâhil), dil modeline
-verilen istem metinleri, diyagram kaynakları, docs klasöründeki belge çıktıları, 52 PDF dosyası (50'si sentetik
+verilen prompt metinleri, diyagram kaynakları, docs klasöründeki belge çıktıları, 52 PDF dosyası (50'si sentetik
 özgeçmiş) ve görseller sayılmamıştır. Kök tests klasöründeki ve modüllerin tests klasörlerindeki dosyalar ile adı test_
 ile başlayan, conftest.py olan veya adında .test. ya da .spec. geçen dosyalar test kodu olarak ayrılmıştır.
 <!-- kaynak: sayım betiği (git ls-tree -r --name-only 9c5c552, her dosya için git show 9c5c552:<yol> ve satır sayısı;
@@ -1339,7 +1348,7 @@ satır, Dockerfile, Makefile ve diğer yapılandırma dosyaları 899 satırdır;
 | ai/pipeline/analyze.py | Analiz zinciri: metin çıkarma, maskeleme, çıkarım, eşleştirme, öneri |
 | ai/parsing/, ai/ocr/ | PDF metin çıkarma, çok sütunlu düzen, Tesseract OCR |
 | ai/pii/ | Kişisel veri maskeleme |
-| ai/extraction/, ai/prompts/ | Sözlük ve dil modeliyle yetkinlik çıkarımı, seviye kuralı, sürümlü istemler |
+| ai/extraction/, ai/prompts/ | Sözlük ve dil modeliyle yetkinlik çıkarımı, seviye kuralı, sürümlü promptlar |
 | ai/embedding/, ai/matching/ | Vektör gösterimleri, uyum puanı ve eksik yetkinlikler |
 | ai/recommendation/ | Eğitim kaynağı önerisi |
 | ai/eval/ | Sentetik değerlendirme seti, gold etiketler, ölçüm betikleri ve raporları |
