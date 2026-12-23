@@ -1057,13 +1057,18 @@ işlemcide çalışmakta ve çıktı saniyede ~5 token üretilmektedir. Prova or
 sürmüş, iki dil modeli çağrısı da süre sınırına takılmış ve modelin o ana kadar ürettiği yanıt tamamen atılmıştır. Bu
 nedenle dil modelinin yanıtı akış olarak okunacak biçimde değiştirilmiştir: süre dolduğunda o ana kadar tamamlanmış
 yetkinlikler ve kaynak seçimleri kullanılmakta, yarım kalan öğe atılmaktadır. Böylece analizin süre bütçesi 165'ten
-110 saniyeye indirilebilmiş, hedefin (p95 < 120 sn) tasarım gereği sağlanması beklenmektedir. Yanıtın yaklaşık üçte birinin
+110 saniyeye indirilebilmiştir. Yanıtın yaklaşık üçte birinin
 alınabildiği durum değerlendirme setinde taklit edildiğinde (21.12.2026) ve dil modelinin hiç yanıt
 veremediği durumda F1 0,92 ölçülmüştür (tam yanıtla 0,93). Taksonomi içi F1 üç durumda da 0,96'dır; kayıp, taksonomi
 dışı adlardadır. Üretimdeki süre,
 analiz işçisinin her analizden sonra yazdığı, özgeçmiş metni içermeyen log satırlarından (toplam ve adım süreleri,
-dil modelinin tam, yarım veya zaman aşımıyla bittiği) hesaplanmaktadır. Üretimde henüz yeterli sayıda analiz
-yapılmadığından bu değişiklikten sonraki p95 ölçülememiştir (Bölüm 6.2). [DOLDUR: canlı duman testindeki tek analizin süresi (T-096).]
+dil modelinin tam, yarım veya zaman aşımıyla bittiği) hesaplanmaktadır. 23 Aralık 2026'da üretim bilgisayarında, üretim
+veri tabanının kopyasıyla çalışan prova ortamında 10 sentetik özgeçmiş analiz edilmiş; toplam süre p50, p95 ve en çok 105,0
+saniye ölçülerek hedef (p95 < 120 sn) sağlanmıştır. Yetkinlik çıkarımı p50 45,9, p95 55,0 saniye, kaynak önerisi p50 55,3,
+p95 63,3 saniye sürmüştür. Çıkarımda dokuz yanıt tam, biri yarım; öneride ise yanıtların onu da süre bütçesi dolduğu için
+yarım kalmıştır: bu bilgisayarda önerilerin bir bölümü dil modeliyle değil, kurallı sırayla seçilmektedir.
+<!-- kaynak: log_ozeti.py çıktısı, Ataberk'in #361 onay notu (careerai-staging, e268c2d, 23.12.2026) -->
+ [DOLDUR: canlı duman testindeki tek analizin süresi (T-096).]
 
 Eşzamanlı kullanımda belirleyici olan kuyrukta beklemedir. Akışlı yanıttan önce, 08.12.2026'da prova ortamında istek
 sınırları kapatılarak 20 kullanıcıyla 30 dakika süren yük testinde analiz uçları dışındaki API isteklerinin yanıt süresi
@@ -1138,7 +1143,8 @@ Sistemin bilinen sınırlılıkları ve yanlılık riskleri model kartında (`do
 verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır;
 50 özgeçmişten yalnızca 8'inin gold etiketleri insan kontrolünden geçmiştir; sistem dış
 kullanıcılarla denenmemiş, kullanılabilirliği (ör. SUS anketiyle) ölçülmemiştir (karar #53); kaynak önerilerinin
-alakalılığı değerlendiricilerle puanlanmamış, üretim bilgisayarında analiz süresinin p95'i ölçülmemiştir (karar #55); mobil uygulama
+alakalılığı değerlendiricilerle puanlanmamıştır (karar #55); üretim bilgisayarında dil modeli yavaş olduğundan kaynak
+önerisi yanıtları süre bütçesinde tamamlanamamakta, kalan öneriler kurallı sırayla doldurulmaktadır (Bölüm 5.4); mobil uygulama
 emülatörde veya cihazda uçtan uca denenmemiştir; taksonomi ve
 kurallar aynı setteki hatalara bakılarak iyileştirildiği için ölçülen F1 iyimserdir; ilanlar
 uzaktan çalışma sitelerinden ve İngilizcedir, yerel iş piyasasını eksik temsil edebilir; seviye tahmini yaklaşıktır (%88);
