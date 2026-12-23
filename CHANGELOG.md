@@ -2,7 +2,7 @@
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yakındır; sürümler [SemVer](https://semver.org/lang/tr/) ile numaralanır. Bağımlılık güncellemeleri (Dependabot) listelenmez.
 
-## [1.0.0] - 2026-12-25
+## [1.0.0] - 2026-12-23
 
 İlk kararlı sürüm: web uygulaması, Windows ve macOS masaüstü uygulaması (mobil uygulama mağazalarda yayımlanmaz, karar 46). Sürüm notu: [`docs/surum/v1.0.0.md`](docs/surum/v1.0.0.md). Bu bölüm 24.10.2026'dan `v1.0.0` etiketine kadar `main`'e birleşen PR başlıklarından üretildi; kod 22.12.2026'da donduruldu (karar #52).
 
@@ -224,8 +224,10 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 - Ataberk/db modeller ([#15](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/15))
 - Anil/gorev listeleri ([#1](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/1))
 
-### Belgeler (77)
+### Belgeler (79)
 
+- landing: tanıtım sayfasından beta ifadeleri kalktı (T-094) ([#360](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/360))
+- Go verildi (23.12.2026), production durumu, karar #55 geçerli (T-093) ([#359](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/359))
 - rapor 4.4'te CSP üretimde (22.12.2026), CHANGELOG'a #356 (T-098, T-092) ([#358](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/358))
 - Go/No-Go PR ile (22.12.2026), karar #55, madde 50 (T-093) ([#357](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/357))
 - rapor 4.7'de PR sayısı 300 ve T-099 iptali, CHANGELOG'a #354 ve #355 (T-098, T-092) ([#356](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/356))

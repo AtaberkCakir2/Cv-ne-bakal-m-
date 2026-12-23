@@ -79,7 +79,7 @@ metni saklanmamakta, dış yapay zekâ servisi kullanılmamaktadır. 50 sentetik
 çıkarımı F1 0,93 (hedef 0,80), seviye doğruluğu %88 olarak ölçülmüş; maskelemeden sonra açıkta kalan ad ve iletişim
 bilgisi bulunmamış, uydurma kaynak bağlantısı üretilmemiştir. Üretim bilgisayarında dil modeli yavaş kaldığı için
 yanıtı süre dolduğunda tamamlanan kısmıyla kullanılmakta, analiz 110 saniyelik bir bütçeyle sınırlanmaktadır; bu
-durumda F1 0,92'dir (tam yanıtla 0,93). Sistem web ve masaüstü istemcileriyle [DOLDUR: yayın tarihi ve sürümü] yayımlanmıştır.
+durumda F1 0,92'dir (tam yanıtla 0,93). Sistem web ve masaüstü istemcileriyle 23 Aralık 2026'da v1.0.0 sürümüyle yayımlanmıştır.
 
 Anahtar Kelimeler: Yetkinlik çıkarımı, iş ilanı analizi, yerel dil modeli, kişisel verilerin korunması, kariyer yönlendirme
 
@@ -106,7 +106,7 @@ service is used. On an evaluation set of 50 synthetic résumés, skill extractio
 were produced. Because the language model is slow on the production computer, the completed part of its streamed answer
 is used when the time limit is reached and analysis is bounded by a 110-second budget; F1 is 0.92 in that
 case (0.93 with the full answer). The
-system was released with web and desktop clients [DOLDUR: release date and version].
+system was released with web and desktop clients on 23 December 2026 as version 1.0.0.
 
 Keywords: Skill extraction, job posting analysis, local language model, personal data protection, career guidance
 
@@ -595,7 +595,9 @@ sözleşmeye (`contracts/analysis_result.schema.json`) bağlıdır ve testlerde 
 
 Analiz işçisi, arka ucun kuyruğundan iş alan ayrı bir Docker imajı olarak paketlenmiştir. İmajda Tesseract ve dil
 paketleri, isim varlığı tanıma ve vektör modelleri derleme sırasında indirilip sabitlenmekte, işçi ağdan model
-indirmeden ve yetkisiz bir kullanıcıyla çalışmaktadır. İmaj boyutu 6,1 GB'tır. [DOLDUR: canlı ortamdaki durum (Ataberk).]
+indirmeden ve yetkisiz bir kullanıcıyla çalışmaktadır. Üretimdeki imaj yaklaşık 4,5 GB'tır (T-057 ölçümünde 6,1 GB); işçi v1.0.0 ile üretim ortamında
+çalışmaktadır (23 Aralık 2026).
+<!-- kaynak: Ataberk, #361 yorumu (23.12.2026): worker-ai yeni sürümde ve sağlıklı, imaj yaklaşık 4,5 GB -->
 
 Modülde 1.023 birim ve entegrasyon testi bulunmaktadır (21.12.2026); bunların 16'sı veri tabanı veya gerçek modeller
 gibi ek bir ortam istediği için varsayılan çalıştırmada atlanmaktadır. Bunlara ek olarak, 10 sentetik özgeçmişin
@@ -919,9 +921,10 @@ bu bulgular gerekçesiyle süreli istisnaya alınmıştır.
 
 Bu düzenin bedeli, sistemin yalnızca bilgisayar açıkken erişilebilir olmasıdır: bilgisayar kapalıyken API ve web
 uygulaması 530 hatası döndürmekte, tanıtım ve yasal sayfalar açık kalmaktadır. 28 Aralık 2026'dan sonra sistem bilgisayar
-açık olduğu sürece çalışmakta, düzenli izleme ve hizmet seviyesi taahhüdü bulunmamaktadır (karar #52). [DOLDUR: v1.0.0
-sürümünün üretime alındığı tarih ve sürüm etiketi (Ataberk, T-094).]
-<!-- kaynak: docs/kararlar.md #52 (#339 ile); docs/go-live.md #21, #52 "Güncelleme (06.12.2026)" -->
+açık olduğu sürece çalışmakta, düzenli izleme ve hizmet seviyesi taahhüdü bulunmamaktadır (karar #52). v1.0.0 sürümü
+23 Aralık 2026'da üretime alınmıştır (etiket v1.0.0, commit 9abe8f3).
+<!-- kaynak: docs/kararlar.md #52 (#339 ile); docs/go-live.md #21, #52 "Güncelleme (06.12.2026)"; v1.0.0: Ataberk, #361 yorumu
+(23.12.2026 14:15, /health/ready 200, alembic 0004) -->
 
 ## 4.7. Ekip İçi İş Bölümü
 
@@ -929,14 +932,14 @@ Ekip üyelerinin sorumluluk alanları ve ilerlemeleri Tablo 4'te verilmiştir. �
 bağlı mobil görevler, karar #46; beta görevleri, karar #53; teslimde sunum istenmediği için sunum görevi) sayıma
 katılmamıştır. Proje boyunca ana dala 300 değişiklik isteği birleştirilmiştir (22.12.2026; bağımlılık güncellemeleri dâhil).
 
-**Tablo 4. Sorumluluk alanları ve ilerleme (23 Aralık 2026)**
+**Tablo 4. Sorumluluk alanları ve ilerleme (23 Aralık 2026, v1.0.0 sonrası)**
 
 | Üye | Sorumluluk | Biten görev | Biten iş (saat) |
 |---|---|---|---|
 | Ataberk Çakır | Veri toplama, veri tabanı, altyapı | 33 / 35 | 259 / 265 |
 | Burak Doğan | Yapay zekâ modülleri, mobil | 23 / 25 | 217 / 236 |
-| Anıl Akyıl | Arka uç, web ve masaüstü | 26 / 30 | 228 / 250 |
-| Toplam | | 82 / 90 | 704 / 751 |
+| Anıl Akyıl | Arka uç, web ve masaüstü | 27 / 30 | 230 / 250 |
+| Toplam | | 83 / 90 | 706 / 751 |
 
 <!-- Sayılar docs/gorevler/<isim>.md "Durum" ve "Efor" satırlarından (İptal hariç); teslimden önce tekrar sayılacak. Sunum görevi: T-099 (#336). -->
 
@@ -1289,53 +1292,54 @@ doi.org'da rfc-editor.org/info sayfalarına çözülüyor. RFC 9457 notu rfc-edi
 ## Ek A. Kaynak Kodu
 
 <!-- ÖNERİ (21.12.2026, Anıl): hocanın "raporda geliştirdiğimiz kodlar yer alacak" duyurusu için. Ayrı commit'te;
-ekip istemezse bu ek (Tablo 7 ve 8) bütünüyle çıkarılabilir. Sayılar origin/main 9c5c552 (21.12.2026). Teslimden önce
-aynı yöntemle teslim kopyasının commit'inde yeniden sayılmalı. -->
+ekip istemezse bu ek (Tablo 7 ve 8) bütünüyle çıkarılabilir. Sayılar 23.12.2026'da v1.0.0 (9abe8f3) için yeniden sayıldı
+(ilk sayım 21.12.2026, 9c5c552). -->
 
 Projenin bütün kaynak kodu, belgeleri, değerlendirme seti ve testleri tek bir Git deposunda tutulmaktadır
-(github.com/AtaberkCakir2/Cv-ne-bakal-m-; 15 Aralık 2026'dan beri herkese açık). Bu ekteki sayılar ana dalın 21 Aralık 2026
-tarihli 9c5c552 commit'ine aittir; bu commit'te Git 830 dosyayı izlemektedir. Kodun tamamı raporla birlikte USB bellekte
-teslim edilmiştir: [DOLDUR: teslim kopyasının commit kimliği ve klasör adı]. Teslim kopyası git archive komutuyla
-yalnızca Git'in izlediği dosyalardan alındığı için parola ve anahtar içeren .env dosyaları ve yerel veriler bu kopyada
-bulunmamakta, .env dosyalarının şablonları .env.example dosyalarındadır.
-<!-- kaynak: git ls-tree -r --name-only 9c5c552 | wc -l (830); docs/kararlar.md #48 (depo 15.12.2026'dan beri herkese
+(github.com/AtaberkCakir2/Cv-ne-bakal-m-; 15 Aralık 2026'dan beri herkese açık). Bu ekteki sayılar ana dalın 23 Aralık 2026
+tarihli 9abe8f3 commit'ine (v1.0.0 etiketi) aittir; bu commit'te Git 842 dosyayı izlemektedir. Kodun tamamı raporla birlikte USB bellekte,
+bu etiketten alınan CvneBakalim-kaynak-kodu klasörü ve aynı adlı .zip arşivi olarak teslim edilmiştir.
+Teslim kopyası git archive komutuyla yalnızca Git'in izlediği dosyalardan alındığı için parola ve anahtar içeren .env
+dosyaları ve yerel veriler bu kopyada bulunmamakta, .env dosyalarının şablonları .env.example dosyalarındadır; kopyaya
+ayrıca kısa bir açıklama dosyası (TESLIM-OKU.md) eklenmiştir.
+<!-- kaynak: git ls-tree -r --name-only 9abe8f3 | wc -l (842); docs/kararlar.md #48 (depo 15.12.2026'dan beri herkese
 açık); .gitignore (.env); .env.example, infra/pc/.env.example; teslim kopyası betiği (Anıl'ın çalışma klasöründe, repo
 dışında: git archive, ardından .env/.pem/.key ve anahtar metni denetimi) -->
 
-Klasörlere göre dosya ve satır sayıları Tablo 7'de verilmiştir. Sayımda 9c5c552 commit'inde Git'in izlediği dosyalardan
+Klasörlere göre dosya ve satır sayıları Tablo 7'de verilmiştir. Sayımda 9abe8f3 commit'inde Git'in izlediği dosyalardan
 (git ls-files listesi) kod ve yapılandırma dosyaları alınmıştır:
 Python, TypeScript, JavaScript, YAML, Shell, HTML ve CSS dosyaları ile Dockerfile, Makefile, TOML, SQL ve benzeri
 yapılandırma dosyaları. Satırlar boş satırlar ve yorumlar dâhil sayılmıştır. Markdown belgeleri, JSON, JSONL ve CSV veri dosyaları (paket kilit dosyaları dâhil), dil modeline
 verilen prompt metinleri, diyagram kaynakları, docs klasöründeki belge çıktıları, 52 PDF dosyası (50'si sentetik
 özgeçmiş) ve görseller sayılmamıştır. Kök tests klasöründeki ve modüllerin tests klasörlerindeki dosyalar ile adı test_
 ile başlayan, conftest.py olan veya adında .test. ya da .spec. geçen dosyalar test kodu olarak ayrılmıştır.
-<!-- kaynak: sayım betiği (git ls-tree -r --name-only 9c5c552, her dosya için git show 9c5c552:<yol> ve satır sayısı;
-21.12.2026). Sayılan uzantılar: .py .ts .tsx .js .mjs .cjs .yml .yaml .sh .html .css .toml .sql .ini .alloy .nsh .mako,
+<!-- kaynak: sayım betiği (git ls-tree -r --name-only 9abe8f3, her dosya için git show 9abe8f3:<yol> ve satır sayısı;
+23.12.2026; aynı betik 9c5c552'de 21.12 sayısını birebir üretti). Sayılan uzantılar: .py .ts .tsx .js .mjs .cjs .yml .yaml .sh .html .css .toml .sql .ini .alloy .nsh .mako,
 Dockerfile, Makefile; *.dockerignore ve docs/ altındaki .html hariç. 414 dosya sayıldı. -->
 
-**Tablo 7. Depo klasörleri ve kod satırı sayıları (9c5c552, 21 Aralık 2026)**
+**Tablo 7. Depo klasörleri ve kod satırı sayıları (9abe8f3, v1.0.0, 23 Aralık 2026)**
 
 | Klasör | İçerik | Sorumlu | Dosya | Uygulama | Test |
 |---|---|---|---|---|---|
-| ai | Analiz hattı, değerlendirme betikleri | Burak Doğan | 99 | 7.945 | 6.039 |
-| backend | API, analiz kuyruğu ve işçisi, veri tabanı modelleri, yönetim paneli | Anıl Akyıl (modeller ve panel: Ataberk Çakır) | 111 | 7.429 | 4.672 |
-| web | Web arayüzü, Electron uygulaması, yasal site, ara rapordaki tıklanabilir prototip (web/prototip/index.html, 420 satır) | Anıl Akyıl | 63 | 6.944 | 51 |
+| ai | Analiz hattı, değerlendirme betikleri | Burak Doğan | 99 | 8.036 | 6.092 |
+| backend | API, analiz kuyruğu ve işçisi, veri tabanı modelleri, yönetim paneli | Anıl Akyıl (modeller ve panel: Ataberk Çakır) | 111 | 7.435 | 4.678 |
+| web | Web arayüzü, Electron uygulaması, yasal site, ara rapordaki tıklanabilir prototip (web/prototip/index.html, 420 satır) | Anıl Akyıl | 63 | 6.945 | 51 |
 | mobile | React Native uygulaması | Burak Doğan | 36 | 4.775 | 333 |
 | scraper | İlan toplama, normalizasyon, taksonomi | Ataberk Çakır | 56 | 3.335 | 2.420 |
-| infra | Üretim ortamı, izleme, yedekleme, tanıtım sayfası | Ataberk Çakır | 29 | 2.127 | — |
-| docs | Rapor ve başvuru üretim betikleri | Ortak | 2 | 769 | — |
-| .github | Sürekli entegrasyon, güvenlik taraması, dağıtım iş akışları | Ataberk Çakır | 7 | 762 | — |
+| infra | Üretim ortamı, izleme, yedekleme, tanıtım sayfası | Ataberk Çakır | 29 | 2.137 | — |
+| docs | Rapor ve başvuru üretim betikleri | Ortak | 2 | 886 | — |
+| .github | Sürekli entegrasyon, güvenlik taraması, dağıtım iş akışları | Ataberk Çakır | 7 | 774 | — |
 | tests | Uçtan uca ve yük testleri | Ataberk Çakır | 9 | — | 611 |
 | Kök | Docker Compose ve Makefile | Ataberk Çakır | 2 | 314 | — |
 | contracts | Modüller arası veri sözleşmeleri (JSON, sayılmadı) | Ortak | — | — | — |
-| Toplam | | | 414 | 34.400 | 14.126 |
+| Toplam | | | 414 | 34.637 | 14.185 |
 
 <!-- kaynak: aynı sayım; sorumlular CLAUDE.md "Klasör sahipliği" ve .github/CODEOWNERS; tests/ için
 docs/gorevler/ataberk.md T-071, T-072 -->
 
-Dillere göre dağılım Python 32.100, TypeScript 10.587, YAML 1.626, JavaScript 1.073, Shell 778, CSS 759 ve HTML 704
-satır, Dockerfile, Makefile ve diğer yapılandırma dosyaları 899 satırdır; toplam 48.526 satırın 34.400'ü uygulama,
-14.126'sı test kodudur. Modüllerin ana dosyaları ve görevleri Tablo 8'de verilmiştir.
+Dillere göre dağılım Python 32.373, TypeScript 10.587, YAML 1.638, JavaScript 1.073, Shell 778, CSS 759 ve HTML 705
+satır, Dockerfile, Makefile ve diğer yapılandırma dosyaları 909 satırdır; toplam 48.822 satırın 34.637'si uygulama,
+14.185'i test kodudur. Modüllerin ana dosyaları ve görevleri Tablo 8'de verilmiştir.
 <!-- kaynak: aynı sayım -->
 
 **Tablo 8. Modüllerin ana dosyaları ve görevleri**
@@ -1375,7 +1379,7 @@ satır, Dockerfile, Makefile ve diğer yapılandırma dosyaları 899 satırdır;
 | .github/workflows/ | Sürekli entegrasyon, güvenlik taraması, uçtan uca test, dağıtım, masaüstü derleme |
 | contracts/ | Analiz sonucu ve ilan şemaları, API sözleşmesi |
 
-<!-- kaynak: git ls-tree 9c5c552; backend/README.md "Yapı"; ai/README.md "Modüller"; ai/pipeline/analyze.py (baş yorumu);
+<!-- kaynak: git ls-tree 9abe8f3; backend/README.md "Yapı"; ai/README.md "Modüller"; ai/pipeline/analyze.py (baş yorumu);
 scraper/collector/nightly.py, tasks.py (baş yorumları); scraper/collector/sources/ (8 bağdaştırıcı); web/README.md;
 web/desktop/README.md; mobile/src/; infra/pc/ (compose.yml, deploy.sh, app-role.sql); .github/workflows/ (ci, security,
 e2e, deploy, desktop); contracts/README.md -->
