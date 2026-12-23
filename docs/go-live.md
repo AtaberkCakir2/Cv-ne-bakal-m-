@@ -3,7 +3,7 @@
 > Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (24.10.2026). Bu dosya ile Excel çelişirse bu dosya geçerlidir; değişiklikler PR ile buraya işlenir.
 
 - **Go / No-Go:** 23.12.2026, toplantı yerine PR ile (karar #55; PR 22.12.2026'da açıldı, Go tarihi son PR onayının tarihidir: Burak 23.12.2026 12:38, #357; aşağıda "Go/No-Go (22.12.2026, PR ile)"; karar #52'deki 24.12.2026 öne çekildi, eskiden 15.01.2027)
-- **Canlıya çıkış (v1.0.0):** Go/No-Go PR'ı birleşince, en geç 25.12.2026 (karar #52, #55; eskiden 18.01.2027)
+- **Canlıya çıkış (v1.0.0):** 23.12.2026 14:15 (etiket `v1.0.0`, `9abe8f3`; karar #52, #55; eskiden 18.01.2027)
 - **Hypercare (yakın izleme):** canlıya çıkıştan 28.12.2026'ya kadar, günlük kontrolü Ataberk yapar (nöbet çizelgesi yok, karar #41). Proje 28.12.2026'da biter; sonrasında izleme ve SLO taahhüdü yok (karar #52)
 - **Beta / kullanıcı testi:** yapılmaz (karar #53)
 - **Barındırma:** production Ataberk'in PC'sinde Docker Compose ile çalışır, alan adına Cloudflare Tunnel ile bağlanır (karar #30). Sistem PC açıkken erişilebilir; hocalara sunum bu PC üzerinden alan adıyla yapılır.
@@ -327,6 +327,22 @@ Go/No-Go bölümü yazılırken bilinmeyen production durumu, Ataberk'in #357 on
 | 34 Gece toplaması | Uygun (22.12) | 22.12 toplaması başarıyla bitti; 7 günlük seri dağıtımdan önce bakılır |
 | 6 Disk ≥ 40 GB | Değil | 16 GB boş (24.11: 56,2 GB); dağıtımdan önce yeniden bakılır, 40 GB'a çıkmazsa karar Ataberk'te |
 | 1 PC hazırlığı (51 Sunum düzeni) | Kabul edilen risk: Windows güncel değil (#51: dağıtım öncesi) | Aralık toplu güncellemesi production PC'sinde kurulamıyor (yeniden başlatmada geri alınıyor). Windows güncellemesi dağıtımdan önce yapılmaz, 28.12 sonrasına kalır; #51 için o tarihe kadar güncellemeler duraklatılacak, Defender güncellemeleri kuruluyor. Siteyi ve `v1.0.0` dağıtımını etkilemiyor. BitLocker adımı değişmedi |
+
+#### Güncelleme (23.12.2026, Anıl — v1.0.0 dağıtımı ve duman testi)
+
+`v1.0.0` (etiket 23.12.2026 14:14, commit `9abe8f3`) 23.12.2026 14:15'te production'a alındı (Ataberk, #361 yorumu). Dağıtım sonrası koşulların sonucu:
+
+| Madde | Durum | Kanıt / eksik |
+|---|---|---|
+| 15 Migration'lar | Uygun | `alembic_version` 0004 = head; `/health/ready` 200; api, web, worker-ai ve worker-data yeni sürümde (Ataberk, #361) |
+| 25 Uçtan uca akış, 38 Hesap silme | Uygun (API) | Canlı duman testi (T-096, `ai/eval/scripts/duman_testi.py`, 23.12.2026 19:30, v1.0.0): 10 adımın 10'u geçti (hazır, pozisyonlar, kayıt, giriş, CV yükleme, sonuç, kaynaklar, önbellek, analiz silme, hesap silme); geçici hesap silindi (#364). Web ve Windows'ta elle deneme T-096'da sürüyor (macOS kabul edilen risk 6'da denenmeyecek diye yazılmıştı; Burak denerse eklenir) |
+| 32 Analiz süresi | Uygun (tek analiz) | İstemcinin ölçtüğü süre 108,3 sn; bu `total_s` değil, kuyruk ve 3 sn'lik sorgu aralığı da dahil, bu yüzden `total_s` ≤ 108,3 < 120. İşçi logundaki `total_s` Ataberk'ten bekleniyor. Prova ortamında 10 analizde p95 105,0 sn (#362) |
+| 12 Güvenlik başlıkları | Uygun | Web CSP ve Permissions-Policy production'da (22 ve 23.12; "Güncelleme (23.12.2026, Anıl — Go ve Ataberk'in #357 notları)"); v1.0.0'dan sonra `curl -sI https://app.cvnebakalim.com/` ile yeniden görüldü (23.12.2026 19:41: CSP, Permissions-Policy, X-Frame-Options, HSTS) |
+| 16 Seed verisi | Uygun | 395 yetkinlik, 1.838 canlı eğitim kaynağı, 9.163 aktif ilan (23.12.2026, Ataberk, #361); 12 pozisyon (22.12 sayımı) |
+| 33 Model sürümü | Uygun | `llama3.1:8b`, Ollama kimliği `46e0c10c039e` (`docs/surum/v1.0.0.md`) |
+| 37 CV saklanmıyor | Bekleniyor | Duman testinden sonra production disk ve yedekte CV dosyası araması (Ataberk) |
+
+Dönüş gerektiren koşullar (#15; #25 ve #38 hesap silme, API duman testiyle) sağlandı; önceki sürüme dönülmedi. #37, `total_s` ve T-096'nın elle denemesi gelince bu tabloya eklenir; "Uygun" maddelerin kutuları o zaman işaretlenir.
 
 ## Hizmet seviyesi hedefleri (SLO)
 
