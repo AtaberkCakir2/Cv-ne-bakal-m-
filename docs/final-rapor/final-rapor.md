@@ -804,12 +804,13 @@ Kayıtlı temayı ilk çizimden önce uygulayan küçük betik, yalnızca uygula
 izin veren sıkı bir içerik güvenlik politikasının (CSP) engellememesi için sayfa içinden ayrı bir dosyaya taşınmıştır;
 derlenmiş arayüz bu politikayla yerelde denenmiş, ihlal görülmemiştir. Üretimde web yanıtlarında HSTS, X-Frame-Options,
 X-Content-Type-Options ve Referrer-Policy başlıkları bulunmaktadır (HSTS'yi Cloudflare, diğerlerini web sunucusu
-eklemektedir); CSP ve Permissions-Policy başlıkları ise 22 Aralık 2026'da web sunucusu yapılandırmasına eklenmiş, üretime
-v1.0.0 dağıtımıyla alınacaktır [DOLDUR: v1.0.0 dağıtım tarihi ve üretimde başlık kontrolü (go-live #12, Ataberk);
-dağıtımdan sonra cümle geçmiş zamana çevrilir].
+eklemektedir); CSP ve Permissions-Policy başlıkları ise 22 Aralık 2026'da web sunucusu yapılandırmasına eklenmiş
+ve aynı gün üretime alınmıştır; üretimdeki web yanıtlarında 22 ve 23 Aralık 2026'da görülmüştür (go-live #12).
 <!-- kaynak: CHANGELOG.md #309; web/public/tema.js; docs/go-live.md "Güncelleme (20.12.2026, Anıl)" madde 12;
 infra/pc/web/Dockerfile (9c5c552: nginx add_header X-Content-Type-Options, X-Frame-Options, Referrer-Policy; #348 / 24326e3:
-Content-Security-Policy ve Permissions-Policy; HSTS satırı yok); infra/pc/deploy.md §3 4. adım (HSTS Cloudflare Edge Certificates ayarı) -->
+Content-Security-Policy ve Permissions-Policy; HSTS satırı yok); infra/pc/deploy.md §3 4. adım (HSTS Cloudflare Edge Certificates ayarı);
+üretim: #357 Ataberk onay notu (e268c2d 22.12.2026 17:07'de üretimde; CSP 22 ve 23.12'de görüldü), curl -sI https://app.cvnebakalim.com/
+(23.12.2026 02:02: content-security-policy ve permissions-policy var) -->
 
 Aydınlatma metni, gizlilik politikası, kullanım koşulları, hesap silme sayfası ve masaüstü kurulum rehberi Markdown
 kaynaklarından bir betikle statik HTML'e derlenmekte ve Cloudflare Pages'te yayımlanmaktadır; böylece bu sayfalar
