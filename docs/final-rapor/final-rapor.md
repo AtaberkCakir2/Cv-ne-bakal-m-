@@ -936,10 +936,10 @@ katılmamıştır. Proje boyunca ana dala 300 değişiklik isteği birleştirilm
 
 | Üye | Sorumluluk | Biten görev | Biten iş (saat) |
 |---|---|---|---|
-| Ataberk Çakır | Veri toplama, veri tabanı, altyapı | 33 / 35 | 259 / 265 |
-| Burak Doğan | Yapay zekâ modülleri, mobil | 23 / 25 | 217 / 236 |
+| Ataberk Çakır | Veri toplama, veri tabanı, altyapı | 34 / 35 | 263 / 265 |
+| Burak Doğan | Yapay zekâ modülleri, mobil | 24 / 25 | 220 / 236 |
 | Anıl Akyıl | Arka uç, web ve masaüstü | 27 / 30 | 230 / 250 |
-| Toplam | | 83 / 90 | 706 / 751 |
+| Toplam | | 85 / 90 | 713 / 751 |
 
 <!-- Sayılar docs/gorevler/<isim>.md "Durum" ve "Efor" satırlarından (İptal hariç); teslimden önce tekrar sayılacak. Sunum görevi: T-099 (#336). -->
 
@@ -1070,8 +1070,13 @@ yarım kalmıştır: bu bilgisayarda önerilerin bir bölümü dil modeliyle de�
 <!-- kaynak: log_ozeti.py çıktısı, Ataberk'in #361 onay notu (careerai-staging, e268c2d, 23.12.2026) -->
 Aynı gün canlı ortamda v1.0.0 sürümüyle yapılan duman testinde kayıttan hesap silmeye kadar bütün API adımları geçmiş;
 sentetik bir özgeçmişin sonucu yüklemeden 108,3 saniye sonra alınmıştır. Bu süre kuyruğu ve sonucun üç saniyede bir
-sorgulanmasını da içermektedir.
-<!-- kaynak: ai/eval/scripts/duman_testi.py çıktısı, 23.12.2026 19:30 (T-096). total_s log değeri Ataberk'ten beklenir. -->
+sorgulanmasını da içermektedir; analizin işçide ölçülen süresi 93,1 saniyedir (hedef < 120). Bu tek analizde de çıkarım ve öneri
+yanıtları süre dolduğu için yarım kalmıştır. Testten sonra özgeçmişteki ad, iletişim ve şirket bilgileri canlı veri tabanında,
+loglarda ve son yedeklerde aranmış, bulunmamıştır; yedekler testten önce alınmış olduğundan bu denetim canlı veri tabanının dökümüyle tamamlanmıştır.
+Aynı akış web arayüzünde de elle denenmiş, aynı özgeçmişin sonucu 86 saniyede ekrana gelmiş ve önerilen 189 kaynak
+bağlantısının tamamı yanıt vermiştir. Web'de hesap silme ve masaüstü uygulamasında canlı analiz ayrıca denenmemiştir.
+<!-- kaynak: web denemesi, 23.12.2026 21:34 (T-096). -->
+<!-- kaynak: ai/eval/scripts/duman_testi.py çıktısı, 23.12.2026 19:30 (T-096). total_s ve CV araması: Ataberk, #366 (go-live #32, #37). -->
 
 Eşzamanlı kullanımda belirleyici olan kuyrukta beklemedir. Akışlı yanıttan önce, 08.12.2026'da prova ortamında istek
 sınırları kapatılarak 20 kullanıcıyla 30 dakika süren yük testinde analiz uçları dışındaki API isteklerinin yanıt süresi
@@ -1146,7 +1151,8 @@ Sistemin bilinen sınırlılıkları ve yanlılık riskleri model kartında (`do
 verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır;
 50 özgeçmişten yalnızca 8'inin gold etiketleri insan kontrolünden geçmiştir; sistem dış
 kullanıcılarla denenmemiş, kullanılabilirliği (ör. SUS anketiyle) ölçülmemiştir (karar #53); kaynak önerilerinin
-alakalılığı değerlendiricilerle puanlanmamıştır (karar #55); üretim bilgisayarında dil modeli yavaş olduğundan kaynak
+alakalılığı değerlendiricilerle puanlanmamıştır (karar #55) ve canlı denemede adı başka anlama da gelen yetkinliklerde
+(ör. Rust, Go) konuyla ilgisiz videolar önerildiği görülmüştür; üretim bilgisayarında dil modeli yavaş olduğundan kaynak
 önerisi yanıtları süre bütçesinde tamamlanamamakta, kalan öneriler kurallı sırayla doldurulmaktadır (Bölüm 5.4); mobil uygulama
 emülatörde veya cihazda uçtan uca denenmemiştir; taksonomi ve
 kurallar aynı setteki hatalara bakılarak iyileştirildiği için ölçülen F1 iyimserdir; ilanlar
