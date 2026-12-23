@@ -1,13 +1,8 @@
 <!--
-TASLAK (T-098). Teslim: 28.12.2026. Yapı ara sınav raporuyla (docs/ara-rapor) ve LEE Tez ve Proje Yazım
-Kılavuzu'yla (Eylül 2022) aynıdır; Word'e aktarma ve biçim kuralları docs/ara-rapor/README.md'de.
-[DOLDUR: ...] ile işaretli yerler bilinmiyor veya ilgili ekip üyesi yazacak; tahminle doldurulmadı.
-Bölüm sahipleri: yapay zekâ ve mobil (Burak) bu taslakta yazıldı; veri ve altyapı (Ataberk), arka uç ve web (Anıl)
-bölümleri [DOLDUR] olarak bırakıldı. Sayılar kaynağıyla birlikte verildi; T-055 son ölçümünde güncellenecek.
+T-098. Teslim: 28.12.2026. Yapı ara sınav raporuyla (docs/ara-rapor) ve LEE Tez ve Proje Yazım Kılavuzu'yla (Eylül 2022)
+aynıdır; biçim kuralları docs/ara-rapor/README.md'de. Son okuma 23.12.2026'da yapıldı (Burak). Eksik tek bilgi iç kapaktaki
+öğrenci numaralarıdır; repoya yazılmaz, teslim kopyasında doldurulur.
 -->
-
-<!-- Tablo ve şekil numaraları bu taslağa göre; diğer bölümlere tablo eklenirse yeniden numaralanacak.
-21.12.2026 (Anıl): 4.3 ve 4.4'e Tablo 2 ve 3 eklendi; iş bölümü, yetkinlik çıkarımı ve süre tabloları 4, 5 ve 6 oldu. -->
 
 <!-- Anıl'ın bölümlerindeki (3.4, 4.3, 4.4) sayılar origin/main 9c5c552 (21.12.2026) koduna ve o gün yapılan
 ölçümlere göredir; her paragrafın kaynağı sonundaki yorumdadır. -->
@@ -58,8 +53,7 @@ doldurulur. -->
 
 # ÖZET
 
-<!-- TASLAK (16.12.2026, Burak): yapay zekâ sayıları 5. bölümden; veri ve arka uç cümleleri Ataberk ve Anıl'ın
-bölümleri yazılınca teyit edilecek. Kılavuz: özet en fazla 250 kelime. -->
+<!-- Kılavuz: özet en fazla 250 kelime. Sayılar 5. bölümden. -->
 
 Ataberk ÇAKIR, Burak DOĞAN, Anıl AKYIL
 
@@ -84,8 +78,6 @@ durumda F1 0,92'dir (tam yanıtla 0,93). Sistem web ve masaüstü istemcileriyle
 Anahtar Kelimeler: Yetkinlik çıkarımı, iş ilanı analizi, yerel dil modeli, kişisel verilerin korunması, kariyer yönlendirme
 
 # ABSTRACT
-
-<!-- TASLAK: Türkçe özetin çevirisi; Türkçe özet kesinleşince eşitlenecek. -->
 
 Ataberk ÇAKIR, Burak DOĞAN, Anıl AKYIL
 
@@ -123,8 +115,6 @@ Keywords: Skill extraction, job posting analysis, local language model, personal
 [Word'de otomatik üretilecek.]
 
 # KISALTMALAR DİZİNİ
-
-<!-- Yapay zekâ, kişisel veri, arka uç ve web bölümlerinde geçenler; diğer bölümlerinkiler eklenecek. -->
 
 ABD: Amerika Birleşik Devletleri
 
@@ -216,7 +206,7 @@ zorlanmaktadır. Dolayısıyla sorun artık bilgiye erişim değil, hangi bilgiy
 Projenin konusu, öğrencinin özgeçmişini hedef pozisyonun güncel iş ilanlarıyla karşılaştırarak eksik yetkinlikleri
 veriye dayalı biçimde gösteren ve bu eksikleri kapatacak doğrulanmış eğitim kaynaklarına yönlendiren bir sistemin
 geliştirilmesidir. Sistem ara raporda CareerAI çalışma adıyla anılmış; kullanıcıya sunulan adı ise Cv'ne Bakalım!
-olarak belirlenmiştir (karar #34). Çalışmanın önemi, öğrenciye genel tavsiye yerine güncel ilanlardan hesaplanmış
+olarak belirlenmiştir (karar #34; karar numaraları depodaki docs/kararlar.md kaydına aittir). Çalışmanın önemi, öğrenciye genel tavsiye yerine güncel ilanlardan hesaplanmış
 talep oranlarına dayanan somut bir gelişim önceliği sunmasından kaynaklanmaktadır.
 
 Sistemin özgün yönleri üç başlıkta toplanmaktadır: (1) bir eleme aracı olarak değil, adayın tarafında bir geliştirme
@@ -229,8 +219,7 @@ mobil uygulama geliştirilmiş, ancak yayımlanmamıştır (Bölüm 4.5).
 Yöntem olarak ilanlar kullanım koşullarına uygun kaynaklardan toplanmakta, normalize edilerek pozisyon bazlı talep
 istatistiklerine dönüştürülmekte, özgeçmişten çıkarılan yetkinlikler bu istatistiklerle karşılaştırılmaktadır. Başarı,
 gerçek kişilere ait veri kullanılmadan hazırlanan 50 sentetik özgeçmişle ölçülmüştür. Çalışma üç kişilik bir ekiple, her
-değişikliğin değişiklik isteğiyle ve en az bir ekip üyesinin onayıyla ana dala alındığı, otomatik denetimlerin bu
-isteklerde çalıştırıldığı bir süreçle yürütülmüştür. Bölüm 2'de ilgili
+değişikliğin otomatik denetimlerden ve en az bir ekip üyesinin onayından geçtiği bir süreçle yürütülmüştür. Bölüm 2'de ilgili
 çalışmalar, Bölüm 3'te sistem tasarımı ve yöntem, Bölüm 4'te uygulama, Bölüm 5'te değerlendirme sonuçları ele alınmış,
 Bölüm 6'da sonuçlar, sınırlılıklar ve gelecek çalışmalar değerlendirilmiştir.
 
@@ -305,7 +294,7 @@ yazılmakta; veri tabanında özgeçmişten yalnızca SHA-256 özeti, sayfa say�
 
 **Şekil 3. Kullanım durumu diyagramı**
 
-<!-- Şekiller ara rapordaki planlanan tasarımdı; diyagramlar canlı ortamla karşılaştırılıp gerekirse güncellenecek. -->
+<!-- Şekiller 23.12.2026'da metin ve canlı ortamla karşılaştırıldı; raporda docs/final-rapor/img kopyaları kullanılır. -->
 
 ## 3.2. Yapay Zekâ Analiz Hattı
 
@@ -425,7 +414,7 @@ modelin üretimi durdurulmakta ve o ana kadar tamamlanmış öğeler kullanılma
 
 ## 3.3. Veri Modeli
 
-<!-- TASLAK (21.12.2026, Burak): ara rapor 3.3'ten, tablo sayısı koddan (backend/app/db/models) sayıldı. Ataberk okuyacak. -->
+<!-- kaynak: ara rapor 3.3; tablo sayısı backend/app/db/models (23.12.2026'da yeniden sayıldı: 17). Ataberk okudu (#361). -->
 
 Veri tabanı 17 tablodan oluşmaktadır ve yapısı Şekil 4'te gösterilmiştir. Tablolar dört grupta toplanmaktadır:
 kullanıcılar, oturumlar ve onay kayıtları; ilanlar, kaynakları ve toplama kayıtları; pozisyon, yetkinlik ve eğitim
@@ -440,7 +429,7 @@ kaydında yalnızca SHA-256 özeti, sayfa sayısı ve çıkarılan yetkinlikler 
 
 ## 3.4. Kişisel Verilerin Korunması
 
-<!-- TASLAK (21.12.2026, Burak): ara rapor 3.4 + kararlar #9, #45, #48, #49. Hukuki ifadeleri Anıl okuyacak.
+<!-- kaynak: ara rapor 3.4 + kararlar #9, #45, #48, #49.
 21.12.2026 (Anıl): kararlara (#45, #48, #49, #51), koda ve yasal metinlerin 21.12.2026 hâline (#334) göre düzeltildi;
 3. ve 4. madde ile son paragraf değişti, diğer maddeler aynı. -->
 
@@ -491,7 +480,7 @@ hesabın başvurana ait olduğu doğrulanamamaktadır; metinler bu durumda o hes
 getirilemeyebileceğini açıkça belirtmektedir.
 
 <!-- kaynak: docs/kararlar.md #48, #51; docs/yasal/aydinlatma-metni.md §6 "Başvuru"; docs/yasal/hesap-silme.md
-"Uygulamaya giremiyorsanız"; git log e2a6c9b (#334). Kararlar #45, #48, #49 ve #51 kararlar.md'de hâlâ "öneri"
+"Uygulamaya giremiyorsanız"; git log e2a6c9b (#334). Kararlar #45, #48 ve #49 kararlar.md'de hâlâ "öneri"
 durumunda; ekip onayı işlenince bu not silinir. -->
 
 ## 3.5. Değerlendirme Yöntemi
@@ -508,13 +497,14 @@ kontrolü sayılmamıştır. Gold set toplam 828 yetkinlik içermektedir.
 
 Ölçüm, üretimdeki hattın aynı fonksiyonlarıyla (metin çıkarma, maskeleme, yetkinlik çıkarımı) yapılmaktadır. Yetkinlik
 adları büyük/küçük harf farkı yok sayılarak karşılaştırılmakta, kesinlik, duyarlılık ve F1 mikro ortalamayla
-hesaplanmaktadır. Sonuçlar dil, belge düzeni ve deneyim düzeyine göre ayrıca raporlanmaktadır. Öneri alakalılığı üç
-değerlendiricinin 1–5 arası puanlarıyla, süre ise analiz başına p50 ve p95 olarak ölçülmektedir. Hedefler F1 ≥ 0,80,
+hesaplanmaktadır. Sonuçlar dil, belge düzeni ve deneyim düzeyine göre ayrıca raporlanmaktadır. Süre, analiz başına
+p50 ve p95 olarak ölçülmektedir. Öneri alakalılığının üç değerlendiricinin 1–5 arası puanlarıyla ölçülmesi planlanmış, ancak bu
+puanlama yapılamamıştır (Bölüm 5.3). Hedefler F1 ≥ 0,80,
 öneri alakalılığı ≥ 4,0, uydurma bağlantı oranı %0 ve üretim bilgisayarının işlemcisinde p95 < 120 saniyedir.
 
 ## 3.6. Yapay Zekâ Araçlarının Kullanımı
 
-Bu raporun hazırlanmasında ve projedeki kodun bir bölümünün yazılmasında Anthropic'in Claude (Claude Opus 5.5)
+Bu raporun hazırlanmasında ve projedeki kodun bir bölümünün yazılmasında Anthropic'in Claude (Claude Opus 5.5 ve 5.6)
 yapay zekâ aracından yararlanılmıştır. Araç; rapor metninin taslağının hazırlanması, kod yazımı ve kod incelemesi için
 kullanılmıştır. Değerlendirme setinde iki ayrı kullanım daha vardır. Gerçek kişilere ait özgeçmiş toplanmadığı için
 (karar #20) 50 sentetik özgeçmişin metinleri bu araçla üretilmiştir; adlar, okullar, şirketler ve iletişim bilgileri
@@ -532,7 +522,7 @@ kullanılmamakta, özgeçmiş analizi yerel olarak çalışan açık kaynak bir 
 
 ## 4.1. Veri Toplama ve İşleme
 
-<!-- 22.12.2026 (Anıl): bölüm repodaki belgelerden yazıldı; Ataberk'in kontrolü bekleniyor. -->
+<!-- 22.12.2026 (Anıl): bölüm repodaki belgelerden yazıldı; Ataberk okudu (#361). -->
 Veri kaynaklarının robots.txt dosyaları ve kullanım koşulları proje başında incelenmiştir. Öncelik resmî API'lere, açık
 veri setlerine ve otomatik erişime izin veren sitelere verilmiş; otomatik erişimi yasaklayan sitelerden veri alınmamış,
 bot korumalarını aşma girişiminde bulunulmamıştır. İncelemede Türk iş ilanı sitelerinin hiçbirinin yazılı izin olmadan
@@ -579,11 +569,12 @@ scraper/kaynak-uygunluk.md "YouTube Data API v3" -->
 
 Üretim veri tabanında 24 Kasım 2026'da 3.105 aktif ilan ve 1.695 canlı eğitim kaynağı bulunmaktaydı; 20 Aralık 2026'da
 aktif ve pozisyonu belli ilan sayısı 3.876'ydı. Gece toplaması, bilgisayarın açık olduğu 18–24 Kasım 2026 arasındaki
-altı günde 42 çalışmada hatasız tamamlanmış, bilgisayarın kapalı kaldığı geceler açılışta telafi edilmiştir. Bağlantı
+altı günde 42 çalışmada hatasız tamamlanmış, bilgisayarın kapalı kaldığı geceler açılışta telafi edilmiştir. 20–23 Aralık
+2026'daki 24 çalışma da hatasızdır; 16 Aralık'ta başlayan bir çalışma ise tamamlanamamış, 17–19 Aralık'ta toplama yapılmamıştır. Bağlantı
 denetiminde ölü bağlantı oranı %0,24'tür (24 Kasım 2026; hedef < %2). İlanların neredeyse tamamı İngilizcedir ve uzaktan
 çalışma ilanı ağırlıklıdır; oyun geliştirici gibi bazı pozisyonlarda ilan sayısı düşük güven eşiğinin çok altındadır (20 Aralık
 2026'da dokuz ilan).
-<!-- kaynak: docs/go-live.md #16, #34, #35 (kuru çalıştırma 24.11.2026); scraper/taxonomy/README.md "20.12.2026 düzeltmesi";
+<!-- kaynak: docs/go-live.md #16, #34, #35 (kuru çalıştırma 24.11.2026; #34 güncellemesi 23.12.2026, #366); scraper/taxonomy/README.md "20.12.2026 düzeltmesi";
 docs/model-card.md "Yanlılık riskleri" -->
 
 ## 4.2. Yapay Zekâ Modülleri
@@ -595,7 +586,7 @@ sözleşmeye (`contracts/analysis_result.schema.json`) bağlıdır ve testlerde 
 
 Analiz işçisi, arka ucun kuyruğundan iş alan ayrı bir Docker imajı olarak paketlenmiştir. İmajda Tesseract ve dil
 paketleri, isim varlığı tanıma ve vektör modelleri derleme sırasında indirilip sabitlenmekte, işçi ağdan model
-indirmeden ve yetkisiz bir kullanıcıyla çalışmaktadır. Üretimdeki imaj yaklaşık 4,5 GB'tır (T-057 ölçümünde 6,1 GB); işçi v1.0.0 ile üretim ortamında
+indirmeden ve yetkisiz bir kullanıcıyla çalışmaktadır. Üretimdeki imaj yaklaşık 4,5 GB'tır; işçi v1.0.0 ile üretim ortamında
 çalışmaktadır (23 Aralık 2026).
 <!-- kaynak: Ataberk, #361 yorumu (23.12.2026): worker-ai yeni sürümde ve sağlıklı, imaj yaklaşık 4,5 GB -->
 
@@ -723,7 +714,7 @@ silmeyi ve kayıttan hesap silmeye kadar uçtan uca bir senaryoyu kapsamakta; ko
 birlikte arka ucu değiştiren her değişiklik isteğinde ve ana dala her birleştirmede çalışmaktadır. Yük testinde API'nin
 yanıt süresi p95 80,5 ms ölçülmüştür (Bölüm 5.4). Aynı denetimleri (başkasının analizine erişim, kötü dosya seti, giriş
 sınırı, güvenlik başlıkları) üretim ortamında iki ayrı hesapla yapan bir canlı doğrulama betiği de hazırlanmıştır; ancak
-üretimde test hesabı açılmadığı için bu betik çalıştırılmamış, bu maddeler yalnızca yerel otomatik testlerle
+üretimde bu iş için test hesapları açılmadığından bu betik çalıştırılmamış, bu maddeler yalnızca yerel otomatik testlerle
 doğrulanmıştır.
 <!-- kaynak: pytest, backend/ (21.12.2026, origin/main 9c5c552 koduyla, testcontainers ile): "301 passed",
 "Total coverage: 97.95%"; backend/pyproject.toml (fail_under = 70); .github/workflows/ci.yml "Backend (ruff, mypy,
@@ -807,7 +798,7 @@ izin veren sıkı bir içerik güvenlik politikasının (CSP) engellememesi içi
 derlenmiş arayüz bu politikayla yerelde denenmiş, ihlal görülmemiştir. Üretimde web yanıtlarında HSTS, X-Frame-Options,
 X-Content-Type-Options ve Referrer-Policy başlıkları bulunmaktadır (HSTS'yi Cloudflare, diğerlerini web sunucusu
 eklemektedir); CSP ve Permissions-Policy başlıkları ise 22 Aralık 2026'da web sunucusu yapılandırmasına eklenmiş
-ve aynı gün üretime alınmıştır; üretimdeki web yanıtlarında 22 ve 23 Aralık 2026'da görülmüştür (go-live #12).
+ve aynı gün üretime alınmıştır; üretimdeki web yanıtlarında 22 ve 23 Aralık 2026'da görülmüştür.
 <!-- kaynak: CHANGELOG.md #309; web/public/tema.js; docs/go-live.md "Güncelleme (20.12.2026, Anıl)" madde 12;
 infra/pc/web/Dockerfile (9c5c552: nginx add_header X-Content-Type-Options, X-Frame-Options, Referrer-Policy; #348 / 24326e3:
 Content-Security-Policy ve Permissions-Policy; HSTS satırı yok); infra/pc/deploy.md §3 4. adım (HSTS Cloudflare Edge Certificates ayarı);
@@ -866,7 +857,7 @@ testleri ve tip denetimiyle sınanmış, emülatörde veya cihazda uçtan uca de
 
 ## 4.6. Canlı Ortam ve Altyapı
 
-<!-- 22.12.2026 (Anıl): bölüm repodaki belgelerden yazıldı; Ataberk'in kontrolü bekleniyor. -->
+<!-- 22.12.2026 (Anıl): bölüm repodaki belgelerden yazıldı; Ataberk okudu (#361). -->
 Fizibilite raporunda sistemin kiralık bir sanal sunucuda çalışması planlanmıştı. 6 Kasım 2026'da sunucu
 kiralanmamasına, sistemin bir ekip üyesinin bilgisayarında (i7-9750H, 32 GB bellek, GTX 1650 4 GB grafik işlemci,
 Windows 10 Pro) Docker Compose ile çalıştırılmasına karar verilmiştir (karar #30). Gerekçe, projenin amacının çalışan
@@ -930,7 +921,7 @@ açık olduğu sürece çalışmakta, düzenli izleme ve hizmet seviyesi taahhü
 
 Ekip üyelerinin sorumluluk alanları ve ilerlemeleri Tablo 4'te verilmiştir. İptal edilen görevler (mağaza yayınına
 bağlı mobil görevler, karar #46; beta görevleri, karar #53; teslimde sunum istenmediği için sunum görevi) sayıma
-katılmamıştır. Proje boyunca ana dala 300 değişiklik isteği birleştirilmiştir (22.12.2026; bağımlılık güncellemeleri dâhil).
+katılmamıştır. Proje boyunca ana dala 313 değişiklik isteği birleştirilmiştir (23.12.2026; bağımlılık güncellemeleri dâhil).
 
 **Tablo 4. Sorumluluk alanları ve ilerleme (23 Aralık 2026, v1.0.0 sonrası)**
 
@@ -1102,7 +1093,7 @@ kelime yığını içeren tek bir sayfa ise 25 saniye ve 580 MB tüketmekteydi. 
 içinde reddedilir hâle getirilmiştir. Ayrıca bağlam penceresini aşan uzun metinlerde dil modeli sunucusunun sistem
 talimatını sessizce kestiği, bunun da prompt injection korumasını zayıflattığı görülmüş; dil modeline giden metin
 16.000 karakterle (ölçülen 5.664 token) sınırlandırılmıştır. Başkasının analizine erişim ve belirteç manipülasyonu
-yerel arka uç testleriyle doğrulanmakta; üretimde test hesabı açılmadığı için canlı ortamda ayrıca denenmemiştir
+yerel arka uç testleriyle doğrulanmakta; üretimde bu iş için test hesapları açılmadığından canlı ortamda ayrıca denenmemiştir
 (Bölüm 4.3). Web arayüzü ve arka uç, 22 Aralık 2026'da OWASP ZAP 2.17.1 aracının yalnızca pasif kontroller yapan
 temel (*baseline*) taramasından geçirilmiştir. Tarama canlı ortamda değil, aynı Dockerfile'lardan yerelde derlenen
 imajlar üzerinde (arka uç geliştirme ayarıyla) yapılmış; giriş gerektirmeyen sayfalar, statik dosyalar ve iki API ucuyla
@@ -1128,7 +1119,7 @@ olduğu altı günde 42 çalışmanın tamamı hatasız bitmiştir; üretimde 3.
 ve 1.695 canlı eğitim kaynağı (24 Kasım 2026) bulunmakta, ölü bağlantı oranı %0,24'tür. Sistem sunucu kiralanmadan ekip
 bilgisayarında, dışarıya port açılmadan HTTPS ile çalışmakta; veri tabanı her gün şifreli olarak bilgisayar dışına
 yedeklenmekte, önceki sürüme dönüş provalarda 59–146 saniyede tamamlanmıştır (Bölüm 4.1, 4.6).
-<!-- 22.12.2026 (Anıl): Bölüm 4.1 ve 4.6'daki sayılardan; Ataberk'in kontrolü bekleniyor. -->
+<!-- 22.12.2026 (Anıl): Bölüm 4.1 ve 4.6'daki sayılardan. -->
 
 Arka uçta yüklenen özgeçmiş diske veya veri tabanına yazılmadan yalnızca bellekte işlenmekte, hesap ve analiz silme
 istekleri anında ve kalıcı olarak yerine getirilmektedir. Arka uçtaki 301 otomatik testin tamamı geçmiş, kod kapsamı
@@ -1149,10 +1140,12 @@ olduğunu ve böyle adımların kodla yapılmasının daha güvenilir olduğunu 
 
 Sistemin bilinen sınırlılıkları ve yanlılık riskleri model kartında (`docs/model-card.md`) ayrıntılı olarak
 verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır;
-50 özgeçmişten yalnızca 8'inin gold etiketleri insan kontrolünden geçmiştir; sistem dış
+gold etiketler bir yapay zekâ aracıyla verilmiş, 50 özgeçmişten yalnızca
+8'inin etiketleri insan kontrolünden geçmiştir, bu da ölçümü iyimser gösterebilir; sistem dış
 kullanıcılarla denenmemiş, kullanılabilirliği (ör. SUS anketiyle) ölçülmemiştir (karar #53); kaynak önerilerinin
 alakalılığı değerlendiricilerle puanlanmamıştır (karar #55) ve canlı denemede adı başka anlama da gelen yetkinliklerde
-(ör. Rust, Go) konuyla ilgisiz videolar önerildiği görülmüştür; üretim bilgisayarında dil modeli yavaş olduğundan kaynak
+(ör. Rust, Go) konuyla ilgisiz videolar önerildiği görülmüş, bulunan videolar
+aynı gün devre dışı bırakılmıştır; üretim bilgisayarında dil modeli yavaş olduğundan kaynak
 önerisi yanıtları süre bütçesinde tamamlanamamakta, kalan öneriler kurallı sırayla doldurulmaktadır (Bölüm 5.4); mobil uygulama
 emülatörde veya cihazda uçtan uca denenmemiştir; taksonomi ve
 kurallar aynı setteki hatalara bakılarak iyileştirildiği için ölçülen F1 iyimserdir; ilanlar
@@ -1162,8 +1155,8 @@ farklı ad, ör. Room, SHAP, Trivy) pozisyondaki bir yetkinliğe en az 0,90 benz
 ve taranmış belgelerde doğruluk biraz daha düşüktür, kötü kaliteli taramalarda daha da düşebilir. Analizler sırayla yürütüldüğü için eşzamanlı kullanımda bekleme uzamaktadır (Bölüm 5.4). v1.0 sürümünde
 e-posta gönderilmediğinden (karar #51) e-posta adresinin sahipliği doğrulanmamakta, şifresini unutan kullanıcı hesabına
 yeniden erişememektedir; bu, bilinçli olarak kabul edilmiş bir risktir. Masaüstü kurulum dosyaları imzasızdır ve
-macOS'ta otomatik güncelleme yoktur; macOS kurulumu ve ekran okuyucuyla kullanım denenmemiş, hesap gerektiren güvenlik denetimleri (başkasının verisine erişim gibi)
-üretimde test hesabı açılmadığı için yalnızca yerel testlerle yapılmıştır. Yasal metinler hukukçu tarafından
+macOS'ta otomatik güncelleme yoktur; macOS kurulumu, masaüstü uygulamasında canlı analiz ve ekran okuyucuyla kullanım denenmemiş, hesap gerektiren güvenlik denetimleri (başkasının verisine erişim gibi)
+üretimde bu iş için test hesapları açılmadığından yalnızca yerel testlerle yapılmıştır. Yasal metinler hukukçu tarafından
 incelenmemiş, uygulama trafiğinin yurt dışındaki Cloudflare sunucularından geçmesi kabul edilen bir risk olarak
 bırakılmıştır (Bölüm 3.4, 4.3, 4.4). Uyum puanı
 bir pozisyonun ilanlarında en sık istenen yetkinliklere sahip olma derecesini göstermekte, işe uygunluğu veya işe
@@ -1215,7 +1208,7 @@ uygulamasına erişilememektedir (Bölüm 4.6).
 
 • Mobil uygulamanın Google Play'de yayımlanması ve iOS sürümü (v1.0'da mağaza kayıtları kapsamdan çıkarılmıştır, karar
 #46); web ve masaüstündeki hata bildirme bağlantısının mobil uygulamaya da eklenmesi.
-<!-- 22.12.2026 (Anıl): docs/surum/v1.1-adaylari.md madde 1, 8, 11, 12; Burak ve Ataberk'in kontrolü bekleniyor. -->
+<!-- 22.12.2026 (Anıl): docs/surum/v1.1-adaylari.md madde 1, 8, 11, 12. -->
 
 <!-- kaynak: docs/surum/v1.1-adaylari.md madde 2, 4, 7, 9, 10, 16 (#345); docs/surum/v1.0.0.md "Bilinen sınırlamalar"
 (sonuç önbelleği); #297 (işçi tarafı, migration yetişmedi); docs/kurulum/masaustu-kurulum.md -->
@@ -1300,8 +1293,7 @@ doi.org'da rfc-editor.org/info sayfalarına çözülüyor. RFC 9457 notu rfc-edi
 
 ## Ek A. Kaynak Kodu
 
-<!-- ÖNERİ (21.12.2026, Anıl): hocanın "raporda geliştirdiğimiz kodlar yer alacak" duyurusu için. Ayrı commit'te;
-ekip istemezse bu ek (Tablo 7 ve 8) bütünüyle çıkarılabilir. Sayılar 23.12.2026'da v1.0.0 (9abe8f3) için yeniden sayıldı
+<!-- 21.12.2026 (Anıl): danışmanın "raporda geliştirdiğimiz kodlar yer alacak" duyurusu için. Sayılar 23.12.2026'da v1.0.0 (9abe8f3) için yeniden sayıldı
 (ilk sayım 21.12.2026, 9c5c552). -->
 
 Projenin bütün kaynak kodu, belgeleri, değerlendirme seti ve testleri tek bir Git deposunda tutulmaktadır
