@@ -397,7 +397,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-094 · Production deploy (v1.0.0)
 
-- **Durum:** Yapılacak
+- **Durum:** Tamamlandı
 - **Tarih:** 25.12.2026 – 25.12.2026 · **Öncelik:** P0 · **Efor:** 4 saat · **Alan:** Go-Live
 - **Bağımlılık:** T-093 (Anıl)
 - **Destek:** Burak, Anıl
@@ -405,6 +405,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Kabul kriteri:** v1.0.0 etiketi; PC'de `bash infra/pc/deploy.sh v1.0.0` (`infra/pc/deploy.md` §4; migration betiğin içinde); smoke test alan adı üzerinden; DNS/tünel/SSL kontrolü; başarısızlıkta 15 dk içinde rollback.
 - **Not (15.12.2026):** Ön adım (T-091'den devredildi): deploy'dan birkaç gün önce v1.0.0 adayıyla prova ortamında production kopyasıyla deploy + rollback (`tests/yuk/prova.sh`, `docs/runbook/operasyon.md` 2. bölüm) ve `docs/go-live.md` kuru çalıştırma tablosunun yeniden doldurulması.
 - **Not (21.12.2026):** Karar #52 ile tarih 18.01.2027'den 25.12.2026'ya alındı. Yukarıdaki ön adım yapılmaz: ayrı prova ve kuru çalıştırma tekrarı yok, T-091'in iki provası yeterli. Biriken iş (#307, #308, #315, #320 ve diğer birleşenler) 23.12'de v1.0.0 adayıyla production'a çıkar; #308 için ardından `seed-taxonomy`, `normalize`, `make prod-embed`. Aynı gün tanıtım sayfasındaki (`infra/landing/index.html`) "beta sürümü" ifadeleri v1.0.0'a göre değiştirilir.
+- **Not (23.12.2026, kapanış):** Karar #55 ile Go verilince öne alındı. `v1.0.0` etiketi (`9abe8f3`) 14.14'te atıldı, `bash infra/pc/deploy.sh v1.0.0` ile 14.15'te production'a alındı; api, web, worker-ai ve worker-data bu commit'in imajında, `alembic_version` 0004 = head. Duman testi alan adı üzerinden 19.30'da geçti (10/10, #364); analizin işçi süresi 93,1 sn. DNS/tünel/SSL: `api.` ve `app.` 200, kök alan adı 200, `www` köke ve HTTP HTTPS'ye 301, sertifika 04.02.2027'ye kadar geçerli (Cloudflare yeniler). Geri dönüş gerekmedi; provası T-091'de (146 sn). #308 adımları 22.12'de çalıştırıldı, tanıtım sayfasındaki beta ifadeleri kalktı (#360). Ayrıntı: `docs/go-live.md` "Güncelleme (23.12.2026, Ataberk)".
 
 ### T-097 · Hypercare (yakın izleme)
 
@@ -415,3 +416,4 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Çıktı:** Hypercare raporu
 - **Kabul kriteri:** Günlük: hata oranı, analiz süresi, kuyruk, disk, yedek kontrolü; PC açık saatleri (09:00–23:00) duyuruldu; günlük kontrolü Ataberk yapar, bakamayacağı gün Burak'a veya Anıl'a önceden haber verir (nöbet çizelgesi yok, karar #41); kritik hatalara 4 saat içinde müdahale.
 - **Not (21.12.2026):** Karar #52 ile iki hafta (18–31.01.2027) yerine 25–28.12.2026. 28.12'den sonra sistem PC açık olduğu sürece çalışır; günlük izleme ve SLO taahhüdü yok.
+- **Not (23.12.2026, kesinti):** `api.` ve `app.` yaklaşık 15.03–19.12 arasında kapalıydı (~4 sa 10 dk; Burak 16.28–17.36'da Cloudflare 1033 gördü). Neden: bilgisayar 15.03'te elle kapatıldı; 16.36'da açıldı, 16.37'de Windows Update için bir kez yeniden başladı; Docker Desktop kendiliğinden başlamadığı için konteynerler ve tünel 19.12'ye kadar kapalı kaldı (1033 = tünele bağlı istemci yok). Kaynak: Windows olay günlüğü, `cloudflared` ve Prometheus kayıtları. 19.12'de Docker açılınca bütün servisler kendiliğinden kalktı; uygulama hatası değil, `v1.0.0`'ın geri alınması gerekmez.

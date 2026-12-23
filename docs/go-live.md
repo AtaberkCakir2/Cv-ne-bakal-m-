@@ -344,6 +344,20 @@ Go/No-Go bölümü yazılırken bilinmeyen production durumu, Ataberk'in #357 on
 
 Dönüş gerektiren koşullar (#15; #25 ve #38 hesap silme, API duman testiyle) sağlandı; önceki sürüme dönülmedi. #37, `total_s` ve T-096'nın elle denemesi gelince bu tabloya eklenir; "Uygun" maddelerin kutuları o zaman işaretlenir.
 
+#### Güncelleme (23.12.2026, Ataberk — `total_s`, CV araması ve kapanan maddeler)
+
+Önceki tabloda Ataberk'ten beklenen sonuçlar (#364 yorumu) ve dağıtımdan sonra yeniden bakılan maddeler:
+
+| Madde | Durum | Kanıt / eksik |
+|---|---|---|
+| 32 Analiz süresi | Uygun (tek analiz) | Duman testindeki analiz (19:30): işçi logunda `total_s` **93,1 sn** < 120 (çıkarım 55,0, öneri 36,7 sn; `log_ozeti.py`). İki adımda da dil modelinin yanıtı süre dolduğu için yarım kaldı |
+| 37 CV saklanmıyor | Uygun | Duman testinden sonra `syn-004`'teki ad, e-posta, telefon ve şirket adı gibi ifadeler ile PDF izi arandı, bulunmadı: canlı veri tabanı (`pg_dump` çıktısı ve ham veri dosyaları), B2'deki son 3 yedek, PC'deki 2 deploy dökümü, konteyner logları, Loki, diğer production volume'ları. `cv-redis` boş ve diske yazmıyor; uygulama konteynerlerinin geçici klasörlerinde CV dosyası yok. Sınırı: B2 yedekleri testten önce alınmıştı, test sonrası durum canlı veri tabanının dökümüyle kontrol edildi; Windows'un kendi dosyaları ve Ollama model klasörü taranmadı |
+| 4 DNS ve tünel, 3 HTTPS | Uygun | `api.`, `app.` ve kök alan adı 200; `www` ve HTTP 301; sertifika 04.02.2027'ye kadar geçerli |
+| 34 Gece toplaması | Uygun (PC açık günler) | 20–23.12 arasındaki dört günde 24 çalışma, 0 hata. 16.12 02:30'da başlayan bir çalışma tamamlanmadı ve `failed` olarak kapandı; 17–19.12'de çalışma yok |
+| 6 Disk ≥ 40 GB | Kabul edilen risk | 26 GB boş; 40 GB hedefinin altında, Ataberk kabul etti (23.12.2026). İzleme günlerinde (T-097) boş alana bakılır |
+
+15:03–19:12 arasında site kapalıydı (PC ve Docker kapalı; uygulama hatası değil, ayrıntı `docs/gorevler/ataberk.md` T-097). T-094 kapandı; T-096'nın web ve Windows'ta elle denemesi Burak'ta sürüyor.
+
 ## Hizmet seviyesi hedefleri (SLO)
 
 | Metrik | Hedef | Ölçüm | Hedef tutmazsa | Sorumlu |
