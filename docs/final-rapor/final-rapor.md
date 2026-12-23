@@ -1071,6 +1071,9 @@ yarım kalmıştır: bu bilgisayarda önerilerin bir bölümü dil modeliyle de�
 Aynı gün canlı ortamda v1.0.0 sürümüyle yapılan duman testinde kayıttan hesap silmeye kadar bütün API adımları geçmiş;
 sentetik bir özgeçmişin sonucu yüklemeden 108,3 saniye sonra alınmıştır. Bu süre kuyruğu ve sonucun üç saniyede bir
 sorgulanmasını da içermektedir.
+Aynı akış web arayüzünde de elle denenmiş, aynı özgeçmişin sonucu 86 saniyede ekrana gelmiş ve önerilen 189 kaynak
+bağlantısının tamamı yanıt vermiştir. Web'de hesap silme ve masaüstü uygulamasında canlı analiz ayrıca denenmemiştir.
+<!-- kaynak: web denemesi, 23.12.2026 21:34 (T-096). -->
 <!-- kaynak: ai/eval/scripts/duman_testi.py çıktısı, 23.12.2026 19:30 (T-096). total_s log değeri Ataberk'ten beklenir. -->
 
 Eşzamanlı kullanımda belirleyici olan kuyrukta beklemedir. Akışlı yanıttan önce, 08.12.2026'da prova ortamında istek
@@ -1146,7 +1149,8 @@ Sistemin bilinen sınırlılıkları ve yanlılık riskleri model kartında (`do
 verilmiştir. Başlıcaları şunlardır: değerlendirme seti sentetiktir ve gerçek özgeçmişlerle ölçüm yapılmamıştır;
 50 özgeçmişten yalnızca 8'inin gold etiketleri insan kontrolünden geçmiştir; sistem dış
 kullanıcılarla denenmemiş, kullanılabilirliği (ör. SUS anketiyle) ölçülmemiştir (karar #53); kaynak önerilerinin
-alakalılığı değerlendiricilerle puanlanmamıştır (karar #55); üretim bilgisayarında dil modeli yavaş olduğundan kaynak
+alakalılığı değerlendiricilerle puanlanmamıştır (karar #55) ve canlı denemede adı başka anlama da gelen yetkinliklerde
+(ör. Rust, Go) konuyla ilgisiz videolar önerildiği görülmüştür; üretim bilgisayarında dil modeli yavaş olduğundan kaynak
 önerisi yanıtları süre bütçesinde tamamlanamamakta, kalan öneriler kurallı sırayla doldurulmaktadır (Bölüm 5.4); mobil uygulama
 emülatörde veya cihazda uçtan uca denenmemiştir; taksonomi ve
 kurallar aynı setteki hatalara bakılarak iyileştirildiği için ölçülen F1 iyimserdir; ilanlar
