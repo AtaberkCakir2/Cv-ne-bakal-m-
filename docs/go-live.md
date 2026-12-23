@@ -2,7 +2,7 @@
 
 > Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (24.10.2026). Bu dosya ile Excel çelişirse bu dosya geçerlidir; değişiklikler PR ile buraya işlenir.
 
-- **Go / No-Go:** 22.12.2026, toplantı yerine PR ile (karar #55; PR 22.12.2026'da açıldı, Go tarihi son PR onayının tarihidir; aşağıda "Go/No-Go (22.12.2026, PR ile)"; karar #52'deki 24.12.2026 öne çekildi, eskiden 15.01.2027)
+- **Go / No-Go:** 23.12.2026, toplantı yerine PR ile (karar #55; PR 22.12.2026'da açıldı, Go tarihi son PR onayının tarihidir: Burak 23.12.2026 12:38, #357; aşağıda "Go/No-Go (22.12.2026, PR ile)"; karar #52'deki 24.12.2026 öne çekildi, eskiden 15.01.2027)
 - **Canlıya çıkış (v1.0.0):** Go/No-Go PR'ı birleşince, en geç 25.12.2026 (karar #52, #55; eskiden 18.01.2027)
 - **Hypercare (yakın izleme):** canlıya çıkıştan 28.12.2026'ya kadar, günlük kontrolü Ataberk yapar (nöbet çizelgesi yok, karar #41). Proje 28.12.2026'da biter; sonrasında izleme ve SLO taahhüdü yok (karar #52)
 - **Beta / kullanıcı testi:** yapılmaz (karar #53)
@@ -313,6 +313,8 @@ Dağıtımdan önce #1 BitLocker açılır (karar #31), Windows güncellenir ve 
 Duman testi geçer (#25, #38 hesap silme) ve `alembic current` = head (#15); bunlardan biri sağlanmazsa önceki sürüme dönülür (#49; DB yedeğiyle 146 sn). Diğerleri dönüş gerektirmez, yerinde düzeltilir: production'da güvenlik başlıkları görünmezse nginx ayarı düzeltilir (#12); duman testindeki tek analizde `total_s` 120 sn'yi geçerse raporda sınırlılık olarak yazılır (#32); disk ya da yedekte CV dosyası bulunursa nedeni düzeltilir ve dosya silinir (#37); seed sayımı (#16) tekrarlanır. Sonuçlar bu bölümün altına "Güncelleme" olarak yazılır. Proje 28.12.2026'da biter; sonrasında izleme ve SLO taahhüdü yok (karar #52).
 
 #### Güncelleme (23.12.2026, Ataberk — #357 onay notu ve yorumu)
+
+**Go verildi:** #357'yi Ataberk (23.12.2026 00:25) ve Burak (23.12.2026 12:38) onayladı, PR 23.12.2026 12:38'de birleşti (`006ad81`). Burak'ın onayıyla #8 (Dependabot uyarısı 51, `plist`) ve #30 (öneri puanı ölçülmedi) kabul edilen risk olarak kesinleşti (karar #55).
 
 Go/No-Go bölümü yazılırken bilinmeyen production durumu. Ataberk #357'yi onaylarken bildirdi; #12 ayrıca `curl -sI https://app.cvnebakalim.com/` ile denendi (23.12.2026 02:02).
 

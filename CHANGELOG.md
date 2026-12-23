@@ -224,8 +224,10 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) düzenine yak
 - Ataberk/db modeller ([#15](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/15))
 - Anil/gorev listeleri ([#1](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/1))
 
-### Belgeler (75)
+### Belgeler (77)
 
+- rapor 4.4'te CSP üretimde (22.12.2026), CHANGELOG'a #356 (T-098, T-092) ([#358](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/358))
+- Go/No-Go PR ile (22.12.2026), karar #55, madde 50 (T-093) ([#357](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/357))
 - rapor 4.7'de PR sayısı 300 ve T-099 iptali, CHANGELOG'a #354 ve #355 (T-098, T-092) ([#356](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/356))
 - rapor Tablo 4'te Anıl 26/30 (#351 sonrası), CHANGELOG'a #351 (T-098, T-092) ([#355](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/355))
 - final raporu düzelti ve tutarlılık okuması, Şekil 1 güncel sistemle (T-098) ([#354](https://github.com/AtaberkCakir2/Cv-ne-bakal-m-/pull/354))
