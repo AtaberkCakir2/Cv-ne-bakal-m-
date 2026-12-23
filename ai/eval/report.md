@@ -348,5 +348,5 @@ adlarda kurallar daha çok BERTurk'e dayanır.
    ([`relevance/README.md`](relevance/README.md), `scripts/relevance.py`): 10 CV prova ortamında analiz edilir,
    üç kişi formu ayrı ayrı doldurur, `relevance.py score` sonucu hesaplar. Proje süresinde yapılmadı; kabul edilen risk
    (karar #55).
-3. **Production gecikmesi:** production PC'de prova ortamında ölçüldü (23.12.2026, p95 105,0 sn). Canlı ortamdaki tek
-   analiz T-096 duman testinde ölçülecek.
+3. **Production gecikmesi:** production PC'de prova ortamında ölçüldü (23.12.2026, p95 105,0 sn). Canlı ortamdaki
+   tek analiz (T-096 duman testi, 23.12) kuyruk ve sorgu aralığı dahil 108,3 sn sürdü.

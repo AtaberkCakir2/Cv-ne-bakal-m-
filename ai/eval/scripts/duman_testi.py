@@ -41,6 +41,7 @@ REQUIRED_CONSENTS = ("kvkk_aydinlatma", "kullanim_kosullari")
 # Kuyrukta bekleme + işçinin 180 sn sınırı (production: analiz başına ~160 sn, #291 incelemesi).
 ANALYSIS_TIMEOUT_S = 360
 POLL_S = 3.0
+USER_AGENT = "cvnebakalim-duman-testi/1.0"
 HTTP_TIMEOUT_S = 30
 
 
@@ -63,7 +64,8 @@ class Client:
     def call(
         self, method: str, path: str, *, json_body: Any = None, data: bytes | None = None, content_type: str = ""
     ) -> Response:
-        headers = {"Accept": "application/json"}
+        # Cloudflare, urllib'in varsayılan istemci adını 1010 ile reddediyor; betik kendini adıyla tanıtır (#361).
+        headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
         if json_body is not None:
             data = json.dumps(json_body).encode()
             content_type = "application/json"

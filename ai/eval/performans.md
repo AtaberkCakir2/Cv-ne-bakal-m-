@@ -168,7 +168,7 @@ koymadan sonuç kopyalanır. Notlar:
 
 ## Kalan
 
-- **Canlı ortamda ölçüm** (prova ölçümü 23.12'de yapıldı, yukarıda; canlı tek analiz T-096'da): akışlı yanıt ve 110 sn bütçe 16.12.2026'da deploy edildi (#293). Analiz
+- **Canlı ortamda ölçüm** (prova ölçümü 23.12'de yapıldı, yukarıda; canlı tek analiz T-096'da istemciden 108,3 sn, `total_s` Ataberk'ten beklenir): akışlı yanıt ve 110 sn bütçe 16.12.2026'da deploy edildi (#293). Analiz
   loglarındaki `total_s` (p95 < 120 sn) ve `*_llm_partial` oranı:
 
   ```bash
