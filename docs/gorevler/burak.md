@@ -322,7 +322,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-096 · Canlı smoke test
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 25.12.2026 – 25.12.2026 · **Öncelik:** P0 · **Efor:** 3 saat · **Alan:** Go-Live
 - **Bağımlılık:** T-094 (Ataberk)
 - **Destek:** Ataberk, Anıl
@@ -336,4 +336,4 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Not (23.12.2026, web denemesi):** 21:34'te `app.cvnebakalim.com`'da (v1.0.0) elle denendi: kayıt, giriş, sentetik CV (`syn-004`, Backend Developer), sonuç (86 sn; uyum 25, bulunan 21, eksik 63), kaynak ayrıntı penceresi ve Geçmiş çalıştı; 189 kaynak bağlantısının hepsi yanıt verdi (YouTube oEmbed / HTTP 200). Hesap Burak'ın kendi hesabı olduğu için silinmedi: web'de hesap silme denenmedi (API testinde geçti).
 - **Not (23.12.2026, bulgu, Ataberk'e iletilecek):** Bazı kaynaklar konuyla ilgisiz. Rust: üç video da Rust oyunu (`scraper/taxonomy/resources_youtube.csv`: `20T7SHgpaHQ`, `g4jHG0zcotw`, `xvokVzAuFi0`). Go: ikisi Logo Go Wings (`UWIEODKalDA`, `yHq9E3n7ib4`). Performans Optimizasyonu: Windows 11 oyun rehberi (`4o-SZSxygzY`). Son üçü CSV'de yok, canlı havuzdan kaldırılmalı.
 - **Not (23.12.2026, kapsam):** Burak'ın kararıyla Windows masaüstü uygulaması denenmedi. macOS ve Android de denenmedi (go-live kabul edilen risk 6). Kabul kriterinin bu kısımları karşılanmadı.
-- **Devam notu (23.12.2026):** Yapılan: API ve web denemesi. · Sıradaki adım: görevin bu eksiklerle kapatılıp kapatılmayacağına Burak karar verir. · `total_s` 93,1 sn ve CV araması temiz (Ataberk, #366). · Açık sorular / engeller: yok. · Branch: `burak/web-denemesi`
+- **Not (23.12.2026, kapanış):** Burak'ın kararıyla yukarıdaki eksiklerle kapatıldı: API ve web denendi; Windows, web'de hesap silme, macOS ve Android denenmedi. Canlı analizin işçi süresi 93,1 sn, CV araması temiz (Ataberk, #366).

@@ -936,10 +936,10 @@ katılmamıştır. Proje boyunca ana dala 300 değişiklik isteği birleştirilm
 
 | Üye | Sorumluluk | Biten görev | Biten iş (saat) |
 |---|---|---|---|
-| Ataberk Çakır | Veri toplama, veri tabanı, altyapı | 33 / 35 | 259 / 265 |
-| Burak Doğan | Yapay zekâ modülleri, mobil | 23 / 25 | 217 / 236 |
+| Ataberk Çakır | Veri toplama, veri tabanı, altyapı | 34 / 35 | 263 / 265 |
+| Burak Doğan | Yapay zekâ modülleri, mobil | 24 / 25 | 220 / 236 |
 | Anıl Akyıl | Arka uç, web ve masaüstü | 27 / 30 | 230 / 250 |
-| Toplam | | 83 / 90 | 706 / 751 |
+| Toplam | | 85 / 90 | 713 / 751 |
 
 <!-- Sayılar docs/gorevler/<isim>.md "Durum" ve "Efor" satırlarından (İptal hariç); teslimden önce tekrar sayılacak. Sunum görevi: T-099 (#336). -->
 
