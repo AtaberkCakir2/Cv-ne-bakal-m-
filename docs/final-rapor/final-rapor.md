@@ -646,7 +646,7 @@ almaktadır. Gönderimi açmak için sağlayıcı bilgilerinin ortam değişkenl
 6.2).
 <!-- kaynak: backend/app/core/config.py (verify_email_ttl_hours = 24, reset_password_ttl_minutes = 60);
 backend/app/services/email.py; backend/app/api/routers/auth.py (register: verification_email_sent, forgot_password: 503);
-web/src/pages/auth/RegisterPage.tsx; docs/kararlar.md #51 (20.12.2026, öneri); git log f8d6862 (#315) -->
+web/src/pages/auth/RegisterPage.tsx; docs/kararlar.md #51 (20.12.2026); git log f8d6862 (#315) -->
 
 Özgeçmiş yükleme ucu dosyayı yalnızca bellekte işlemektedir: 5 MB'ı (64 KB'lık form payıyla) aşan istek gövdesi
 okunmadan reddedilmekte, dosyanın geçici diske de yazılmadığı bir testle denetlenmektedir. Dosyanın PDF olduğu,
