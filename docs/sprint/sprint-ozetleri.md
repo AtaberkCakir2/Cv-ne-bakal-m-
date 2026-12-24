@@ -13,7 +13,7 @@ Planda sprintler iki haftalıktır ve pazartesi başlar; Sprint 6 üç haftadır
 
 | | Ataberk | Burak | Anıl | Diğer | Toplam |
 |---|---|---|---|---|---|
-| Merge edilen PR (24.10–24.12) | 101 | 77 | 120 | 27 | 325 |
+| Merge edilen PR (24.10–24.12, #374 ile birlikte) | 101 | 77 | 121 | 27 | 326 |
 
 "Diğer": Dependabot ve otomatik PR'lar. Görev durumlarının yüzdesi görev dosyalarından her an hesaplanabildiği için burada tekrarlanmaz.
 
@@ -78,8 +78,8 @@ Planda sprintler iki haftalıktır ve pazartesi başlar; Sprint 6 üç haftadır
 
 - Görevler: 13 görevden 11'i tamamlandı, 2'si iptal (T-076, karar #46; T-078, karar #53).
 - Production ortamı (T-075), E2E (T-071), yük testi (T-072), sızma testi (T-073), mimari doküman (T-079), çıkarım performansı (T-056) ve mobil ekranlar (T-062) bitti.
-- Karar #52 ile Sprint 5 ve 6 başlıklarındaki görevlerden bu sprintte kapananlar: go-live provası (T-091, 15.12), masaüstü dağıtım (T-089, 1.0.0 21.12), kod dondurma ve v1.0.0 adayı (T-092, 22.12), Go/No-Go (T-093, karar #55 ile PR üzerinden; Go 23.12), production deploy (T-094; v1.0.0 23.12.2026 14:15'te production'da) canlı duman testi (T-096, 23.12) ve final raporu (T-098, 24.12). Açık: T-097 hypercare (Ataberk), T-100 retrospektif (Anıl).
-- Merge edilen PR: 103 (Anıl 56, Burak 27, Ataberk 15, diğer 5).
+- Sprint 5 ve 6 başlıklarındaki görevlerden bu sprintte kapananlar (takvimi karar #52 öne çekti): go-live provası (T-091, 15.12), masaüstü dağıtım (T-089, 1.0.0 21.12), kod dondurma ve v1.0.0 adayı (T-092; kod dondurma 22.12, kapanış 23.12), Go/No-Go (T-093, karar #55 ile PR üzerinden; Go 23.12), production deploy (T-094; v1.0.0 23.12.2026 14:15'te production'da), canlı duman testi (T-096, 23.12) ve final raporu (T-098, 24.12). Açık: T-097 hypercare (Ataberk), T-100 retrospektif (Anıl).
+- Merge edilen PR: 104 (Anıl 57, Burak 27, Ataberk 15, diğer 5).
 - Kararlar: #47 (beta için etik kurul başvurusu yok), #48 (alan adında e-posta kurulmaz), #49 (silme anında ve kalıcı), #50 (beta formları Google Forms'ta), #51 (v1.0'da e-posta gönderilmez), #52–#54 (proje 28.12'de biter, beta yapılmaz, TÜBİTAK projesi yürütülmez; #339), #55 (Go/No-Go toplantı yerine PR ile ve öne çekilerek; #357).
 
 **Toplantı notları:** Planlama: … · Demo: … · Retro: …
@@ -105,7 +105,7 @@ Retrospektif ve v1.1 yol haritası: [`retrospektif.md`](retrospektif.md) (T-100)
 Her sprint sonunda kayıtlardan çıkarılan kısım aynı yöntemle eklenir:
 
 - **Görevler:** görev dosyalarında sprint başlıklarının altındaki `Durum:` satırları.
-- **PR'lar:** `gh pr list --state merged --limit 500 --json number,author,mergedAt`, birleşme tarihi sprint aralığında olanlar.
+- **PR'lar:** `gh pr list --state merged --limit 1000 --json number,author,mergedAt`, birleşme tarihi (UTC) sprint aralığında olanlar.
 - **Kararlar:** `docs/kararlar.md` tablosunda tarihi sprint aralığında olanlar.
 
 Toplantı notları toplantı günü yazılır.

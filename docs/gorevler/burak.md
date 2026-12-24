@@ -318,7 +318,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Çıktı:** Final raporu
 - **Kabul kriteri:** Giriş, literatür, yöntem, mimari, uygulama, değerlendirme sonuçları, sonuç ve gelecek çalışmalar. Üniversite şablonuna uygun.
 - **Not (21.12.2026):** Karar #52–#54: rapor 28.12'ye kadar biter. Değerlendirme bölümü T-055'e dayanır; kullanıcı testi (SUS) yapılmadığı sınırlılık olarak yazılır (karar #53); TÜBİTAK desteği veya proje dönemi taahhüt olarak geçmez (karar #54).
-- **Not (24.12.2026, kapanış):** Rapor tamam (53 sayfa, son okuma 23.12). Teslim kopyası (PDF + Word, öğrenci numaraları repo dışındaki `kapak.json`'dan) `uret.py --rapor final --teslim` ile üretildi ve kontrol edildi; Tablo 4 görev dosyalarından yeniden sayıldı.
+- **Not (24.12.2026, kapanış):** Rapor tamam (53 sayfa, son okuma 23.12). Teslim kopyası (PDF + Word, öğrenci numaraları repo dışındaki `kapak.json`'dan) `uret.py --rapor final --teslim <repo dışı klasör>` ile üretildi ve kontrol edildi; Tablo 4 görev dosyalarından yeniden sayıldı. Kabul kriteri karşılandı (bölümler 1–6, şablon `uret.py` ile).
 
 ### T-096 · Canlı smoke test
 
