@@ -1,12 +1,13 @@
 # Proje retrospektifi ve v1.1 yol haritası (T-100)
 
-> **TASLAK:** 21.12.2026'da repodaki kayıtlardan derlendi (`docs/kararlar.md`, görev dosyaları, `docs/go-live.md`, PR'lar). "Kayıtlardan" bölümleri olgudur; "Ekip toplantısı" bölümü toplantıda katılanlarca doldurulur, kayıtta olmayan bir görüş yazılmaz (`docs/sprint/sprint-ozetleri.md` ile aynı yöntem). Proje 28.12.2026'da biter (karar #52). Karar #52–#54 #339 ile `docs/kararlar.md`'ye girer; bu dosya #339'dan sonra birleşir.
+> 21.12.2026'da repodaki kayıtlardan derlendi (`docs/kararlar.md`, görev dosyaları, `docs/go-live.md`, PR'lar), 24.12.2026'da kapatıldı (T-100). "Kayıtlardan" bölümleri olgudur. Ekip toplantısı yapılmadı; kayıtta olmayan bir görüş yazılmadı (`docs/sprint/sprint-ozetleri.md` ile aynı yöntem). Proje 28.12.2026'da biter (karar #52).
 
 ## 1. Plan ve gerçekleşen (kayıtlardan)
 
 | Konu | Plan | Gerçekleşen | Kaynak |
 |---|---|---|---|
-| Canlıya çıkış (v1.0.0) | 18.01.2027 | 25.12.2026'ya çekildi (plan: kod dondurma 22.12, Go/No-Go 24.12) | karar #16, #52 |
+| Canlıya çıkış (v1.0.0) | 18.01.2027 | 23.12.2026 14:15'te production'da (etiket `v1.0.0`, `9abe8f3`); Go/No-Go toplantı yerine PR ile verildi | karar #16, #52, #55; `docs/go-live.md` |
+| Yakın izleme (hypercare) | 18–31.01.2027; karar #52 ile 25–28.12.2026 | Yapılmadı, görev iptal; sistem PC açık olduğu sürece çalışır | karar #41, #52, #56; T-097 |
 | Beta / kullanıcı kabul testi | 28.12.2026 – 10.01.2027 | Yapılmadı; gerçek kullanıcıyla deneme yok (sınırlılık) | karar #53 |
 | Mobil uygulama | Play Store kapalı test, sonra üretim | Mağazaya çıkmadı; emülatör ve cihaz denemesi de yapılmadı (kod main'de; tip denetimi, lint ve 23 birim testi temiz) | karar #46; T-061, T-062 |
 | Masaüstü (Windows, macOS) | Kurulum dosyası ve otomatik güncelleme | 0.9.0, 0.9.1, 0.9.2 yayımlandı; 1.0.0 21.12'de main'den derlendi, yayına kadar taslak. Kurulum dosyaları imzasız; macOS'ta otomatik güncelleme yok | karar #36; T-059, T-089; #316, #344 |
@@ -32,20 +33,17 @@
 | Yedek imajındaki restic'te Go açıkları (21.12.2026 taraması) | Zamanlanmış Güvenlik taraması kırmızı (go-live #8) | Süreli istisna ya da gerekçeli kabul gerekiyor (Ataberk) | `docs/go-live.md` (21.12.2026) |
 | Yedek yolla üretilen analiz sonucu önbelleğe giriyor | Tekrar analizde aynı yedek sonuç gelebilir | `analyses.degraded` hazırlığı v1.1'e bırakıldı; sürüm notunda sınırlama | #297; `docs/surum/v1.1-adaylari.md` madde 16 |
 
-## 4. Ekip toplantısı (katılanlar doldurur)
+## 4. Ekip toplantısı
 
-| | Notlar |
-|---|---|
-| İyi giden | … |
-| Kötü giden | … |
-| Bir dahaki projede değiştirilecek | … |
-
-Tarih ve katılanlar: …
+Toplantı yapılmadı; retrospektif 24.12.2026'da toplantısız kapatıldı. Ekipten görüşler #375'te soruldu; kayıtta olmayan bir görüş buraya yazılmadı. Ne iyi ve ne kötü gittiği §1–3'teki kayıtlardan okunur.
 
 ## 5. v1.1 yol haritası
 
-Adayların tamamı kaynaklarıyla [`docs/surum/v1.1-adaylari.md`](../surum/v1.1-adaylari.md)'de. Proje 28.12.2026'da biter (karar #52); v1.1 adayları sonraki çalışmalara devredilen bir listedir, kapsam ve öncelik toplantıda seçilirse buraya yazılır.
+Proje 28.12.2026'da biter (karar #52); v1.1 sonraki çalışmalara devredilen bir listedir ve bir destek programına bağlı değildir (karar #54). Kapsam ve öncelik ekipçe seçilmedi: aşağıdaki dört kalem T-100'ün kabul kriterinden gelir, sıra öncelik değildir. Adayların tamamı kaynaklarıyla [`docs/surum/v1.1-adaylari.md`](../surum/v1.1-adaylari.md)'de.
 
-| Öncelik | Madde | Sahip |
+| Madde | Sahip (aday listesinden) | Kaynak |
 |---|---|---|
-| … | … | … |
+| iOS sürümü (TestFlight, sonra App Store) | Burak | aday 1; karar #3; T-077 |
+| LinkedIn PDF dışa aktarımını CV olarak içe aktarma | Burak (ayrıştırma), Anıl (yükleme akışı) | aday 2 |
+| Mülakat soruları / mülakat hazırlığı | Burak, Anıl | aday 3 |
+| Öğrenme ilerleme takibi | Anıl (backend, web), Ataberk (şema) | aday 4 |

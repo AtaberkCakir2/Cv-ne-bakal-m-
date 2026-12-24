@@ -4,7 +4,7 @@
 
 - **Go / No-Go:** 23.12.2026, toplantı yerine PR ile (karar #55; PR 22.12.2026'da açıldı, Go tarihi son PR onayının tarihidir: Burak 23.12.2026 12:38, #357; aşağıda "Go/No-Go (22.12.2026, PR ile)"; karar #52'deki 24.12.2026 öne çekildi, eskiden 15.01.2027)
 - **Canlıya çıkış (v1.0.0):** 23.12.2026 14:15 (etiket `v1.0.0`, `9abe8f3`; karar #52, #55; eskiden 18.01.2027)
-- **Hypercare (yakın izleme):** canlıya çıkıştan 28.12.2026'ya kadar, günlük kontrolü Ataberk yapar (nöbet çizelgesi yok, karar #41). Proje 28.12.2026'da biter; sonrasında izleme ve SLO taahhüdü yok (karar #52)
+- **Hypercare (yakın izleme):** ~~canlıya çıkıştan 28.12.2026'ya kadar, günlük kontrolü Ataberk yapar (nöbet çizelgesi yok, karar #41)~~ **İptal (karar #56, 24.12.2026).** Proje 28.12.2026'da biter; sonrasında izleme ve SLO taahhüdü yok (karar #52)
 - **Beta / kullanıcı testi:** yapılmaz (karar #53)
 - **Barındırma:** production Ataberk'in PC'sinde Docker Compose ile çalışır, alan adına Cloudflare Tunnel ile bağlanır (karar #30). Sistem PC açıkken erişilebilir; hocalara sunum bu PC üzerinden alan adıyla yapılır.
 

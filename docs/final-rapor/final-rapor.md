@@ -910,26 +910,26 @@ bu bulgular gerekçesiyle süreli istisnaya alınmıştır.
 #19, #20; .github/workflows/security.yml -->
 
 Bu düzenin bedeli, sistemin yalnızca bilgisayar açıkken erişilebilir olmasıdır: bilgisayar kapalıyken API ve web
-uygulaması 530 hatası döndürmekte, tanıtım ve yasal sayfalar açık kalmaktadır. 28 Aralık 2026'dan sonra sistem bilgisayar
-açık olduğu sürece çalışmakta, düzenli izleme ve hizmet seviyesi taahhüdü bulunmamaktadır (karar #52). v1.0.0 sürümü
+uygulaması 530 hatası döndürmekte, tanıtım ve yasal sayfalar açık kalmaktadır. Sistem bilgisayar
+açık olduğu sürece çalışmakta, düzenli izleme ve hizmet seviyesi taahhüdü bulunmamaktadır (karar #52, #56). v1.0.0 sürümü
 23 Aralık 2026'da üretime alınmıştır (etiket v1.0.0, commit 9abe8f3).
-<!-- kaynak: docs/kararlar.md #52 (#339 ile); docs/go-live.md #21, #52 "Güncelleme (06.12.2026)"; v1.0.0: Ataberk, #361 yorumu
+<!-- kaynak: docs/kararlar.md #52 (#339 ile), #56; docs/go-live.md #21, #52 "Güncelleme (06.12.2026)"; v1.0.0: Ataberk, #361 yorumu
 (23.12.2026 14:15, /health/ready 200, alembic 0004) -->
 
 ## 4.7. Ekip İçi İş Bölümü
 
 Ekip üyelerinin sorumluluk alanları ve ilerlemeleri Tablo 4'te verilmiştir. İptal edilen görevler (mağaza yayınına
-bağlı mobil görevler, karar #46; beta görevleri, karar #53; teslimde sunum istenmediği için sunum görevi) sayıma
-katılmamıştır. Proje boyunca ana dala 318 değişiklik isteği birleştirilmiştir (24.12.2026, #374 ile birlikte; bağımlılık güncellemeleri dâhil).
+bağlı mobil görevler, karar #46; beta görevleri, karar #53; teslimde sunum istenmediği için sunum görevi; yakın izleme görevi, karar #56) sayıma
+katılmamıştır. Proje boyunca ana dala 319 değişiklik isteği birleştirilmiştir (24.12.2026, #376 ile birlikte; bağımlılık güncellemeleri dâhil).
 
 **Tablo 4. Sorumluluk alanları ve ilerleme (24 Aralık 2026, v1.0.0 sonrası)**
 
 | Üye | Sorumluluk | Biten görev | Biten iş (saat) |
 |---|---|---|---|
-| Ataberk Çakır | Veri toplama, veri tabanı, altyapı | 34 / 35 | 263 / 265 |
+| Ataberk Çakır | Veri toplama, veri tabanı, altyapı | 34 / 34 | 263 / 263 |
 | Burak Doğan | Yapay zekâ modülleri, mobil | 25 / 25 | 236 / 236 |
-| Anıl Akyıl | Arka uç, web ve masaüstü | 28 / 30 | 234 / 250 |
-| Toplam | | 87 / 90 | 733 / 751 |
+| Anıl Akyıl | Arka uç, web ve masaüstü | 30 / 30 | 250 / 250 |
+| Toplam | | 89 / 89 | 749 / 749 |
 
 <!-- Sayılar docs/gorevler/<isim>.md "Durum" ve "Efor" satırlarından (İptal hariç); teslimden önce tekrar sayılacak. Sunum görevi: T-099 (#336). -->
 

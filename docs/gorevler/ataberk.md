@@ -409,7 +409,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-097 · Hypercare (yakın izleme)
 
-- **Durum:** Yapılacak
+- **Durum:** İptal (karar #56: yakın izleme yapılmıyor)
 - **Tarih:** 25.12.2026 – 28.12.2026 · **Öncelik:** P0 · **Efor:** 2 saat · **Alan:** Operasyon / İzleme
 - **Bağımlılık:** T-094
 - **Destek:** Burak, Anıl
@@ -417,3 +417,4 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Kabul kriteri:** Günlük: hata oranı, analiz süresi, kuyruk, disk, yedek kontrolü; PC açık saatleri (09:00–23:00) duyuruldu; günlük kontrolü Ataberk yapar, bakamayacağı gün Burak'a veya Anıl'a önceden haber verir (nöbet çizelgesi yok, karar #41); kritik hatalara 4 saat içinde müdahale.
 - **Not (21.12.2026):** Karar #52 ile iki hafta (18–31.01.2027) yerine 25–28.12.2026. 28.12'den sonra sistem PC açık olduğu sürece çalışır; günlük izleme ve SLO taahhüdü yok.
 - **Not (23.12.2026, kesinti):** `api.` ve `app.` yaklaşık 15.03–19.12 arasında kapalıydı (~4 sa 10 dk; Burak 16.28–17.36'da Cloudflare 1033 gördü). Neden: bilgisayar 15.03'te elle kapatıldı; 16.36'da açıldı, 16.37'de Windows Update için bir kez yeniden başladı; Docker Desktop kendiliğinden başlamadığı için konteynerler ve tünel 19.12'ye kadar kapalı kaldı (1033 = tünele bağlı istemci yok). Kaynak: Windows olay günlüğü, `cloudflared` ve Prometheus kayıtları. 19.12'de Docker açılınca bütün servisler kendiliğinden kalktı; uygulama hatası değil, `v1.0.0`'ın geri alınması gerekmez.
+- **Not (24.12.2026, iptal):** Karar #56: 25–28.12 yakın izlemesi yapılmaz (Ataberk bildirdi). v1.0.0 23.12.2026'dan beri production'da; sistem PC açık olduğu sürece çalışır, günlük kontrol, SLO ve 4 saatte müdahale taahhüdü yok. Hypercare raporu yazılmaz.

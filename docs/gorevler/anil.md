@@ -403,7 +403,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-100 · Proje retrospektifi ve v1.1 yol haritası
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 27.12.2026 – 28.12.2026 · **Öncelik:** P2 · **Efor:** 2 saat · **Alan:** Proje Yönetimi
 - **Bağımlılık:** T-097 (Ataberk)
 - **Destek:** Ataberk, Burak
@@ -412,6 +412,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Not (20.12.2026):** Yapılan: v1.1 aday listesi taslağı `docs/surum/v1.1-adaylari.md` (daha önce v1.1'e bırakılanlar, bilinen sınırlamalar, sözleşmede olup kodda olmayan uçlar; kaynaklarıyla). · Sıradaki adım: beta raporundan (10.01) P2/P3 ve önerileri, hypercare'den (T-097) bulguları eklemek; retrospektif toplantısında kapsamı ekipçe seçmek. · Açık sorular / engeller: T-097 (Ataberk). · Branch: anil/v11-adaylari
 - **Not (21.12.2026):** Karar #52–#53: beta raporu ve iki haftalık hypercare yok. `docs/surum/v1.1-adaylari.md`'deki "Beta ve hypercare'den gelecekler" bölümü çıkar, yerine 25–28.12 izlemesinin (T-097) bulguları girer. Retrospektif 28.12'ye kadar yapılır.
 - **Devam notu (22.12.2026):** Yapılan: retrospektif taslağı `docs/sprint/retrospektif.md` (proje boyunca ne iyi gitti / ne kötü gitti, kaynaklarıyla), sprint özetleri ve `docs/surum/v1.1-adaylari.md` §4 güncellendi (#345). · Sıradaki adım: 27–28.12'de ekip toplantısıyla retrospektifin toplantı kısmı ve T-097 izleme bulguları. · Branch: — (#345 22.12.2026'da birleşti)
+- **Kapanış notu (24.12.2026):** Yapılan: `docs/sprint/retrospektif.md` kapatıldı. Ne iyi ve ne kötü gittiği §1–3'te kayıtlardan (plan ve gerçekleşen, ölçülenler, yaşanan sorunlar); ekip toplantısı yapılmadı, görüşler #375'te soruldu ve kayıtta olmayan bir görüş yazılmadı (§4). v1.1 planı §5'te: kabul kriterindeki dört kalem (iOS, LinkedIn PDF içe aktarma, mülakat soruları, öğrenme ilerleme takibi), öncelik sırası verilmeden; adayların tamamı `docs/surum/v1.1-adaylari.md`. T-097 iptal edildiği için (karar #56) izleme bulgusu yok. · Branch: anil/kapanis
 
 ---
 
@@ -419,7 +420,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-005 · Sprint törenleri (tüm dönem)
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 19.10.2026 – 28.12.2026 · **Öncelik:** P1 · **Efor:** 14 saat · **Alan:** Proje Yönetimi
 - **Bağımlılık:** T-001
 - **Destek:** Ataberk, Burak
@@ -428,3 +429,4 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Devam notu (20.12.2026):** Yapılan: repoda wiki kapalı ve sprint notu yoktu; `docs/sprint/sprint-ozetleri.md` açıldı. Sprint 0–4 için kayıtlardan çıkarılanlar yazıldı (plan hedefi ve kilometre taşı, görev durumları, sprint başına merge edilen PR, kararlar); planlama/demo/retro notları boş (`…`), toplantıya katılanlar doldurur. · Sıradaki adım: Sprint 4 sonunda (27.12) ve sonraki sprintlerde aynı yöntemle güncellemek (dosyanın sonundaki "Güncelleme" bölümü). · Açık sorular / engeller: geçmiş toplantıların notları ekipte varsa (mesajlaşma grubu vb.) dosyaya aktarılmalı. · Branch: anil/sprint-ozetleri
 - **Not (21.12.2026):** Karar #52: proje 28.12.2026'da bittiği için son sprint özeti 28.12'de yazılır.
 - **Not (24.12.2026):** Teslime (28.12) kadar görev durumları değişirse Tablo 4 ve rapor 4.7 yeniden sayılır; teslim kopyası `uret.py --rapor final --teslim <repo dışı klasör>` ile yeniden üretilip USB'ye yazılır.
+- **Kapanış notu (24.12.2026):** Son sprint özeti (Sprint 4) #374 ile yazıldı, bu PR'la T-097 iptali ve T-100 kapanışı eklendi; Sprint 5 ve 6 iptal (karar #52). Sprint notları kayıtlardan (görev durumları, PR'lar, kararlar) çıkarıldı; planlama, demo ve retro toplantılarının notu tutulmadığı için o satırlar boş kaldı. Proje retrospektifi `docs/sprint/retrospektif.md` (T-100). · Branch: anil/kapanis
