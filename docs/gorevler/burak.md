@@ -311,14 +311,14 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-098 · Bitirme projesi final raporu
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 21.12.2026 – 28.12.2026 · **Öncelik:** P0 · **Efor:** 16 saat · **Alan:** Dokümantasyon
 - **Bağımlılık:** T-055
 - **Destek:** Ataberk, Anıl
 - **Çıktı:** Final raporu
 - **Kabul kriteri:** Giriş, literatür, yöntem, mimari, uygulama, değerlendirme sonuçları, sonuç ve gelecek çalışmalar. Üniversite şablonuna uygun.
 - **Not (21.12.2026):** Karar #52–#54: rapor 28.12'ye kadar biter. Değerlendirme bölümü T-055'e dayanır; kullanıcı testi (SUS) yapılmadığı sınırlılık olarak yazılır (karar #53); TÜBİTAK desteği veya proje dönemi taahhüt olarak geçmez (karar #54).
-- **Devam notu (23.12.2026):** Yapılan: rapor tamam, son okuma yapıldı (çelişkiler, eski taslak notları ve Şekil 2 ile 4 düzeltildi; Tablo 4 85/90; 53 sayfa). Kalan [DOLDUR]: sadece öğrenci numaraları. · Sıradaki adım: teslimden önce görev durumları değiştiyse Tablo 4'ü (4.7) yeniden say; 28.12'de `python docs/ara-rapor/uret.py --rapor final --teslim` ile (numaralar repo dışındaki `kapak.json`'da) teslim kopyasını üret, Word'de açıp kontrol et. · Açık sorular / engeller: yok. · Branch: `burak/rapor-son-okuma`
+- **Not (24.12.2026, kapanış):** Rapor tamam (53 sayfa, son okuma 23.12). Teslim kopyası (PDF + Word, öğrenci numaraları repo dışındaki `kapak.json`'dan) `uret.py --rapor final --teslim <repo dışı klasör>` ile üretildi ve kontrol edildi; Tablo 4 görev dosyalarından yeniden sayıldı. Kabul kriteri karşılandı (bölümler 1–6, şablon `uret.py` ile).
 
 ### T-096 · Canlı smoke test
 
