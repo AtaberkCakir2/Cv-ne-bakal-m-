@@ -480,8 +480,7 @@ hesabın başvurana ait olduğu doğrulanamamaktadır; metinler bu durumda o hes
 getirilemeyebileceğini açıkça belirtmektedir.
 
 <!-- kaynak: docs/kararlar.md #48, #51; docs/yasal/aydinlatma-metni.md §6 "Başvuru"; docs/yasal/hesap-silme.md
-"Uygulamaya giremiyorsanız"; git log e2a6c9b (#334). Karar #48 kararlar.md'de hâlâ "öneri"
-durumunda; ekip onayı işlenince bu not silinir. -->
+"Uygulamaya giremiyorsanız"; git log e2a6c9b (#334). -->
 
 ## 3.5. Değerlendirme Yöntemi
 
@@ -647,7 +646,7 @@ almaktadır. Gönderimi açmak için sağlayıcı bilgilerinin ortam değişkenl
 6.2).
 <!-- kaynak: backend/app/core/config.py (verify_email_ttl_hours = 24, reset_password_ttl_minutes = 60);
 backend/app/services/email.py; backend/app/api/routers/auth.py (register: verification_email_sent, forgot_password: 503);
-web/src/pages/auth/RegisterPage.tsx; docs/kararlar.md #51 (20.12.2026, öneri); git log f8d6862 (#315) -->
+web/src/pages/auth/RegisterPage.tsx; docs/kararlar.md #51 (20.12.2026); git log f8d6862 (#315) -->
 
 Özgeçmiş yükleme ucu dosyayı yalnızca bellekte işlemektedir: 5 MB'ı (64 KB'lık form payıyla) aşan istek gövdesi
 okunmadan reddedilmekte, dosyanın geçici diske de yazılmadığı bir testle denetlenmektedir. Dosyanın PDF olduğu,
@@ -836,7 +835,7 @@ yasal sitede yayımlanan kurulum rehberinde anlatılmıştır. Sürüm deposunda
 değişikliğini içeren 0.9.2 (21 Aralık) ve 1.0.0 sürümleri bulunmaktadır; masaüstü 1.0.0 sürümü 21 Aralık 2026'da
 yayımlanmıştır. Ekipte Mac olmadığı için macOS'ta yalnızca iş akışındaki duman testi yapılmış, kurulum ve güncelleme
 denenmemiştir; Windows kurulum sihirbazı da temiz bir makinede denenmemiştir.
-<!-- kaynak: docs/kararlar.md #36 (öneri durumunda; sürüm deposu açıldı); web/desktop/README.md "Kurulum dosyası";
+<!-- kaynak: docs/kararlar.md #36 (sürüm deposu açıldı); web/desktop/README.md "Kurulum dosyası";
 docs/gorevler/anil.md T-059, T-089; docs/kurulum/masaustu-kurulum.md; git ls-remote --tags
 github.com/AtaberkCakir2/cvnebakalim-surumler (21.12.2026: v0.9.0, v0.9.1, v0.9.2, v1.0.0; v1.0.0 Release 21.12.2026
 15:21 UTC, main a2b4ce7, desktop.yml run 50822342000); CHANGELOG.md #316; docs/kararlar.md
