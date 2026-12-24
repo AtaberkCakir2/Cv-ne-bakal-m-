@@ -4,16 +4,16 @@ T-005'in çıktısı sprint notlarıdır; kabul kriterinde "notlar wiki'de" yaz�
 
 Bu dosyada iki tür bilgi var:
 
-- **Kayıtlardan çıkarılanlar** (20.12.2026'da derlendi, 21.12.2026'da güncellendi): sprint tarihleri ve hedefleri (`docs/plan/` Sprint Takvimi), görev durumları (`docs/gorevler/*.md`, main), merge edilen PR sayıları (GitHub, birleşme tarihine göre) ve kararlar (`docs/kararlar.md`, karar tarihine göre; "Öneri" durumunda olanlar dahil, güncel durumları orada). Görevler, görev dosyasında hangi sprint başlığı altındaysa orada sayılır; o görevin işinin bir kısmı sonraki sprintlere taşmış olabilir.
+- **Kayıtlardan çıkarılanlar** (20.12.2026'da derlendi, 21.12 ve 24.12.2026'da güncellendi): sprint tarihleri ve hedefleri (`docs/plan/` Sprint Takvimi), görev durumları (`docs/gorevler/*.md`, main), merge edilen PR sayıları (GitHub, birleşme tarihine göre) ve kararlar (`docs/kararlar.md`, karar tarihine göre; "Öneri" durumunda olanlar dahil, güncel durumları orada). Görevler, görev dosyasında hangi sprint başlığı altındaysa orada sayılır; o görevin işinin bir kısmı sonraki sprintlere taşmış olabilir.
 - **Toplantı notları** (planlama, demo, retro): toplantıya katılanlar doldurur. Boş bırakılan yerler `…` ile gösterilir; kayıtta olmayan bir şey yazılmaz.
 
 Planda sprintler iki haftalıktır ve pazartesi başlar; Sprint 6 üç haftadır (canlıya çıkış + hypercare). Karar #52 ile Sprint 4 28.12.2026'da biten son sprint oldu, Sprint 5 ve 6 iptal edildi.
 
-## Toplam (21.12.2026)
+## Toplam (24.12.2026)
 
 | | Ataberk | Burak | Anıl | Diğer | Toplam |
 |---|---|---|---|---|---|
-| Merge edilen PR (24.10–21.12) | 95 | 69 | 104 | 27 | 295 |
+| Merge edilen PR (24.10–23.12) | 101 | 76 | 118 | 27 | 322 |
 
 "Diğer": Dependabot ve otomatik PR'lar. Görev durumlarının yüzdesi görev dosyalarından her an hesaplanabildiği için burada tekrarlanmaz.
 
@@ -74,12 +74,13 @@ Planda sprintler iki haftalıktır ve pazartesi başlar; Sprint 6 üç haftadır
 
 **Hedef (plan):** Sertleştirme: test, güvenlik, production ortamı. **Kilometre taşı (plan):** Play Store kapalı test başlangıcı (21.12.2026). Karar #46 ile iptal oldu.
 
-**Gerçekleşen (kayıtlardan; görevler 20.12, PR ve kararlar 21.12.2026'ya kadar):**
+**Gerçekleşen (kayıtlardan; 24.12.2026'ya kadar):**
 
-- Görevler: 13 görevden 9'u tamamlandı, 1'i iptal (T-076). Devam eden: T-056 çıkarım performansı, T-062 mobil ekranlar (Burak), T-078 beta planı ve katılımcı toplama (Anıl).
-- Production ortamı (T-075), E2E (T-071), yük testi (T-072), sızma testi (T-073) ve mimari doküman (T-079) bitti.
-- Merge edilen PR: 73 (Anıl 40, Burak 19, Ataberk 9, diğer 5).
-- Kararlar: #47 (beta için etik kurul başvurusu yok), #48 (alan adında e-posta kurulmaz), #49 (silme anında ve kalıcı), #50 (beta formları Google Forms'ta), #51 (v1.0'da e-posta gönderilmez), #52–#54 (proje 28.12'de biter, beta yapılmaz, TÜBİTAK projesi yürütülmez; #339).
+- Görevler: 13 görevden 11'i tamamlandı, 2'si iptal (T-076, karar #46; T-078, karar #53).
+- Production ortamı (T-075), E2E (T-071), yük testi (T-072), sızma testi (T-073), mimari doküman (T-079), çıkarım performansı (T-056) ve mobil ekranlar (T-062) bitti.
+- Karar #52 ile Sprint 5 ve 6 başlıklarındaki görevlerden bu sprintte kapananlar: go-live provası (T-091, 15.12), masaüstü dağıtım (T-089, 1.0.0 21.12), kod dondurma ve v1.0.0 adayı (T-092, 22.12), Go/No-Go (T-093, karar #55 ile PR üzerinden; Go 23.12), production deploy (T-094; v1.0.0 23.12.2026 14:15'te production'da) ve canlı duman testi (T-096, 23.12). Açık: T-097 hypercare (Ataberk), T-098 final raporu (Burak), T-100 retrospektif (Anıl).
+- Merge edilen PR: 100 (Anıl 54, Burak 26, Ataberk 15, diğer 5).
+- Kararlar: #47 (beta için etik kurul başvurusu yok), #48 (alan adında e-posta kurulmaz), #49 (silme anında ve kalıcı), #50 (beta formları Google Forms'ta), #51 (v1.0'da e-posta gönderilmez), #52–#54 (proje 28.12'de biter, beta yapılmaz, TÜBİTAK projesi yürütülmez; #339), #55 (Go/No-Go toplantı yerine PR ile ve öne çekilerek; #357).
 
 **Toplantı notları:** Planlama: … · Demo: … · Retro: …
 
@@ -91,7 +92,7 @@ Planda sprintler iki haftalıktır ve pazartesi başlar; Sprint 6 üç haftadır
 
 ## Sprint 6 · 11.01 – 31.01.2027
 
-**İptal (karar #52):** canlıya çıkış 25.12.2026'ya çekildi; kod dondurma (22.12), Go/No-Go (24.12), v1.0.0 (25.12) ve hypercare (25–28.12) Sprint 4'e girdi.
+**İptal (karar #52):** canlıya çıkış Sprint 4'e çekildi; kod dondurma (22.12), Go/No-Go (23.12, karar #55), v1.0.0 (23.12) ve hypercare (28.12'ye kadar) Sprint 4'e girdi.
 
 **Hedef (plan):** Go-live + hypercare + final teslim. **Kilometre taşı:** canlıya çıkış (18.01.2027).
 
