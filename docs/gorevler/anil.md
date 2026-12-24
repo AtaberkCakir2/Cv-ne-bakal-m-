@@ -365,7 +365,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 
 ### T-093 · Go-Live kontrol listesinin tamamlanması
 
-- **Durum:** Devam Ediyor
+- **Durum:** Tamamlandı
 - **Tarih:** 23.12.2026 – 24.12.2026 · **Öncelik:** P0 · **Efor:** 4 saat · **Alan:** Go-Live
 - **Bağımlılık:** T-092
 - **Destek:** Ataberk, Burak
@@ -377,6 +377,7 @@ Kaynak: `docs/plan/CareerAI_Proje_ve_GoLive_Plani.xlsx` (başlangıç planı, re
 - **Not (22.12.2026):** Yapılan: takvim öne çekildi (Anıl); Go/No-Go toplantı yerine PR ile (karar #55): `docs/go-live.md` "Go/No-Go (22.12.2026, PR ile)" bölümü (★ ve diğer maddelerin durumu, kabul edilen riskler, dağıtım sonrası koşullar), madde 50 işaretlendi. · Sıradaki adım: Burak ve Ataberk'in PR onayı (= Go); dağıtım ve duman testinden sonra koşulların sonucu aynı bölüme "Güncelleme" olarak yazılır, görev Tamamlandı olur. · Açık sorular / engeller: Burak'ın #8 (`plist`) ve #30 (öneri puanı) kararları.
 - **Not (23.12.2026):** Go verildi: #357'yi Ataberk ve Burak onayladı, 23.12.2026 12:38'de birleşti (karar #55 geçerli; #8 `plist` ve #30 öneri puanı kabul edilen risk). Production durumu `docs/go-live.md` "Güncelleme (23.12.2026)" bölümünde. Kalan: `v1.0.0` dağıtımı (T-094) ve duman testinden (T-096) sonra dağıtım sonrası koşulların sonucu; ardından görev Tamamlandı.
 - **Not (23.12.2026, dağıtım):** `v1.0.0` 14:15'te production'da; canlı API duman testi 10/10 (#364). Dağıtım sonrası koşullar `docs/go-live.md` "Güncelleme (23.12.2026, Anıl — v1.0.0 dağıtımı ve duman testi)" bölümünde. Kalan: #37 disk/yedek CV araması ve `total_s` (Ataberk), #25'in web ve Windows'ta elle denemesi (Burak, T-096); gelince görev Tamamlandı.
+- **Not (23.12.2026, kapanış):** Dağıtım sonrası koşullar sonuçlandı (#32 `total_s` 93,1 sn ve #37 temiz: Ataberk, #366; #25 API ve web: Burak, #364, #367; Windows, macOS ve Android denenmedi, kabul edilen risk 6). `docs/go-live.md` "Kapanış (23.12.2026, Anıl — T-093)": "Uygun" maddelerin kutuları işaretlendi, işaretlenmeyenlerin nedeni yazıldı.
 
 ### T-095 · Play Store üretim yayını
 
