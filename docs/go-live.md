@@ -15,47 +15,47 @@
 ### Altyapı
 
 - [ ] **1.** ★ Production PC'si hazırlandı (Windows güncel, disk şifreli (BitLocker; karar #31 ile canlıya çıkıştan hemen önce açılır, kurtarma anahtarı PC dışında), güçlü yerel hesap şifresi, uyku/hazırda bekletme kapalı, Windows Güvenlik Duvarı açık; Docker Desktop elle açılır, karar #31) — _Doğrulama:_ `infra/pc/README.md` kontrol listesi — _Sorumlu:_ Ataberk
-- [ ] **2.** ★ Postgres, Redis ve Ollama portları ağdan erişilemez; PC'de gelen port açılmadı (modemde port yönlendirme yok) — _Doğrulama:_ production compose'da `ports:` yok (`docker compose config`); aynı ağdaki başka cihazdan nmap: hepsi kapalı — _Sorumlu:_ Ataberk
-- [ ] **3.** ★ HTTPS aktif (Cloudflare: Always Use HTTPS, HSTS, en düşük TLS 1.2) — _Doğrulama:_ SSL Labs testi A veya üstü — _Sorumlu:_ Ataberk
-- [ ] **4.** DNS Cloudflare'de; app. ve api. alt alan adları tünele bağlı — _Doğrulama:_ dig api.cvnebakalim.com; `cloudflared tunnel info` — _Sorumlu:_ Ataberk
-- [ ] **5.** Container bellek limitleri ve yeniden başlatma politikası (unless-stopped) tanımlı — _Doğrulama:_ docker compose config — _Sorumlu:_ Ataberk
+- [x] **2.** ★ Postgres, Redis ve Ollama portları ağdan erişilemez; PC'de gelen port açılmadı (modemde port yönlendirme yok) — _Doğrulama:_ production compose'da `ports:` yok (`docker compose config`); aynı ağdaki başka cihazdan nmap: hepsi kapalı — _Sorumlu:_ Ataberk
+- [x] **3.** ★ HTTPS aktif (Cloudflare: Always Use HTTPS, HSTS, en düşük TLS 1.2) — _Doğrulama:_ SSL Labs testi A veya üstü — _Sorumlu:_ Ataberk
+- [x] **4.** DNS Cloudflare'de; app. ve api. alt alan adları tünele bağlı — _Doğrulama:_ dig api.cvnebakalim.com; `cloudflared tunnel info` — _Sorumlu:_ Ataberk
+- [x] **5.** Container bellek limitleri ve yeniden başlatma politikası (unless-stopped) tanımlı — _Doğrulama:_ docker compose config — _Sorumlu:_ Ataberk
 - [ ] **6.** C: diskinde en az 40 GB boş (06.11.2026: ~71 GB), Docker log rotasyonu (json-file max-size) aktif — _Doğrulama:_ `docker system df`; `Get-PSDrive C` — _Sorumlu:_ Ataberk
 - [ ] **51.** ★ Sunum düzeni hazır: PC prize takılı, mümkünse kablolu internet, sunum haftası Windows güncellemeleri ertelendi; B planı (aynı sürüm 127.0.0.1'de yerel demo + telefondan internet paylaşımı) denendi — _Doğrulama:_ Prova kaydı — _Sorumlu:_ Ataberk
-- [ ] **52.** Tanıtım ve yasal sayfalar Cloudflare Pages'te; PC kapalıyken de açılıyor — _Doğrulama:_ PC kapalıyken URL'ler — _Sorumlu:_ Anıl
+- [x] **52.** Tanıtım ve yasal sayfalar Cloudflare Pages'te; PC kapalıyken de açılıyor — _Doğrulama:_ PC kapalıyken URL'ler — _Sorumlu:_ Anıl
 
 ### Güvenlik
 
-- [ ] **7.** ★ Repoda sır yok (gitleaks temiz), production sırları güçlü ve yeni üretilmiş — _Doğrulama:_ gitleaks raporu — _Sorumlu:_ Ataberk
+- [x] **7.** ★ Repoda sır yok (gitleaks temiz), production sırları güçlü ve yeni üretilmiş — _Doğrulama:_ gitleaks raporu — _Sorumlu:_ Ataberk
 - [ ] **8.** ★ Kritik/yüksek seviye bağımlılık açığı yok — _Doğrulama:_ pip-audit, npm audit, Trivy raporları — _Sorumlu:_ Ataberk
 - [ ] **9.** ★ IDOR testi: kullanıcı başkasının analizine erişemiyor (404/403) — _Doğrulama:_ Otomatik test + manuel deneme — _Sorumlu:_ Anıl
 - [ ] **10.** ★ Dosya yükleme sınırları: sadece PDF, ≤ 5 MB, ≤ 5 sayfa, magic byte kontrolü — _Doğrulama:_ Kötü dosya test seti — _Sorumlu:_ Anıl
 - [ ] **11.** Rate limit aktif (giriş, kayıt, analiz) — _Doğrulama:_ Script ile 429 alındığı doğrulandı — _Sorumlu:_ Anıl
-- [ ] **12.** CORS sadece kendi alan adlarına açık; güvenlik başlıkları mevcut — _Doğrulama:_ securityheaders.com — _Sorumlu:_ Anıl
+- [x] **12.** CORS sadece kendi alan adlarına açık; güvenlik başlıkları mevcut — _Doğrulama:_ securityheaders.com — _Sorumlu:_ Anıl
 - [ ] **13.** Prompt injection test CV'leri sistemi yönlendiremiyor — _Doğrulama:_ 5 saldırı CV'si ile test — _Sorumlu:_ Burak
-- [ ] **14.** Admin paneli sadece admin rolüne açık, varsayılan şifre yok — _Doğrulama:_ Normal kullanıcı ile 403 testi — _Sorumlu:_ Ataberk
+- [x] **14.** Admin paneli sadece admin rolüne açık, varsayılan şifre yok — _Doğrulama:_ Normal kullanıcı ile 403 testi — _Sorumlu:_ Ataberk
 
 ### Veri tabanı
 
-- [ ] **15.** ★ Tüm migration'lar production'a uygulandı, downgrade test edildi — _Doğrulama:_ alembic current = head — _Sorumlu:_ Ataberk
-- [ ] **16.** ★ Seed verisi: ≥ 300 yetkinlik, ≥ 10 pozisyon, ≥ 900 eğitim kaynağı, ≥ 2.000 ilan — _Doğrulama:_ Sayım sorguları — _Sorumlu:_ Ataberk
-- [ ] **17.** En az yetkili DB kullanıcısı (uygulama kullanıcısı tablo silemez) — _Doğrulama:_ \du ve yetki kontrolü — _Sorumlu:_ Ataberk
-- [ ] **18.** Yavaş sorgu yok (p95 < 50 ms), indeksler mevcut — _Doğrulama:_ pg_stat_statements, prova ortamında production dökümüyle tek oturumluk yük (`make staging-slow-queries`, karar #40) — _Sorumlu:_ Ataberk
+- [x] **15.** ★ Tüm migration'lar production'a uygulandı, downgrade test edildi — _Doğrulama:_ alembic current = head — _Sorumlu:_ Ataberk
+- [x] **16.** ★ Seed verisi: ≥ 300 yetkinlik, ≥ 10 pozisyon, ≥ 900 eğitim kaynağı, ≥ 2.000 ilan — _Doğrulama:_ Sayım sorguları — _Sorumlu:_ Ataberk
+- [x] **17.** En az yetkili DB kullanıcısı (uygulama kullanıcısı tablo silemez) — _Doğrulama:_ \du ve yetki kontrolü — _Sorumlu:_ Ataberk
+- [x] **18.** Yavaş sorgu yok (p95 < 50 ms), indeksler mevcut — _Doğrulama:_ pg_stat_statements, prova ortamında production dökümüyle tek oturumluk yük (`make staging-slow-queries`, karar #40) — _Sorumlu:_ Ataberk
 
 ### Yedekleme
 
-- [ ] **19.** ★ Günlük otomatik yedek çalışıyor ve PC dışında şifreli duruyor — _Doğrulama:_ restic snapshots listesi — _Sorumlu:_ Ataberk
+- [x] **19.** ★ Günlük otomatik yedek çalışıyor ve PC dışında şifreli duruyor — _Doğrulama:_ restic snapshots listesi — _Sorumlu:_ Ataberk
 - [ ] ~~**20.** ★ Yedekten başka bir bilgisayara geri yükleme test edildi (RTO < 4 saat) — _Doğrulama:_ DR tatbikat raporu — _Sorumlu:_ Ataberk~~ — **İptal (karar #37):** başka bilgisayarda tatbikat yapılmayacak; prosedür (`docs/runbook/felaket-kurtarma.md`) ve production PC'sindeki geri yükleme testi yeterli sayıldı
 
 ### İzleme
 
-- [ ] **21.** ★ Production PC'sinde Grafana panosu açık, 12 uyarı kuralı yüklü; dış prob (`api.cvnebakalim.com`) çalışıyor. PC dışı izleyici ve bildirim yok (karar #32) — _Doğrulama:_ Tünel durdurulunca 5 dk içinde panoda `DisErisimYok` görüldü — _Sorumlu:_ Ataberk
+- [x] **21.** ★ Production PC'sinde Grafana panosu açık, 12 uyarı kuralı yüklü; dış prob (`api.cvnebakalim.com`) çalışıyor. PC dışı izleyici ve bildirim yok (karar #32) — _Doğrulama:_ Tünel durdurulunca 5 dk içinde panoda `DisErisimYok` görüldü — _Sorumlu:_ Ataberk
 - ~~**22.** Sentry backend, web ve mobilde aktif~~ — Karar #32 ile kaldırıldı; hatalar API logları (T-067) ve Grafana'daki analiz hata oranıyla izlenir.
 - [ ] **23.** Grafana panosu: CPU, RAM, disk, kuyruk derinliği, analiz süresi — _Doğrulama:_ Pano linki — _Sorumlu:_ Ataberk
-- [ ] **24.** Loglarda kişisel veri (e-posta, telefon, CV metni) yok — _Doğrulama:_ Log örneklemesi — _Sorumlu:_ Ataberk
+- [x] **24.** Loglarda kişisel veri (e-posta, telefon, CV metni) yok — _Doğrulama:_ Log örneklemesi — _Sorumlu:_ Ataberk
 
 ### Uygulama
 
-- [ ] **25.** ★ Uçtan uca akış production'da çalışıyor (kayıt → CV → sonuç → kaynak → hesap silme) — _Doğrulama:_ Smoke test kaydı — _Sorumlu:_ Burak
+- [x] **25.** ★ Uçtan uca akış production'da çalışıyor (kayıt → CV → sonuç → kaynak → hesap silme) — _Doğrulama:_ Smoke test kaydı — _Sorumlu:_ Burak
 - [ ] **26.** ★ E-posta doğrulama ve şifre sıfırlama e-postaları ulaşıyor (spam değil) — _Doğrulama:_ Gmail/Outlook testi — _Sorumlu:_ Anıl
 - [ ] **27.** Hata ekranları anlaşılır (zaman aşımı, bozuk PDF, kuyruk dolu) — _Doğrulama:_ Manuel test — _Sorumlu:_ Anıl
 - [ ] **28.** Electron kurulum dosyaları Windows 10/11 ve macOS'ta test edildi — _Doğrulama:_ Temiz makinede kurulum — _Sorumlu:_ Anıl
@@ -66,20 +66,20 @@
 - [ ] **30.** ★ Değerlendirme hedefleri tutuyor: F1 ≥ 0,80, öneri puanı ≥ 4,0 — _Doğrulama:_ eval/report.md — _Sorumlu:_ Burak
 - [ ] **31.** ★ Önerilen tüm linkler DB'den geliyor (uydurma link yok) — _Doğrulama:_ Golden testler + 100 analiz örneklemi — _Sorumlu:_ Burak
 - [ ] **32.** Analiz süresi p95 < 120 sn; LLM düşerse sözlük tabanlı sonuç dönüyor — _Doğrulama:_ Yük testi + Ollama durdurma testi — _Sorumlu:_ Burak
-- [ ] **33.** Model ve prompt sürümü sabitlendi (v1.0.0 ile etiketli) — _Doğrulama:_ Config kontrolü — _Sorumlu:_ Burak
+- [x] **33.** Model ve prompt sürümü sabitlendi (v1.0.0 ile etiketli) — _Doğrulama:_ Config kontrolü — _Sorumlu:_ Burak
 
 ### Veri
 
-- [ ] **34.** Gece toplama işi PC'nin açık olduğu son 7 takvim gününde hatasız çalıştı; PC'nin kapalı kaldığı gecelerin toplaması açılışta telafi edildi (karar #39) — _Doğrulama:_ scrape_runs tablosu — _Sorumlu:_ Ataberk
-- [ ] **35.** Ölü kaynak linki oranı < %2 — _Doğrulama:_ Link kontrol raporu — _Sorumlu:_ Ataberk
+- [x] **34.** Gece toplama işi PC'nin açık olduğu son 7 takvim gününde hatasız çalıştı; PC'nin kapalı kaldığı gecelerin toplaması açılışta telafi edildi (karar #39) — _Doğrulama:_ scrape_runs tablosu — _Sorumlu:_ Ataberk
+- [x] **35.** Ölü kaynak linki oranı < %2 — _Doğrulama:_ Link kontrol raporu — _Sorumlu:_ Ataberk
 
 ### KVKK / Hukuki
 
-- [ ] **36.** ★ Aydınlatma metni, açık rıza, gizlilik politikası ve kullanım koşulları yayında — _Doğrulama:_ Web URL'leri açılıyor — _Sorumlu:_ Burak
-- [ ] **37.** ★ CV dosyası ve ham metni hiçbir yerde saklanmıyor (DB, disk, log, yedek) — _Doğrulama:_ Kod incelemesi + disk taraması — _Sorumlu:_ Burak
+- [x] **36.** ★ Aydınlatma metni, açık rıza, gizlilik politikası ve kullanım koşulları yayında — _Doğrulama:_ Web URL'leri açılıyor — _Sorumlu:_ Burak
+- [x] **37.** ★ CV dosyası ve ham metni hiçbir yerde saklanmıyor (DB, disk, log, yedek) — _Doğrulama:_ Kod incelemesi + disk taraması — _Sorumlu:_ Burak
 - [ ] **38.** ★ Hesap silme ve veri dışa aktarma çalışıyor — _Doğrulama:_ Test hesabı ile — _Sorumlu:_ Anıl
-- [ ] **39.** Veri ihlali müdahale prosedürü (72 saat içinde KVK Kurulu'na bildirim) runbook'ta — _Doğrulama:_ Runbook kontrolü — _Sorumlu:_ Burak
-- [ ] **40.** Toplanan ilan kaynaklarının kullanım koşulları kontrol edildi — _Doğrulama:_ Kaynak uygunluk tablosu — _Sorumlu:_ Ataberk
+- [x] **39.** Veri ihlali müdahale prosedürü (72 saat içinde KVK Kurulu'na bildirim) runbook'ta — _Doğrulama:_ Runbook kontrolü — _Sorumlu:_ Burak
+- [x] **40.** Toplanan ilan kaynaklarının kullanım koşulları kontrol edildi — _Doğrulama:_ Kaynak uygunluk tablosu — _Sorumlu:_ Ataberk
 
 ### Mağaza
 
@@ -89,18 +89,18 @@
 
 ### Dokümantasyon
 
-- [ ] **44.** Runbook (deploy, rollback, olaylar) güncel ve herkes okudu — _Doğrulama:_ Ekip onayı — _Sorumlu:_ Ataberk
-- [ ] **45.** README, API dokümanı, mimari doküman ve model kartı güncel — _Doğrulama:_ Repo — _Sorumlu:_ Anıl
-- [ ] **46.** Kullanıcı rehberi / SSS (imzasız kurulum uyarıları dahil) — _Doğrulama:_ Landing sayfası — _Sorumlu:_ Anıl
+- [x] **44.** Runbook (deploy, rollback, olaylar) güncel ve herkes okudu — _Doğrulama:_ Ekip onayı — _Sorumlu:_ Ataberk
+- [x] **45.** README, API dokümanı, mimari doküman ve model kartı güncel — _Doğrulama:_ Repo — _Sorumlu:_ Anıl
+- [x] **46.** Kullanıcı rehberi / SSS (imzasız kurulum uyarıları dahil) — _Doğrulama:_ Landing sayfası — _Sorumlu:_ Anıl
 
 ### Destek
 
-- [ ] **47.** Destek e-postası ve hata bildirme formu aktif — _Doğrulama:_ Test mesajı — _Sorumlu:_ Anıl
+- [x] **47.** Destek e-postası ve hata bildirme formu aktif — _Doğrulama:_ Test mesajı — _Sorumlu:_ Anıl
 - [ ] ~~**48.** Hypercare nöbet çizelgesi (18-31 Ocak) hazır — _Doğrulama:_ Takvim — _Sorumlu:_ Ataberk~~ — **İptal (karar #41):** dönüşümlü nöbet yok; günlük kontrolü Ataberk yapar, bakamayacağı gün Burak'a veya Anıl'a önceden haber verir
 
 ### Rollback
 
-- [ ] **49.** ★ Rollback planı test edildi: önceki imaj etiketi + DB yedeği ile 15 dk içinde dönüş — _Doğrulama:_ PC'de prova projesiyle (`careerai-staging`) — _Sorumlu:_ Ataberk
+- [x] **49.** ★ Rollback planı test edildi: önceki imaj etiketi + DB yedeği ile 15 dk içinde dönüş — _Doğrulama:_ PC'de prova projesiyle (`careerai-staging`) — _Sorumlu:_ Ataberk
 - [x] **50.** Go/No-Go kararı verildi, karar ve katılımcılar kayıtlı (karar #55: toplantı yerine PR ile) — _Doğrulama:_ "Go/No-Go (22.12.2026, PR ile)" bölümü ve PR onayları — _Sorumlu:_ Anıl
 
 ### Ön kontrol (18.11.2026, Ataberk)
@@ -299,7 +299,7 @@ Takvim öne çekildi (karar #55; Anıl, 22.12.2026: "ne kadar erken bitirirsek o
 3. #28: temiz makinede ve macOS'ta kurulum denenmedi.
 4. #8: yedek imajı Trivy istisnası (2027-01-31'e kadar) ve mobil `plist` bulgusu (Dependabot uyarısı 51).
 5. #31: production'da analiz örneklemi yok. #30: öneri alakalılığı puanı ölçülmedi, raporda sınırlılık olarak yazılır.
-6. T-096 duman testi production'da geçici bir `duman+…@example.com` hesabı açıp sonunda siler (kabul kriteri gerçek hesapla akışın sonunda hesap silmeyi istiyor). Anıl'ın production denemeleri için test hesabı açılmadı (21.12); duman testinin hesabı test sonunda kalmaz. T-096 API betiği, web ve Windows masaüstüyle yapılır; macOS ve Android denenmez.
+6. T-096 duman testi production'da geçici bir `duman+…@example.com` hesabı açıp sonunda siler (kabul kriteri gerçek hesapla akışın sonunda hesap silmeyi istiyor). Anıl'ın production denemeleri için test hesabı açılmadı (21.12); duman testinin hesabı test sonunda kalmaz. T-096 API betiği ve web ile yapıldı (web'de Burak'ın kendi hesabı kullanıldı, silinmedi; hesap silme yalnızca API'de); Windows 23.12.2026'da Burak'ın kararıyla, macOS ve Android Go/No-Go kararıyla denenmedi.
 7. #13: saldırı CV setiyle deneme yapılmadı; gizli yazıyla gömülü talimat `ai/eval/sizma-testi.md` S-8'de kabul edilen risk (etkisi kullanıcının kendi sonucuyla sınırlı).
 8. Aday Go'dan önce production'da çalıştırılmadı (karar #55): production kanıtlarının tamamı aşağıdaki dağıtım koşullarına kaldı.
 9. #12: web CSP'de `style-src 'unsafe-inline'` kaldı (ZAP orta 1, `docs/guvenlik-raporu.md`).
@@ -335,7 +335,7 @@ Go/No-Go bölümü yazılırken bilinmeyen production durumu, Ataberk'in #357 on
 | Madde | Durum | Kanıt / eksik |
 |---|---|---|
 | 15 Migration'lar | Uygun | `alembic_version` 0004 = head; `/health/ready` 200; api, web, worker-ai ve worker-data yeni sürümde (Ataberk, #361) |
-| 25 Uçtan uca akış, 38 Hesap silme | Uygun (API) | Canlı duman testi (T-096, `ai/eval/scripts/duman_testi.py`, 23.12.2026 19:30, v1.0.0): 10 adımın 10'u geçti (hazır, pozisyonlar, kayıt, giriş, CV yükleme, sonuç, kaynaklar, önbellek, analiz silme, hesap silme); geçici hesap silindi (#364). Web ve Windows'ta elle deneme T-096'da sürüyor (macOS kabul edilen risk 6'da denenmeyecek diye yazılmıştı; Burak denerse eklenir) |
+| 25 Uçtan uca akış, 38 Hesap silme | Uygun (API ve web) | Canlı duman testi (T-096, `ai/eval/scripts/duman_testi.py`, 23.12.2026 19:30, v1.0.0): 10 adımın 10'u geçti (hazır, pozisyonlar, kayıt, giriş, CV yükleme, sonuç, kaynaklar, önbellek, analiz silme, hesap silme); geçici hesap silindi (#364). Akış web'de elle de denendi (#367; hesap silme web'de değil, API testinde). Windows, macOS ve Android'de denenmedi (Burak'ın kararı, T-096; kabul edilen risk 6) |
 | 32 Analiz süresi | Uygun (tek analiz) | İstemcinin ölçtüğü süre 108,3 sn; bu `total_s` değil, kuyruk ve 3 sn'lik sorgu aralığı da dahil, bu yüzden `total_s` ≤ 108,3 < 120. İşçi logundaki `total_s` Ataberk'ten bekleniyor. Prova ortamında 10 analizde p95 105,0 sn (#362) |
 | 12 Güvenlik başlıkları | Uygun | Web CSP ve Permissions-Policy production'da (22 ve 23.12; "Güncelleme (23.12.2026, Anıl — Go ve Ataberk'in #357 notları)"); v1.0.0'dan sonra `curl -sI https://app.cvnebakalim.com/` ile yeniden görüldü (23.12.2026 19:41: CSP, Permissions-Policy, X-Frame-Options, HSTS) |
 | 16 Seed verisi | Uygun | 395 yetkinlik, 1.838 canlı eğitim kaynağı, 9.163 aktif ilan (23.12.2026, Ataberk, #361); 12 pozisyon (22.12 sayımı) |
@@ -357,6 +357,12 @@ Dönüş gerektiren koşullar (#15; #25 ve #38 hesap silme, API duman testiyle) 
 | 6 Disk ≥ 40 GB | Kabul edilen risk | 26 GB boş; 40 GB hedefinin altında, Ataberk kabul etti (23.12.2026). İzleme günlerinde (T-097) boş alana bakılır |
 
 15:03–19:12 arasında site kapalıydı (PC ve Docker kapalı; uygulama hatası değil, ayrıntı `docs/gorevler/ataberk.md` T-097). T-094 kapandı; T-096'nın web ve Windows'ta elle denemesi Burak'ta sürüyor.
+
+#### Kapanış (23.12.2026, Anıl — T-093)
+
+Dağıtım sonrası koşulların hepsi sonuçlandı: #32 `total_s` 93,1 sn ve #37 CV izi yok (Ataberk, yukarıda); #25 API'de tam, web'de hesap silme dışında geçti (Burak, #364 ve #367); Windows, macOS ve Android denenmedi (kabul edilen risk 6). Önceki sürüme dönülmedi.
+
+Kutular: Go/No-Go ve güncellemelerde son durumu "Uygun" olan maddeler işaretlendi: 2, 3, 4, 5, 7, 12, 14, 15, 16, 17, 18, 19, 21, 24, 25, 33, 34, 35, 36, 37, 39, 40, 44, 45, 46, 47, 49, 52 (50 zaten işaretliydi; #12 ve #25'in kalan kısımları kabul edilen risk 9 ve 6'da; #47'nin e-posta kısmı karar #48 ile kalktı). İşaretlenmeyenler: kabul edilen risk olanlar (#1 Windows güncel değil ve BitLocker'ın açıldığı kayıtlı değil, #6 disk 26 GB, #8, #26, #28, #31); kısmen olanlar (#23 analiz süresi paneli dağıtımdan sonra kontrol edilmedi, #30); yalnızca yerelde kanıtlananlar (#9, #10, #11, #13, #27, #38'in dışa aktarma kısmı); #29 (ölçütteki v1.0.0 → v1.0.1 yapılmadı, Windows'ta 0.9.1 → 1.0.0 denendi; macOS'ta otomatik güncelleme yok); #32 (production'da p95 yok; tek analiz 93,1 sn, prova p95 105 sn); #51 (güncelleme duraklatması kayıtlı değil). T-093 tamamlandı.
 
 ## Hizmet seviyesi hedefleri (SLO)
 

@@ -1,6 +1,6 @@
 # ADR-0004 · Barındırma: PC + Docker Compose + Cloudflare Tunnel
 
-- **Durum:** Öneri, uygulamada (karar #30, Burak ve Anıl onayı bekleniyor; eski karar #13 "tek VPS + Caddy" değişti → #30). İzleme kısmı karar #32, PC ayarları karar #31.
+- **Durum:** Kabul (karar #30; eski karar #13 "tek VPS + Caddy" değişti → #30). İzleme kısmı karar #32, PC ayarları karar #31.
 - **Tarih:** 06.11.2026
 - **Sahibi:** Ataberk (altyapı)
 
